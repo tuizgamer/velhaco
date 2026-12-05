@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRun, apply, replay, isOver, findShapes, scoreShape } from '../src/engine/index.js';
+import * as R from '../src/content/rules.js';
 
 const C = (c, s, n) => ({ c, s, n });
 
@@ -74,5 +75,10 @@ describe('engine', () => {
     apply(run, { t: 'end' });
     apply(loaded, { t: 'end' });
     expect(loaded).toEqual(run);
+  });
+
+  it('a partida tem 8 fases', () => {
+    expect(R.TARGETS.length).toBe(8);
+    expect(createRun('ABC').target).toBe(100);
   });
 });

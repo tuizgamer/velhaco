@@ -1,6 +1,6 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
-import { createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape } from './engine/index.js';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape } from './engine/index.js';
 import * as R from './content/rules.js';
 import { modById } from './content/mods.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
@@ -8,7 +8,8 @@ import { snd, sound, toggleMute } from './ui/sound.js';
 
 const $ = id => document.getElementById(id);
 const sleep = t => new Promise(r => setTimeout(r, t));
-const SAVE_KEY = 'velhaco.run';
+const SAVE_KEY = 'velhaco.run', CB_KEY = 'velhaco.cb';
+const cb = () => localStorage.getItem(CB_KEY) === '1';
 
 let run;
 // estado só de tela (não vai para o replay)
@@ -32,7 +33,12 @@ function save() {
   else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
 }
 function loadSave() {
-  try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; }
+  try {
+    const r = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (r && r.v === ENGINE_VERSION) return r;
+  } catch {}
+  localStorage.removeItem(SAVE_KEY); // save de outra versão do engine usaria regras erradas
+  return null;
 }
 
 // Aplica uma ação no engine e anima os frames. onOk roda antes da animação.
@@ -161,7 +167,7 @@ function render() {
   pv.forEach(sh => (tg[sh.idx[0]] = sh.k === 'Quadrado' ? '▣' : sh.k === 'T' ? 'T' : sh.k === 'Z' ? 'Z' : 'L' + sh.idx.length));
 
   $('st').innerHTML =
-    `<div><small>⚑</small><b>${run.blind + 1}/${R.TARGETS.length}</b></div>` +
+    `<div><small>⚑</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
     `<div><small>★</small><b>${score}/${run.target}</b><i class="bar"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
     `<div><small>▶</small><b>${run.moves}</b> <span>${'●'.repeat(run.placed) + '○'.repeat(Math.max(0, R.CARDS_PER_TURN - run.placed))}</span></div>` +
     `<div><small>$</small><b>${run.coins}</b></div>`;
@@ -235,7 +241,7 @@ function showScr(k) {
   const saved = loadSave();
   e.innerHTML = {
     title: `<div class="lg">VELHACO</div><div class="dm">${mini}</div><p class="bl">TOQUE PARA COMEÇAR</p>`,
-    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button>`,
+    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button>`,
     intro: `<div class="lg sm">FASE ${run.blind + 1}/${R.TARGETS.length}</div><div class="pn">META<b>${run.target}</b></div><div class="pn">JOGADAS<b>${run.moves}</b></div><div class="pn">DESCARTES<b>${run.disc}</b></div><div class="pn">TABULEIRO<b>${run.size}×${run.size}</b></div><div class="pn">SEED<b>${run.seed}</b></div><button class="p big" data-s="go">ENTRAR NA PARTIDA</button>`,
   }[k];
 }
@@ -273,8 +279,13 @@ $('scr').onclick = e => {
   if (a === 'play') { newGame(); return showScr('intro'); }
   if (a === 'tut') { $('scr').hidden = true; return startTut(); }
   if (a === 'snd') { toggleMute(); render(); return showScr('menu'); }
+  if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('menu'); }
   if (a === 'go') { $('scr').hidden = true; if (run.phase === 'shop') shop(); }
 };
+
+document.body.classList.toggle('cb', cb());
+if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev'))
+  import('./ui/dev.js').then(m => m.default({ getRun: () => run, render, save, shop, showEnd, newGame }));
 
 // fundo da tela inicial; não salva, para não apagar uma partida guardada
 run = createRun(randomSeed());

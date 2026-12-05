@@ -5,8 +5,8 @@ export const SYMBOL_GLYPH = { a: '●', b: '▲', c: '■', d: '◆' };
 export const COLOR_NAME = { R: 'Vermelho', Y: 'Amarelo', G: 'Verde', B: 'Azul' };
 export const ACTION_CARDS = { skip: ['⏭', 'Pular'], p2: ['+2', 'Comprar'], wild: ['★', 'Coringa'], clear: ['✕', 'Limpar'] };
 
-export const TARGETS = [120, 400, 1000, 2200, 4500]; // meta acumulada de cada fase
-export const MOVES = 8;          // jogadas por fase
+export const TARGETS = [100, 300, 650, 1200, 2000, 3200, 5000, 7500]; // meta acumulada de cada fase
+export const MOVES = 6;          // jogadas por fase
 export const CARDS_PER_TURN = 2; // cartas por jogada
 export const DISCARDS = 3;       // descartes por fase
 export const HAND_SIZE = 5;

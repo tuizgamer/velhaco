@@ -5,3 +5,6 @@ src/net/module_bindings/
 .env*
 .claude/settings.local.json
 .codegraph/
+
+# referências de terceiros (só estudo de estilo)
+referencias-design/*.jpg

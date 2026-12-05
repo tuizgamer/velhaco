@@ -35,12 +35,12 @@ Um jogo de **partidas curtas (10–15 min)**, que se aprende em 2 minutos e se j
 | Área | Funcionalidade |
 |---|---|
 | **Cartas** | 4 cores × 4 símbolos (● ▲ ■ ◆) × número 0–9. Ações: Pular, +2, Coringa (escolhe a cor), Limpar (remove uma carta do tabuleiro). Baralho de 72 cartas, embaralhado de novo quando acaba. |
-| **Turno** | Até 2 cartas por jogada; Pular não conta. Mão de 5 (o +2 vai até 8). 8 jogadas e 3 descartes por fase. |
+| **Turno** | Até 2 cartas por jogada; Pular não conta. Mão de 5 (o +2 vai até 8). 6 jogadas e 3 descartes por fase. |
 | **Ligações** | Vizinhas (inclusive na diagonal): **+** mesma cor soma o número · **×** mesmo símbolo multiplica · **=** mesmo número +10. Selos visuais entre as cartas e um "fantasma" mostrando a ligação antes de jogar. |
 | **Formas** | Linha 3–5 (4 cartas +20, 5 cartas +50), T (o topo multiplica), Quadrado 2×2 (+20, +1 Mult), Z (+25, +1 Mult). |
 | **Mult de cor** | Mono ×3 · Complementar ×2 · Análogo ×1,5 · Trio ×2 · Arco-íris ×4 · +1 por nível de cascata. |
 | **Física** | As formas somem no fim da jogada, as cartas caem (gravidade) e a cascata é recalculada. |
-| **Progressão** | 5 fases com metas acumuladas (120 / 400 / 1000 / 2200 / 4500). Recompensa de $5 + jogadas que sobraram. |
+| **Progressão** | 8 fases com metas acumuladas (100 / 300 / 650 / 1200 / 2000 / 3200 / 5000 / 7500). Recompensa de $5 + jogadas que sobraram. |
 | **Loja** | Oferece 3 dos 9 modificadores permanentes (Prumo, Esquadro, Dobro de ×, Soma dupla, Impulso, T turbo, Fôlego, Reserva, Mapa 4×4). |
 | **Onboarding** | Tutorial guiado de 18 passos com cartas fixas e dicas piscando. |
 | **Polimento** | Visual pixel art (paleta de 16 cores), sons sintetizados (WebAudio), animações em steps, layout responsivo com safe-area. |
@@ -50,9 +50,9 @@ Um jogo de **partidas curtas (10–15 min)**, que se aprende em 2 minutos e se j
 |---|---|---|
 | D1 ✅ v0.4 | `Math.random` sem semente | Impede desafio diário, replay, ranking verificável e duelo justo. **Bloqueia rankings e PvP.** |
 | D2 ✅ v0.4 | Nada é salvo (sem `localStorage`) | Recarregar a página perde a partida, o som e o tutorial feito. |
-| D3 | Fonte vem do Google Fonts | Não funciona offline; terceiro coleta o IP do jogador. |
+| D3 ✅ v0.5 | Fonte vem do Google Fonts | Não funciona offline; terceiro coleta o IP do jogador. |
 | D4 ✅ v0.4 | Lógica, UI e conteúdo misturados num só `<script>` | Difícil testar e balancear; não dá para rodar a regra no servidor. |
-| D5 | Cor é a única pista de "cor" | Daltônicos não distinguem Vermelho/Verde (que justamente são complementares). |
+| D5 ✅ v0.5 | Cor é a única pista de "cor" | Daltônicos não distinguem Vermelho/Verde (que justamente são complementares). |
 | D6 ✅ v0.4 | Fim de jogo com tabuleiro cheio ignora descartes que poderiam trazer um Limpar | Derrota possivelmente injusta. |
 | D7 ✅ v0.4 | O nome antigo e o `<title>` do HTML usam a marca de outro jogo | Risco legal/de loja ao distribuir. **Trocar por VELHACO no arquivo, no título e no tutorial antes de mandar o link para qualquer pessoa.** |
 
@@ -63,7 +63,7 @@ Um jogo de **partidas curtas (10–15 min)**, que se aprende em 2 minutos e se j
 | Aprender rápido | % que termina o tutorial | ≥ 70 % |
 | Partida divertida | % que começa uma 2ª partida no mesmo dia | ≥ 40 % |
 | Voltar | Retenção D1 / D7 | 30 % / 12 % |
-| Dificuldade justa | % de vitórias nas 5 fases | 10–25 % |
+| Dificuldade justa | % de vitórias nas 8 fases | 10–25 % |
 | Leve | Peso transferido no 1º acesso / LCP mobile | < 200 KB / < 1,5 s |
 
 Telemetria mínima e anônima (início/fim de partida, fase alcançada, pontos, modificadores comprados). Sem dados pessoais. Pode ser o Cloudflare Web Analytics (grátis) para visitas e uma tabela `event` no SpacetimeDB para os eventos de jogo.
@@ -81,7 +81,7 @@ Telemetria mínima e anônima (início/fim de partida, fase alcançada, pontos, 
 - R8 — Coleção de modificadores expandida para cerca de 20, com raridade.
 - R9 — Tela de estatísticas locais (melhor pontuação, vitórias, maior forma, maior cascata).
 
-**Fora (vem depois):** contas, ranking online, PvP, lojas de app, monetização.
+**Fora (vem depois):** contas, ranking online, PvP casual, versão Steam (ver §14).
 
 ## 6. Arquitetura e distribuição (leve e fácil de atualizar)
 
@@ -215,7 +215,7 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 | P0 | Separar engine/UI/conteúdo (D4) + testes de pontuação |
 | P0 | RNG com semente; partida = seed + ações (D1) |
 | P0 | Salvar/continuar em localStorage com `schemaVersion` (D2) |
-| P0 | PWA: manifest, service worker, fonte local, aviso de atualização (D3) |
+| P0 | PWA: manifest, service worker, fonte local (feito), aviso de atualização (D3) |
 | P0 | Deploy automático (Cloudflare/GitHub Pages) |
 | P1 | Telemetria anônima mínima |
 | P2 | i18n (en, es) |
@@ -258,7 +258,7 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 | P1 | Desbloqueios: novos modificadores e baralhos aparecem conforme você joga |
 | P1 | Conquistas (ex.: "Cascata 4", "Arco-íris de 5", "Vencer sem descartar") |
 | P1 | Níveis de dificuldade após a 1ª vitória ("Ante +1…+8", metas maiores) |
-| P2 | Modo infinito: depois da fase 5 as metas continuam crescendo |
+| P2 | Modo infinito: depois da fase 8 as metas continuam crescendo |
 | P2 | Compêndio: cartas, formas e modificadores já vistos |
 
 ### E5 — Social, ranking e PvP
@@ -322,12 +322,15 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 2. Buscar na Play Store, App Store, Steam e itch.io.
 3. Ver se `velhaco.pages.dev`, `velhaco.com.br` e o @ no Instagram/TikTok estão livres.
 
-## 14. Perguntas em aberto
+## 14. Decisões (05/12/2026)
 
-1. Confirmar VELHACO depois da checagem de marca/domínio (§13)?
-2. Monetização: grátis puro, doação, ou pago no itch/loja? (Afeta a escolha de loja e de anúncios. Recomendação: grátis e sem anúncios até a v2.)
-3. O público inclui crianças (alunos)? Se sim, o ranking precisa de filtro de apelido e nenhum chat.
-4. O PvP deve ser competitivo (ranqueado) ou casual entre amigos?
+| Pergunta | Decisão | O que isso pede |
+|---|---|---|
+| Nome | **VELHACO confirmado** (ainda falta a checagem do §13 antes de registrar) | Fazer a busca no INPI e nas lojas antes da página na Steam |
+| Monetização | **Venda na Steam** (provável). A versão web fica como demo gratuita | Build desktop (Tauri, que é leve, ou Electron), conquistas e salvamento na nuvem da Steam, página da loja, preço. Os R$ 0 continuam valendo para a web |
+| Público | **13 anos ou mais**, inclusive alunos | LGPD (art. 14, adolescentes): coletar o mínimo (apelido anônimo, sem e-mail, sem idade), política de privacidade simples, filtro de apelido, **nenhum chat**, nada de anúncios dirigidos. Classificação etária na Steam |
+| PvP | **Só casual entre amigos** | Sala por código, sem ranking nem matchmaking de PvP. Os rankings da Fase 2 continuam só para partidas solo validadas |
+| Tamanho da partida | **8 fases de 6 jogadas** (para os próximos testes) | Implementado na v0.5 |
 
 ## 15. Fontes da pesquisa
 

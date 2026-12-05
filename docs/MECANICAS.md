@@ -115,8 +115,8 @@ Além deles, **8 níveis de dificuldade** que se acumulam: sem dinheiro na rodad
 | Chefes | — (no backlog) | Chefes que mudam o **tabuleiro** (§2.6) |
 | Baralhos | 1 baralho | Baralhos iniciais + **baralhos temáticos** (§4) |
 
-### 2.1 Problema de tamanho da partida (decidir antes de tudo)
-Hoje são **5 fases**. Com **1 compra por loja**, a partida inteira tem **4 compras**. É pouco para montar combos: a graça do gênero está em juntar 4 ou 5 peças que se multiplicam.
+### 2.1 Tamanho da partida — **decidido: opção B (8 fases de 6 jogadas), implementado na v0.5**
+Antes eram **5 fases**. Com **1 compra por loja**, a partida inteira tem **4 compras**. É pouco para montar combos: a graça do gênero está em juntar 4 ou 5 peças que se multiplicam.
 
 Opções:
 | Opção | Compras | Duração estimada | Observação |
@@ -384,7 +384,55 @@ Personagens, nomes, logos e desenhos de quadrinhos, mangás, animes e filmes tê
 Cada mudança de pontuação sobe `ENGINE_VERSION` (ver [ARCHITECTURE.md](ARCHITECTURE.md)).
 
 ### Perguntas para decidir
-1. Partida de 5 ou de 8 fases?
+1. ~~Partida de 5 ou de 8 fases?~~ 8 fases.
 2. Pular a compra deve dar algo além dos juros (por exemplo, +$2)?
 3. Os baralhos temáticos são só desbloqueáveis, ou alguns ficam livres desde o início?
 4. Os temas de obras (quadrinhos, mangá, anime, filmes) entram na v1, ou ficam como atualizações posteriores?
+
+---
+
+## 6. Nomes próprios do VELHACO (proposta)
+
+Os termos de pôquer (fichas, Mult, blind, coringa) saem. Os novos vêm do **jogo da velha** e da ideia de **velhaco = trapaceiro**.
+
+### 6.1 A conta: Bolas × Xis
+No jogo da velha só existem duas marcas: **O** e **X**. E o X já é o sinal de multiplicar. Por isso:
+
+| Antes | Novo nome | Ícone | Papel |
+|---|---|---|---|
+| Fichas | **Bolas** | O | Valor base que se soma |
+| Mult | **Xis** | X | Multiplica as Bolas |
+| Pontuação | **Pontos** | ★ | Bolas × Xis |
+
+Na tela: `O 40 X 3 = 120`. Funciona em qualquer idioma (O e X são universais) e reforça a marca.
+
+### 6.2 Outros termos
+| Antes (referência) | Novo nome | Por quê |
+|---|---|---|
+| Coringas / modificadores | **Trapaças** | O velhaco trapaceia: cada Trapaça "quebra" uma regra a seu favor |
+| Dinheiro ($) | **Tostões** | Moeda antiga, combina com "velhaco" |
+| Rodada chefe | **A Velha** (cada uma com nome: Velha Neblina, Velha do Gelo…) | É a dona do tabuleiro; o chefe vira personagem |
+| Perder a partida | **Deu velha!** | Expressão de empate no jogo da velha, já conhecida de todo brasileiro |
+| Planetas / Projetos (formas com nível) | **Moldes** | Molde da forma (Linha, T, Quadrado, Z) que sobe de nível |
+| Mão de pôquer | **Forma** | Já é o termo do jogo |
+| Edições | **Acabamentos** (Base, Brilho, Holo, Prisma, Sombra) | Termo de gráfica e de carta colecionável |
+
+### 6.3 As duas lojas
+| Loja | Nome proposto | O que vende | Alternativas |
+|---|---|---|---|
+| Dentro da partida, entre fases | **Mascate** | 1 compra por visita: Trapaças, Moldes, melhorias de carta | Feirante, Camelô, Barraca |
+| No menu, fora da partida | **Armazém** | Baralhos temáticos, pacotes de estilo (E01–E12), versos de carta. Com a venda na Steam, sem dinheiro real: compra com moeda ganha jogando ou destrava por conquista | Empório, Banca, Bazar |
+
+O mascate é um vendedor ambulante que aparece no caminho e vai embora, o que combina com a loja de 1 compra. O armazém é o lugar fixo onde se guarda o estoque.
+
+### 6.4 Os 3 atributos das cartas, iguais em todo baralho
+Cada baralho temático renomeia os atributos (habitat, dieta, tamanho…), mas o jogador precisa reconhecer o papel de cada um **de relance**. Então os atributos têm um **nome fixo**, um **lugar fixo na carta** e um **sinal de ligação fixo**. O tema só muda o desenho.
+
+| Atributo fixo | Na carta | Ligação | No baralho inicial | Na Fauna | Na Flora | No Espaço |
+|---|---|---|---|---|---|---|
+| **Família** | cor da moldura | **+** Laço de família: soma | Vermelho, Amarelo, Verde, Azul | habitat | bioma | tipo de estrela |
+| **Tipo** | ícone no canto superior | **×** Laço de tipo: multiplica | ● ▲ ■ ◆ | dieta | raiz | corpo celeste |
+| **Valor** | número grande | **=** Laço de valor: +10 | 0–9 | tamanho | altura | massa |
+| **Regra do baralho** (a 4ª) | selo do baralho no verso | própria | — | cadeia alimentar | crescimento | órbita |
+
+Regra de desenho: em qualquer estilo (E01–E12), a **cor da moldura**, o **ícone do canto** e o **número** ficam nas mesmas posições. Assim um baralho novo nunca exige reaprender a ler a carta.

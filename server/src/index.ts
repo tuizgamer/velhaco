@@ -28,7 +28,7 @@ const game_run = table({ name: 'game_run' }, {
   engine_version: t.string(),
   actions: t.string(),        // JSON da lista de ações
   score: t.u32(),
-  blind: t.u8(),              // fase alcançada (0–4)
+  blind: t.u8(),              // fase alcançada (0–7)
   won: t.bool(),
   mods: t.string(),           // JSON dos modificadores comprados
   moves_used: t.u32(),

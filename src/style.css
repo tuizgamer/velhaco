@@ -1,3 +1,4 @@
+@font-face{font-family:"Press Start 2P";src:url(/fonts/press-start-2p-latin.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{--bg:#262b44;--fg:#ead4aa;--mut:#8b9bb4;--card:#181425;--line:#3a4466;--ac:#feae34;--R:#e43b44;--Y:#feae34;--G:#63c74d;--B:#0099db;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
@@ -109,3 +110,11 @@ body::before{content:'';position:fixed;z-index:-1;inset:0 auto 0 0;width:340px;b
 #hd{grid-area:hd;align-self:end;margin:0;gap:10px;padding-top:12px}
 .h{max-width:96px}
 }
+
+/* Modo daltônico: paleta Okabe–Ito + textura por cor (R listras, Y pontos, G diagonal, B lisa) */
+body.cb{--R:#D55E00;--Y:#F0E442;--G:#009E73;--B:#0072B2}
+body.cb .kG{color:#fff}
+body.cb .kW.a-wild{color:#181425}
+.cb .kR{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 3px,transparent 3px 7px)}
+.cb .kY{background-image:radial-gradient(rgba(0,0,0,.35) 1.5px,transparent 2px);background-size:7px 7px}
+.cb .kG{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.3) 0 3px,transparent 3px 7px)}
