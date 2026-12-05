@@ -5,10 +5,10 @@ Roguelike de cartas sobre um tabuleiro de jogo da velha. Ligue cartas vizinhas p
 ## Rodar
 
 ```bash
-npm install
-npm run dev      # jogo em http://localhost:5173
-npm test         # testes do engine
-npm run build    # versão final em dist/ (~12 KB gzip)
+pnpm install      # instalar o pnpm uma vez: npm i -g pnpm
+pnpm dev          # jogo em http://localhost:5173
+pnpm test        # testes do engine
+pnpm build       # versão final em dist/ (~12 KB gzip)
 ```
 
 ## Organização
