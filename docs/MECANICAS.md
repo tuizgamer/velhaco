@@ -391,7 +391,7 @@ Cada mudança de pontuação sobe `ENGINE_VERSION` (ver [ARCHITECTURE.md](ARCHIT
 
 ---
 
-## 6. Nomes próprios do VELHACO (proposta)
+## 6. Nomes próprios do VELHACO (aprovados em 05/12/2026)
 
 Os termos de pôquer (fichas, Mult, blind, coringa) saem. Os novos vêm do **jogo da velha** e da ideia de **velhaco = trapaceiro**.
 

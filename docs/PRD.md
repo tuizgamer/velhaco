@@ -81,7 +81,7 @@ Telemetria mínima e anônima (início/fim de partida, fase alcançada, pontos, 
 - R8 — Coleção de modificadores expandida para cerca de 20, com raridade.
 - R9 — Tela de estatísticas locais (melhor pontuação, vitórias, maior forma, maior cascata).
 
-**Fora (vem depois):** contas, ranking online, PvP casual, versão Steam (ver §14).
+**Fora (vem depois):** contas, amigos, ranking online, PvP casual (E5); versão Steam/desktop (backlog, E6). Ver §14.
 
 ## 6. Arquitetura e distribuição (leve e fácil de atualizar)
 
@@ -144,14 +144,16 @@ O SpacetimeDB junta banco, lógica de servidor e tempo real num só lugar. Você
 
 ## 7. Rankings (Fase 2)
 
-1. **Identidade:** login anônimo automático + apelido; vincular conta Google é opcional, para não perder o progresso.
-2. **Tabelas:** Diário (seed do dia), Semanal, Geral (melhor partida) e Amigos (por código de grupo, ótimo para turmas/escolas).
-3. **Anti-trapaça:** o cliente envia `{seed, ações, versãoDoEngine}` e não a pontuação. O reducer do SpacetimeDB roda o mesmo `engine/` e calcula os pontos. Pontuação forjada fica impossível sem jogar de verdade.
-4. **Versão do engine:** ao mudar o balanceamento, abre-se uma "temporada" nova e o ranking antigo vira histórico.
+1. **Identidade:** conta criada com apelido anônimo (identidade do SpacetimeDB); entrar com Google/e-mail é opcional, só para não perder a conta ao trocar de aparelho. Nada de nome real, idade ou foto (LGPD, §14).
+2. **Amigos:** adicionar por **código de amigo** (ex.: `VELHA-7K3Q`), com pedido aceito pelos dois lados; desfazer a qualquer hora. Sem busca por nome, sem lista pública.
+3. **Tabelas:** Diário (seed do dia), Semanal, Geral (melhor partida) e **Amigos** (só você e quem você adicionou).
+4. **Anti-trapaça:** o cliente envia `{seed, ações, versãoDoEngine}` e não a pontuação. O reducer do SpacetimeDB roda o mesmo `engine/` e calcula os pontos. Pontuação forjada fica impossível sem jogar de verdade.
+5. **Versão do engine:** ao mudar o balanceamento, abre-se uma "temporada" nova e o ranking antigo vira histórico.
 
 Esquema mínimo (tabelas do módulo):
 ```
-player { identity (pk), nick, created_at }
+player { identity (pk), nick, friend_code (unique), is_admin, created_at }
+friend { a: identity, b: identity, status (pedido|aceito), created_at }
 run    { id (pk, auto), player: identity, seed, mode, engine_ver,
          actions (json), score, created_at }   -- só existe se o reducer validou
 daily  { date (pk), seed }                     -- preenchida por scheduled reducer
@@ -264,8 +266,10 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 ### E5 — Social, ranking e PvP
 | P | Item |
 |---|---|
-| P1 | Conta anônima + apelido |
-| P1 | Rankings diário/geral/amigos com validação por replay |
+| P1 | Criação de conta: apelido anônimo + código de amigo; login Google/e-mail opcional; apagar conta e dados em 1 toque (LGPD) |
+| P1 | Amigos: adicionar por código, aceitar/recusar, desfazer |
+| P1 | Rankings diário/geral e **entre amigos**, com validação por replay |
+| P1 | Papel de admin no servidor (libera o menu DEV na build de teste) |
 | P1 | Duelo de seed por link (3a) |
 | P2 | Ver o replay de qualquer partida do ranking |
 | P2 | Corrida ao vivo (3b) |
@@ -275,9 +279,10 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 | P | Item |
 |---|---|
 | P0 | Nome, logo e ícone próprios (D7) |
-| P1 | Página no itch.io |
+| P1 | Página no itch.io: demo grátis no navegador + versão paga para baixar (ver §14) |
 | P2 | Pacote Android (Capacitor ou TWA) na Play Store |
 | P3 | iOS (Capacitor) |
+| P3 | Versão desktop para a Steam (Tauri), conquistas e salvamento na nuvem |
 
 ## 11. Roadmap
 
@@ -327,9 +332,12 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 | Pergunta | Decisão | O que isso pede |
 |---|---|---|
 | Nome | **VELHACO confirmado** (ainda falta a checagem do §13 antes de registrar) | Fazer a busca no INPI e nas lojas antes da página na Steam |
-| Monetização | **Venda na Steam** (provável). A versão web fica como demo gratuita | Build desktop (Tauri, que é leve, ou Electron), conquistas e salvamento na nuvem da Steam, página da loja, preço. Os R$ 0 continuam valendo para a web |
-| Público | **13 anos ou mais**, inclusive alunos | LGPD (art. 14, adolescentes): coletar o mínimo (apelido anônimo, sem e-mail, sem idade), política de privacidade simples, filtro de apelido, **nenhum chat**, nada de anúncios dirigidos. Classificação etária na Steam |
-| PvP | **Só casual entre amigos** | Sala por código, sem ranking nem matchmaking de PvP. Os rankings da Fase 2 continuam só para partidas solo validadas |
+| Monetização | **Steam vai para o backlog** (pede versão desktop). Primeiro: **itch.io** | itch.io aceita jogo web: o navegador fica como demo grátis (com botão de apoio) e a versão paga vai como download (pacote HTML ou desktop). Você escolhe quanto o itch.io fica (0 a 100%, padrão 10%) e paga a taxa do PayPal/Stripe. Saque por PayPal ou Payoneer, mínimo de US$ 5; formulário fiscal dos EUA (W-8BEN) |
+| Público | **13 anos ou mais**, inclusive alunos. **Seguir a LGPD** | Art. 14 (adolescentes), no melhor interesse do jogador: só apelido anônimo, código de amigo e partidas; sem e-mail obrigatório, idade, foto ou localização; filtro de apelido; **nenhum chat** (só emojis prontos no PvP); sem anúncios nem rastreadores de terceiros; política de privacidade em linguagem simples; botão "apagar minha conta" que remove tudo; dados no servidor só enquanto a conta existir |
+| PvP | **Só casual entre amigos** | Sala por código, sem matchmaking. Ranking só entre amigos e de partidas solo validadas |
+| Contas e amigos | **Sim** (E5) | Criação de conta anônima, código de amigo, ranking entre amigos (§7) |
+| Nomes | **Aprovados** (MECANICAS §6) | Bolas × Xis, Trapaças, Tostões, Mascate/Armazém, Família/Tipo/Valor, "Deu velha!" |
+| Menu DEV | **Nunca no jogo de produção** | Aparece no `pnpm dev` e na build de teste (`pnpm build:test`). Na de teste, quando houver contas, só para admin (papel no servidor, nunca senha no código). A build de produção nem inclui o código |
 | Tamanho da partida | **8 fases de 6 jogadas** (para os próximos testes) | Implementado na v0.5 |
 
 ## 15. Fontes da pesquisa
