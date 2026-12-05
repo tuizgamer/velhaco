@@ -1,0 +1,282 @@
+// UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
+import './style.css';
+import { createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape } from './engine/index.js';
+import * as R from './content/rules.js';
+import { modById } from './content/mods.js';
+import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
+import { snd, sound, toggleMute } from './ui/sound.js';
+
+const $ = id => document.getElementById(id);
+const sleep = t => new Promise(r => setTimeout(r, t));
+const SAVE_KEY = 'velhaco.run';
+
+let run;
+// estado só de tela (não vai para o replay)
+let ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [] };
+
+// ---------- partida ----------
+function randomSeed() {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0].toString(36).toUpperCase().padStart(6, '0').slice(-6);
+}
+function newGame(seed = randomSeed()) {
+  run = createRun(seed);
+  ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: ['Escolha uma carta e depois uma casa.'] };
+  save();
+  render();
+}
+function save() {
+  if (!run || run.tutorial) return;
+  if (isOver(run)) localStorage.removeItem(SAVE_KEY);
+  else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
+}
+function loadSave() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; }
+}
+
+// Aplica uma ação no engine e anima os frames. onOk roda antes da animação.
+async function act(action, onOk) {
+  if (ui.busy) return null;
+  const before = run.phase;
+  const res = apply(run, action);
+  if (!res) { snd('bad'); return null; }
+  onOk && onOk();
+  if (res.frames.length) {
+    ui.busy = true;
+    for (const f of res.frames) {
+      ui.frame = f;
+      if (f.clr) snd('score', f.lvl);
+      render();
+      await sleep(f.wait);
+    }
+    ui.frame = null;
+    ui.busy = false;
+  }
+  if (res.resolved) ui.log = res.log.length ? res.log : ['Nenhuma forma foi feita.'];
+  save();
+  render();
+  if (run.phase !== before) showEnd();
+  return res;
+}
+
+async function play(i) {
+  if (ui.busy || ui.sel == null || run.phase !== 'play') return;
+  const h = ui.sel, card = run.hand[h], T = ui.tut != null && TUTORIAL[ui.tut];
+  if (T && (!T.go || card.id !== T.go[0] || i !== T.go[1])) {
+    snd('bad');
+    ui.log = ['Siga a dica: toque na carta e na casa que estão piscando.'];
+    return render();
+  }
+  const action = { t: 'place', h, i };
+  if (card.a === 'wild') action.wc = ui.wc;
+  const res = await act(action, () => { ui.sel = null; snd('place'); });
+  if (!res) return;
+  if (!res.resolved) ui.log = ['Cartas desta jogada: ' + run.placed + '/' + R.CARDS_PER_TURN + '. Jogue outra ou encerre a jogada.'];
+  if (ui.tut != null) {
+    tutAdv();
+    if (res.resolved && TUTORIAL[ui.tut].end) tutAdv();
+  }
+  render();
+}
+
+async function endTurn() {
+  if (ui.tut != null && !TUTORIAL[ui.tut].end) {
+    snd('bad');
+    ui.log = ['Siga a dica do treino.'];
+    return render();
+  }
+  const res = await act({ t: 'end' });
+  if (res && ui.tut != null && TUTORIAL[ui.tut].end) { tutAdv(); render(); }
+}
+
+function discard() {
+  if (ui.busy || ui.sel == null || (ui.tut != null && !TUTORIAL[ui.tut].ds)) return;
+  const before = run.phase;
+  if (!apply(run, { t: 'discard', h: ui.sel })) return;
+  ui.sel = null;
+  if (ui.tut != null) tutAdv();
+  save();
+  render();
+  if (run.phase !== before) showEnd();
+}
+
+// ---------- tutorial ----------
+function tutAdv() {
+  ui.tut++;
+  const T = TUTORIAL[ui.tut];
+  if (T && T.give) T.give.forEach(c => run.hand.push({ ...c }));
+}
+function startTut() {
+  run = { ...createRun('tutorial'), ...structuredClone(TUTORIAL_RUN) };
+  ui = { sel: null, wc: 'R', busy: false, tut: 0, frame: null, log: [''] };
+  $('ov').hidden = true;
+  render();
+}
+
+// ---------- desenho ----------
+function cardEl(c) {
+  const [sym, lb] = c.a ? R.ACTION_CARDS[c.a] : [c.n, ''];
+  return `<div class="pc"><div class="card k${c.c} a-${c.a || 'n'}"><b>${sym}</b><small>${c.a ? lb : R.SYMBOL_GLYPH[c.s]}</small></div></div>`;
+}
+function badges(B, n, i) {
+  const c = B[i];
+  if (!c) return '';
+  let h = '';
+  const r = (i / n) | 0, x = i % n;
+  for (const [dr, dc, cl] of [[0, 1, 'lr'], [1, 0, 'lb'], [1, 1, 'lbr'], [1, -1, 'lbl']]) {
+    const y = r + dr, z = x + dc;
+    if (y >= n || z < 0 || z >= n) continue;
+    const o = B[y * n + z];
+    if (!o) continue;
+    const t = links(c, o), s = (t.c ? '+' : '') + (t.s ? '×' : '') + (t.n ? '=' : '');
+    if (s) h += `<i class="lk ${cl}">${s}</i>`;
+  }
+  return h;
+}
+// mostra que ligação a carta selecionada faria naquela casa vazia
+function ghost(B, n, i, sel) {
+  if (!sel || ui.busy || sel.a === 'clear') return '';
+  const r = (i / n) | 0, x = i % n, me = sel.a === 'wild' ? { ...sel, c: ui.wc } : sel, ops = new Set();
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const y = r + dr, z = x + dc;
+      if (y < 0 || y >= n || z < 0 || z >= n) continue;
+      const o = B[y * n + z];
+      if (!o) continue;
+      const t = links(me, o);
+      if (t.c) ops.add('+');
+      if (t.s) ops.add('×');
+      if (t.n) ops.add('=');
+    }
+  return ops.size ? `<span class="gh">${[...ops].join('')}</span>` : '';
+}
+
+function render() {
+  const n = run.size, F = ui.frame, B = F ? F.board : run.board, score = F ? F.score : run.score;
+  const sel = run.hand[ui.sel], T = ui.tut != null ? TUTORIAL[ui.tut] : null, hint = T && T.go ? T.go[1] : -1;
+  const pv = ui.busy ? [] : findShapes(B, n), pre = new Set(pv.flatMap(cellsOf)), tg = {};
+  const clr = new Set(F && F.clr ? F.clr : []), pops = (F && F.pops) || {};
+  pv.forEach(sh => (tg[sh.idx[0]] = sh.k === 'Quadrado' ? '▣' : sh.k === 'T' ? 'T' : sh.k === 'Z' ? 'Z' : 'L' + sh.idx.length));
+
+  $('st').innerHTML =
+    `<div><small>⚑</small><b>${run.blind + 1}/${R.TARGETS.length}</b></div>` +
+    `<div><small>★</small><b>${score}/${run.target}</b><i class="bar"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
+    `<div><small>▶</small><b>${run.moves}</b> <span>${'●'.repeat(run.placed) + '○'.repeat(Math.max(0, R.CARDS_PER_TURN - run.placed))}</span></div>` +
+    `<div><small>$</small><b>${run.coins}</b></div>`;
+
+  const bd = $('bd');
+  bd.style.setProperty('--n', n);
+  bd.innerHTML = B.map((c, i) => {
+    const t = sel && !ui.busy && (sel.a === 'clear' ? c : !c);
+    return `<button class="cell${t ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}">` +
+      `${c ? cardEl(c) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
+  }).join('');
+
+  $('hd').innerHTML = run.hand.map((c, i) =>
+    `<button class="h${i === ui.sel ? ' sel' : ''}${T && T.go && c.id === T.go[0] ? ' hint' : ''}" data-h="${i}">${cardEl(c.a === 'wild' && i === ui.sel ? { ...c, c: ui.wc } : c)}</button>`).join('');
+
+  $('pk').hidden = !(sel && sel.a === 'wild');
+  $('msg').hidden = !$('pk').hidden;
+  $('pk').innerHTML = '<b>COR:</b> ' + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-label="${R.COLOR_NAME[k]}">●</button>`).join('');
+  $('msg').innerHTML =
+    (sel && !sel.a ? `<div><b>${R.COLOR_NAME[sel.c]} ${R.SYMBOL_GLYPH[sel.s]} ${sel.n}</b> · liga: + cor · × símbolo · = nº</div>` : '') +
+    pv.slice(0, 2).map(sh => `<div><b>Prévia: ${scoreShape(B, n, sh, 0, run.mods).text}</b></div>`).join('') +
+    (pv.length ? '<div>Forma pronta: toque em ✔</div>' : '') +
+    ui.log.slice(0, 2).map(l => `<div>${l}</div>`).join('');
+
+  $('ds').textContent = '↻ ' + run.disc;
+  $('ds').disabled = ui.busy || ui.sel == null || !run.disc;
+  $('et').disabled = ui.busy || (!run.placed && !isFull(run.board));
+  $('et').className = 'p' + (T && T.end ? ' hint' : '');
+  $('ds').className = 'p' + (T && T.ds ? ' hint' : '');
+  $('mu').textContent = sound.muted ? '🔇' : '🔊';
+
+  const co = $('coach');
+  co.hidden = !T;
+  if (T) co.innerHTML = T.t + (T.fin ? '<br><button class="p" data-nx="1">Jogar de verdade →</button>' : '');
+  document.body.classList.toggle('tut', !!T);
+}
+
+// ---------- caixas: fim de fase, loja, regras ----------
+function box(cls, html) {
+  $('ob').className = cls;
+  $('ob').innerHTML = html;
+  $('ov').hidden = false;
+}
+function showEnd() {
+  if (run.phase === 'play') return;
+  const lost = run.phase === 'lost', last = run.phase === 'victory';
+  snd(lost ? 'lose' : 'win');
+  box('box', lost
+    ? `<p><b>Fim de jogo</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><button class="p" data-act="new">Tentar de novo</button>`
+    : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: $${R.BLIND_REWARD} + $${run.moves} (jogadas que sobraram) = $${run.gain}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir à loja'}</button>`);
+}
+function shop() {
+  const rows = run.offer.map((o, i) => {
+    const m = modById(o.id), can = !o.ok && run.coins >= m.cost;
+    return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><small>${m.desc}</small></div>` +
+      `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : can ? '$' + m.cost : '$' + m.cost + '<br>faltam ' + (m.cost - run.coins)}</button></div>`;
+  }).join('');
+  const owned = run.mods.length ? `<div class="mi">${run.mods.map(id => `<i>${modById(id).icon} ${modById(id).name}</i>`).join('')}</div>` : '';
+  box('box sh',
+    `<div class="wl"><span class="cn">$</span><b>${run.coins}</b><small>SEU DINHEIRO</small></div>` +
+    `<p class="gn">Você ganhou $${run.gain} nesta fase: $${R.BLIND_REWARD} pela fase e $${run.gain - R.BLIND_REWARD} pelas jogadas que sobraram. As moedas chegam quando você vence uma fase.</p>` +
+    `${rows || '<p>Você já tem tudo!</p>'}${owned}<div class="ft"><button class="p" data-act="next">FASE ${run.blind + 2} →</button></div>`);
+}
+
+// ---------- telas ----------
+function showScr(k) {
+  const e = $('scr');
+  e.hidden = false;
+  e.dataset.k = k;
+  const mini = [{ c: 'R', s: 'a', n: 7 }, { c: 'B', s: 'b', n: 3 }, { c: 'G', s: 'c', n: 5 }].map(cardEl).join('');
+  const saved = loadSave();
+  e.innerHTML = {
+    title: `<div class="lg">VELHACO</div><div class="dm">${mini}</div><p class="bl">TOQUE PARA COMEÇAR</p>`,
+    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button>`,
+    intro: `<div class="lg sm">FASE ${run.blind + 1}/${R.TARGETS.length}</div><div class="pn">META<b>${run.target}</b></div><div class="pn">JOGADAS<b>${run.moves}</b></div><div class="pn">DESCARTES<b>${run.disc}</b></div><div class="pn">TABULEIRO<b>${run.size}×${run.size}</b></div><div class="pn">SEED<b>${run.seed}</b></div><button class="p big" data-s="go">ENTRAR NA PARTIDA</button>`,
+  }[k];
+}
+
+// ---------- eventos ----------
+$('bd').onclick = e => { const b = e.target.closest('[data-i]'); if (b) play(+b.dataset.i); };
+$('hd').onclick = e => {
+  const b = e.target.closest('[data-h]');
+  if (!b || ui.busy || run.phase !== 'play') return;
+  const h = +b.dataset.h;
+  ui.sel = ui.sel === h ? null : h;
+  snd('sel');
+  render();
+};
+$('pk').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { ui.wc = b.dataset.k; render(); } };
+$('et').onclick = () => endTurn();
+$('ds').onclick = () => discard();
+$('mn').onclick = () => showScr('menu');
+$('mu').onclick = () => { toggleMute(); render(); };
+$('rb').onclick = () => box('box rl', $('rl').innerHTML + '<button class="p" data-act="close">FECHAR</button>');
+$('coach').onclick = e => { if (e.target.dataset.nx) { newGame(); showScr('intro'); } };
+$('ob').onclick = e => {
+  const d = e.target.dataset;
+  if (d.buy !== undefined) return act({ t: 'buy', o: +d.buy }, () => snd('buy')).then(r => r && shop());
+  if (d.act === 'close') return ($('ov').hidden = true);
+  if (d.act === 'shop') { snd('coin'); return shop(); }
+  if (d.act === 'next') { apply(run, { t: 'next' }); save(); $('ov').hidden = true; render(); return showScr('intro'); }
+  if (d.act === 'new') { $('ov').hidden = true; newGame(); return showScr('intro'); }
+};
+$('scr').onclick = e => {
+  const k = $('scr').dataset.k, a = e.target.dataset.s;
+  snd('sel');
+  if (k === 'title') return showScr('menu');
+  if (a === 'cont') { run = loadSave(); ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: ['Partida retomada.'] }; render(); return showScr('intro'); }
+  if (a === 'play') { newGame(); return showScr('intro'); }
+  if (a === 'tut') { $('scr').hidden = true; return startTut(); }
+  if (a === 'snd') { toggleMute(); render(); return showScr('menu'); }
+  if (a === 'go') { $('scr').hidden = true; if (run.phase === 'shop') shop(); }
+};
+
+// fundo da tela inicial; não salva, para não apagar uma partida guardada
+run = createRun(randomSeed());
+render();
+showScr('title');

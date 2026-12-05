@@ -1,0 +1,4 @@
+// API pública do engine. Usada pelo jogo (src/ui), pelos testes e pelo servidor (server/).
+export { ENGINE_VERSION, createRun, apply, replay, isOver, dailySeed } from './run.js';
+export { findShapes, links, cellsOf, isFull } from './board.js';
+export { scoreShape } from './score.js';

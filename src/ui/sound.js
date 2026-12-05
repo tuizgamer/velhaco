@@ -1,0 +1,41 @@
+// Sons sintetizados com WebAudio (0 KB de arquivos).
+let AC = null;
+export const sound = { muted: localStorage.getItem('velhaco.mute') === '1' };
+
+export function toggleMute() {
+  sound.muted = !sound.muted;
+  localStorage.setItem('velhaco.mute', sound.muted ? '1' : '0');
+}
+
+function tone(f, d, ty, at) {
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
+  o.type = ty;
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g);
+  g.connect(AC.destination);
+  o.start(t);
+  o.stop(t + d);
+}
+
+const SFX = {
+  sel: [[440, 0.05, 'sine']],
+  place: [[220, 0.09, 'triangle'], [330, 0.07, 'triangle']],
+  bad: [[140, 0.15, 'sawtooth']],
+  coin: [[988, 0.08, 'square'], [1319, 0.14, 'square']],
+  buy: [[660, 0.08, 'square'], [880, 0.1, 'square']],
+  win: [[523, 0.12, 'triangle'], [659, 0.12, 'triangle'], [784, 0.12, 'triangle'], [1047, 0.3, 'triangle']],
+  lose: [[392, 0.18, 'sawtooth'], [330, 0.18, 'sawtooth'], [262, 0.35, 'sawtooth']],
+  score: [[523, 0.09, 'triangle'], [659, 0.09, 'triangle'], [784, 0.14, 'triangle']],
+};
+
+// lvl sobe o tom (cascata)
+export function snd(k, lvl = 0) {
+  if (sound.muted) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    (SFX[k] || []).forEach((n, i) => tone(n[0] * (k === 'score' ? 1 + 0.12 * lvl : 1), n[1], n[2], i * 0.08));
+  } catch (e) { /* áudio indisponível: segue sem som */ }
+}

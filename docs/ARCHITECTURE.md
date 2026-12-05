@@ -1,0 +1,114 @@
+# Arquitetura do VELHACO
+
+## Visão geral
+
+```
+                ┌────────────────────────────── src/engine ──────────────────────────────┐
+                │  regras puras: estado = apply(seed, ações). Sem DOM, sem Math.random.   │
+                └──────────┬──────────────────────────┬──────────────────────────┬────────┘
+                           │ importa                  │ importa                  │ importa
+                ┌──────────▼─────────┐     ┌──────────▼──────────┐    ┌──────────▼─────────┐
+                │  Jogo (src/main.js)│     │ Servidor (server/)  │    │ Testes (tests/)    │
+                │  Vite, JS puro     │────▶│ SpacetimeDB module  │    │ vitest             │
+                │  Cloudflare Pages  │ WS  │ refaz a partida     │    └────────────────────┘
+                └────────────────────┘     │ (anti-trapaça)      │
+                                           └──────────▲──────────┘
+                                                      │ SQL HTTP (dono) / views (admin)
+                                           ┌──────────┴──────────┐
+                                           │ Painel admin        │
+                                           │ (admin/, Fase 2)    │
+                                           └─────────────────────┘
+```
+
+**Regra de ouro:** uma partida é `seed + lista de ações`. Disso saem salvar/continuar, replay, desafio diário, ranking verificável e PvP com servidor autoritativo.
+
+## Pastas
+
+| Pasta | O que é | Pode importar |
+|---|---|---|
+| `src/engine/` | Regras: baralho, tabuleiro, formas, pontuação, partida | só `src/content/` |
+| `src/content/` | Dados: números do jogo (`rules.js`), modificadores, tutorial. **Balancear = editar aqui** | nada |
+| `src/ui/` | Som (e futuras peças de tela) | qualquer coisa do cliente |
+| `src/main.js` | Tela: desenha o estado e transforma toques em `apply(run, ação)` | engine, content, ui |
+| `server/` | Módulo SpacetimeDB (TypeScript): tabelas e reducers | `src/engine/` |
+| `tests/` | Testes do engine (determinismo, pontuação, replay) | engine |
+| `prototype/` | O HTML único original (v3), só como referência | — |
+| `docs/` | PRD e este documento | — |
+
+O conteúdo fica em arquivos `.js` e não `.json`: funciona igual no Vite e no empacotador do SpacetimeDB, sem configuração extra.
+
+## Engine: ações
+
+| Ação | Campos | Quando é válida |
+|---|---|---|
+| `place` | `h` (carta da mão), `i` (casa), `wc` (cor, só coringa) | fase `play`; casa vazia (ou ocupada, para o Limpar) |
+| `end` | — | fase `play` e já jogou carta (ou o tabuleiro está cheio) |
+| `discard` | `h` | fase `play` e ainda tem descartes |
+| `buy` | `o` (oferta da loja) | fase `shop` e tem dinheiro |
+| `next` | — | fase `shop` |
+
+`apply` devolve `null` quando a ação é inválida (nada muda). Senão, devolve `{ frames, log }`; os `frames` são os quadros da cascata para a UI animar. `replay(seed, ações)` lança erro na primeira ação inválida.
+
+Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
+
+**Mudou alguma regra que altera a pontuação?** Suba `ENGINE_VERSION` em `src/engine/run.js`. O servidor grava a versão em cada partida, e o ranking pode ser separado por versão (temporada).
+
+## Servidor (SpacetimeDB)
+
+| Tabela | Visível para | Conteúdo |
+|---|---|---|
+| `player` | todos | identidade, apelido, online, criado/visto |
+| `score_entry` | todos | vitrine do ranking (sem replay) |
+| `game_run` | só reducers + dono | partida completa com ações (para auditoria e estatística) |
+| `event` | só reducers + dono | telemetria de jogo (`kind`, `data`) |
+
+| Reducer | Faz |
+|---|---|
+| `onConnect` / `onDisconnect` | cria o jogador anônimo no 1º acesso; marca online/offline |
+| `set_nick` | valida e troca o apelido |
+| `submit_run(seed, mode, actions)` | refaz a partida com o engine; recusa se for inválida ou não tiver terminado; diário: só 1 envio por dia e só com a seed do dia; grava `game_run` + `score_entry` |
+| `log_event(kind, data)` | grava telemetria |
+
+### Rodar
+
+```bash
+# instalar a CLI: https://spacetimedb.com/install
+cd server
+npm install
+spacetime start                 # servidor local (outro terminal)
+npm run publish:local           # publica o módulo "velhaco"
+npm run generate                # gera src/net/module_bindings para o cliente
+spacetime sql velhaco "SELECT * FROM score_entry"
+```
+
+Nuvem: `spacetime login` e depois `npm run publish:cloud` (plano Maincloud Free).
+
+## Painel admin (Fase 2: planejado, ainda não construído)
+
+**Objetivo:** estatísticas completas de jogadores, partidas e balanceamento.
+
+**Como acessar os dados, em duas etapas:**
+1. **Agora (só o dono):** a API HTTP de SQL, `POST /v1/database/velhaco/sql` com `Authorization: Bearer <token do dono>`, ou `spacetime sql` no terminal. As tabelas privadas são visíveis "só para reducers e para o dono do banco". Confirmar na prática que o dono as lê pela API SQL antes de construir em cima disso.
+2. **Painel para outras pessoas:** **nunca** colocar o token do dono num site. Criar uma tabela privada `admin { identity }` e *views*/reducers que devolvem agregados só quando `ctx.sender` é admin. O painel (`admin/`, um app Vite à parte) entra com a própria identidade, e pode ficar atrás do Cloudflare Access (grátis até 50 usuários).
+
+**Métricas planejadas e de onde vêm:**
+| Métrica | Fonte |
+|---|---|
+| Jogadores totais / novos por dia / online agora | `player` |
+| DAU, retenção D1/D7 | `player.last_seen` + `event` (`session_start`) |
+| Partidas por dia, taxa de vitória, pontuação média e mediana | `game_run` |
+| Funil: em que fase as pessoas perdem | `game_run.blind` |
+| Modificadores mais comprados e taxa de vitória de cada um | `game_run.mods` |
+| Conclusão do tutorial | `event` (`tutorial_step`, `tutorial_done`) |
+| Participação no desafio diário | `score_entry` com `mode = 'daily'` |
+| Auditoria: assistir o replay de qualquer partida | `game_run.actions` + `replay()` |
+
+O SQL do SpacetimeDB é um subconjunto do SQL comum. Agregações pesadas (mediana, retenção) devem ser calculadas no painel a partir das linhas, ou mantidas numa tabela `stats_daily` atualizada pelos próprios reducers quando o volume crescer.
+
+## Próximos passos técnicos
+
+1. Instalar a CLI `spacetime`, publicar localmente e gerar os bindings. O módulo já passa na checagem de tipos contra `spacetimedb@2.17`, mas ainda não rodou de verdade.
+2. `src/net/`: conectar o jogo (login anônimo, enviar a partida ao terminar, tela de ranking).
+3. Desafio diário no menu (`dailySeed(hoje)`).
+4. PWA: manifest, service worker e fonte local.
+5. Painel admin (acima).

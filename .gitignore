@@ -1,0 +1,6 @@
+node_modules/
+dist/
+server/target/
+src/net/module_bindings/
+.env*
+.claude/settings.local.json

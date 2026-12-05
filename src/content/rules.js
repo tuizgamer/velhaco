@@ -1,0 +1,15 @@
+// Regras e números do jogo. Balancear = editar este arquivo (o servidor usa o mesmo).
+export const COLORS = ['R', 'Y', 'G', 'B'];
+export const SYMBOLS = ['a', 'b', 'c', 'd'];
+export const SYMBOL_GLYPH = { a: '●', b: '▲', c: '■', d: '◆' };
+export const COLOR_NAME = { R: 'Vermelho', Y: 'Amarelo', G: 'Verde', B: 'Azul' };
+export const ACTION_CARDS = { skip: ['⏭', 'Pular'], p2: ['+2', 'Comprar'], wild: ['★', 'Coringa'], clear: ['✕', 'Limpar'] };
+
+export const TARGETS = [120, 400, 1000, 2200, 4500]; // meta acumulada de cada fase
+export const MOVES = 8;          // jogadas por fase
+export const CARDS_PER_TURN = 2; // cartas por jogada
+export const DISCARDS = 3;       // descartes por fase
+export const HAND_SIZE = 5;
+export const HAND_MAX = 8;       // limite da mão com +2
+export const SHOP_OFFERS = 3;
+export const BLIND_REWARD = 5;   // $ por fase vencida (+ $1 por jogada que sobrou)
