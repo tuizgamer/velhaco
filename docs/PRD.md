@@ -103,7 +103,7 @@ Ver [ARCHITECTURE.md](ARCHITECTURE.md). Resumo: `src/engine/` (regras puras), `s
 | Versões | SemVer + `CHANGELOG.md`; a versão aparece no menu; o save leva `schemaVersion` com migração | — |
 | Prévia para testers | Cada branch/PR ganha uma URL de preview (Cloudflare faz isso automaticamente) | R$ 0 |
 | Compartilhar | Link + QR code; "Adicionar à tela inicial" | — |
-| Vitrines (opcional) | itch.io (upload do zip); depois Capacitor → Play Store / App Store | US$ 25 / US$ 99 por ano |
+| Vitrines (opcional) | Capacitor → Play Store / App Store; Steam se o jogo der certo | US$ 25 / US$ 99 por ano; Steam US$ 100 por jogo |
 
 ### 6.4 Backend (só quando houver ranking/PvP): **SpacetimeDB**
 
@@ -279,7 +279,7 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 | P | Item |
 |---|---|
 | P0 | Nome, logo e ícone próprios (D7) |
-| P1 | Página no itch.io: demo grátis no navegador + versão paga para baixar (ver §14) |
+| P1 | Site próprio no Cloudflare Pages (domínio próprio), jogo grátis no navegador |
 | P2 | Pacote Android (Capacitor ou TWA) na Play Store |
 | P3 | iOS (Capacitor) |
 | P3 | Versão desktop para a Steam (Tauri), conquistas e salvamento na nuvem |
@@ -332,7 +332,7 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 | Pergunta | Decisão | O que isso pede |
 |---|---|---|
 | Nome | **VELHACO confirmado** (ainda falta a checagem do §13 antes de registrar) | Fazer a busca no INPI e nas lojas antes da página na Steam |
-| Monetização | **Steam vai para o backlog** (pede versão desktop). Primeiro: **itch.io** | itch.io aceita jogo web: o navegador fica como demo grátis (com botão de apoio) e a versão paga vai como download (pacote HTML ou desktop). Você escolhe quanto o itch.io fica (0 a 100%, padrão 10%) e paga a taxa do PayPal/Stripe. Saque por PayPal ou Payoneer, mínimo de US$ 5; formulário fiscal dos EUA (W-8BEN) |
+| Monetização | **Jogo no nosso site (Cloudflare Pages), sem itch.io.** Steam só se der certo (backlog) | Hospedagem grátis no Cloudflare; domínio próprio (~R$ 40/ano para .com.br). Venda fica para a versão Steam (desktop com Tauri) |
 | Público | **13 anos ou mais**, inclusive alunos. **Seguir a LGPD** | Art. 14 (adolescentes), no melhor interesse do jogador: só apelido anônimo, código de amigo e partidas; sem e-mail obrigatório, idade, foto ou localização; filtro de apelido; **nenhum chat** (só emojis prontos no PvP); sem anúncios nem rastreadores de terceiros; política de privacidade em linguagem simples; botão "apagar minha conta" que remove tudo; dados no servidor só enquanto a conta existir |
 | PvP | **Só casual entre amigos** | Sala por código, sem matchmaking. Ranking só entre amigos e de partidas solo validadas |
 | Contas e amigos | **Sim** (E5) | Criação de conta anônima, código de amigo, ranking entre amigos (§7) |
