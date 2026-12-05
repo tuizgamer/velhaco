@@ -17,5 +17,5 @@ npm run build    # versão final em dist/ (~12 KB gzip)
 - `src/content/`: números, modificadores e tutorial (balancear aqui)
 - `src/main.js` e `src/ui/`: tela e som
 - `server/`: backend SpacetimeDB (ranking, anti-trapaça, PvP no futuro)
-- `docs/`: [PRD](docs/PRD.md) e [arquitetura](docs/ARCHITECTURE.md)
+- `docs/`: [PRD](docs/PRD.md), [arquitetura](docs/ARCHITECTURE.md) e [SpacetimeDB: setup, Maincloud e custos](docs/SPACETIMEDB.md)
 - `prototype/`: o protótipo original em um único HTML
