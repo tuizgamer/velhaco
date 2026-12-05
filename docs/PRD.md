@@ -232,6 +232,9 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 | P2 | Toggle de música de fundo chiptune (gerada por WebAudio, 0 KB de assets) |
 
 ### E3 — Profundidade de jogo (inspirado em outros jogos)
+
+Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [MECANICAS.md](MECANICAS.md).
+
 | Inspiração | O que eles fazem | Ideia para nós | P |
 |---|---|---|---|
 | **Balatro** | Jokers com sinergias, "blinds" com chefes que mudam regras | **Chefes** na 3ª e 5ª fases: "× não funciona", "diagonais bloqueadas", "a gravidade inverte" | P1 |

@@ -4,3 +4,4 @@ server/target/
 src/net/module_bindings/
 .env*
 .claude/settings.local.json
+.codegraph/
