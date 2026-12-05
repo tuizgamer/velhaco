@@ -7,7 +7,53 @@ import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute } from './ui/sound.js';
 
 const $ = id => document.getElementById(id);
-const sleep = t => new Promise(r => setTimeout(r, t));
+let skip = false; // toque durante a animação pula para o fim
+const sleep = t => (skip ? Promise.resolve() : new Promise(r => setTimeout(r, t)));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('pointerdown', () => { skip = true; });
+// tremor da tela proporcional ao valor; slam = pancada maior quando o Xis entra
+function shake(px, slam) {
+  if (still || skip) return;
+  const e = $('bw');
+  e.style.setProperty('--sh', px + 'px');
+  e.classList.remove('shk', 'slam');
+  void e.offsetWidth;
+  e.classList.add(slam ? 'slam' : 'shk');
+}
+// conta o placar até o valor final; cresce e esquenta com o ganho
+async function countUp(from, to, gain) {
+  const e = $('sc');
+  if (!e || still || skip || to <= from) return;
+  const g = Math.min(1, gain / 300), ms = 350 + 450 * g, t0 = performance.now();
+  e.style.color = `hsl(${40 - 40 * g},100%,${60 - 5 * g}%)`;
+  e.style.transform = `scale(${1 + 0.5 * g})`;
+  for (let t; (t = (performance.now() - t0) / ms) < 1 && !skip;) {
+    e.textContent = Math.round(from + (to - from) * t) + '/' + run.target;
+    await sleep(16);
+  }
+  e.textContent = to + '/' + run.target;
+  await sleep(120);
+  e.style.color = e.style.transform = '';
+}
+// mostra os passos da conta de cada forma, um por vez, com som subindo de tom
+async function playSteps(f) {
+  const lines = f.shapes.map(s => [...s.steps, `O${s.chips}×X${s.mult}`]);
+  const ms = f.lvl ? 90 : 150;
+  for (let k = 0; k < Math.max(...lines.map(l => l.length)); k++) {
+    ui.pops = {};
+    let pts = 0, slam = false;
+    f.shapes.forEach((s, j) => {
+      const l = lines[j];
+      ui.pops[s.at] = l[Math.min(k, l.length - 1)];
+      if (k === l.length - 1) { slam = true; pts += s.pts; }
+    });
+    render();
+    snd('tick', k + f.lvl * 2);
+    shake(slam ? 4 + Math.min(12, pts / 25) : 1 + k * 0.4, slam);
+    await sleep(slam ? ms * 2 : ms);
+  }
+  ui.pops = null;
+}
 const SAVE_KEY = 'velhaco.run', CB_KEY = 'velhaco.cb';
 const cb = () => localStorage.getItem(CB_KEY) === '1';
 
@@ -44,19 +90,28 @@ function loadSave() {
 // Aplica uma ação no engine e anima os frames. onOk roda antes da animação.
 async function act(action, onOk) {
   if (ui.busy) return null;
-  const before = run.phase;
+  const before = run.phase, s0 = run.score;
   const res = apply(run, action);
   if (!res) { snd('bad'); return null; }
   onOk && onOk();
   if (res.frames.length) {
     ui.busy = true;
+    skip = false;
+    let prev = s0;
     for (const f of res.frames) {
       ui.frame = f;
-      if (f.clr) snd('score', f.lvl);
+      ui.disp = prev;
+      if (f.clr) {
+        snd('score', f.lvl);
+        await playSteps(f);
+      }
+      ui.disp = null;
       render();
+      if (f.clr) await countUp(prev, f.score, f.score - prev);
+      prev = f.score;
       await sleep(f.wait);
     }
-    ui.frame = null;
+    ui.frame = ui.pops = null;
     ui.busy = false;
   }
   if (res.resolved) ui.log = res.log.length ? res.log : ['Nenhuma forma foi feita.'];
@@ -160,17 +215,17 @@ function ghost(B, n, i, sel) {
 }
 
 function render() {
-  const n = run.size, F = ui.frame, B = F ? F.board : run.board, score = F ? F.score : run.score;
+  const n = run.size, F = ui.frame, B = F ? F.board : run.board, score = ui.disp ?? (F ? F.score : run.score);
   const sel = run.hand[ui.sel], T = ui.tut != null ? TUTORIAL[ui.tut] : null, hint = T && T.go ? T.go[1] : -1;
   const pv = ui.busy ? [] : findShapes(B, n), pre = new Set(pv.flatMap(cellsOf)), tg = {};
-  const clr = new Set(F && F.clr ? F.clr : []), pops = (F && F.pops) || {};
+  const clr = new Set(F && F.clr ? F.clr : []), pops = ui.pops || (F && F.pops) || {};
   pv.forEach(sh => (tg[sh.idx[0]] = sh.k === 'Quadrado' ? '▣' : sh.k === 'T' ? 'T' : sh.k === 'Z' ? 'Z' : 'L' + sh.idx.length));
 
   $('st').innerHTML =
     `<div><small>⚑</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
-    `<div><small>★</small><b>${score}/${run.target}</b><i class="bar"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
+    `<div><small>★</small><b id="sc">${score}/${run.target}</b><i class="bar"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
     `<div><small>▶</small><b>${run.moves}</b> <span>${'●'.repeat(run.placed) + '○'.repeat(Math.max(0, R.CARDS_PER_TURN - run.placed))}</span></div>` +
-    `<div><small>$</small><b>${run.coins}</b></div>`;
+    `<div><small>T$</small><b>${run.coins}</b></div>`;
 
   const bd = $('bd');
   bd.style.setProperty('--n', n);
@@ -205,7 +260,7 @@ function render() {
   document.body.classList.toggle('tut', !!T);
 }
 
-// ---------- caixas: fim de fase, loja, regras ----------
+// ---------- caixas: fim de fase, Mascate, regras ----------
 function box(cls, html) {
   $('ob').className = cls;
   $('ob').innerHTML = html;
@@ -216,19 +271,19 @@ function showEnd() {
   const lost = run.phase === 'lost', last = run.phase === 'victory';
   snd(lost ? 'lose' : 'win');
   box('box', lost
-    ? `<p><b>Fim de jogo</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><button class="p" data-act="new">Tentar de novo</button>`
-    : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: $${R.BLIND_REWARD} + $${run.moves} (jogadas que sobraram) = $${run.gain}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir à loja'}</button>`);
+    ? `<p><b>Deu velha!</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><button class="p" data-act="new">Tentar de novo</button>`
+    : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: T$${R.BLIND_REWARD} + T$${run.moves} (jogadas que sobraram) = T$${run.gain}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir ao Mascate'}</button>`);
 }
 function shop() {
   const rows = run.offer.map((o, i) => {
     const m = modById(o.id), can = !o.ok && run.coins >= m.cost;
     return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><small>${m.desc}</small></div>` +
-      `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : can ? '$' + m.cost : '$' + m.cost + '<br>faltam ' + (m.cost - run.coins)}</button></div>`;
+      `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : can ? 'T$' + m.cost : 'T$' + m.cost + '<br>faltam ' + (m.cost - run.coins)}</button></div>`;
   }).join('');
   const owned = run.mods.length ? `<div class="mi">${run.mods.map(id => `<i>${modById(id).icon} ${modById(id).name}</i>`).join('')}</div>` : '';
   box('box sh',
-    `<div class="wl"><span class="cn">$</span><b>${run.coins}</b><small>SEU DINHEIRO</small></div>` +
-    `<p class="gn">Você ganhou $${run.gain} nesta fase: $${R.BLIND_REWARD} pela fase e $${run.gain - R.BLIND_REWARD} pelas jogadas que sobraram. As moedas chegam quando você vence uma fase.</p>` +
+    `<div class="wl"><span class="cn">T$</span><b>${run.coins}</b><small>SEUS TOSTÕES</small></div>` +
+    `<p class="gn">Você ganhou T$${run.gain} nesta fase: T$${R.BLIND_REWARD} pela fase e T$${run.gain - R.BLIND_REWARD} pelas jogadas que sobraram. Os Tostões chegam quando você vence uma fase.</p>` +
     `${rows || '<p>Você já tem tudo!</p>'}${owned}<div class="ft"><button class="p" data-act="next">FASE ${run.blind + 2} →</button></div>`);
 }
 
@@ -284,7 +339,8 @@ $('scr').onclick = e => {
 };
 
 document.body.classList.toggle('cb', cb());
-if (import.meta.env.DEV || new URLSearchParams(location.search).has('dev'))
+// shortcut: test build shows DEV to anyone with the URL; require server-side admin role once accounts exist (PRD E5).
+if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1')
   import('./ui/dev.js').then(m => m.default({ getRun: () => run, render, save, shop, showEnd, newGame }));
 
 // fundo da tela inicial; não salva, para não apagar uma partida guardada

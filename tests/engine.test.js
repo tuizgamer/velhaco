@@ -38,6 +38,14 @@ describe('engine', () => {
     expect(r.pts).toBe(33);
   });
 
+  it('steps descrevem a conta e batem com os totais', () => {
+    const B = [null, null, null, null, null, null, C('R', 'a', 5), C('R', 'b', 2), C('R', 'c', 4)];
+    const [sh] = findShapes(B, 3), r = scoreShape(B, 3, sh, 0, []);
+    expect(r.steps).toEqual(['5', '+2', '+4']);
+    expect(r.steps.reduce((a, s) => a + +s, 0)).toBe(r.chips);
+    expect(Math.round(r.chips * r.mult)).toBe(r.pts);
+  });
+
   it('símbolo igual multiplica e mods alteram a conta', () => {
     const B = [null, null, null, null, null, null, C('R', 'b', 3), C('G', 'b', 4), C('Y', 'b', 5)];
     const [sh] = findShapes(B, 3);

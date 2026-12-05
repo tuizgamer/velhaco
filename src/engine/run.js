@@ -63,15 +63,16 @@ function resolve(run) {
   for (let lvl = 0; ; lvl++) {
     const shapes = findShapes(run.board, run.size);
     if (!shapes.length) break;
-    const clr = new Set(), pops = {};
+    const clr = new Set(), pops = {}, shp = [];
     for (const sh of shapes) {
       const r = scoreShape(run.board, run.size, sh, lvl, run.mods);
       run.score += r.pts;
       log.push(r.text);
       pops[sh.idx[0]] = '+' + r.pts;
+      shp.push({ at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
       cellsOf(sh).forEach(i => clr.add(i));
     }
-    frames.push({ board: run.board.slice(), clr: [...clr], pops, lvl, score: run.score, wait: 600 });
+    frames.push({ board: run.board.slice(), clr: [...clr], pops, shapes: shp, lvl, score: run.score, wait: 600 });
     clr.forEach(i => (run.board[i] = null));
     gravity(run.board, run.size);
     frames.push({ board: run.board.slice(), score: run.score, wait: 250 });

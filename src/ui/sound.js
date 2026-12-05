@@ -27,15 +27,16 @@ const SFX = {
   buy: [[660, 0.08, 'square'], [880, 0.1, 'square']],
   win: [[523, 0.12, 'triangle'], [659, 0.12, 'triangle'], [784, 0.12, 'triangle'], [1047, 0.3, 'triangle']],
   lose: [[392, 0.18, 'sawtooth'], [330, 0.18, 'sawtooth'], [262, 0.35, 'sawtooth']],
+  tick: [[523, 0.07, 'square']],
   score: [[523, 0.09, 'triangle'], [659, 0.09, 'triangle'], [784, 0.14, 'triangle']],
 };
 
-// lvl sobe o tom (cascata)
+// lvl sobe o tom (cascata ou passo da conta)
 export function snd(k, lvl = 0) {
   if (sound.muted) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if (AC.state === 'suspended') AC.resume();
-    (SFX[k] || []).forEach((n, i) => tone(n[0] * (k === 'score' ? 1 + 0.12 * lvl : 1), n[1], n[2], i * 0.08));
+    (SFX[k] || []).forEach((n, i) => tone(n[0] * (k === 'score' || k === 'tick' ? 1 + 0.12 * lvl : 1), n[1], n[2], i * 0.08));
   } catch (e) { /* áudio indisponível: segue sem som */ }
 }

@@ -17,7 +17,7 @@ export const TUTORIAL = [
   { t: '<b>Linha pronta!</b> A prévia mostra a conta. Ela só pontua quando você toca em <b>✔ ENCERRAR</b>.', end: 1 },
   { t: '<b>Multiplicação (×).</b> Mesmo <b>símbolo</b> = <b>×</b>: multiplica pelo número da carta. Comece uma nova linha.', give: [K('Y', 'b', 5, 'f')], go: ['d', 6] },
   { t: 'Mais uma carta com o mesmo símbolo (▲).', go: ['e', 7] },
-  { t: 'Feche a linha. Cores diferentes também dão Mult extra (Trio ×2).', go: ['f', 8] },
+  { t: 'Feche a linha. Cores diferentes também dão Xis extra (Trio ×2).', go: ['f', 8] },
   { t: 'Veja a conta na prévia e encerre a jogada.', end: 1 },
   { t: '<b>Forma T.</b> Vamos montar uma: primeiro 3 cartas em linha na horizontal.', give: [K('G', 'a', 2, 'g'), K('G', 'c', 6, 'h'), K('G', 'b', 3, 'i'), K('Y', 'c', 6, 'j')], go: ['g', 6] },
   { t: 'Segunda carta da linha.', go: ['h', 7] },
@@ -28,5 +28,5 @@ export const TUTORIAL = [
   { t: '<b>Coringa</b>: escolha a cor no seletor e depois toque na casa.', give: [KA('W', 'wild', 'm')], go: ['m', 2] },
   { t: '<b>Limpar</b> remove uma carta do tabuleiro (ela some e não ocupa casa). Remova a carta do canto.', give: [KA('W', 'clear', 'n')], go: ['n', 0] },
   { t: '<b>Descartar</b> troca a carta selecionada por outra (tem limite por fase). Selecione uma carta e toque em <b>↻</b>.', ds: 1 },
-  { t: '<b>Treino completo!</b> Você chegou perto da meta. Em cada fase a meta sobe, e entre as fases você visita a <b>loja</b> para comprar modificadores permanentes.', fin: 1 },
+  { t: '<b>Treino completo!</b> Você chegou perto da meta. Em cada fase a meta sobe, e entre as fases você visita o <b>Mascate</b> para comprar <b>Trapaças</b> permanentes.', fin: 1 },
 ];

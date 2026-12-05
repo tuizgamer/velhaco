@@ -1,4 +1,4 @@
-// Pontuação de uma forma: fichas (soma/multiplica pelas ligações) × Mult (cor + forma + cascata + mods).
+// Pontuação de uma forma: Bolas (soma/multiplica pelas ligações) × Xis (cor + forma + cascata + mods).
 import { links } from './board.js';
 
 const val = c => c.n || 0;
@@ -37,6 +37,6 @@ export function scoreShape(board, n, sh, lvl, mods) {
   const pts = Math.round(acc * mult);
   return {
     pts, chips: acc, mult, steps,
-    text: `${sh.k}: ${steps.join(' ')} = ${acc} · ${name} ×${mult}${lvl ? ' (cascata +' + lvl + ')' : ''} → ${pts}`,
+    text: `${sh.k}: ${steps.join(' ')} = O ${acc} × X ${mult} (${name}${lvl ? ', cascata +' + lvl : ''}) → ${pts}`,
   };
 }

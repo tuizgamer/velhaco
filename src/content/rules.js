@@ -12,4 +12,4 @@ export const DISCARDS = 3;       // descartes por fase
 export const HAND_SIZE = 5;
 export const HAND_MAX = 8;       // limite da mão com +2
 export const SHOP_OFFERS = 3;
-export const BLIND_REWARD = 5;   // $ por fase vencida (+ $1 por jogada que sobrou)
+export const BLIND_REWARD = 5;   // Tostões (T$) por fase vencida (+ T$1 por jogada que sobrou)

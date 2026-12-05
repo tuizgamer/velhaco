@@ -3,6 +3,7 @@ dist/
 server/target/
 src/net/module_bindings/
 .env*
+!.env.test
 .claude/settings.local.json
 .codegraph/
 

@@ -1,4 +1,4 @@
-// Menu de desenvolvedor: só carrega com import.meta.env.DEV ou ?dev. Toda partida mexida aqui vira run.dev = true
+// Menu de desenvolvedor: só carrega com import.meta.env.DEV ou no build de teste (VITE_DEV_MENU=1). Toda partida mexida aqui vira run.dev = true
 // (nunca pode ir para o ranking). Mexe direto no estado em memória, sem passar pelo apply.
 import * as R from '../content/rules.js';
 import { MODS } from '../content/mods.js';
@@ -18,7 +18,7 @@ export default function initDev({ getRun, render, save, shop, showEnd, newGame }
   p.id = 'dv-p';
   p.hidden = true;
   const opt = (a, f) => a.map(f).join('');
-  p.innerHTML = `<button data-a="coin">+$50</button><button data-a="win">Ganhar fase</button><button data-a="shop">Loja</button><button data-a="mv">+5 jogadas</button><button data-a="dc">+5 descartes</button><button data-a="clr">Limpar tabuleiro</button><hr>
+  p.innerHTML = `<button data-a="coin">+$50</button><button data-a="win">Ganhar fase</button><button data-a="shop">Mascate</button><button data-a="mv">+5 jogadas</button><button data-a="dc">+5 descartes</button><button data-a="clr">Limpar tabuleiro</button><hr>
 Fase <select id="dv-ph">${opt(R.TARGETS, (_, i) => `<option>${i + 1}</option>`)}</select><button data-a="ph">Ir</button><hr>
 <select id="dv-c">${opt(R.COLORS, c => `<option>${c}</option>`)}</select><select id="dv-s">${opt(R.SYMBOLS, s => `<option value="${s}">${R.SYMBOL_GLYPH[s]}</option>`)}</select><select id="dv-n">${opt([...Array(10).keys()], n => `<option>${n}</option>`)}</select><button data-a="card">Dar carta</button><br>
 <select id="dv-a">${opt(Object.keys(R.ACTION_CARDS), a => `<option>${a}</option>`)}</select><button data-a="act">Dar ação</button><hr>
