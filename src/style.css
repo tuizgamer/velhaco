@@ -123,3 +123,15 @@ body.cb .kW.a-wild{color:#181425}
 .cb .kR{background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 3px,transparent 3px 7px)}
 .cb .kY{background-image:radial-gradient(rgba(0,0,0,.35) 1.5px,transparent 2px);background-size:7px 7px}
 .cb .kG{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.3) 0 3px,transparent 3px 7px)}
+
+/* Game feel (E0 P1): partículas, quique, "quase lá", Mascate/derrota */
+.pt{position:fixed;z-index:40;width:8px;height:8px;margin:-4px 0 0 -4px;pointer-events:none;border:2px solid #181425;animation:pt .6s steps(6) forwards}
+@keyframes pt{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.fall .pc{animation:bnc .2s steps(2)}
+@keyframes bnc{0%{transform:translateY(-6px)}50%{transform:translateY(3px)}}
+.bar.near i{animation:nr .5s steps(2) infinite alternate}
+@keyframes nr{to{background:var(--Y);filter:brightness(1.4)}}
+.why{text-align:left;line-height:1.5}.why b{color:var(--ac)}
+.ar{align-self:flex-start;margin:4px 0 0;padding:1px 4px;font:400 8px 'Press Start 2P',monospace;font-style:normal;color:#181425;vertical-align:middle}
+.it .tx b{line-height:1.6}
+@media (prefers-reduced-motion:reduce){.pt{display:none}.fall .pc,.bar.near i{animation:none}}

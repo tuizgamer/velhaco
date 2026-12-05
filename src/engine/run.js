@@ -2,12 +2,12 @@
 // registra em run.actions e devolve os quadros (frames) para a UI animar.
 // Sem DOM, sem Math.random, sem Date: o servidor roda este mesmo código para validar replays.
 import * as R from '../content/rules.js';
-import { MODS } from '../content/mods.js';
+import { MODS, TEACHING } from '../content/mods.js';
 import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.1.0';
+export const ENGINE_VERSION = '1.2.0';
 
 const has = (run, id) => run.mods.includes(id);
 
@@ -47,7 +47,7 @@ export function createRun(seed) {
     v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [],
     size: 3, blind: 0, coins: 0, mods: [], score: 0,
     deck: [], hand: [], board: Array(9).fill(null),
-    offer: [], gain: 0, tutorial: false,
+    offer: [], gain: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
     moves: 0, placed: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
   };
   run.deck = mkDeck(run);
@@ -71,6 +71,7 @@ function resolve(run) {
       pops[sh.idx[0]] = '+' + r.pts;
       shp.push({ at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
       cellsOf(sh).forEach(i => clr.add(i));
+      run.best = Math.max(run.best, cellsOf(sh).length);
     }
     frames.push({ board: run.board.slice(), clr: [...clr], pops, shapes: shp, lvl, score: run.score, wait: 600 });
     clr.forEach(i => (run.board[i] = null));
@@ -99,7 +100,12 @@ function win(run) {
   run.phase = 'shop';
   run.gain = R.BLIND_REWARD + run.moves;
   run.coins += run.gain;
-  run.offer = shuffle(run, MODS.filter(m => !has(run, m.id)).map(m => m.id)).slice(0, R.SHOP_OFFERS).map(id => ({ id, ok: 0 }));
+  const ids = shuffle(run, MODS.filter(m => !has(run, m.id)).map(m => m.id));
+  // 1ª loja da partida: garante um mod que ensina uma interação (PRD L4)
+  const teach = run.blind === 0 && ids.find(id => TEACHING.includes(MODS.find(m => m.id === id).arch));
+  const pick = ids.slice(0, R.SHOP_OFFERS);
+  if (teach && !pick.includes(teach)) pick[R.SHOP_OFFERS - 1] = teach;
+  run.offer = pick.map(id => ({ id, ok: 0 }));
 }
 
 const HANDLERS = {

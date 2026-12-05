@@ -1,8 +1,8 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
-import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape } from './engine/index.js';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape, defeatTip } from './engine/index.js';
 import * as R from './content/rules.js';
-import { modById } from './content/mods.js';
+import { modById, ARCH } from './content/mods.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute } from './ui/sound.js';
 
@@ -35,6 +35,25 @@ async function countUp(from, to, gain) {
   await sleep(120);
   e.style.color = e.style.transform = '';
 }
+// 4–8 quadradinhos na cor da carta saem da casa e somem. Nós soltos no body: sobrevivem ao render() e se removem sozinhos.
+function burst(f) {
+  if (still || skip) return;
+  const bd = $('bd');
+  for (const i of f.clr) {
+    const el = bd.children[i], c = f.board[i];
+    if (!el || !c) continue;
+    const r = el.getBoundingClientRect();
+    for (let k = 0, n = 4 + Math.floor(Math.random() * 5); k < n; k++) { // Math.random só na UI, nunca no engine
+      const p = document.createElement('u'), a = Math.random() * 6.28, d = 30 + Math.random() * 40;
+      p.className = 'pt k' + c.c;
+      p.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 15}px`;
+      p.onanimationend = () => p.remove();
+      document.body.append(p);
+    }
+  }
+}
+// perto da meta (menos de 10 % faltando), ainda sem bater
+const near = (sc = run.score) => run.phase === 'play' && !run.tutorial && sc < run.target && sc >= run.target * 0.9;
 // mostra os passos da conta de cada forma, um por vez, com som subindo de tom
 async function playSteps(f) {
   const lines = f.shapes.map(s => [...s.steps, `O${s.chips}×X${s.mult}`]);
@@ -97,12 +116,15 @@ async function act(action, onOk) {
   if (res.frames.length) {
     ui.busy = true;
     skip = false;
-    let prev = s0;
+    let prev = s0, pb = null;
     for (const f of res.frames) {
+      ui.fall = !f.clr && pb && new Set(f.board.flatMap((c, i) => (c && pb[i] !== c ? [i] : [])));
+      pb = f.board;
       ui.frame = f;
       ui.disp = prev;
       if (f.clr) {
         snd('score', f.lvl);
+        burst(f);
         await playSteps(f);
       }
       ui.disp = null;
@@ -111,13 +133,14 @@ async function act(action, onOk) {
       prev = f.score;
       await sleep(f.wait);
     }
-    ui.frame = ui.pops = null;
+    ui.frame = ui.pops = ui.fall = null;
     ui.busy = false;
   }
   if (res.resolved) ui.log = res.log.length ? res.log : ['Nenhuma forma foi feita.'];
   save();
   render();
   if (run.phase !== before) showEnd();
+  else if (res.resolved && near()) snd('beat'); // uma batida por jogada
   return res;
 }
 
@@ -223,7 +246,7 @@ function render() {
 
   $('st').innerHTML =
     `<div><small>⚑</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
-    `<div><small>★</small><b id="sc">${score}/${run.target}</b><i class="bar"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
+    `<div><small>★</small><b id="sc">${score}/${run.target}</b><i class="bar${near(score) ? ' near' : ''}"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
     `<div><small>▶</small><b>${run.moves}</b> <span>${'●'.repeat(run.placed) + '○'.repeat(Math.max(0, R.CARDS_PER_TURN - run.placed))}</span></div>` +
     `<div><small>T$</small><b>${run.coins}</b></div>`;
 
@@ -231,7 +254,7 @@ function render() {
   bd.style.setProperty('--n', n);
   bd.innerHTML = B.map((c, i) => {
     const t = sel && !ui.busy && (sel.a === 'clear' ? c : !c);
-    return `<button class="cell${t ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}">` +
+    return `<button class="cell${t ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${ui.fall && ui.fall.has(i) ? ' fall' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}">` +
       `${c ? cardEl(c) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
   }).join('');
 
@@ -268,16 +291,16 @@ function box(cls, html) {
 }
 function showEnd() {
   if (run.phase === 'play') return;
-  const lost = run.phase === 'lost', last = run.phase === 'victory';
+  const { miss, tip } = defeatTip(run), lost = run.phase === 'lost', last = run.phase === 'victory';
   snd(lost ? 'lose' : 'win');
   box('box', lost
-    ? `<p><b>Deu velha!</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><button class="p" data-act="new">Tentar de novo</button>`
+    ? `<p><b>Deu velha!</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><p class="why"><b>${miss === 1 ? 'Faltou 1 ponto' : `Faltaram ${miss} pontos`}.</b><br>${tip}</p><button class="p" data-act="new">Tentar de novo</button>`
     : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: T$${R.BLIND_REWARD} + T$${run.moves} (jogadas que sobraram) = T$${run.gain}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir ao Mascate'}</button>`);
 }
 function shop() {
   const rows = run.offer.map((o, i) => {
     const m = modById(o.id), can = !o.ok && run.coins >= m.cost;
-    return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><small>${m.desc}</small></div>` +
+    return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em><small>${m.desc}</small></div>` +
       `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : can ? 'T$' + m.cost : 'T$' + m.cost + '<br>faltam ' + (m.cost - run.coins)}</button></div>`;
   }).join('');
   const owned = run.mods.length ? `<div class="mi">${run.mods.map(id => `<i>${modById(id).icon} ${modById(id).name}</i>`).join('')}</div>` : '';

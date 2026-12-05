@@ -90,3 +90,30 @@ describe('engine', () => {
     expect(createRun('ABC').target).toBe(100);
   });
 });
+
+import { defeatTip } from '../src/engine/index.js';
+describe('defeatTip', () => {
+  const base = { target: 100, score: 60, moves: 0, board: Array(9).fill(null), disc: 0, coins: 0, mods: [], best: 5 };
+  it('diz quantos pontos faltaram e escolhe a dica pelo estado', () => {
+    expect(defeatTip(base).miss).toBe(40);
+    expect(defeatTip({ ...base, moves: 2, board: Array(9).fill({}) }).tip).toMatch(/encheu/);
+    expect(defeatTip({ ...base, disc: 2 }).tip).toMatch(/2 descartes/);
+    expect(defeatTip({ ...base, coins: 4 }).tip).toMatch(/nenhuma Trapaça/);
+    expect(defeatTip({ ...base, best: 3 }).tip).toMatch(/3 cartas/);
+    expect(defeatTip(base).tip).toMatch(/cascata/i);
+  });
+});
+
+describe('1ª loja didática', () => {
+  it('sempre oferece um mod de Posição ou Cascata', () => {
+    for (let k = 0; k < 40; k++) {
+      const run = createRun('T' + k);
+      run.score = run.target; // meta batida: o fim da jogada abre a loja
+      run.placed = 1;
+      apply(run, { t: 'end' });
+      expect(run.phase).toBe('shop');
+      expect(run.offer.length).toBe(R.SHOP_OFFERS);
+      expect(run.offer.some(o => ['vert', 'diag'].includes(o.id))).toBe(true);
+    }
+  });
+});

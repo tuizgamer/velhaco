@@ -2,3 +2,4 @@
 export { ENGINE_VERSION, createRun, apply, replay, isOver, dailySeed } from './run.js';
 export { findShapes, links, cellsOf, isFull } from './board.js';
 export { scoreShape } from './score.js';
+export { defeatTip } from './tips.js';
