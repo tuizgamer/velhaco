@@ -302,12 +302,12 @@ body::before{content:'';position:fixed;z-index:-1;inset:0 auto 0 0;width:calc(12
 .ct .pp{gap:calc(var(--u0)*2)}.ct .pp i{width:calc(var(--u0)*6);height:calc(var(--u0)*6)}
 #cs{grid-area:cs;margin:0;justify-content:center}
 #bw{grid-area:bw;align-items:center;margin:0;min-height:0}
-#hd{--hu:var(--u0);grid-area:hd;align-self:end;margin:0;padding-top:calc(var(--u0)*5);gap:calc(var(--u0)*4)}
-.h{flex:0 1 calc(48*var(--u0))}
+#hd{--hu:min(var(--u0),calc((100vw - 140*var(--u0) - 4*var(--u0)*var(--n,5))/(48*var(--n,5) + 54)));grid-area:hd;align-self:end;margin:0;padding-top:calc(var(--u0)*5);gap:calc(var(--u0)*4)}
+.h{flex:0 1 calc(48*var(--hu))}
 .stats .ic.s{width:calc(8*var(--u0));height:calc(8*var(--u0))}
 #cs .pile{display:none}#hd .pile{display:block}
-.pile{--pu:var(--u0);margin-left:calc(var(--u0)*6)}
-.pile b{font-size:calc(var(--u0)*4)}
+.pile{--pu:var(--hu);margin-left:calc(var(--hu)*6)}
+.pile b{font-size:calc(var(--hu)*4)}
 /* menu e Mascate: mesma divisão do jogo */
 #scr.menu{display:grid;grid-template-columns:calc(120*var(--u0)) 1fr;padding:0;gap:0;align-items:stretch;justify-items:stretch;overflow:hidden}
 #scr .sp{max-width:none;padding:calc(var(--u0)*8);background:linear-gradient(var(--tinta-p1),var(--tinta));border-right:var(--u0) solid var(--linha);justify-content:center;overflow:auto}
