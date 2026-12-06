@@ -3,6 +3,7 @@ import './style.css';
 import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape, defeatTip, undo } from './engine/index.js';
 import * as R from './content/rules.js';
 import { modById, ARCH, RARITY, FINISHES } from './content/mods.js';
+import { DECKS } from './content/decks.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute } from './ui/sound.js';
 import { music, syncMusic, toggleMusic } from './ui/music.js';
@@ -104,7 +105,7 @@ function newGame(seed = randomSeed()) {
   render();
 }
 // Banco do jogador (T$ que sobram no fim da partida). Só no navegador, fora do engine; partida DEV não conta.
-const BANK_KEY = 'velhaco.bank', banked = new WeakSet();
+const DECK_KEY = 'velhaco.deckseen', BANK_KEY = 'velhaco.bank', banked = new WeakSet();
 const bank = () => +localStorage.getItem(BANK_KEY) || 0;
 function save() {
   if (!run || run.tutorial) return;
@@ -299,9 +300,9 @@ function render() {
 
   $('pk').hidden = !(sel && sel.a === 'wild');
   $('msg').hidden = !$('pk').hidden;
-  $('pk').innerHTML = '<b>COR:</b> ' + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-pressed="${ui.wc === k}" aria-label="${R.COLOR_NAME[k]}">●</button>`).join('');
+  $('pk').innerHTML = '<b>FAMÍLIA:</b> ' + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-pressed="${ui.wc === k}" aria-label="${R.COLOR_NAME[k]}">●</button>`).join('');
   $('msg').innerHTML =
-    (sel && !sel.a ? `<div><b>${R.COLOR_NAME[sel.c]} ${R.SYMBOL_GLYPH[sel.s]} ${sel.n}</b> · liga: + cor · × símbolo · = nº</div>` : '') +
+    (sel && !sel.a ? `<div><b>${R.COLOR_NAME[sel.c]} ${R.SYMBOL_GLYPH[sel.s]} ${sel.n}</b> · liga: + Família · × Tipo · = Valor</div>` : '') +
     pv.slice(0, 2).map(sh => `<div><b>Prévia: ${scoreShape(B, n, sh, 0, run.mods).text}</b></div>`).join('') +
     (pv.length ? '<div>Forma pronta: toque em ✔</div>' : '') +
     ui.log.slice(0, 2).map(l => `<div>${l}</div>`).join('');
@@ -346,6 +347,12 @@ const gainText = () => {
 // etiquetas: raridade (cor + texto, para quem não distingue cores) e arquétipo
 const finTag = fin => (fin && fin !== 'base' ? `<em class="ar fl">${FINISHES[fin].name.toUpperCase()}</em>` : '');
 const tags = (m, fin) => `${finTag(fin)}<em class="ar" style="background:${RARITY[m.rarity].color}">${RARITY[m.rarity].name}</em><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em>`;
+// Ficha do baralho: carta de exemplo + o que olhar e como entra na conta (dados em content/decks.js)
+function deckCard(d = DECKS.inicial) {
+  return `<div class="dk"><b>FICHA DO BARALHO: ${d.name.toUpperCase()}</b><div class="dr">${cardEl(d.sample)}<ul>` +
+    d.attrs.map(a => `<li><b>${a.nome}</b>: olhe ${a.onde}. Ligação <b>${a.sinal}</b>: ${a.conta}.</li>`).join('') +
+    `</ul></div></div>`;
+}
 function shop() {
   const full = run.mods.length >= R.MAX_MODS;
   const rows = run.offer.map((o, i) => {
@@ -419,7 +426,7 @@ addEventListener('keydown', e => {
 $('ds').onclick = () => discard();
 $('mn').onclick = () => showScr('menu');
 $('mu').onclick = () => { toggleMute(); render(); };
-$('rb').onclick = () => box('box rl', $('rl').innerHTML + '<button class="p" data-act="close">FECHAR</button>');
+$('rb').onclick = () => box('box rl', $('rl').innerHTML + deckCard() + '<button class="p" data-act="close">FECHAR</button>');
 $('coach').onclick = e => { if (e.target.dataset.nx) { newGame(); showScr('intro'); } };
 $('ob').onclick = e => {
   const d = e.target.dataset;
@@ -443,7 +450,11 @@ $('scr').onclick = e => {
   if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('menu'); }
   if (a === 'anm') { localStorage.setItem(ANIM_KEY, { 1: '2', 2: '0', 0: '1' }[anim()]); return showScr('menu'); }
   if (a === 'vib') { localStorage.setItem(VIB_KEY, localStorage.getItem(VIB_KEY) === '0' ? '1' : '0'); vib(30); return showScr('menu'); }
-  if (a === 'go') { $('scr').hidden = true; if (run.phase === 'shop') shop(); }
+  if (a === 'go') {
+    $('scr').hidden = true;
+    if (run.phase === 'shop') shop();
+    else if (!localStorage.getItem(DECK_KEY)) { localStorage.setItem(DECK_KEY, '1'); box('box rl', deckCard() + '<button class="p" data-act="close">ENTENDI</button>'); } // 1ª partida: mostra a ficha uma vez
+  }
 };
 
 document.addEventListener('visibilitychange', () => syncMusic(run.phase));

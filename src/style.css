@@ -106,6 +106,8 @@ body{padding:8px;max-width:440px}
 .f-prisma:not(.it){border:2px solid var(--R)}.f-holo:not(.it){border-color:var(--mut)}.f-brilho:not(.it){border:2px solid #fff}
 @media (prefers-reduced-motion:reduce){.f-brilho,.f-holo,.f-prisma{animation:none}.f-prisma{border-color:var(--B)!important}}
 .mi i .ar{margin:0 0 0 4px}
+.dk{border:3px solid var(--ac);padding:8px;margin:10px 0;font-size:11px;line-height:1.4}.dk>b{display:block;font:400 9px 'Press Start 2P',monospace;color:var(--ac);margin-bottom:8px;line-height:1.5}
+.dr{display:flex;gap:10px;align-items:flex-start}.dr .pc{flex:none;width:64px;height:84px}.dr ul{margin:0;padding-left:14px}.dr li{margin-bottom:6px}
 .it.lock{opacity:.35}.tg{display:flex;gap:4px;flex-wrap:wrap}.tg .ar{margin:4px 0 0}.gn.warn{color:var(--ac)}.rr{width:100%;margin:2px 0 6px}.bk{margin:0;font-size:11px;color:var(--ac)}
 .ft{display:flex;margin-top:10px}.ft button{flex:1}
 
