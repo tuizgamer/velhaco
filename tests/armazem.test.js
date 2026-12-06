@@ -118,6 +118,15 @@ describe('recompensa da Velha', () => {
     expect(n['ouro+']).toBeLessThan(n.ouro);
     expect(n['vidro+']).toBeLessThan(n.vidro);
   });
+  it('2ª Velha vencida antes de escolher a 1ª recompensa: entra na fila, nenhuma se perde', () => {
+    let st = A.setPending(A.setPending(COL.fresh(), 'gelo', 1), 'reta', 2);
+    expect(st.pend.boss).toBe('gelo');
+    st = A.claim(st, A.rewardChoices('gelo', '1')[0]);
+    expect(st.pend).toEqual({ boss: 'reta', seed: '2' });
+    st = A.claim(st, A.rewardChoices('reta', '2')[0]);
+    expect(st.pend).toBeNull();
+    expect(COL.clamp({ ...COL.fresh(), pend: { boss: 'gelo', seed: '1' }, pq: [{ boss: 'reta', seed: '2' }, 'lixo'] }).pq).toEqual([{ boss: 'reta', seed: '2' }]);
+  });
   it('vale uma vez: escolher limpa o pendente e só aceita uma das opções', () => {
     const st = A.setPending(COL.fresh(), 'gelo', 123), [id] = A.rewardChoices('gelo', '123');
     expect(A.claim(st, 'xx')).toBe(st);

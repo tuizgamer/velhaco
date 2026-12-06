@@ -10,7 +10,7 @@ export const COL_KEY = 'velhaco.col';
 const nat = x => (Number.isInteger(x) && x >= 0 ? x : 0);
 
 // presente inicial: o baralho Inicial com as 5 especiais de hoje (também para quem já jogava)
-export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: null });
+export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: null, pq: [] });
 
 // valida/limpa um estado vindo do disco (ou de fora): ids desconhecidos saem, números viram inteiros >= 0,
 // espaços respeitam SLOTS, MAX_COPIES e o que o jogador realmente tem
@@ -36,7 +36,9 @@ export function clamp(raw) {
   const own = (Array.isArray(raw.backs?.own) ? raw.backs.own : []).filter((b, i, a) => ECO.BACK_PRICE[b] && a.indexOf(b) === i);
   o.backs = { own, eq: own.includes(raw.backs?.eq) ? raw.backs.eq : '' };
   const pd = raw.pend; // recompensa pendente da 1ª vitória sobre uma Velha (não dá para rerrolar recarregando)
-  if (pd && typeof pd.boss === 'string' && typeof pd.seed === 'string') o.pend = { boss: pd.boss.slice(0, 20), seed: pd.seed.slice(0, 40) };
+  const okP = p => p && typeof p.boss === 'string' && typeof p.seed === 'string' ? { boss: p.boss.slice(0, 20), seed: p.seed.slice(0, 40) } : null;
+  o.pend = okP(pd);
+  o.pq = Array.isArray(raw.pq) ? raw.pq.map(okP).filter(Boolean).slice(0, 10) : []; // fila de recompensas ainda não escolhidas
   return o;
 }
 export function load() {

@@ -75,8 +75,9 @@ export function rewardChoices(boss, seed) {
   return out;
 }
 // registra a recompensa pendente (uma só: a 1ª vitória sobre aquela Velha)
-export const setPending = (st, boss, seed) => edit(st, o => { o.pend = { boss, seed: String(seed) }; });
+// se já houver uma pendente, a nova entra na fila (pq) para não se perder
+export const setPending = (st, boss, seed) => edit(st, o => { const p = { boss, seed: String(seed) }; if (o.pend) o.pq = [...(o.pq || []), p]; else o.pend = p; });
 export function claim(st, id) {
   if (!st.pend || !rewardChoices(st.pend.boss, st.pend.seed).includes(id)) return st;
-  return edit(grantCard(st, id), o => { o.pend = null; });
+  return edit(grantCard(st, id), o => { o.pend = (o.pq || []).shift() || null; });
 }
