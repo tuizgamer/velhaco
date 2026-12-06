@@ -40,7 +40,7 @@ Um jogo de **partidas curtas (10–15 min)**, que se aprende em 2 minutos e se j
 | **Formas** | Linha 3–5 (4 cartas +20, 5 cartas +50), T (o topo multiplica), Quadrado 2×2 (+20, +1 Mult), Z (+25, +1 Mult). |
 | **Mult de cor** | Mono ×3 · Complementar ×2 · Análogo ×1,5 · Trio ×2 · Arco-íris ×4 · +1 por nível de cascata. |
 | **Física** | As formas somem no fim da jogada, as cartas caem (gravidade) e a cascata é recalculada. |
-| **Progressão** | 8 fases com metas acumuladas (100 / 300 / 650 / 1200 / 2000 / 3200 / 5000 / 7500). Recompensa de $5 + jogadas que sobraram. |
+| **Progressão** | 8 fases com metas acumuladas (90 / 270 / 580 / 1080 / 1800 / 2900 / 4500 / 6700). Recompensa de $5 + jogadas que sobraram. |
 | **Loja** | Oferece 3 dos 9 modificadores permanentes (Prumo, Esquadro, Dobro de ×, Soma dupla, Impulso, T turbo, Fôlego, Reserva, Mapa 4×4). |
 | **Onboarding** | Tutorial guiado de 18 passos com cartas fixas e dicas piscando. |
 | **Polimento** | Visual pixel art (paleta de 16 cores), sons sintetizados (WebAudio), animações em steps, layout responsivo com safe-area. |

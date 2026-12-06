@@ -32,37 +32,54 @@ const Z_PATTERNS = [
   [[0, 0], [1, 0], [1, 1], [2, 1]],
 ];
 
+// valor da carta em cada atributo (undefined = não tem): uma forma exige o MESMO valor em todas as cartas
+const ATTRS = ['c', 's', 'n'];
+const val = (card, a) => (a === 'c' ? card.c : a === 's' ? card.s || undefined : card.n);
+const shared = cards => ATTRS.filter(a => val(cards[0], a) !== undefined && cards.every(c => val(c, a) === val(cards[0], a)));
+
 export function findShapes(B, n) {
   const out = [];
-  // linhas (e T) nas 4 direções
-  for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]])
-    for (let r = 0; r < n; r++)
-      for (let c = 0; c < n; c++) {
-        if (!B[r * n + c]) continue;
-        const pr = r - dr, pc = c - dc;
-        if (pr >= 0 && pr < n && pc >= 0 && pc < n && B[pr * n + pc] && linked(B[pr * n + pc], B[r * n + c])) continue;
-        const run = [r * n + c];
-        let y = r + dr, x = c + dc;
-        while (y >= 0 && y < n && x >= 0 && x < n && B[y * n + x] && linked(B[run[run.length - 1]], B[y * n + x])) {
-          run.push(y * n + x);
-          y += dr;
-          x += dc;
+  // linhas (e T) nas 4 direções: por atributo, trechos máximos onde todas as cartas têm o mesmo valor
+  for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+    const cand = [];
+    for (const a of ATTRS)
+      for (let r = 0; r < n; r++)
+        for (let c = 0; c < n; c++) {
+          const cur = B[r * n + c];
+          if (!cur || val(cur, a) === undefined) continue;
+          const pr = r - dr, pc = c - dc;
+          if (pr >= 0 && pr < n && pc >= 0 && pc < n && B[pr * n + pc] && val(B[pr * n + pc], a) === val(cur, a)) continue;
+          const run = [r * n + c];
+          let y = r + dr, x = c + dc;
+          while (y >= 0 && y < n && x >= 0 && x < n && B[y * n + x] && val(B[y * n + x], a) === val(cur, a)) {
+            run.push(y * n + x);
+            y += dr;
+            x += dc;
+          }
+          if (run.length < 3) continue;
+          const L = run.slice(0, 5);
+          cand.push({ L, a, w: shared(L.map(i => B[i])).length });
         }
-        if (run.length < 3) continue;
-        const L = run.slice(0, 5);
-        let sh = { k: 'Linha de ' + L.length, idx: L };
-        if (dr === 0 && L.length === 3 && r > 0) {
-          const top = (r - 1) * n + c + 1;
-          if (B[top] && linked(B[L[1]], B[top])) sh = { k: 'T', idx: L, top };
-        }
-        out.push(sh);
+    // sobreposição na mesma direção: fica a mais longa, depois a que compartilha mais atributos
+    cand.sort((p, q) => q.L.length - p.L.length || q.w - p.w);
+    const used = new Set();
+    for (const { L, a } of cand) {
+      if (L.some(i => used.has(i))) continue;
+      L.forEach(i => used.add(i));
+      const r = (L[0] / n) | 0, c = L[0] % n;
+      let sh = { k: 'Linha de ' + L.length, idx: L };
+      if (dr === 0 && L.length === 3 && r > 0) {
+        const top = (r - 1) * n + c + 1;
+        if (B[top] && val(B[top], a) === val(B[L[0]], a)) sh = { k: 'T', idx: L, top };
       }
+      out.push(sh);
+    }
+  }
   // quadrado 2×2
   for (let r = 0; r < n - 1; r++)
     for (let c = 0; c < n - 1; c++) {
       const a = r * n + c, q = [a, a + 1, a + n + 1, a + n];
-      if (q.every(i => B[i]) && linked(B[q[0]], B[q[1]]) && linked(B[q[1]], B[q[2]]) && linked(B[q[2]], B[q[3]]) && linked(B[q[3]], B[q[0]]))
-        out.push({ k: 'Quadrado', idx: q });
+      if (q.every(i => B[i]) && shared(q.map(i => B[i])).length) out.push({ k: 'Quadrado', idx: q });
     }
   // Z
   for (const P of Z_PATTERNS)
@@ -71,8 +88,7 @@ export function findShapes(B, n) {
         const q = P.map(([a, b]) => [r + a, c + b]);
         if (q.some(([y, x]) => y >= n || x >= n)) continue;
         const id = q.map(([y, x]) => y * n + x);
-        if (id.every(i => B[i]) && linked(B[id[0]], B[id[1]]) && linked(B[id[1]], B[id[2]]) && linked(B[id[2]], B[id[3]]))
-          out.push({ k: 'Z', idx: id });
+        if (id.every(i => B[i]) && shared(id.map(i => B[i])).length) out.push({ k: 'Z', idx: id });
       }
   return out;
 }

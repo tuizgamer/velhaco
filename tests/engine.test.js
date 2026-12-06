@@ -53,6 +53,38 @@ describe('engine', () => {
     expect(scoreShape(B, 3, sh, 0, ['sym']).chips).toBe(90);  // 3 ×5 ×6
   });
 
+  describe('forma exige o mesmo atributo em todas as cartas', () => {
+    const E = null, ks = (B, n = 3) => findShapes(B, n).map(sh => sh.k);
+    it('cadeia mista não forma', () => {
+      expect(ks([E, E, E, E, E, E, C('R', 'a', 5), C('R', 'b', 2), C('B', 'c', 2)])).toEqual([]);
+    });
+    it('linhas de mesma cor, símbolo ou número formam', () => {
+      expect(ks([E, E, E, E, E, E, C('R', 'a', 1), C('R', 'b', 2), C('R', 'c', 3)])).toEqual(['Linha de 3']);
+      expect(ks([E, E, E, E, E, E, C('R', 'a', 1), C('G', 'a', 2), C('B', 'a', 3)])).toEqual(['Linha de 3']);
+      expect(ks([E, E, E, E, E, E, C('R', 'a', 4), C('G', 'b', 4), C('B', 'c', 4)])).toEqual(['Linha de 3']);
+    });
+    it('trecho maior vence a sobreposição e o limite é 5', () => {
+      const row = (...cs) => [...Array(16 - cs.length).fill(null), ...cs];
+      expect(ks(row(C('R', 'a', 1), C('R', 'b', 2), C('R', 'c', 3), C('R', 'd', 4)), 4)).toEqual(['Linha de 4']);
+      const B5 = Array(25).fill(null);
+      for (let i = 0; i < 5; i++) B5[20 + i] = C('R', 'abcda'[i], i + 1);
+      expect(ks(B5, 5)).toEqual(['Linha de 5']);
+    });
+    it('Quadrado e Z: só com atributo comum', () => {
+      const sq = (a, b, c, d) => [E, E, E, E, a, b, E, d, c];
+      expect(ks(sq(C('R', 'a', 1), C('R', 'b', 2), C('R', 'c', 3), C('R', 'd', 4)))).toContain('Quadrado');
+      expect(ks(sq(C('R', 'a', 1), C('R', 'a', 2), C('B', 'a', 3), C('B', 'b', 3)))).not.toContain('Quadrado');
+      const z = (a, b, c, d) => [a, b, E, E, c, d, E, E, E];
+      expect(ks(z(C('R', 'a', 1), C('R', 'b', 2), C('R', 'c', 3), C('R', 'd', 4)))).toContain('Z');
+      expect(ks(z(C('R', 'a', 1), C('R', 'b', 2), C('B', 'b', 3), C('B', 'c', 3)))).not.toContain('Z');
+    });
+    it('T: a carta de cima precisa ter o atributo comum', () => {
+      const row = [C('R', 'a', 1), C('R', 'b', 2), C('R', 'c', 3)];
+      expect(ks([E, E, E, E, C('G', 'd', 2), E, ...row])).toEqual(['Linha de 3']); // só liga ao meio por número
+      expect(ks([E, E, E, E, C('R', 'd', 9), E, ...row])).toEqual(['T']);
+    });
+  });
+
   it('ação inválida não muda nada nem entra no log', () => {
     const run = createRun('S1');
     apply(run, { t: 'place', h: 0, i: 0, wc: 'R' });
@@ -87,7 +119,7 @@ describe('engine', () => {
 
   it('a partida tem 8 fases', () => {
     expect(R.TARGETS.length).toBe(8);
-    expect(createRun('ABC').target).toBe(100);
+    expect(createRun('ABC').target).toBe(R.TARGETS[0]);
   });
 });
 
