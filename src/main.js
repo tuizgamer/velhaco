@@ -311,9 +311,11 @@ function render() {
       `${c ? cardEl(c, true) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
   }).join('');
 
+  $('hd').style.setProperty('--n', run.hand.length);
+  const pileH = `<div class="pile" role="img" aria-label="Baralho: ${run.deck.length} cartas restantes"><img src="/brand/VERSO-1.png" alt=""><b aria-hidden="true">${run.deck.length}</b></div>`;
+  $('cs').insertAdjacentHTML('beforeend', pileH);
   $('hd').innerHTML = run.hand.map((c, i) =>
-    `<button class="h${i === ui.sel ? ' sel' : ''}${T && T.go && c.id === T.go[0] ? ' hint' : ''}" data-h="${i}" aria-pressed="${i === ui.sel}" aria-label="${cardName(c)}">${cardEl(c.a === 'wild' && i === ui.sel ? { ...c, c: ui.wc } : c)}</button>`).join('') +
-    `<div class="pile" role="img" aria-label="Baralho: ${run.deck.length} cartas restantes"><img src="/brand/VERSO-1.png" alt=""><b aria-hidden="true">${run.deck.length}</b></div>`;
+    `<button class="h${i === ui.sel ? ' sel' : ''}${T && T.go && c.id === T.go[0] ? ' hint' : ''}" data-h="${i}" aria-pressed="${i === ui.sel}" aria-label="${cardName(c)}">${cardEl(c.a === 'wild' && i === ui.sel ? { ...c, c: ui.wc } : c)}</button>`).join('') + pileH;
 
   $('pk').hidden = !(sel && sel.a === 'wild');
   $('msg').hidden = !$('pk').hidden;
