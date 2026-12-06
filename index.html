@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#262b44">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>VELHACO</title>
 </head>
 <body>
@@ -16,7 +20,7 @@
 <div id="pk" hidden></div>
 <div id="cs" role="group"></div>
 <div id="hd"></div>
-<div class="ctl"><button class="p" id="et" style="flex:3">✔ ENCERRAR</button><button class="p" id="ds" style="flex:2">↻</button><button class="p" id="un" aria-label="Desfazer">↶</button><button class="p" id="rb" aria-label="Regras">?</button><button class="p" id="mn" aria-label="Menu">☰</button><button class="p" id="mu" aria-label="Som">🔊</button></div>
+<div class="ctl"><button class="p" id="et" aria-label="Encerrar jogada"><img class="ic" src="/icons/ICO-encerrar.png" alt="">ENCERRAR</button><button class="p ico" id="ds" aria-label="Descartar"><img class="ic" src="/icons/ICO-descartar.png" alt=""></button><button class="p ico" id="un" aria-label="Desfazer"><img class="ic" src="/icons/ICO-desfazer.png" alt=""></button><button class="p ico" id="rb" aria-label="Regras"><img class="ic" src="/icons/ICO-ajuda.png" alt=""></button><button class="p ico" id="mn" aria-label="Menu"><img class="ic" src="/icons/ICO-menu.png" alt=""></button><button class="p ico" id="mu" aria-label="Som"><img class="ic" src="/icons/ICO-som-ligado.png" alt=""></button></div>
 <div id="rl" hidden><ul>
   <li>Cada carta tem <b>Família</b>, <b>Tipo</b> e <b>Valor</b> (veja a ficha do baralho abaixo). Jogue até 2 cartas por jogada (ou use “Encerrar jogada”). Pular não conta como carta.</li>
   <li>Cartas vizinhas (inclusive na diagonal) se ligam se tiverem algo em comum, e isso define a conta. O sinal entre elas mostra o efeito: <b>+</b> mesma Família (soma o Valor), <b>×</b> mesmo Tipo (multiplica pelo Valor; 0 vale ×1), <b>=</b> mesmo Valor (+10).</li>
