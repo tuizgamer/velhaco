@@ -22,7 +22,7 @@ export default {
   'msg.resumed': 'Game resumed.',
   'live.place': '{card} on cell {n}.', 'live.placed': '{n} of {max} cards this turn.', 'live.undo': 'Card undone.',
   'live.lost': 'Old Lady wins! {score} of {target} points.', 'live.win': 'Victory!', 'live.phase': 'Round complete! Visit the Peddler.',
-  'end.lost': 'TIE GAME!', 'end.lost.s': '{score} of {target} points in round {n}.',
+  'end.lost': 'THE OLD LADY WINS!', 'end.lost.s': '{score} of {target} points in round {n}.',
   'end.miss1': 'Missed by 1 point', 'end.miss': 'Missed by {n} points',
   'end.retry': 'Try again', 'end.menu': 'Menu',
   'end.vic': 'VICTORY!', 'end.ph': 'ROUND COMPLETE!',
