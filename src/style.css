@@ -94,6 +94,8 @@ body{padding:8px;max-width:440px}
 .it button.p{flex:none;width:76px;padding:8px 4px;font-size:10px;line-height:1.5;text-align:center}
 .it.can button.p{background:var(--ac);color:var(--card);border-color:var(--card)}
 .mi{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.mi i{font-style:normal;font-size:10px;border:2px solid var(--line);padding:2px 5px}
+.mi span{display:flex;align-items:center;gap:4px}.mi button.p{font-size:8px;padding:4px 5px;box-shadow:2px 2px 0 #0b0a14;border-width:2px}
+.it.lock{opacity:.35}.rr{width:100%;margin:2px 0 6px}.bk{margin:0;font-size:11px;color:var(--ac)}
 .ft{display:flex;margin-top:10px}.ft button{flex:1}
 
 /* Desktop: painel de informações à esquerda, tabuleiro e mão à direita. O celular não muda. */

@@ -103,8 +103,12 @@ function newGame(seed = randomSeed()) {
   save();
   render();
 }
+// Banco do jogador (T$ que sobram no fim da partida). Só no navegador, fora do engine; partida DEV não conta.
+const BANK_KEY = 'velhaco.bank', banked = new WeakSet();
+const bank = () => +localStorage.getItem(BANK_KEY) || 0;
 function save() {
   if (!run || run.tutorial) return;
+  if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); localStorage.setItem(BANK_KEY, bank() + run.coins); }
   if (isOver(run)) localStorage.removeItem(SAVE_KEY);
   else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
 }
@@ -333,19 +337,28 @@ function showEnd() {
   live(lost ? `Deu velha! ${run.score} de ${run.target} pontos.` : last ? 'Vitória!' : 'Fase completa! Vá ao Mascate.');
   box('box', lost
     ? `<p><b>Deu velha!</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><p class="why"><b>${miss === 1 ? 'Faltou 1 ponto' : `Faltaram ${miss} pontos`}.</b><br>${tip}</p><button class="p" data-act="new">Tentar de novo</button>`
-    : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: T$${R.BLIND_REWARD} + T$${run.moves} (jogadas que sobraram) = T$${run.gain}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir ao Mascate'}</button>`);
+    : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: ${gainText()}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir ao Mascate'}</button>`);
 }
+const gainText = () => {
+  const g = run.gains;
+  return `T$${g.base} da fase + T$${g.moves} das jogadas que sobraram + T$${g.interest} de juros = T$${run.gain}`;
+};
 function shop() {
   const rows = run.offer.map((o, i) => {
-    const m = modById(o.id), can = !o.ok && run.coins >= m.cost;
-    return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em><small>${m.desc}</small></div>` +
-      `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : can ? 'T$' + m.cost : 'T$' + m.cost + '<br>faltam ' + (m.cost - run.coins)}</button></div>`;
+    const m = modById(o.id), can = !o.ok && !run.bought && run.coins >= o.price;
+    const lock = !o.ok && run.bought;
+    return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em><small>${m.desc}</small></div>` +
+      `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : lock ? '🔒<br>TRAVADO' : can ? 'T$' + o.price : 'T$' + o.price + '<br>faltam ' + (o.price - run.coins)}</button></div>`;
   }).join('');
-  const owned = run.mods.length ? `<div class="mi">${run.mods.map(id => `<i>${modById(id).icon} ${modById(id).name}</i>`).join('')}</div>` : '';
+  const rc = R.REROLL_BASE + run.rerolls;
+  const owned = run.mods.length
+    ? `<div class="mi">${run.mods.map((o, i) => `<span><i>${modById(o.id).icon} ${modById(o.id).name}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="Vender ${modById(o.id).name}">VENDER T$${Math.floor(o.paid / 2)}</button>`}</span>`).join('')}</div>`
+    : '';
   box('box sh',
     `<div class="wl"><span class="cn">T$</span><b>${run.coins}</b><small>SEUS TOSTÕES</small></div>` +
-    `<p class="gn">Você ganhou T$${run.gain} nesta fase: T$${R.BLIND_REWARD} pela fase e T$${run.gain - R.BLIND_REWARD} pelas jogadas que sobraram. Os Tostões chegam quando você vence uma fase.</p>` +
-    `${rows || '<p>Você já tem tudo!</p>'}${owned}<div class="ft"><button class="p" data-act="next">FASE ${run.blind + 2} →</button></div>`);
+    (run.gain ? `<p class="gn">Você ganhou ${gainText()}.</p>` : '') +
+    `<p class="gn">${run.bought ? 'Você já comprou nesta visita: as outras ofertas travaram.' : 'Uma compra por visita. Pular não dá bônus, só juros (T$1 a cada T$5 guardados, até T$3).'}</p>` +
+    `${rows}<button class="p rr" data-reroll="1"${run.bought || run.coins < rc ? ' disabled' : ''}>↻ RERROLAR T$${rc}</button>${owned}<div class="ft"><button class="p" data-act="next">FASE ${run.blind + 2} →</button></div>`);
 }
 
 // ---------- telas ----------
@@ -357,7 +370,7 @@ function showScr(k) {
   const saved = loadSave();
   e.innerHTML = {
     title: `<div class="lg">VELHACO</div><div class="dm">${mini}</div><p class="bl">TOQUE PARA COMEÇAR</p>`,
-    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="mus">MÚSICA: ${music.on ? 'ON' : 'OFF'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button><button class="p big" data-s="anm">ANIMAÇÃO: ${{ 1: '1×', 2: '2×', 0: 'PULAR' }[anim()]}</button>${'vibrate' in navigator ? `<button class="p big" data-s="vib">VIBRAÇÃO: ${localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON'}</button>` : ''}`,
+    menu: `<div class="lg sm">MENU</div><p class="bk">BANCO: T$${bank()}</p>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="mus">MÚSICA: ${music.on ? 'ON' : 'OFF'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button><button class="p big" data-s="anm">ANIMAÇÃO: ${{ 1: '1×', 2: '2×', 0: 'PULAR' }[anim()]}</button>${'vibrate' in navigator ? `<button class="p big" data-s="vib">VIBRAÇÃO: ${localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON'}</button>` : ''}`,
     intro: `<div class="lg sm">FASE ${run.blind + 1}/${R.TARGETS.length}</div><div class="pn">META<b>${run.target}</b></div><div class="pn">JOGADAS<b>${run.moves}</b></div><div class="pn">DESCARTES<b>${run.disc}</b></div><div class="pn">TABULEIRO<b>${run.size}×${run.size}</b></div><div class="pn">SEED<b>${run.seed}</b></div><button class="p big" data-s="go">ENTRAR NA PARTIDA</button>`,
   }[k];
   e.querySelector('button')?.focus();
@@ -406,6 +419,8 @@ $('coach').onclick = e => { if (e.target.dataset.nx) { newGame(); showScr('intro
 $('ob').onclick = e => {
   const d = e.target.dataset;
   if (d.buy !== undefined) return act({ t: 'buy', o: +d.buy }, () => snd('buy')).then(r => r && shop());
+  if (d.reroll) return act({ t: 'reroll' }, () => snd('sel')).then(r => r && shop());
+  if (d.sell !== undefined) return act({ t: 'sell', m: +d.sell }, () => snd('coin')).then(r => r && shop());
   if (d.act === 'close') return ($('ov').hidden = true);
   if (d.act === 'shop') { snd('coin'); return shop(); }
   if (d.act === 'next') { apply(run, { t: 'next' }); save(); $('ov').hidden = true; render(); return showScr('intro'); }

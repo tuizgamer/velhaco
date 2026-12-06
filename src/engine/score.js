@@ -13,7 +13,8 @@ export function colorMult(cards) {
 
 // steps = cada passo da conta, para a UI animar
 export function scoreShape(board, n, sh, lvl, mods) {
-  const has = id => mods.includes(id);
+  const ms = mods.map(m => (typeof m === 'string' ? { id: m } : m)); // aceita ids soltos ou { id, ... }
+  const has = id => ms.some(m => m.id === id);
   const cs = sh.idx.map(i => board[i]), sq = sh.k === 'Quadrado';
   let acc = val(cs[0]);
   const steps = [String(acc)];

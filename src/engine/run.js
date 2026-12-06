@@ -2,14 +2,14 @@
 // registra em run.actions e devolve os quadros (frames) para a UI animar.
 // Sem DOM, sem Math.random, sem Date: o servidor roda este mesmo código para validar replays.
 import * as R from '../content/rules.js';
-import { MODS, TEACHING } from '../content/mods.js';
+import { MODS, TEACHING, priceOf } from '../content/mods.js';
 import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.3.0';
+export const ENGINE_VERSION = '1.4.0';
 
-const has = (run, id) => run.mods.includes(id);
+const has = (run, id) => run.mods.some(m => m.id === id);
 
 function mkDeck(run) {
   const d = [];
@@ -47,7 +47,7 @@ export function createRun(seed) {
     v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [],
     size: 3, blind: 0, coins: 0, mods: [], score: 0,
     deck: [], hand: [], board: Array(9).fill(null),
-    offer: [], gain: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
+    offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
     moves: 0, placed: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
   };
   run.deck = mkDeck(run);
@@ -95,17 +95,32 @@ function endTurn(run) {
   return res;
 }
 
+// Vitrine do Mascate: R.SHOP_OFFERS Trapaças que o jogador ainda não tem, com o preço da fase.
+// Só usa o RNG da partida, então o replay reproduz a mesma vitrine.
+function stock(run, first) {
+  const pool = shuffle(run, MODS.filter(m => !has(run, m.id)));
+  const pick = pool.slice(0, R.SHOP_OFFERS);
+  // 1ª loja da partida: garante um mod que ensina uma interação (PRD L4)
+  const teach = first && run.blind === 0 && pool.slice(R.SHOP_OFFERS).find(m => TEACHING.includes(m.arch));
+  if (teach && !pick.some(m => TEACHING.includes(m.arch))) pick[R.SHOP_OFFERS - 1] = teach;
+  return pick.map(m => ({ id: m.id, price: priceOf(m, run.blind + 1), ok: 0 }));
+}
+// Abre o Mascate: uma visita = 1 compra e o rerrolar volta a T$1.
+export function openShop(run) {
+  run.phase = 'shop';
+  run.bought = 0;
+  run.rerolls = 0;
+  run.offer = stock(run, true);
+}
+
 function win(run) {
   if (run.blind === R.TARGETS.length - 1) { run.phase = 'victory'; return; }
-  run.phase = 'shop';
-  run.gain = R.BLIND_REWARD + run.moves;
+  // juros sobre o que o jogador guardou ANTES desta recompensa
+  const interest = Math.min(R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY));
+  run.gains = { base: R.BLIND_REWARD, moves: run.moves, interest };
+  run.gain = R.BLIND_REWARD + run.moves + interest;
   run.coins += run.gain;
-  const ids = shuffle(run, MODS.filter(m => !has(run, m.id)).map(m => m.id));
-  // 1ª loja da partida: garante um mod que ensina uma interação (PRD L4)
-  const teach = run.blind === 0 && ids.find(id => TEACHING.includes(MODS.find(m => m.id === id).arch));
-  const pick = ids.slice(0, R.SHOP_OFFERS);
-  if (teach && !pick.includes(teach)) pick[R.SHOP_OFFERS - 1] = teach;
-  run.offer = pick.map(id => ({ id, ok: 0 }));
+  openShop(run);
 }
 
 const HANDLERS = {
@@ -140,16 +155,35 @@ const HANDLERS = {
     return { frames: [], log: [] };
   },
   buy(run, { o }) {
-    const m = run.offer[o], mod = m && MODS.find(x => x.id === m.id);
-    if (run.phase !== 'shop' || !mod || m.ok || run.coins < mod.cost) return null;
-    run.coins -= mod.cost;
-    run.mods.push(mod.id);
+    const m = run.offer[o];
+    if (run.phase !== 'shop' || !m || m.ok || run.bought || run.coins < m.price) return null;
+    run.coins -= m.price;
+    run.mods.push({ id: m.id, paid: m.price });
+    run.bought = 1; // 1 compra por visita: as outras ofertas travam
     m.ok = 1;
+    return { frames: [], log: [] };
+  },
+  reroll(run) {
+    const cost = R.REROLL_BASE + run.rerolls;
+    if (run.phase !== 'shop' || run.bought || run.coins < cost) return null;
+    run.coins -= cost;
+    run.rerolls++;
+    run.offer = stock(run, false);
+    return { frames: [], log: [] };
+  },
+  // { m: índice em run.mods }. Devolve metade do preço pago, arredondada para baixo.
+  sell(run, { m }) {
+    const o = run.mods[m];
+    if (run.phase !== 'shop' || !o || o.id === 'big') return null; // Mapa 4×4 não se vende: o tabuleiro não encolhe
+    run.coins += Math.floor(o.paid / 2);
+    run.mods.splice(m, 1);
     return { frames: [], log: [] };
   },
   next(run) {
     if (run.phase !== 'shop') return null;
     run.blind++;
+    run.offer = [];
+    run.bought = run.rerolls = 0;
     startBlind(run);
     return { frames: [], log: [] };
   },
