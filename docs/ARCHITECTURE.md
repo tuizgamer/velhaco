@@ -28,6 +28,7 @@
 |---|---|---|
 | `src/engine/` | Regras: baralho, tabuleiro, formas, pontuação, partida | só `src/content/` |
 | `src/content/` | Dados: números do jogo (`rules.js`), modificadores, tutorial, dicionários (`lang/`). **Balancear = editar aqui** | só `src/i18n.js` |
+| `src/meta/` | Coleção do jogador (`colecao.js`): fora do engine, no aparelho | `src/content/`, `src/engine/` |
 | `src/ui/` | Som (e futuras peças de tela) | qualquer coisa do cliente |
 | `src/main.js` | Tela: desenha o estado e transforma toques em `apply(run, ação)` | engine, content, ui |
 | `server/` | Módulo SpacetimeDB (TypeScript): tabelas e reducers | `src/engine/` |
@@ -76,6 +77,15 @@ Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
 - Trapaças de arquétipo Posição novas: `canto` (+T$1 por carta da forma num canto), `chao` (forma toda na fileira de baixo: Bolas ×2), `torre` (toca a fileira de cima: +3 Xis). Sem sprite pixel: `mod.glyph` faz a UI mostrar o `icon` em texto.
 - **Contraste** (engine 1.6.0): `findShapes` devolve `{ k: 'Contraste', idx: [a, b, c] }` para 3 cartas numeradas (`isNum`: sem `a`/`x`) em linha com `c`, `s` e `n` todos diferentes (`allDiff`); no 4×4 as janelas da mesma direção não se sobrepõem (guloso) e ele convive com outras formas nas mesmas casas. `scoreShape`: Bolas = soma dos Valores + 30, Xis base 4 + cascata, sem ligações, sem Molde e sem Trapaças de posição. `resolve` põe `ctr` (casas) nos frames. UI: `contrasteGaps` (pares "tudo diferente" + casa vazia na ponta) alimenta o ≠ apagado, a casa acesa pela carta selecionada e o selo ≠ do `badges()`; contorno nas 4 cores (`.ctr`), texto `.cx`, som `contraste` e balão único (`velhaco.contraste`).
 - localStorage novo: `velhaco.vol.sfx` (0–10, padrão 10), `velhaco.vol.mus` (0–10, padrão 5; o antigo `velhaco.music = '0'` vira 0), `velhaco.bosses` (JSON com os ids das Velhas vencidas).
+
+### Baralhos e coleção (engine 1.7.0)
+
+- `src/content/economy.js` exporta `ECO`, o objeto único com todos os números da economia (espaços, cópias, taxa de troca, preços, Brechó, fusão, desbloqueio do Caos e o presente inicial). No E5 o servidor (SpacetimeDB) pode sobrescrevê-los dentro de limites seguros. Use `ECO`, nunca literais.
+- `src/content/decks.js`: `DECKS` tem `inicial`, `mono`, `num` e `caos`, cada um com `comp` (composição das 62 cartas comuns), `rules` (`monoX`, `eq`, `tgt`) e a ficha. `createRun(seed, { deck, specials })` guarda `run.deckId` e `run.specials` (ids de `SPECIALS`: `ouro`, `vidro`, `pedra`, `ouro+`, `vidro+`; sem `specials` vale o presente inicial; inválidos saem e o corte é `ECO.SLOTS`). `mkDeck` monta o baralho escolhido e insere exatamente essas especiais, de novo a cada recompra. `rulesOf` devolve também `monoX` e `eq` (lidos por `scoreShape`); `targetOf(run, b)` e `hardTarget(b, mult)` aplicam as metas do Caos (+15 %). **`replay` e `undo` devem repassar `{ boss, map, deck, specials }`.**
+- Fusões: `ouro+` rende T$2 (em vez de 1); `vidro+` dá ×2 e quebra 1 em 8 (Vidro: 1 em 4).
+- `src/meta/colecao.js` (puro, sem DOM; só `load`/`save` tocam o `localStorage`): estado `{ v:1, cards, decks:{ id:{ slots } }, sel, bought, day }`, `clamp` valida tudo ao carregar (ids desconhecidos saem, contagens inteiras >= 0, `SLOTS`, `MAX_COPIES`, reserva) e JSON inválido vira o presente inicial. Funções: `freeCount`, `canSlot`/`addToSlot`, `canUnslot`/`removeFromSlot` (devolvem `{ st, fee }` ou `{ why }`; quem chama debita `fee` do Banco), `grantCard`, `grantDeck`, `spend`, `pickDeck`, `unlockedDeck`/`unlockDecks`, `deckOpts(st)` (opts do `createRun`) e `fairOpts()` (`{ deck:'inicial', specials:[] }`, para ranking e desafio diário; ainda sem uso). A carta num espaço fica reservada: total menos as cópias em todos os baralhos precisa ser >= 1.
+- UI: NOVA PARTIDA abre a escolha do baralho (`showScr('deck')`) e daí a mesa de montagem (`'mesa'`). O estilo visual do baralho é a classe `d-<id>` em `#bw`, `#hd` e `#cs` (e nos tiles e na ficha); o CSS está em `style.css`.
+- localStorage: `velhaco.col` (coleção).
 
 ### Mapa "Caminho da Feira"
 

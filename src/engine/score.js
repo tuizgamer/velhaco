@@ -5,9 +5,9 @@ import { t } from '../i18n.js';
 
 const val = c => c.n || 0;
 
-export function colorMult(cards) {
+export function colorMult(cards, monoX = 3) {
   const set = [...new Set(cards.map(c => c.c))].sort().join(''), k = set.length;
-  if (k === 1) return [3, 'Mono'];
+  if (k === 1) return [monoX, 'Mono'];
   if (k === 2) return set === 'GR' || set === 'BY' ? [2, 'Complementar'] : [1.5, 'Análogo'];
   if (k === 3) return [2, 'Trio'];
   return [4, 'Arco-íris'];
@@ -17,7 +17,7 @@ export function colorMult(cards) {
 // As Trapaças valem na ordem em que o jogador as comprou (ms), por isso o laço sobre ms.
 // rules = { eclipse, dull, lv, broken } (rulesOf em run.js): eclipse = ligação de Tipo não multiplica; dull = cor sem Família;
 // lv = níveis dos Moldes; broken = casas de Vidro que quebraram neste turno (sem o ×2). Devolve também coins (Dourada, Canto): quem aplica é o resolve.
-export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken } = {}) {
+export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken, monoX, eq } = {}) {
   const ms = mods.map(m => (typeof m === 'string' ? { id: m } : m)); // aceita ids soltos ou { id, ... }
   const has = id => ms.some(m => m.id === id);
   const cs = sh.idx.map(i => board[i]), sq = sh.k === 'Quadrado', ctr = sh.k === 'Contraste';
@@ -33,12 +33,12 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken 
       if (firstX && has('eco')) { acc *= w; steps.push(t('step.bis', { w })); }
       firstX = false;
     }
-    if (lk.n) { const w = has('igual') ? 15 : 10; acc += w; steps.push('+' + w); }
+    if (lk.n) { const w = has('igual') ? 15 : eq ?? 10; acc += w; steps.push('+' + w); }
   }
   const all = cs.slice(), df = sh.idx[1] - sh.idx[0];
   if (sh.top != null) all.push(board[sh.top]);
   const cells = cellsOf(sh), touch = new Set(cells), corners = [0, n - 1, n * (n - 1), n * n - 1], mid = n % 2 ? [(n * n - 1) / 2] : [n * n / 2 - n / 2 - 1, n * n / 2 - n / 2, n * n / 2 + n / 2 - 1, n * n / 2 + n / 2];
-  let coins = cells.filter(i => board[i].e === 'ouro').length;
+  let coins = cells.reduce((a, i) => a + (board[i].e === 'ouro' ? 1 : board[i].e === 'ouro+' ? 2 : 0), 0); // Ouro+ rende T$2
   if (coins) steps.push(t('step.ouro', { n: coins }));
   for (const { id } of ctr ? [] : ms) { // mods de posição/ligação não valem no Contraste
     if (id === 'vert' && df === n) { acc *= 2; steps.push(t('step.vert')); }
@@ -60,7 +60,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken 
   const mk = moldeOf(sh.k), L = (lv && lv[mk]) || 0, [mc, mx] = MOLDE_BONUS[mk] || [0, 0]; // Contraste não tem Molde
   if (L) { acc += mc * L; steps.push(t('step.molde', { lv: L, chips: mc * L, xis: mx * L })); }
   for (const { fin } of ms) if (fin === 'brilho') { acc += 30; steps.push(t('step.brilho')); }
-  const [m, name] = ctr ? [4, 'Contraste'] : colorMult(all), kinds = new Set(all.map(c => c.c)).size;
+  const [m, name] = ctr ? [4, 'Contraste'] : colorMult(all, monoX), kinds = new Set(all.map(c => c.c)).size;
   let mult = m + lvl + (sq || sh.k === 'Z' ? 1 : 0) + mx * L;
   for (const { id, fin } of ms) {
     if (id === 'mult') mult += 1;
@@ -72,7 +72,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken 
     else if (fin === 'prisma') { mult *= 1.5; steps.push(t('step.prisma')); }
   }
   for (const i of cells) {
-    if (board[i].e !== 'vidro') continue;
+    if (!/^vidro/.test(board[i].e || '')) continue;
     if (broken && broken.has(i)) steps.push(t('step.vidro.q'));
     else { mult *= 2; steps.push(t('step.vidro')); }
   }

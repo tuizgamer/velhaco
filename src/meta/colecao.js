@@ -1,0 +1,82 @@
+// Coleção do jogador (meta, fora do engine): cartas especiais que ele tem, baralhos que ele tem e o que está em cada espaço.
+// Funções puras sobre um objeto de estado (nunca mexem no argumento); só load/save tocam o localStorage (velhaco.col).
+// O Banco (T$) fica em main.js: aqui o saldo entra como argumento `bal` e a taxa devolvida em `fee` é debitada por quem chama.
+// Até o E5 tudo vive no aparelho; com contas, as compras e trocas passam a ser validadas no servidor.
+import { ECO } from '../content/economy.js';
+import { DECKS } from '../content/decks.js';
+import { SPECIALS } from '../engine/run.js';
+
+export const COL_KEY = 'velhaco.col';
+const nat = x => (Number.isInteger(x) && x >= 0 ? x : 0);
+
+// presente inicial: o baralho Inicial com as 5 especiais de hoje (também para quem já jogava)
+export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 } });
+
+// valida/limpa um estado vindo do disco (ou de fora): ids desconhecidos saem, números viram inteiros >= 0,
+// espaços respeitam SLOTS, MAX_COPIES e o que o jogador realmente tem
+export function clamp(raw) {
+  if (!raw || typeof raw !== 'object' || raw.v !== 1) return fresh();
+  const o = fresh(), cards = {}, used = {};
+  for (const id of SPECIALS) if (nat(raw.cards?.[id])) cards[id] = nat(raw.cards[id]);
+  o.cards = cards;
+  o.decks = {};
+  for (const id of Object.keys(DECKS)) {
+    const d = raw.decks?.[id];
+    if (!d && id !== ECO.GIFT.deck) continue;
+    const slots = [], n = {};
+    for (const s of Array.isArray(d?.slots) ? d.slots : []) {
+      if (slots.length >= ECO.SLOTS || !SPECIALS.includes(s) || (n[s] | 0) >= ECO.MAX_COPIES || (used[s] | 0) >= (cards[s] | 0)) continue;
+      slots.push(s); n[s] = (n[s] | 0) + 1; used[s] = (used[s] | 0) + 1;
+    }
+    o.decks[id] = { slots };
+  }
+  o.sel = o.decks[raw.sel] ? raw.sel : ECO.GIFT.deck;
+  for (const id of [...SPECIALS, ...Object.keys(DECKS)]) if (nat(raw.bought?.[id])) o.bought[id] = nat(raw.bought[id]);
+  if (raw.day && typeof raw.day.d === 'string') o.day = { d: raw.day.d.slice(0, 10), n: nat(raw.day.n) };
+  return o;
+}
+export function load() {
+  try { return clamp(JSON.parse(localStorage.getItem(COL_KEY))); } catch { return fresh(); } // JSON inválido = estado novo
+}
+export const save = st => localStorage.setItem(COL_KEY, JSON.stringify(st));
+
+// ---- consultas ----
+export const ownsDeck = (st, id) => !!st.decks[id];
+export const inUse = (st, id) => Object.values(st.decks).reduce((a, d) => a + d.slots.filter(s => s === id).length, 0);
+export const freeCount = (st, id) => Math.max(0, (st.cards[id] | 0) - inUse(st, id)); // as que estão em algum espaço ficam reservadas
+// baralho liberado para comprar/usar? (Caos: vencer Velhas; os outros vêm do Armazém)
+export const unlockedDeck = (st, id, bosses) => ownsDeck(st, id) || id !== 'caos' || bosses >= ECO.CAOS_UNLOCK_BOSSES;
+// opts do createRun para o baralho escolhido
+export const deckOpts = st => ({ deck: st.sel, specials: [...st.decks[st.sel].slots] });
+// ranking e desafio diário: todos jogam o baralho do dia, sem os espaços (ainda não usado)
+export const fairOpts = () => ({ deck: 'inicial', specials: [] });
+
+// ---- montagem (cada troca custa SWAP_FEE) ----
+// motivo de recusa ('' = pode): deck | full | none (sem cópia livre) | max (cópias no baralho) | coins
+export function canSlot(st, deck, id, bal) {
+  const d = st.decks[deck];
+  if (!d || !SPECIALS.includes(id)) return 'deck';
+  if (d.slots.length >= ECO.SLOTS) return 'full';
+  if (freeCount(st, id) < 1) return 'none';
+  if (d.slots.filter(s => s === id).length >= ECO.MAX_COPIES) return 'max';
+  return bal < ECO.SWAP_FEE ? 'coins' : '';
+}
+export const canUnslot = (st, deck, k, bal) => (!st.decks[deck]?.slots[k] ? 'deck' : bal < ECO.SWAP_FEE ? 'coins' : '');
+const edit = (st, f) => { const o = structuredClone(st); f(o); return o; };
+// devolvem { st, fee } ou { why }
+export function addToSlot(st, deck, id, bal) {
+  const why = canSlot(st, deck, id, bal);
+  return why ? { why } : { st: edit(st, o => o.decks[deck].slots.push(id)), fee: ECO.SWAP_FEE };
+}
+export function removeFromSlot(st, deck, k, bal) {
+  const why = canUnslot(st, deck, k, bal);
+  return why ? { why } : { st: edit(st, o => o.decks[deck].slots.splice(k, 1)), fee: ECO.SWAP_FEE };
+}
+// baralhos liberados por condição (Caos: Velhas vencidas) passam a ser do jogador
+export const unlockDecks = (st, bosses) => (!ownsDeck(st, 'caos') && unlockedDeck(st, 'caos', bosses) ? grantDeck(st, 'caos') : st);
+export const pickDeck = (st, id) => (ownsDeck(st, id) ? edit(st, o => { o.sel = id; }) : st);
+
+// ---- Armazém (próximo passo): ganhar e gastar ----
+export const grantCard = (st, id, n = 1) => (SPECIALS.includes(id) ? edit(st, o => { o.cards[id] = (o.cards[id] | 0) + n; }) : st);
+export const grantDeck = (st, id) => (DECKS[id] && !ownsDeck(st, id) ? edit(st, o => { o.decks[id] = { slots: [] }; }) : st);
+export const spend = (bal, n) => (n >= 0 && bal >= n ? bal - n : null); // novo saldo, ou null se não dá

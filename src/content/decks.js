@@ -1,13 +1,34 @@
-// Ficha de apresentação de cada baralho (MECANICAS §6.4): o que olhar na carta para achar Família, Tipo e Valor
-// e como cada um entra na conta. Os textos (nome do baralho, onde olhar, conta) ficam em content/lang: deck.<id>.*.
-// Um baralho temático novo traz a sua própria ficha, com o mesmo formato.
+// Baralhos (MECANICAS §1.7, §6.4, docs/E3.md). Cada um traz:
+//  comp  = composição das cartas comuns (cols = Famílias; rep = cartas numeradas por Família×Tipo; skip/p2 = por Família; wild/clear = Coringas e Limpar; extra = numeradas a mais)
+//  rules = o que o engine lê: monoX (Xis de forma de 1 Família só), eq (bônus do laço de Valor), tgt (multiplicador das metas)
+//  e a ficha de apresentação (sample/attrs); os textos (nome, onde olhar, conta) ficam em content/lang: deck.<id>.*.
+// Todos têm 62 cartas comuns (sem contar as especiais).
+const ATTRS = [
+  { nome: 'Família', sinal: '+' },
+  { nome: 'Tipo', sinal: '×' },
+  { nome: 'Valor', sinal: '=' },
+];
+const R = { monoX: 3, eq: 10, tgt: 1 };
 export const DECKS = {
   inicial: {
-    sample: { c: 'R', s: 'b', n: 7 },
-    attrs: [
-      { nome: 'Família', sinal: '+' },
-      { nome: 'Tipo', sinal: '×' },
-      { nome: 'Valor', sinal: '=' },
-    ],
+    sample: { c: 'R', s: 'b', n: 7 }, attrs: ATTRS,
+    comp: { cols: ['R', 'Y', 'G', 'B'], rep: 3, skip: 1, p2: 1, wild: 3, clear: 3, extra: 0 },
+    rules: R,
+  },
+  mono: { // só Vermelho e Azul; forma de uma Família só vale Xis 4
+    sample: { c: 'R', s: 'c', n: 4 }, attrs: ATTRS,
+    comp: { cols: ['R', 'B'], rep: 6, skip: 2, p2: 2, wild: 3, clear: 3, extra: 0 },
+    rules: { ...R, monoX: 4 },
+  },
+  num: { // sem cartas de ação; laço de Valor +15
+    sample: { c: 'Y', s: 'a', n: 5 }, attrs: ATTRS.map(a => (a.nome === 'Valor' ? { ...a, own: 1 } : a)), // own: texto da conta próprio do baralho
+    comp: { cols: ['R', 'Y', 'G', 'B'], rep: 3, skip: 0, p2: 0, wild: 0, clear: 0, extra: 14 },
+    rules: { ...R, eq: 15 },
+  },
+  caos: { // o dobro de Coringas e Limpar; metas +15 %
+    sample: { c: 'G', s: 'd', n: 6 }, attrs: ATTRS,
+    comp: { cols: ['R', 'Y', 'G', 'B'], rep: 2, skip: 1, p2: 1, wild: 6, clear: 6, extra: 10 },
+    rules: { ...R, tgt: 1.15 },
   },
 };
+export const DECK_IDS = Object.keys(DECKS);

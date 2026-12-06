@@ -2,6 +2,8 @@
 // registra em run.actions e devolve os quadros (frames) para a UI animar.
 // Sem DOM, sem Math.random, sem Date: o servidor roda este mesmo código para validar replays.
 import * as R from '../content/rules.js';
+import { DECKS } from '../content/decks.js';
+import { ECO } from '../content/economy.js';
 import { MODS, TEACHING, FINISHES, priceOf } from '../content/mods.js';
 import { BOSSES } from '../content/bosses.js';
 import { STOPS, EVENTS, EV as EVN, DIFICIL } from '../content/events.js';
@@ -9,29 +11,40 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.6.0';
+export const ENGINE_VERSION = '1.7.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 
 // Velhas (content/bosses.js): contexto de regra que findShapes/scoreShape precisam; a UI usa o mesmo nos previews
 // Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
 export const bossOf = run => run.boss || run.pboss;
-export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv });
+const deckRules = run => DECKS[run.deckId || 'inicial'].rules;
+export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq });
+// meta de uma fase no baralho da partida (Caos: +15 %)
+export const targetOf = (run, b) => Math.round(R.TARGETS[b] * deckRules(run).tgt);
 export const cardsPerTurn = run => (bossOf(run) === 'pressa' ? 1 : R.CARDS_PER_TURN);
 // meta da fase difícil: +30 % do degrau entre esta meta e a anterior
-export const hardTarget = b => R.TARGETS[b] + Math.round(DIFICIL.up * (R.TARGETS[b] - (R.TARGETS[b - 1] ?? R.TARGETS[0])));
+export const hardTarget = (b, m = 1) => Math.round(m * (R.TARGETS[b] + Math.round(DIFICIL.up * (R.TARGETS[b] - (R.TARGETS[b - 1] ?? R.TARGETS[0])))));
 
+// ids de carta especial válidos nos espaços do baralho: 'x+' = versão fundida (3 iguais)
+export const SPECIALS = ['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+'];
+// Cartas comuns do baralho escolhido (DECKS[id].comp) + exatamente as especiais de run.specials (as numeradas ganham `e`, a Pedra é carta extra)
 function mkDeck(run) {
-  const d = [];
-  for (const c of R.COLORS) {
-    for (const s of R.SYMBOLS) for (let k = 0; k < 3; k++) d.push({ c, s, n: int(run, 10) });
-    d.push({ c, a: 'skip' }, { c, a: 'p2' });
+  const { cols, rep, skip, p2, wild, clear, extra } = DECKS[run.deckId].comp, d = [];
+  for (const c of cols) {
+    for (const s of R.SYMBOLS) for (let k = 0; k < rep; k++) d.push({ c, s, n: int(run, 10) });
+    for (let k = 0; k < skip; k++) d.push({ c, a: 'skip' });
+    for (let k = 0; k < p2; k++) d.push({ c, a: 'p2' });
   }
-  for (let i = 0; i < 3; i++) d.push({ c: 'W', a: 'wild' }, { c: 'W', a: 'clear' });
-  // cartas especiais: 2 Douradas e 2 de Vidro entre as numeradas + 1 Pedra
+  for (let i = 0; i < wild; i++) d.push({ c: 'W', a: 'wild' });
+  for (let i = 0; i < clear; i++) d.push({ c: 'W', a: 'clear' });
+  for (let i = 0; i < extra; i++) d.push({ c: cols[i % cols.length], s: R.SYMBOLS[(i >> 2) % 4], n: int(run, 10) });
   const nums = d.flatMap((c, i) => (c.s ? [i] : []));
-  for (const e of ['ouro', 'ouro', 'vidro', 'vidro']) { const k = int(run, nums.length), [i] = nums.splice(k, 1); d[i] = { ...d[i], e }; }
-  d.push({ a: 'pedra' });
+  for (const e of run.specials) {
+    if (e === 'pedra') { d.push({ a: 'pedra' }); continue; }
+    const k = int(run, nums.length), [i] = nums.splice(k, 1);
+    d[i] = { ...d[i], e };
+  }
   return shuffle(run, d);
 }
 function draw(run) {
@@ -63,7 +76,7 @@ function startBlind(run, node) {
     placed: 0,
     disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd),
     grav: false,
-    target: run.hard ? hardTarget(run.blind) : R.TARGETS[run.blind],
+    target: run.hard ? hardTarget(run.blind, deckRules(run).tgt) : targetOf(run, run.blind),
     phase: 'play',
   });
   fill(run);
@@ -72,6 +85,7 @@ function startBlind(run, node) {
 export function createRun(seed, opts = {}) {
   const run = {
     v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [], boss: opts.boss || null, dull: null, // boss = id da Velha do desafio
+    deckId: DECKS[opts.deck] ? opts.deck : 'inicial', specials: (opts.specials ?? ECO.GIFT.slots).filter(e => SPECIALS.includes(e)).slice(0, ECO.SLOTS), // baralho e especiais dos espaços (sem opts = presente inicial)
     size: 3, blind: 0, coins: 0, mods: [], lv: { Linha: 0, T: 0, Quadrado: 0, Z: 0 }, score: 0,
     deck: [], hand: [], board: Array(9).fill(null),
     offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
@@ -115,8 +129,8 @@ function resolve(run) {
     if (lvl > 0 && has(run, 'cofre')) run.coins += 1;
     const clr = new Set(), ctr = new Set(), pops = {}, shp = [];
     for (const sh of shapes) {
-      // Vidro: 1 em 4 quebra antes de pontuar (sem o ×2)
-      const broken = new Set(cellsOf(sh).filter(i => run.board[i].e === 'vidro' && int(run, 4) === 0));
+      // Vidro: 1 em 4 (Vidro+: 1 em 8) quebra antes de pontuar (sem o ×2)
+      const broken = new Set(cellsOf(sh).filter(i => /^vidro/.test(run.board[i].e) && int(run, run.board[i].e === 'vidro+' ? 8 : 4) === 0));
       const r = scoreShape(run.board, run.size, sh, lvl, run.mods, { ...rules, broken });
       run.score += r.pts;
       run.coins += r.coins;
@@ -337,7 +351,7 @@ export function replay(seed, actions, opts) {
 export function undo(run) {
   const last = run.actions[run.actions.length - 1];
   if (run.tutorial || run.dev || run.phase !== 'play' || !last || last.t !== 'place') return null;
-  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss, map: !!run.map });
+  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss, map: !!run.map, deck: run.deckId, specials: run.specials });
   return r.moves === run.moves ? r : null; // moves menor = a carta fechou a jogada e pontuou
 }
 
