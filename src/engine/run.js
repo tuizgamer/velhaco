@@ -63,6 +63,7 @@ function resolve(run) {
   for (let lvl = 0; ; lvl++) {
     const shapes = findShapes(run.board, run.size);
     if (!shapes.length) break;
+    if (lvl > 0 && has(run, 'cofre')) run.coins += 1;
     const clr = new Set(), pops = {}, shp = [];
     for (const sh of shapes) {
       const r = scoreShape(run.board, run.size, sh, lvl, run.mods);
@@ -95,14 +96,23 @@ function endTurn(run) {
   return res;
 }
 
-// Vitrine do Mascate: R.SHOP_OFFERS Trapaças que o jogador ainda não tem, com o preço da fase.
-// Só usa o RNG da partida, então o replay reproduz a mesma vitrine.
+// Vitrine do Mascate: R.SHOP_OFFERS Trapaças que o jogador ainda não tem, sorteadas por raridade
+// (pesos em R.RARITY_W) e com o preço da fase. Só usa o RNG da partida, então o replay reproduz a vitrine.
 function stock(run, first) {
-  const pool = shuffle(run, MODS.filter(m => !has(run, m.id)));
-  const pick = pool.slice(0, R.SHOP_OFFERS);
-  // 1ª loja da partida: garante um mod que ensina uma interação (PRD L4)
-  const teach = first && run.blind === 0 && pool.slice(R.SHOP_OFFERS).find(m => TEACHING.includes(m.arch));
-  if (teach && !pick.some(m => TEACHING.includes(m.arch))) pick[R.SHOP_OFFERS - 1] = teach;
+  const w = R.RARITY_W[run.blind >= 3 ? 'late' : 'early'];
+  const pool = MODS.filter(m => !has(run, m.id)), pick = [];
+  while (pick.length < R.SHOP_OFFERS && pool.length) {
+    const rars = R.RARITIES.filter(r => pool.some(m => m.rarity === r)); // só raridades que ainda têm Trapaça
+    let x = int(run, rars.reduce((a, r) => a + w[r], 0));
+    const r = rars.find(q => (x -= w[q]) < 0), c = pool.filter(m => m.rarity === r), m = c[int(run, c.length)];
+    pick.push(m);
+    pool.splice(pool.indexOf(m), 1);
+  }
+  // 1ª loja da partida: garante um mod comum que ensina uma interação (PRD L4)
+  if (first && run.blind === 0 && !pick.some(m => TEACHING.includes(m.arch))) {
+    const t = pool.filter(m => m.rarity === 'comum' && TEACHING.includes(m.arch));
+    if (t.length) pick[R.SHOP_OFFERS - 1] = t[int(run, t.length)];
+  }
   return pick.map(m => ({ id: m.id, price: priceOf(m, run.blind + 1), ok: 0 }));
 }
 // Abre o Mascate: uma visita = 1 compra e o rerrolar volta a T$1.
@@ -116,9 +126,10 @@ export function openShop(run) {
 function win(run) {
   if (run.blind === R.TARGETS.length - 1) { run.phase = 'victory'; return; }
   // juros sobre o que o jogador guardou ANTES desta recompensa
-  const interest = Math.min(R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY));
-  run.gains = { base: R.BLIND_REWARD, moves: run.moves, interest };
-  run.gain = R.BLIND_REWARD + run.moves + interest;
+  const interest = Math.min(has(run, 'agio') ? R.INTEREST_CAP_AGIO : R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY));
+  const moves = run.moves * (has(run, 'bolso') ? 2 : 1);
+  run.gains = { base: R.BLIND_REWARD, moves, interest };
+  run.gain = R.BLIND_REWARD + moves + interest;
   run.coins += run.gain;
   openShop(run);
 }
@@ -156,7 +167,7 @@ const HANDLERS = {
   },
   buy(run, { o }) {
     const m = run.offer[o];
-    if (run.phase !== 'shop' || !m || m.ok || run.bought || run.coins < m.price) return null;
+    if (run.phase !== 'shop' || !m || m.ok || run.bought || run.mods.length >= R.MAX_MODS || run.coins < m.price) return null;
     run.coins -= m.price;
     run.mods.push({ id: m.id, paid: m.price });
     run.bought = 1; // 1 compra por visita: as outras ofertas travam
@@ -175,7 +186,7 @@ const HANDLERS = {
   sell(run, { m }) {
     const o = run.mods[m];
     if (run.phase !== 'shop' || !o || o.id === 'big') return null; // Mapa 4×4 não se vende: o tabuleiro não encolhe
-    run.coins += Math.floor(o.paid / 2);
+    run.coins += has(run, 'reembolso') ? o.paid : Math.floor(o.paid / 2);
     run.mods.splice(m, 1);
     return { frames: [], log: [] };
   },

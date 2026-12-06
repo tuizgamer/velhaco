@@ -19,3 +19,8 @@ export const REROLL_BASE = 1;    // 1º rerrolar custa T$1, +T$1 a cada vez na m
 export const INTEREST_EVERY = 5; // juros: +T$1 para cada T$5 guardados no fim da fase...
 export const INTEREST_CAP = 3;   // ...até +T$3
 export const RARITY_BASE = { comum: 4, incomum: 6, raro: 9 }; // preço base (antes da inflação)
+export const MAX_MODS = 5;       // espaços de Trapaça
+export const RARITIES = ['comum', 'incomum', 'raro'];
+// peso do sorteio de raridade na vitrine: fases 1–3 e da fase 4 em diante (MECANICAS §2.3)
+export const RARITY_W = { early: { comum: 70, incomum: 25, raro: 5 }, late: { comum: 60, incomum: 30, raro: 10 } };
+export const INTEREST_CAP_AGIO = 5; // teto de juros com a Trapaça Agiota
