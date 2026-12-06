@@ -39,6 +39,7 @@ button.p:active:not(:disabled){transform:translate(var(--u0),var(--u0));box-shad
 button.p:disabled{color:var(--apagado);border-color:var(--linha);box-shadow:none;cursor:not-allowed;background:repeating-linear-gradient(135deg,var(--tinta) 0 calc(var(--u0)*2),var(--tinta-p1) calc(var(--u0)*2) calc(var(--u0)*4))}
 button.p.go,button.p.pri,.it.can button.p{background:linear-gradient(var(--ouro-p1),var(--ouro) 40%,var(--ouro-m1));color:var(--tinta);border-color:var(--tinta)}
 button.p.go:hover,button.p.pri:hover,.it.can button.p:hover{background:var(--ouro-p1)!important;color:var(--tinta)!important;border-color:var(--tinta)!important}
+#upd{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:40;background:var(--ouro);color:var(--tinta);border:2px solid var(--tinta);font:600 var(--fs)/1.2 var(--texto);letter-spacing:.04em;white-space:nowrap;padding:10px 14px;cursor:pointer}
 button.p.ico{padding:0;min-width:calc(var(--u0)*18);flex:1}
 button.p.ico .ic{width:calc(16*var(--u0));height:calc(16*var(--u0))}
 button.p:disabled .ic{opacity:.5}

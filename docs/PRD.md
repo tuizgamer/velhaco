@@ -214,10 +214,10 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 ### E1 — Fundação técnica
 | P | Item |
 |---|---|
-| P0 | Separar engine/UI/conteúdo (D4) + testes de pontuação |
-| P0 | RNG com semente; partida = seed + ações (D1) |
-| P0 | Salvar/continuar em localStorage com `schemaVersion` (D2) |
-| P0 | PWA: manifest, service worker, fonte local (feito), aviso de atualização (D3) |
+| P0 | ✅ v0.4 · Separar engine/UI/conteúdo (D4) + testes de pontuação |
+| P0 | ✅ v0.4 · RNG com semente; partida = seed + ações (D1) |
+| P0 | ✅ v0.4 · Salvar/continuar em localStorage com `schemaVersion` (D2) |
+| P0 | ✅ v0.8 · PWA: manifest, service worker, fonte local, aviso de atualização (D3) |
 | P0 | Deploy automático (Cloudflare/GitHub Pages) |
 | P1 | Telemetria anônima mínima |
 | P2 | i18n (en, es) |
