@@ -51,7 +51,7 @@ describe('Velhas', () => {
     expect(BOSSES.map(b => b.id)).toEqual(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']);
     BOSSES.forEach(b => { expect(b.name).not.toMatch(/^boss\./); expect(b.rule).not.toMatch(/^boss\./); });
   });
-  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.5.0'));
+  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.6.0'));
   it('gelo: 2 blocos em cada fase, o anterior some, determinístico', () => {
     const run = createRun('G1', { boss: 'gelo' });
     const ice = r => r.board.flatMap((c, i) => (c && c.x ? [i] : []));

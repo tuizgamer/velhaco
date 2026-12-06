@@ -39,6 +39,7 @@ const SFX = {
   win: [[523, 0.12, 'triangle'], [659, 0.12, 'triangle'], [784, 0.12, 'triangle'], [1047, 0.3, 'triangle']],
   lose: [[392, 0.18, 'sawtooth'], [330, 0.18, 'sawtooth'], [262, 0.35, 'sawtooth']],
   beat: [[110, 0.12, 'sine'], [95, 0.16, 'sine']],
+  contraste: [[523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [880, 0.2, 'triangle']],
   tick: [[523, 0.07, 'square']],
   score: [[523, 0.09, 'triangle'], [659, 0.09, 'triangle'], [784, 0.14, 'triangle']],
 };

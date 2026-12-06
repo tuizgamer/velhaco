@@ -54,6 +54,10 @@ export default {
   'color.R': 'Rojo', 'color.Y': 'Amarillo', 'color.G': 'Verde', 'color.B': 'Azul',
   'act.skip': 'Saltar', 'act.p2': 'Roba', 'act.wild': 'Comodín', 'act.clear': 'Limpiar',
   'shape.line': 'Línea de {n}', 'shape.T': 'T', 'shape.Quadrado': 'Cuadrado', 'shape.Z': 'Z',
+  // Contraste
+  'shape.Contraste': 'Contraste', 'step.contraste': '≠ {n}', 'cm.Contraste': 'Contraste', 'ctr.big': '¡CONTRASTE!',
+  'ctr.tip': '≠ significa todo distinto: 3 cartas en línea con Familias, Tipos y Valores distintos forman un Contraste.',
+  'deck.ctr': '<b>≠ todo distinto</b>: 3 cartas numeradas en línea con Familias, Tipos y Valores todos distintos forman un Contraste (suma de Valores +30 Bolas, Equis 4). Comodín y acciones no cuentan.',
   'cm.Mono': 'Mono', 'cm.Complementar': 'Complementario', 'cm.Análogo': 'Análogo', 'cm.Trio': 'Trío', 'cm.Arco-íris': 'Arcoíris',
   'sc.text': '{k}: {steps} = O {chips} × X {mult} ({name}{casc}) → {pts}', 'sc.casc': ', cascada +{n}',
   'step.bis': 'Bis ×{w}', 'step.vert': 'Plomada ×2', 'step.centro': 'Centro ×2', 'step.trio': 'Gemelos ×3', 'step.tee': 'T×{w}',

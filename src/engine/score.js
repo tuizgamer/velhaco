@@ -20,10 +20,11 @@ export function colorMult(cards) {
 export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken } = {}) {
   const ms = mods.map(m => (typeof m === 'string' ? { id: m } : m)); // aceita ids soltos ou { id, ... }
   const has = id => ms.some(m => m.id === id);
-  const cs = sh.idx.map(i => board[i]), sq = sh.k === 'Quadrado';
+  const cs = sh.idx.map(i => board[i]), sq = sh.k === 'Quadrado', ctr = sh.k === 'Contraste';
   let acc = val(cs[0]), firstX = true;
   const steps = [String(acc)];
-  for (let k = 1; k < cs.length; k++) {
+  if (ctr) { acc = cs.reduce((a, c) => a + val(c), 0) + 30; steps[0] = t('step.contraste', { n: acc }); } // sem ligações: só soma + 30
+  for (let k = 1; !ctr && k < cs.length; k++) {
     const lk = links(cs[k - 1], cs[k], dull), v = val(cs[k]);
     if (lk.c) { const w = has('plus') ? 2 * v : v; acc += w; steps.push('+' + w); }
     if (lk.s && !eclipse) {
@@ -39,7 +40,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken 
   const cells = cellsOf(sh), touch = new Set(cells), corners = [0, n - 1, n * (n - 1), n * n - 1], mid = n % 2 ? [(n * n - 1) / 2] : [n * n / 2 - n / 2 - 1, n * n / 2 - n / 2, n * n / 2 + n / 2 - 1, n * n / 2 + n / 2];
   let coins = cells.filter(i => board[i].e === 'ouro').length;
   if (coins) steps.push(t('step.ouro', { n: coins }));
-  for (const { id } of ms) {
+  for (const { id } of ctr ? [] : ms) { // mods de posição/ligação não valem no Contraste
     if (id === 'vert' && df === n) { acc *= 2; steps.push(t('step.vert')); }
     else if (id === 'diag' && (df === n + 1 || df === n - 1)) { acc += 30; steps.push('+30'); }
     else if (id === 'centro' && mid.some(i => touch.has(i))) { acc *= 2; steps.push(t('step.centro')); }
@@ -56,10 +57,10 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken 
   }
   if (sq || cs.length === 4) { const bz = sh.k === 'Z' ? 25 : 20; acc += bz; steps.push('+' + bz); }
   else if (cs.length === 5) { acc += 50; steps.push('+50'); }
-  const mk = moldeOf(sh.k), L = (lv && lv[mk]) || 0, [mc, mx] = MOLDE_BONUS[mk];
+  const mk = moldeOf(sh.k), L = (lv && lv[mk]) || 0, [mc, mx] = MOLDE_BONUS[mk] || [0, 0]; // Contraste não tem Molde
   if (L) { acc += mc * L; steps.push(t('step.molde', { lv: L, chips: mc * L, xis: mx * L })); }
   for (const { fin } of ms) if (fin === 'brilho') { acc += 30; steps.push(t('step.brilho')); }
-  const [m, name] = colorMult(all), kinds = new Set(all.map(c => c.c)).size;
+  const [m, name] = ctr ? [4, 'Contraste'] : colorMult(all), kinds = new Set(all.map(c => c.c)).size;
   let mult = m + lvl + (sq || sh.k === 'Z' ? 1 : 0) + mx * L;
   for (const { id, fin } of ms) {
     if (id === 'mult') mult += 1;

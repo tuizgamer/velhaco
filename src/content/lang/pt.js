@@ -61,6 +61,10 @@ export default {
   'color.R': 'Vermelho', 'color.Y': 'Amarelo', 'color.G': 'Verde', 'color.B': 'Azul',
   'act.skip': 'Pular', 'act.p2': 'Comprar', 'act.wild': 'Coringa', 'act.clear': 'Limpar',
   'shape.line': 'Linha de {n}', 'shape.T': 'T', 'shape.Quadrado': 'Quadrado', 'shape.Z': 'Z',
+  // Contraste
+  'shape.Contraste': 'Contraste', 'step.contraste': '≠ {n}', 'cm.Contraste': 'Contraste', 'ctr.big': 'CONTRASTE!',
+  'ctr.tip': '≠ quer dizer tudo diferente: 3 cartas em linha com Famílias, Tipos e Valores diferentes formam um Contraste.',
+  'deck.ctr': '<b>≠ tudo diferente</b>: 3 cartas numeradas em linha com Famílias, Tipos e Valores todos diferentes formam um Contraste (soma dos Valores +30 Bolas, Xis 4). Coringa e ações não entram.',
   'cm.Mono': 'Mono', 'cm.Complementar': 'Complementar', 'cm.Análogo': 'Análogo', 'cm.Trio': 'Trio', 'cm.Arco-íris': 'Arco-íris',
   'sc.text': '{k}: {steps} = O {chips} × X {mult} ({name}{casc}) → {pts}', 'sc.casc': ', cascata +{n}',
   'step.bis': 'Bis ×{w}', 'step.vert': 'Prumo ×2', 'step.centro': 'Centro ×2', 'step.trio': 'Gêmeos ×3', 'step.tee': 'T×{w}',
