@@ -7,13 +7,14 @@
 <title>VELHACO</title>
 </head>
 <body>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
 <div id="coach" hidden></div>
 <div class="stats" id="st"></div>
 <div id="bw"><div class="board" id="bd"></div></div>
 <div id="msg"></div>
 <div id="pk" hidden></div>
 <div id="hd"></div>
-<div class="ctl"><button class="p" id="et" style="flex:3">✔ ENCERRAR</button><button class="p" id="ds" style="flex:2">↻</button><button class="p" id="rb" aria-label="Regras">?</button><button class="p" id="mn" aria-label="Menu">☰</button><button class="p" id="mu" aria-label="Som">🔊</button></div>
+<div class="ctl"><button class="p" id="et" style="flex:3">✔ ENCERRAR</button><button class="p" id="ds" style="flex:2">↻</button><button class="p" id="un" aria-label="Desfazer">↶</button><button class="p" id="rb" aria-label="Regras">?</button><button class="p" id="mn" aria-label="Menu">☰</button><button class="p" id="mu" aria-label="Som">🔊</button></div>
 <div id="rl" hidden><ul>
   <li>Cada carta tem <b>cor</b>, <b>símbolo</b> e <b>número</b>. Jogue até 2 cartas por jogada (ou use “Encerrar jogada”). Pular não conta como carta.</li>
   <li>Cartas vizinhas (inclusive na diagonal) se ligam se tiverem algo em comum. O símbolo entre elas mostra o efeito: <b>+</b> mesma cor (soma o número), <b>×</b> mesmo símbolo (multiplica pelo número; 0 vale ×1), <b>=</b> mesmo número (+10).</li>

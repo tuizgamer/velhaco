@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, isOver, findShapes, scoreShape } from '../src/engine/index.js';
+import { createRun, apply, replay, undo, isOver, findShapes, scoreShape } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 
 const C = (c, s, n) => ({ c, s, n });
@@ -115,5 +115,42 @@ describe('1ª loja didática', () => {
       expect(run.offer.length).toBe(R.SHOP_OFFERS);
       expect(run.offer.some(o => ['vert', 'diag'].includes(o.id))).toBe(true);
     }
+  });
+});
+
+describe('undo', () => {
+  const withCard = pred => { for (let k = 0; ; k++) { const s = createRun('U' + k); const h = s.hand.findIndex(pred); if (h >= 0) return [s, h]; } };
+  it('restaura tabuleiro, mão e sorteios (inclusive +2)', () => {
+    for (const pred of [c => c.a === 'p2', c => !c.a, c => c.a === 'skip']) {
+      const [s, h] = withCard(pred), snap = JSON.stringify(s);
+      apply(s, { t: 'place', h, i: 4 });
+      expect(JSON.stringify(s)).not.toBe(snap);
+      expect(JSON.stringify(undo(s))).toBe(snap);
+    }
+  });
+  it('recusa depois que a jogada terminou', () => {
+    const s = createRun('END1');
+    apply(s, { t: 'place', h: 0, i: 0 });
+    apply(s, { t: 'end' });
+    expect(undo(s)).toBeNull();
+    const [t, h] = withCard(c => !c.a);
+    apply(t, { t: 'place', h, i: 0 });
+    apply(t, { t: 'place', h: t.hand.findIndex(c => !c.a), i: 1 }); // 2ª carta fecha a jogada
+    expect(undo(t)).toBeNull();
+  });
+  it('recusa Pular logo após encerrar, descarte, run.dev e fase fora de play', () => {
+    const [s, h] = withCard(c => c.a === 'skip');
+    apply(s, { t: 'place', h: 0, i: 0 });
+    apply(s, { t: 'end' });
+    const h2 = s.hand.findIndex(c => c.a === 'skip');
+    if (h2 >= 0) { apply(s, { t: 'place', h: h2, i: 1 }); expect(undo(s)).not.toBeNull(); }
+    const d = createRun('DEV1');
+    apply(d, { t: 'place', h: 0, i: 0 });
+    apply(d, { t: 'discard', h: 0 });
+    expect(undo(d)).toBeNull();
+    const e = createRun('DEV2');
+    apply(e, { t: 'place', h: 0, i: 0 });
+    e.dev = true;
+    expect(undo(e)).toBeNull();
   });
 });

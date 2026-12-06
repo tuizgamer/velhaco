@@ -1,6 +1,6 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
-import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape, defeatTip } from './engine/index.js';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape, defeatTip, undo } from './engine/index.js';
 import * as R from './content/rules.js';
 import { modById, ARCH } from './content/mods.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
@@ -8,13 +8,21 @@ import { snd, sound, toggleMute } from './ui/sound.js';
 import { music, syncMusic, toggleMusic } from './ui/music.js';
 
 const $ = id => document.getElementById(id);
-let skip = false; // toque durante a animação pula para o fim
-const sleep = t => (skip ? Promise.resolve() : new Promise(r => setTimeout(r, t)));
+const ANIM_KEY = 'velhaco.anim', VIB_KEY = 'velhaco.vib';
+const anim = () => localStorage.getItem(ANIM_KEY) ?? '1'; // '1' | '2' | '0' (pular)
+const speed = () => +anim() || 1;
+let tap = false; // toque durante a animação pula para o fim
+const skipping = () => tap || anim() === '0'; // PULAR mostra o estado final na hora
+const sleep = t => (skipping() ? Promise.resolve() : new Promise(r => setTimeout(r, t / speed())));
+const vib = p => { if (localStorage.getItem(VIB_KEY) !== '0' && navigator.vibrate) navigator.vibrate(p); };
+const live = t => { const e = $('live'); e.textContent = ''; setTimeout(() => (e.textContent = t), 50); };
+const SYM_NAME = { a: 'círculo', b: 'triângulo', c: 'quadrado', d: 'losango' };
+const cardName = c => (c.a ? R.ACTION_CARDS[c.a][1] : `${R.COLOR_NAME[c.c]}, ${SYM_NAME[c.s]}, ${c.n}`);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-addEventListener('pointerdown', () => { skip = true; });
+addEventListener('pointerdown', () => { tap = true; });
 // tremor da tela proporcional ao valor; slam = pancada maior quando o Xis entra
 function shake(px, slam) {
-  if (still || skip) return;
+  if (still || skipping()) return;
   const e = $('bw');
   e.style.setProperty('--sh', px + 'px');
   e.classList.remove('shk', 'slam');
@@ -24,11 +32,11 @@ function shake(px, slam) {
 // conta o placar até o valor final; cresce e esquenta com o ganho
 async function countUp(from, to, gain) {
   const e = $('sc');
-  if (!e || still || skip || to <= from) return;
-  const g = Math.min(1, gain / 300), ms = 350 + 450 * g, t0 = performance.now();
+  if (!e || still || skipping() || to <= from) return;
+  const g = Math.min(1, gain / 300), ms = (350 + 450 * g) / speed(), t0 = performance.now();
   e.style.color = `hsl(${40 - 40 * g},100%,${60 - 5 * g}%)`;
   e.style.transform = `scale(${1 + 0.5 * g})`;
-  for (let t; (t = (performance.now() - t0) / ms) < 1 && !skip;) {
+  for (let t; (t = (performance.now() - t0) / ms) < 1 && !skipping();) {
     e.textContent = Math.round(from + (to - from) * t) + '/' + run.target;
     await sleep(16);
   }
@@ -38,7 +46,7 @@ async function countUp(from, to, gain) {
 }
 // 4–8 quadradinhos na cor da carta saem da casa e somem. Nós soltos no body: sobrevivem ao render() e se removem sozinhos.
 function burst(f) {
-  if (still || skip) return;
+  if (still || skipping()) return;
   const bd = $('bd');
   for (const i of f.clr) {
     const el = bd.children[i], c = f.board[i];
@@ -48,6 +56,7 @@ function burst(f) {
       const p = document.createElement('u'), a = Math.random() * 6.28, d = 30 + Math.random() * 40;
       p.className = 'pt k' + c.c;
       p.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 15}px`;
+      p.style.animationDuration = 0.6 / speed() + 's';
       p.onanimationend = () => p.remove();
       document.body.append(p);
     }
@@ -57,6 +66,7 @@ function burst(f) {
 const near = (sc = run.score) => run.phase === 'play' && !run.tutorial && sc < run.target && sc >= run.target * 0.9;
 // mostra os passos da conta de cada forma, um por vez, com som subindo de tom
 async function playSteps(f) {
+  if (anim() === '0') return;
   const lines = f.shapes.map(s => [...s.steps, `O${s.chips}×X${s.mult}`]);
   const ms = f.lvl ? 90 : 150;
   for (let k = 0; k < Math.max(...lines.map(l => l.length)); k++) {
@@ -116,15 +126,17 @@ async function act(action, onOk) {
   onOk && onOk();
   if (res.frames.length) {
     ui.busy = true;
-    skip = false;
-    let prev = s0, pb = null;
+    tap = false;
+    let prev = s0, pb = null, scored = false;
     for (const f of res.frames) {
       ui.fall = !f.clr && pb && new Set(f.board.flatMap((c, i) => (c && pb[i] !== c ? [i] : [])));
       pb = f.board;
       ui.frame = f;
       ui.disp = prev;
       if (f.clr) {
-        snd('score', f.lvl);
+        if (!scored) snd('score', f.lvl);
+        scored = scored || anim() === '0'; // PULAR: um som curto só
+        vib(Array.from({ length: Math.min(5, 1 + Math.floor(f.shapes.reduce((a, x) => a + x.pts, 0) / 40)) * 2 - 1 }, (_, k) => (k % 2 ? 40 : 25)));
         music.lvl = f.lvl;
         burst(f);
         await playSteps(f);
@@ -139,7 +151,10 @@ async function act(action, onOk) {
     ui.busy = false;
     music.lvl = 0;
   }
-  if (res.resolved) ui.log = res.log.length ? res.log : ['Nenhuma forma foi feita.'];
+  if (res.resolved) {
+    ui.log = res.log.length ? res.log : ['Nenhuma forma foi feita.'];
+    live(res.frames.flatMap(f => f.shapes || []).map(x => `${x.k}: O ${x.chips} × X ${x.mult} = ${x.pts}`).join('. ') || 'Nenhuma forma foi feita.');
+  }
   save();
   render();
   music.near = near();
@@ -158,7 +173,7 @@ async function play(i) {
   }
   const action = { t: 'place', h, i };
   if (card.a === 'wild') action.wc = ui.wc;
-  const res = await act(action, () => { ui.sel = null; snd('place'); });
+  const res = await act(action, () => { ui.sel = null; snd('place'); vib(15); live(`${cardName(card)} na casa ${i + 1}.`); });
   if (!res) return;
   if (!res.resolved) ui.log = ['Cartas desta jogada: ' + run.placed + '/' + R.CARDS_PER_TURN + '. Jogue outra ou encerre a jogada.'];
   if (ui.tut != null) {
@@ -176,6 +191,18 @@ async function endTurn() {
   }
   const res = await act({ t: 'end' });
   if (res && ui.tut != null && TUTORIAL[ui.tut].end) { tutAdv(); render(); }
+}
+
+function doUndo() {
+  const r = !ui.busy && ui.tut == null && undo(run);
+  if (!r) return snd('bad');
+  run = r;
+  ui.sel = null;
+  ui.log = ['Jogada desfeita.'];
+  save();
+  render();
+  snd('sel');
+  live('Carta desfeita.');
 }
 
 function discard() {
@@ -242,6 +269,7 @@ function ghost(B, n, i, sel) {
 }
 
 function render() {
+  const a = document.activeElement, d = a && a.dataset, fq = d && (d.i != null ? `#bd [data-i="${d.i}"]` : d.h != null ? `#hd [data-h="${d.h}"]` : d.k != null ? `#pk [data-k="${d.k}"]` : null);
   const n = run.size, F = ui.frame, B = F ? F.board : run.board, score = ui.disp ?? (F ? F.score : run.score);
   const sel = run.hand[ui.sel], T = ui.tut != null ? TUTORIAL[ui.tut] : null, hint = T && T.go ? T.go[1] : -1;
   const pv = ui.busy ? [] : findShapes(B, n), pre = new Set(pv.flatMap(cellsOf)), tg = {};
@@ -258,16 +286,16 @@ function render() {
   bd.style.setProperty('--n', n);
   bd.innerHTML = B.map((c, i) => {
     const t = sel && !ui.busy && (sel.a === 'clear' ? c : !c);
-    return `<button class="cell${t ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${ui.fall && ui.fall.has(i) ? ' fall' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}">` +
+    return `<button class="cell${t ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${ui.fall && ui.fall.has(i) ? ' fall' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}" tabindex="${i === (ui.fc | 0) ? 0 : -1}" aria-label="Linha ${((i / n) | 0) + 1}, coluna ${(i % n) + 1}: ${c ? cardName(c) : 'vazia'}">` +
       `${c ? cardEl(c) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
   }).join('');
 
   $('hd').innerHTML = run.hand.map((c, i) =>
-    `<button class="h${i === ui.sel ? ' sel' : ''}${T && T.go && c.id === T.go[0] ? ' hint' : ''}" data-h="${i}">${cardEl(c.a === 'wild' && i === ui.sel ? { ...c, c: ui.wc } : c)}</button>`).join('');
+    `<button class="h${i === ui.sel ? ' sel' : ''}${T && T.go && c.id === T.go[0] ? ' hint' : ''}" data-h="${i}" aria-pressed="${i === ui.sel}" aria-label="${cardName(c)}">${cardEl(c.a === 'wild' && i === ui.sel ? { ...c, c: ui.wc } : c)}</button>`).join('');
 
   $('pk').hidden = !(sel && sel.a === 'wild');
   $('msg').hidden = !$('pk').hidden;
-  $('pk').innerHTML = '<b>COR:</b> ' + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-label="${R.COLOR_NAME[k]}">●</button>`).join('');
+  $('pk').innerHTML = '<b>COR:</b> ' + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-pressed="${ui.wc === k}" aria-label="${R.COLOR_NAME[k]}">●</button>`).join('');
   $('msg').innerHTML =
     (sel && !sel.a ? `<div><b>${R.COLOR_NAME[sel.c]} ${R.SYMBOL_GLYPH[sel.s]} ${sel.n}</b> · liga: + cor · × símbolo · = nº</div>` : '') +
     pv.slice(0, 2).map(sh => `<div><b>Prévia: ${scoreShape(B, n, sh, 0, run.mods).text}</b></div>`).join('') +
@@ -276,6 +304,7 @@ function render() {
 
   $('ds').textContent = '↻ ' + run.disc;
   $('ds').disabled = ui.busy || ui.sel == null || !run.disc;
+  $('un').disabled = ui.busy || ui.tut != null || !undo(run);
   $('et').disabled = ui.busy || (!run.placed && !isFull(run.board));
   $('et').className = 'p' + (T && T.end ? ' hint' : '');
   $('ds').className = 'p' + (T && T.ds ? ' hint' : '');
@@ -286,6 +315,7 @@ function render() {
   co.hidden = !T;
   if (T) co.innerHTML = T.t + (T.fin ? '<br><button class="p" data-nx="1">Jogar de verdade →</button>' : '');
   document.body.classList.toggle('tut', !!T);
+  if (fq) document.querySelector(fq)?.focus({ preventScroll: true });
 }
 
 // ---------- caixas: fim de fase, Mascate, regras ----------
@@ -293,11 +323,14 @@ function box(cls, html) {
   $('ob').className = cls;
   $('ob').innerHTML = html;
   $('ov').hidden = false;
+  $('ob').querySelector('button:not(:disabled)')?.focus();
 }
 function showEnd() {
   if (run.phase === 'play') return;
   const { miss, tip } = defeatTip(run), lost = run.phase === 'lost', last = run.phase === 'victory';
   snd(lost ? 'lose' : 'win');
+  vib(lost ? [200, 80, 200, 80, 300] : [100, 60, 100, 60, 100, 60, 300]);
+  live(lost ? `Deu velha! ${run.score} de ${run.target} pontos.` : last ? 'Vitória!' : 'Fase completa! Vá ao Mascate.');
   box('box', lost
     ? `<p><b>Deu velha!</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><p class="why"><b>${miss === 1 ? 'Faltou 1 ponto' : `Faltaram ${miss} pontos`}.</b><br>${tip}</p><button class="p" data-act="new">Tentar de novo</button>`
     : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: T$${R.BLIND_REWARD} + T$${run.moves} (jogadas que sobraram) = T$${run.gain}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir ao Mascate'}</button>`);
@@ -324,9 +357,10 @@ function showScr(k) {
   const saved = loadSave();
   e.innerHTML = {
     title: `<div class="lg">VELHACO</div><div class="dm">${mini}</div><p class="bl">TOQUE PARA COMEÇAR</p>`,
-    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="mus">MÚSICA: ${music.on ? 'ON' : 'OFF'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button>`,
+    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="mus">MÚSICA: ${music.on ? 'ON' : 'OFF'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button><button class="p big" data-s="anm">ANIMAÇÃO: ${{ 1: '1×', 2: '2×', 0: 'PULAR' }[anim()]}</button>${'vibrate' in navigator ? `<button class="p big" data-s="vib">VIBRAÇÃO: ${localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON'}</button>` : ''}`,
     intro: `<div class="lg sm">FASE ${run.blind + 1}/${R.TARGETS.length}</div><div class="pn">META<b>${run.target}</b></div><div class="pn">JOGADAS<b>${run.moves}</b></div><div class="pn">DESCARTES<b>${run.disc}</b></div><div class="pn">TABULEIRO<b>${run.size}×${run.size}</b></div><div class="pn">SEED<b>${run.seed}</b></div><button class="p big" data-s="go">ENTRAR NA PARTIDA</button>`,
   }[k];
+  e.querySelector('button')?.focus();
 }
 
 // ---------- eventos ----------
@@ -341,6 +375,29 @@ $('hd').onclick = e => {
 };
 $('pk').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { ui.wc = b.dataset.k; render(); } };
 $('et').onclick = () => endTurn();
+$('un').onclick = () => doUndo();
+$('bd').onfocusin = e => {
+  const b = e.target.closest('[data-i]');
+  if (b) { ui.fc = +b.dataset.i; [...$('bd').children].forEach((c, k) => (c.tabIndex = k === ui.fc ? 0 : -1)); }
+};
+$('bd').onkeydown = e => {
+  const n = run.size, i = +e.target.dataset.i;
+  const d = { ArrowLeft: i % n ? -1 : 0, ArrowRight: i % n < n - 1 ? 1 : 0, ArrowUp: i >= n ? -n : 0, ArrowDown: i < n * (n - 1) ? n : 0 }[e.key];
+  if (d === undefined) return;
+  e.preventDefault();
+  $('bd').children[i + d]?.focus();
+};
+// atalhos: E encerra, D descarta, Z desfaz, Esc solta a carta
+addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || (e.ctrlKey && e.key.toLowerCase() !== 'z')) return;
+  if (!$('scr').hidden) { if ($('scr').dataset.k === 'title' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showScr('menu'); } return; }
+  if (!$('ov').hidden) return;
+  const k = e.key.toLowerCase();
+  if (k === 'e' && !$('et').disabled) endTurn();
+  else if (k === 'd') discard();
+  else if (k === 'z') doUndo();
+  else if (e.key === 'Escape' && ui.sel != null) { ui.sel = null; render(); }
+});
 $('ds').onclick = () => discard();
 $('mn').onclick = () => showScr('menu');
 $('mu').onclick = () => { toggleMute(); render(); };
@@ -364,6 +421,8 @@ $('scr').onclick = e => {
   if (a === 'snd') { toggleMute(); render(); return showScr('menu'); }
   if (a === 'mus') { toggleMusic(); render(); return showScr('menu'); }
   if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('menu'); }
+  if (a === 'anm') { localStorage.setItem(ANIM_KEY, { 1: '2', 2: '0', 0: '1' }[anim()]); return showScr('menu'); }
+  if (a === 'vib') { localStorage.setItem(VIB_KEY, localStorage.getItem(VIB_KEY) === '0' ? '1' : '0'); vib(30); return showScr('menu'); }
   if (a === 'go') { $('scr').hidden = true; if (run.phase === 'shop') shop(); }
 };
 

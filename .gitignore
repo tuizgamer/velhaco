@@ -8,4 +8,4 @@ src/net/module_bindings/
 .codegraph/
 
 # referências de terceiros (só estudo de estilo)
-referencias-design/*.jpg
+referencias-design/**/*.jpg

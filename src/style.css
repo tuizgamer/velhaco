@@ -135,3 +135,8 @@ body.cb .kW.a-wild{color:#181425}
 .ar{align-self:flex-start;margin:4px 0 0;padding:1px 4px;font:400 8px 'Press Start 2P',monospace;font-style:normal;color:#181425;vertical-align:middle}
 .it .tx b{line-height:1.6}
 @media (prefers-reduced-motion:reduce){.pt{display:none}.fall .pc,.bar.near i{animation:none}}
+
+/* Acessibilidade: texto só para leitor de tela e foco visível em estilo pixel */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px #0b0a14}
+button.p:focus-visible{box-shadow:4px 4px 0 #0b0a14,0 0 0 3px #0b0a14}

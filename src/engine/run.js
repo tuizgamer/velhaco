@@ -69,7 +69,7 @@ function resolve(run) {
       run.score += r.pts;
       log.push(r.text);
       pops[sh.idx[0]] = '+' + r.pts;
-      shp.push({ at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
+      shp.push({ k: sh.k, at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
       cellsOf(sh).forEach(i => clr.add(i));
       run.best = Math.max(run.best, cellsOf(sh).length);
     }
@@ -170,6 +170,15 @@ export function replay(seed, actions) {
     if (!apply(run, a)) throw new Error(`ação inválida #${k}: ${JSON.stringify(a)}`);
   });
   return run;
+}
+
+// Desfaz a última carta jogada, só se a jogada (turno) ainda não terminou. Devolve a partida refeita ou null.
+// Tutorial e menu DEV mexem no estado fora do log, então não dá para refazer: recusa.
+export function undo(run) {
+  const last = run.actions[run.actions.length - 1];
+  if (run.tutorial || run.dev || run.phase !== 'play' || !last || last.t !== 'place') return null;
+  const r = replay(run.seed, run.actions.slice(0, -1));
+  return r.moves === run.moves ? r : null; // moves menor = a carta fechou a jogada e pontuou
 }
 
 export const isOver = run => run.phase === 'lost' || run.phase === 'victory';

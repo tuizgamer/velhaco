@@ -225,13 +225,13 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 ### E2 — Acessibilidade e UX
 | P | Item |
 |---|---|
-| P0 | Modo daltônico (D5) |
-| P0 | Corrigir fim de jogo com descartes (D6) |
-| P1 | Desfazer a última carta antes de encerrar a jogada |
-| P1 | Velocidade de animação (1×/2×/pular) |
-| P1 | Vibração (haptics) ao pontuar, onde houver suporte |
-| P2 | Navegação por teclado e leitor de tela no tabuleiro |
-| P2 | Toggle de música de fundo chiptune (gerada por WebAudio, 0 KB de assets) |
+| P0 | ✅ v0.5 · Modo daltônico (D5) |
+| P0 | ✅ v0.4 · Corrigir fim de jogo com descartes (D6) |
+| P1 | ✅ v0.7 · Desfazer a última carta antes de encerrar a jogada |
+| P1 | ✅ v0.7 · Velocidade de animação (1×/2×/pular) |
+| P1 | ✅ v0.7 · Vibração (haptics) ao pontuar, onde houver suporte |
+| P2 | ✅ v0.7 · Navegação por teclado e leitor de tela no tabuleiro |
+| P2 | ✅ v0.6 · Toggle de música de fundo chiptune (gerada por WebAudio, 0 KB de assets) |
 
 ### E3 — Profundidade de jogo (inspirado em outros jogos)
 
