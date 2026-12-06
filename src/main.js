@@ -107,7 +107,7 @@ function newGame(seed = randomSeed()) {
   render();
 }
 // Banco do jogador (T$ que sobram no fim da partida). Só no navegador, fora do engine; partida DEV não conta.
-const DECK_KEY = 'velhaco.deckseen', BANK_KEY = 'velhaco.bank', banked = new WeakSet();
+const DECK_KEY = 'velhaco.deckseen', TUT_KEY = 'velhaco.tutdone', BANK_KEY = 'velhaco.bank', banked = new WeakSet();
 const bank = () => +localStorage.getItem(BANK_KEY) || 0;
 function save() {
   if (!run || run.tutorial) return;
@@ -227,6 +227,7 @@ function discard() {
 function tutAdv() {
   ui.tut++;
   const T = TUTORIAL[ui.tut];
+  if (T && T.fin) localStorage.setItem(TUT_KEY, '1');
   if (T && T.give) T.give.forEach(c => run.hand.push({ ...c }));
 }
 function startTut() {
@@ -414,7 +415,7 @@ function showScr(k) {
   const saved = loadSave();
   e.innerHTML = {
     title: `${logo}<div class="dm">${mini}</div><p class="bl">TOQUE PARA COMEÇAR</p>`,
-    menu: `<div class="sp">${logo}<p class="bk">BANCO: T$${bank()}</p>${saved ? mb('cont', 'fase', 'CONTINUAR') : ''}${mb('play', 'encerrar', 'NOVO JOGO')}${mb('tut', 'ajuda', 'TUTORIAL')}${mb('snd', sound.muted ? 'som-desligado' : 'som-ligado', `SOM: ${sound.muted ? 'OFF' : 'ON'}`)}${mb('mus', 'musica', `MÚSICA: ${music.on ? 'ON' : 'OFF'}`)}${mb('cb', 'config', `DALTÔNICO: ${cb() ? 'ON' : 'OFF'}`)}${mb('anm', 'config', `ANIMAÇÃO: ${{ 1: '1×', 2: '2×', 0: 'PULAR' }[anim()]}`)}${'vibrate' in navigator ? mb('vib', 'config', `VIBRAÇÃO: ${localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON'}`) : ''}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">Carta, casa. Faça linhas, T, quadrados e Z e trapaceie a Velha.</p></div>`,
+    menu: `<div class="sp">${logo}<p class="bk">BANCO: T$${bank()}</p>${saved ? mb('cont', 'fase', 'CONTINUAR') : ''}${mb('play', 'encerrar', 'NOVO JOGO')}${mb('tut', 'ajuda', `TUTORIAL${localStorage.getItem(TUT_KEY) ? ': FEITO' : ''}`)}${mb('snd', sound.muted ? 'som-desligado' : 'som-ligado', `SOM: ${sound.muted ? 'OFF' : 'ON'}`)}${mb('mus', 'musica', `MÚSICA: ${music.on ? 'ON' : 'OFF'}`)}${mb('cb', 'config', `DALTÔNICO: ${cb() ? 'ON' : 'OFF'}`)}${mb('anm', 'config', `ANIMAÇÃO: ${{ 1: '1×', 2: '2×', 0: 'PULAR' }[anim()]}`)}${'vibrate' in navigator ? mb('vib', 'config', `VIBRAÇÃO: ${localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON'}`) : ''}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">Carta, casa. Faça linhas, T, quadrados e Z e trapaceie a Velha.</p></div>`,
     intro: `<div class="lg sm">FASE ${run.blind + 1}/${R.TARGETS.length}</div><div class="pn">META<b>${run.target}</b></div><div class="pn">JOGADAS<b>${run.moves}</b></div><div class="pn">DESCARTES<b>${run.disc}</b></div><div class="pn">TABULEIRO<b>${run.size}×${run.size}</b></div><div class="pn">SEED<b>${run.seed}</b></div><button class="p big pri" data-s="go">ENTRAR NA PARTIDA</button>`,
   }[k];
   e.querySelector('button')?.focus();
@@ -492,6 +493,22 @@ $('scr').onclick = e => {
 
 document.addEventListener('visibilitychange', () => syncMusic(run.phase));
 document.body.classList.toggle('cb', cb());
+// PWA: só em produção. Aviso aparece quando há worker novo esperando (atualização, não 1ª instalação)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  let clicked = false;
+  const sc = navigator.serviceWorker, upd = w => {
+    if ($('upd')) return;
+    const b = document.createElement('button');
+    b.id = 'upd'; b.textContent = 'NOVA VERSÃO · TOCAR PARA ATUALIZAR';
+    b.onclick = () => { save(); clicked = true; w.postMessage('skip'); };
+    document.body.append(b);
+  };
+  sc.oncontrollerchange = () => clicked && location.reload();
+  sc.register('/sw.js').then(reg => {
+    if (reg.waiting && sc.controller) upd(reg.waiting);
+    reg.onupdatefound = () => { const w = reg.installing; w.onstatechange = () => w.state === 'installed' && sc.controller && upd(w); };
+  });
+}
 // shortcut: test build shows DEV to anyone with the URL; require server-side admin role once accounts exist (PRD E5).
 if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1')
   import('./ui/dev.js').then(m => m.default({ getRun: () => run, render, save, shop, showEnd, newGame }));

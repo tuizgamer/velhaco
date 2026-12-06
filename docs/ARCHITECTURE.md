@@ -110,5 +110,5 @@ O SQL do SpacetimeDB é um subconjunto do SQL comum. Agregações pesadas (media
 1. Instalar a CLI `spacetime`, publicar localmente e gerar os bindings. O módulo já passa na checagem de tipos contra `spacetimedb@2.17`, mas ainda não rodou de verdade.
 2. `src/net/`: conectar o jogo (login anônimo, enviar a partida ao terminar, tela de ranking).
 3. Desafio diário no menu (`dailySeed(hoje)`).
-4. PWA: manifest, service worker e fonte local.
+4. PWA: manifest, service worker e fonte local. ✅ v0.8
 5. Painel admin (acima).
