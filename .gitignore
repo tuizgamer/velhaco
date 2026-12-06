@@ -9,3 +9,4 @@ src/net/module_bindings/
 
 # referências de terceiros (só estudo de estilo)
 referencias-design/**/*.jpg
+referencias-design/
