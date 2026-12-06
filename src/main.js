@@ -1,10 +1,12 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
-import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn } from './engine/index.js';
+import './ui/mapa.css';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn, bossOf, hardTarget, evOk } from './engine/index.js';
 import { t, setLang, getLang } from './i18n.js';
 import * as R from './content/rules.js';
 import { modById, RARITY, FINISHES } from './content/mods.js';
 import { BOSSES, bossById } from './content/bosses.js';
+import { EV as EVN, DIFICIL } from './content/events.js';
 import { DECKS } from './content/decks.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute, vol, setSfxVol } from './ui/sound.js';
@@ -101,6 +103,9 @@ function randomSeed() {
   crypto.getRandomValues(a);
   return a[0].toString(36).toUpperCase().padStart(6, '0').slice(-6);
 }
+// Mapa só a partir da 2ª partida normal (velhaco.played); a 1ª fica linear
+const PLAYED_KEY = 'velhaco.played', MAPINTRO_KEY = 'velhaco.mapintro';
+const normalOpts = () => (localStorage.getItem(PLAYED_KEY) === '1' ? { map: true } : undefined);
 function newGame(seed = randomSeed(), opts) {
   run = createRun(seed, opts);
   ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.start')] };
@@ -115,6 +120,7 @@ function save() {
   if (!run || run.tutorial) return;
   if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); localStorage.setItem(BANK_KEY, bank() + run.coins); }
   if (run.phase === 'victory' && run.boss && !run.dev && !beaten().includes(run.boss)) localStorage.setItem(BOSS_KEY, JSON.stringify([...beaten(), run.boss]));
+  if (isOver(run) && !run.boss && !run.dev) localStorage.setItem(PLAYED_KEY, '1');
   if (isOver(run)) localStorage.removeItem(SAVE_KEY);
   else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
 }
@@ -311,10 +317,10 @@ function render() {
   const cx = new Set(F && F.ctr ? F.ctr : []);
 
   $('st').innerHTML =
-    `<div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
+    `<div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}${run.map ? `<button class="p mpt" data-mp="1" aria-label="${t('mp.hud.aria')}">${t('mp.hud')}</button>` : ''}</div>` +
     `<div>${ICO('pontos', 'ic s')}<small>${t('st.score')}</small><b id="sc">${score}/${run.target}</b><i class="bar${near(score) ? ' near' : ''}"><i></i></i></div>` +
     `<div>${ICO('tostao', 'ic s')}<b>${run.coins}</b></div>` +
-    (run.boss ? `<div class="bt" title="${bossById(run.boss).rule}" aria-label="${bossLine(run, 1, 1)}"><span aria-hidden="true">${bossLine(run)}</span></div>` : '');
+    (bossOf(run) ? `<div class="bt" title="${bossById(bossOf(run)).rule}" aria-label="${bossLine(run, 1, 1)}"><span aria-hidden="true">${bossLine(run)}</span></div>` : '');
   $('st').querySelector('.bar i').style.width = Math.min(100, Math.round((score / run.target) * 100)) + '%'; // via CSSOM: a CSP não libera style="" inline
 
   // máximos não ficam no engine: derivam de rules.js + mods (mesma conta do startBlind)
@@ -385,11 +391,11 @@ function showEnd() {
   const rw = `<div class="rw"><div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}</b></div><div>${ICO('pontos', 'ic s')}<small>${t('st.score')}</small><b>${run.score}</b></div></div>`;
   box('box', lost
     ? `${ICO('a-velha', 'ic vel')}<p class="tt">${t('end.lost')}</p><p>${t('end.lost.s', { score: run.score, target: run.target, n: run.blind + 1 })}</p><p class="why"><b>${miss === 1 ? t('end.miss1') : t('end.miss', { n: miss })}.</b><br>${tip}</p>${rw}<button class="p pri" data-act="new">${t('end.retry')}</button><button class="p" data-act="menu">${ICO('menu', 'ic s')}${t('end.menu')}</button>`
-    : `<p class="tt ok${last ? ' tx' : ''}">${last ? t('end.vic') : t('end.ph')}</p><p>${t('end.total', { score: run.score, target: run.target })} ${last ? t('end.won', { n: R.TARGETS.length }) : t('end.reward', { gain: gainText() })}</p><button class="p pri" data-act="${last ? 'new' : 'shop'}">${last ? t('end.new') : `${ICO('mascate', 'ic s')}${t('end.shop')}`}</button>`);
+    : `<p class="tt ok${last ? ' tx' : ''}">${last ? t('end.vic') : t('end.ph')}</p><p>${t('end.total', { score: run.score, target: run.target })} ${last ? t('end.won', { n: R.TARGETS.length }) : t('end.reward', { gain: gainText() })}</p><button class="p pri" data-act="${last ? 'new' : run.map ? 'map' : 'shop'}">${last ? t('end.new') : run.map ? `${ICO('fase', 'ic s')}${t('end.map')}` : `${ICO('mascate', 'ic s')}${t('end.shop')}`}</button>`);
 }
 const gainText = () => {
   const g = run.gains;
-  return t('gain', { base: g.base, moves: g.moves, interest: g.interest, gain: run.gain });
+  return t(g.extra ? 'gain.x' : 'gain', { base: g.base, moves: g.moves, interest: g.interest, extra: g.extra, gain: run.gain });
 };
 // Carta de Trapaça (FRENTE-trapaca): moldura na cor do arquétipo; raridade = rótulo + losangos + moldura; acabamento = efeito sob o texto + etiqueta.
 const ARCH_K = { Família: 'R', Tipo: 'B', Valor: 'G', Posição: 'Y', Cascata: 'P', Economia: 'E', Regra: 'A', Geral: 'A' };
@@ -443,9 +449,75 @@ function shop() {
     `<div class="ft"><button class="p pri" data-act="next" aria-label="${t('shop.next.aria', { n: run.blind + 2 })}">${t('shop.next')}${ICO('fase')}</button></div></div><div class="sho">${rows}</div></div>`);
 }
 
+// ---------- mapa (Caminho da Feira) ----------
+const STOP_G = { evento: '?', banco: '¤', tesouro: '✦' };
+const MAPS = k => t('mp.s.' + k), MAPD = k => t('mp.s.' + k + '.d');
+// nó de fase: botão quando dá para escolher, senão só um quadro; rótulo acessível explica meta, prêmio e risco
+function phaseNode(f, n, i, st) {
+  const b = n.boss && bossById(n.boss), goal = n.k === 'dificil' ? hardTarget(f) : R.TARGETS[f];
+  const label = n.k === 'normal' ? t('mp.n.normal', { n: f + 1, goal }) : t(n.k === 'dificil' ? 'mp.n.dificil' : 'mp.n.velha', { n: f + 1, goal, reward: DIFICIL.reward, boss: b.name, rule: b.rule });
+  const inner = `<b>${n.k === 'normal' ? f + 1 : b.icon}</b><small>${goal}</small>${n.k === 'normal' ? '' : `<em>${t(n.k === 'dificil' ? 'mp.tag.hard' : 'mp.tag.velha')}</em>`}`;
+  return st.can ? `<button class="p nd ${n.k} ${st.c}" data-go="${i}" aria-label="${label}">${inner}</button>` : `<div class="nd ${n.k} ${st.c}" role="img" aria-label="${label}${st.pk ? t('mp.done') : ''}${st.cur ? t('mp.cur') : ''}">${inner}</div>`;
+}
+function stopNode(k, i, st) {
+  const label = `${MAPS(k)}: ${MAPD(k)}`, inner = `<b>${k === 'mascate' ? ICO('mascate', 'ic s') : STOP_G[k]}</b><small>${MAPS(k)}</small>${st.can ? `<span>${MAPD(k)}</span>` : ''}`;
+  return st.can ? `<button class="p nd mst ${k} ${st.c}" data-go="${i}" aria-label="${label}">${inner}</button>` : `<div class="nd mst ${k} ${st.c}" role="img" aria-label="${label}${st.pk ? t('mp.done') : ''}">${inner}</div>`;
+}
+const resLine = x => x.k === 'coins' ? t('mp.r.coins', { n: (x.n > 0 ? '+' : '') + x.n }) : x.k === 'lv' ? t('mp.r.lv', { shape: t('molde.' + x.m), n: x.n }) : x.k === 'card' ? t('mp.r.card', { card: t('card.' + x.e) }) : t('mp.r.disc', { n: (x.n > 0 ? '+' : '') + x.n });
+// ro = só para ver (botão do HUD durante a fase); senão escolhe a parada e depois a próxima fase
+function mapBox(ro) {
+  const M = run.map;
+  if (!M) return;
+  const pick = !ro && run.phase === 'map', sStop = pick && M.step === 'stop', sPh = pick && M.step === 'phase', rows = [];
+  for (let f = R.TARGETS.length - 1; f >= 0; f--) {
+    const can = sPh && f === run.blind + 1;
+    rows.push(`<div class="mr${can ? ' mq' : ''}${f === run.blind ? ' mcur' : ''}">${M.phases[f].map((n, i) => phaseNode(f, n, i, { can, cur: f === run.blind, pk: M.pick[f] === i, c: M.pick[f] === undefined ? (can ? 'mgo' : '') : M.pick[f] === i ? 'mpk' + (f === run.blind ? ' mcur' : '') : 'mdim' })).join('')}</div>`);
+    if (f) { // intervalo entre os andares f-1 e f
+      const s = f - 1, can2 = sStop && s === run.blind, done = M.stop[s] !== undefined;
+      rows.push(`<div class="mr ms${can2 ? ' mq' : ''}">${M.stops[s].map((k, i) => stopNode(k, i, { can: can2, pk: M.stop[s] === i, c: !done ? (can2 ? 'mgo' : '') : M.stop[s] === i ? 'mpk' : 'mdim' })).join('')}</div>`);
+    }
+  }
+  const intro = pick && !localStorage.getItem(MAPINTRO_KEY);
+  if (intro) localStorage.setItem(MAPINTRO_KEY, '1');
+  box('box mp', `<div class="hd">${ICO('fase')}${t('mp.title')}</div>` +
+    (intro ? `<p class="bn">${t('mp.intro')}</p>` : '') +
+    (pick ? `<p class="tt ok sm">${t(sStop ? 'mp.pick.stop' : 'mp.pick.phase')}</p>` : `<p>${t('mp.ro', { n: run.blind + 1 })}</p>`) +
+    (sPh && M.res.length ? `<p class="gn">${t('mp.got')} ${M.res.map(resLine).join(' · ')}</p>` : '') +
+    `<div class="mp-map" role="group" aria-label="${t('mp.title')}">${rows.join('')}</div>` + (pick ? '' : `<button class="p" data-act="close">${t('close')}</button>`));
+  $('ob').querySelector('.mq,.mcur')?.scrollIntoView({ block: 'center' });
+}
+// evento/Banco: opções (travadas quando não dá para pagar) e seguir sem escolher
+function evBox() {
+  const id = run.ev, opts = id === 'banco' ? [t('ev.banco.o0'), ...R.MOLDES.map(k => t('ev.banco.m', { shape: t('molde.' + k), lv: run.lv[k], next: run.lv[k] + 1 }))] : [0, 1].map(o => t(`ev.${id}.o${o}`, { n: Array.isArray(EVN[id]) ? EVN[id][o] : EVN[id] }));
+  box('box ev', `<p class="tt ok sm">${t(`ev.${id}.name`)}</p><p>${t(`ev.${id}.text`)}</p>` +
+    opts.map((x, o) => `<button class="p big${evOk(run, o) ? ' pri' : ''}" data-ev="${o}"${evOk(run, o) ? '' : ' disabled'}>${x}</button>`).join('') +
+    `<button class="p" data-ev="-1">${t('ev.skip')}</button>`);
+}
+// o que está pendente na partida (retomar um save no meio do caminho)
+function flow() {
+  if (run.phase === 'shop') shop();
+  else if (run.phase === 'map') mapBox();
+  else if (run.phase === 'event') evBox();
+}
+function doGo(no) {
+  if (ui.busy || !apply(run, { t: 'go', no })) return snd('bad');
+  snd('sel');
+  save();
+  if (run.phase !== 'play') return flow();
+  $('ov').hidden = true;
+  render();
+  showScr('intro');
+}
+function doEv(o) {
+  if (ui.busy || !apply(run, { t: 'ev', o })) return snd('bad');
+  snd(o < 0 ? 'sel' : 'buy');
+  save();
+  mapBox();
+}
+
 // ---------- telas ----------
 // linha da Velha ativa (ícone, nome e, na Desbotada, a cor apagada); rule = com a regra; plain = sem ícone (aria-label)
-const bossLine = (r, rule, plain) => { const b = bossById(r.boss); return `${plain ? '' : b.icon + ' '}${b.name}${r.dull ? ` (${t('color.' + r.dull)})` : ''}${rule ? ': ' + b.rule : ''}`; };
+const bossLine = (r, rule, plain) => { const b = bossById(bossOf(r)); return `${plain ? '' : b.icon + ' '}${b.name}${r.dull ? ` (${t('color.' + r.dull)})` : ''}${rule ? ': ' + b.rule : ''}`; };
 const vrow = (k, v) => `<div class="vr"><label for="v-${k}">${t('cfg.' + k)}</label><b id="vp-${k}">${v * 10}%</b><input id="v-${k}" type="range" min="0" max="10" step="1" value="${v}"></div>`;
 const grp = (k, h) => `<div class="cg" role="group" aria-labelledby="g-${k}"><h3 id="g-${k}">${t('cfg.' + k)}</h3>${h}</div>`;
 const mb = (s, ico, t) => `<button class="p big" data-s="${s}">${ICO(ico, 'ic')}${t}</button>`;
@@ -468,7 +540,7 @@ function showScr(k) {
     boss: `<div class="pg"><h2 class="lg sm">${t('m.boss')}</h2>` +
       BOSSES.map(b => `<div class="bs"><span class="bi" aria-hidden="true">${b.icon}</span><div class="bx"><b>${b.name}${beaten().includes(b.id) ? ` <span class="ok" aria-label="${t('boss.done')}">✓</span>` : ''}</b><small>${b.rule}</small></div><button class="p" data-b="${b.id}">${t('boss.play')}</button></div>`).join('') +
       `<button class="p big" data-s="menu">${t('back')}</button></div>`,
-    intro: `<div class="lg sm">${t('in.phase', { n: run.blind + 1, max: R.TARGETS.length })}</div><div class="pn">${t('in.goal')}<b>${run.target}</b></div><div class="pn">${t('in.moves')}<b>${run.moves}</b></div><div class="pn">${t('in.disc')}<b>${run.disc}</b></div><div class="pn">${t('in.board')}<b>${run.size}×${run.size}</b></div><div class="pn">${t('in.seed')}<b>${run.seed}</b></div>${run.boss ? `<div class="bn">${bossLine(run, 1)}</div>` : ''}<button class="p big pri" data-s="go">${t('in.go')}</button>`,
+    intro: `<div class="lg sm">${t('in.phase', { n: run.blind + 1, max: R.TARGETS.length })}</div><div class="pn">${t('in.goal')}<b>${run.target}</b></div><div class="pn">${t('in.moves')}<b>${run.moves}</b></div><div class="pn">${t('in.disc')}<b>${run.disc}</b></div><div class="pn">${t('in.board')}<b>${run.size}×${run.size}</b></div><div class="pn">${t('in.seed')}<b>${run.seed}</b></div>${bossOf(run) ? `<div class="bn">${run.hard ? `<b>${t('in.hard', { n: DIFICIL.reward })}</b><br>` : run.map ? `<b>${t('in.final')}</b><br>` : ''}${bossLine(run, 1)}</div>` : ''}<button class="p big pri" data-s="go">${t('in.go')}</button>`,
   }[k];
   e.querySelector('button')?.focus();
 }
@@ -512,7 +584,8 @@ $('ds').onclick = () => discard();
 $('mn').onclick = () => showScr('menu');
 $('mu').onclick = () => { toggleMute(); render(); };
 $('rb').onclick = () => box('box rl', $('rl').innerHTML + deckCard() + `<button class="p" data-act="close">${t('close')}</button>`);
-$('coach').onclick = e => { if (e.target.closest('[data-nx]')) { newGame(); showScr('intro'); } };
+$('coach').onclick = e => { if (e.target.closest('[data-nx]')) { newGame(undefined, normalOpts()); showScr('intro'); } };
+$('st').onclick = e => { if (e.target.closest('[data-mp]') && !ui.busy) mapBox(true); };
 $('ob').onclick = e => {
   const d = e.target.closest('button')?.dataset || {};
   if (d.buy !== undefined) return act({ t: 'buy', o: +d.buy }, () => snd('buy')).then(r => r && shop());
@@ -521,8 +594,10 @@ $('ob').onclick = e => {
   if (d.act === 'close') return ($('ov').hidden = true);
   if (d.act === 'menu') { $('ov').hidden = true; return showScr('menu'); }
   if (d.act === 'shop') { snd('coin'); return shop(); }
-  if (d.act === 'next') { apply(run, { t: 'next' }); save(); $('ov').hidden = true; render(); return showScr('intro'); }
-  if (d.act === 'new') { $('ov').hidden = true; newGame(undefined, run.phase === 'lost' ? { boss: run.boss } : undefined); return showScr('intro'); } // derrota: tenta a mesma Velha
+  if (d.act === 'next') { apply(run, { t: 'next' }); save(); if (run.phase === 'map') return mapBox(); $('ov').hidden = true; render(); return showScr('intro'); }
+  if (d.act === 'map') { snd('coin'); return mapBox(); }
+  if (d.go !== undefined || d.ev !== undefined) return d.go !== undefined ? doGo(+d.go) : doEv(+d.ev);
+  if (d.act === 'new') { $('ov').hidden = true; newGame(undefined, run.phase === 'lost' && run.boss ? { boss: run.boss } : normalOpts()); return showScr('intro'); } // derrota: tenta a mesma Velha
 };
 // volumes: aplica na hora; efeitos tocam um 'sel' para ouvir o nível
 $('scr').oninput = e => {
@@ -535,8 +610,8 @@ $('scr').onclick = e => {
   if (e.target.closest('input')) return; // slider de volume: tratado no oninput
   snd('sel');
   if (k === 'title') return showScr('menu');
-  if (a === 'cont') { run = loadSave(); ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); return showScr('intro'); }
-  if (a === 'play') { newGame(); return showScr('intro'); }
+  if (a === 'cont') { run = loadSave(); ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); if (run.phase === 'play') return showScr('intro'); $('scr').hidden = true; return flow(); }
+  if (a === 'play') { newGame(undefined, normalOpts()); return showScr('intro'); }
   if (a === 'tut') { $('scr').hidden = true; return startTut(); }
   if (a === 'menu') return showScr('menu');
   if (a === 'cfg' || a === 'boss') return showScr(a);
@@ -547,7 +622,7 @@ $('scr').onclick = e => {
   if (a === 'vib') { localStorage.setItem(VIB_KEY, localStorage.getItem(VIB_KEY) === '0' ? '1' : '0'); vib(30); return showScr('cfg'); }
   if (a === 'go') {
     $('scr').hidden = true;
-    if (run.phase === 'shop') shop();
+    if (run.phase !== 'play') flow();
     else if (!localStorage.getItem(DECK_KEY)) { localStorage.setItem(DECK_KEY, '1'); box('box rl', deckCard() + `<button class="p" data-act="close">${t('deck.ok')}</button>`); } // 1ª partida: mostra a ficha uma vez
   }
 };

@@ -78,6 +78,7 @@ function stop() {
 
 // Chamado a cada render: liga/desliga conforme gesto, mute, toggle, aba e fase. Só toca se o contexto já existe (criado num gesto).
 export function syncMusic(phase) {
+  if (phase === 'map' || phase === 'event') phase = 'shop'; // mapa e eventos tocam o tema do Mascate
   const ac = audioCtx();
   const want = ac && music.vol > 0 && !sound.muted && !document.hidden && (phase === 'play' || phase === 'shop') ? phase : null;
   if (!want) return stop();
