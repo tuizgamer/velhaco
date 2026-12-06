@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "vite": "^7.0.0",
     "vitest": "^4.1.12"
   }
