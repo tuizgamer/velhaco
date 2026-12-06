@@ -63,15 +63,15 @@ summary{cursor:pointer;color:var(--ac)}details li{margin:4px 0}
 button.big{width:270px;font-size:12px;padding:14px}
 
 body{padding:8px;max-width:440px}
-.stats{grid-template-columns:.9fr 1.8fr 1.3fr .9fr;gap:5px;margin-bottom:8px}
+.stats{grid-template-columns:.9fr 2fr .9fr;gap:5px;margin-bottom:8px}
 .stats div{padding:4px 6px;font-size:10px}
 .stats b{display:inline;font-size:11px;margin:0}
 .stats small{font-size:11px;color:var(--ac);margin-right:4px}
 .bar{display:block;height:4px;background:var(--line);margin-top:3px}.bar i{display:block;height:100%;background:var(--G)}
 #bw{display:flex;justify-content:center;margin:0 0 12px}
-.board{width:min(100%,max(200px,calc(100vh - 300px)));margin:0;gap:12px}
+.board{width:min(100%,max(200px,calc(100vh - 340px)));margin:0;gap:12px}
 .tut .board{width:min(100%,max(200px,calc(100vh - 430px)))}
-@supports(height:100dvh){.board{width:min(100%,max(200px,calc(100dvh - 300px)))}.tut .board{width:min(100%,max(200px,calc(100dvh - 430px)))}}
+@supports(height:100dvh){.board{width:min(100%,max(200px,calc(100dvh - 340px)))}.tut .board{width:min(100%,max(200px,calc(100dvh - 430px)))}}
 .cell,.h{container-type:inline-size}
 .card b{font-size:clamp(14px,24cqw,30px)}.card small{font-size:clamp(10px,15cqw,18px)}
 #msg,#pk{height:58px;overflow:hidden;font-size:11px;line-height:1.35;margin-bottom:6px}
@@ -96,12 +96,34 @@ body{padding:8px;max-width:440px}
 .mi{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.mi i{font-style:normal;font-size:10px;border:2px solid var(--line);padding:2px 5px}
 .ft{display:flex;margin-top:10px}.ft button{flex:1}
 
+/* HUD de jogadas e descartes: pips cheios = restantes, vazios = usados. Cor nunca é o único sinal: pip + número + rótulo. */
+#hud{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.ct{--c:var(--B);background:var(--card);border:3px solid var(--c);padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:3px;color:var(--fg)}
+.ct.dc{--c:#b55088}
+.ct .cl{font:400 8px 'Press Start 2P',monospace;color:var(--c);flex:1 1 100%}
+.ct .cn{font:400 18px/1 'Press Start 2P',monospace;color:var(--fg)}
+.ct .pp{display:flex;gap:3px;flex-wrap:wrap}
+.ct .pp i{width:11px;height:11px;border:2px solid var(--c);font:400 9px/7px 'Press Start 2P',monospace;font-style:normal;color:var(--card);text-align:center}
+.ct .pp i.on{background:var(--c)}
+.ct.last{--c:var(--R);animation:ptl .5s ease-out 1}.ct.last .cn{color:var(--R)}
+.ct.zero{opacity:.55}
+@keyframes ptl{40%{transform:scale(1.06)}}
+#cs{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:10px;color:var(--mut)}
+#cs .cl{font:400 9px 'Press Start 2P',monospace}
+#cs .sl{display:flex;gap:4px}
+#cs .sl i{width:22px;height:30px;border:3px dashed var(--mut)}
+#cs .sl i.on{background:var(--ac);border:3px solid var(--ac)}
+#cs b{font:400 10px 'Press Start 2P',monospace;color:var(--fg)}
+button.p.go{background:var(--ac);color:var(--card);border-color:var(--card)}
+.cb .ct .pp i:not(.on){border-style:dotted}
+@media (prefers-reduced-motion:reduce){.ct.last{animation:none}}
+
 /* Desktop: painel de informações à esquerda, tabuleiro e mão à direita. O celular não muda. */
 @media (min-width:900px) and (min-aspect-ratio:4/3){
-body{max-width:none;height:100vh;height:100dvh;margin:0;padding:16px 32px 16px 20px;overflow:hidden;display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"coach bw" "st bw" "msg bw" ". bw" "ctl hd";column-gap:48px;row-gap:12px}
+body{max-width:none;height:100vh;height:100dvh;margin:0;padding:16px 32px 16px 20px;overflow:hidden;display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto auto auto auto 1fr auto auto;grid-template-areas:"coach bw" "st bw" "hud bw" "msg bw" ". bw" "ctl cs" "ctl hd";column-gap:48px;row-gap:12px}
 body::before{content:'';position:fixed;z-index:-1;inset:0 auto 0 0;width:340px;background:var(--card);border-right:4px solid var(--line)}
 #coach{grid-area:coach;max-height:none;margin:0;background:var(--bg)}
-.stats{grid-area:st;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.stats{grid-area:st;grid-template-columns:1fr 1fr;gap:8px;margin:0}
 .stats div{padding:10px;font-size:11px;background:var(--bg)}
 .stats div:nth-child(2){grid-column:1/-1;order:-1}
 .stats b{display:block;font-size:16px;margin-top:6px}
@@ -109,6 +131,11 @@ body::before{content:'';position:fixed;z-index:-1;inset:0 auto 0 0;width:340px;b
 .bar{height:8px;margin-top:8px}
 #msg,#pk{grid-area:msg;height:auto;max-height:220px;margin:0;font-size:12px;line-height:1.5}
 .ctl{grid-area:ctl;flex-wrap:wrap}
+#hud{grid-area:hud;display:grid;grid-template-columns:1fr;gap:10px;margin:0}
+.ct{padding:12px 14px;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"n l" "n p";align-items:center;column-gap:14px;row-gap:6px}
+.ct .cl{grid-area:l;font-size:11px}.ct .cn{grid-area:n;font-size:44px;line-height:1}
+.ct .pp{grid-area:p;gap:6px}.ct .pp i{width:20px;height:20px;line-height:15px;font-size:13px}
+#cs{grid-area:cs;margin:0;justify-content:center}
 .ctl #et{flex:1 1 100%!important;padding:14px 4px}
 #bw{grid-area:bw;align-items:center;margin:0;min-height:0}
 .board,.tut .board{width:min(100%,560px,calc(100dvh - 240px))}

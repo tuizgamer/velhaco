@@ -175,7 +175,7 @@ async function play(i) {
   if (card.a === 'wild') action.wc = ui.wc;
   const res = await act(action, () => { ui.sel = null; snd('place'); vib(15); live(`${cardName(card)} na casa ${i + 1}.`); });
   if (!res) return;
-  if (!res.resolved) ui.log = ['Cartas desta jogada: ' + run.placed + '/' + R.CARDS_PER_TURN + '. Jogue outra ou encerre a jogada.'];
+  if (!res.resolved) { ui.log = ['Jogue outra carta ou toque em ENCERRAR.']; live(`${run.placed} de ${R.CARDS_PER_TURN} cartas nesta jogada.`); }
   if (ui.tut != null) {
     tutAdv();
     if (res.resolved && TUTORIAL[ui.tut].end) tutAdv();
@@ -279,8 +279,17 @@ function render() {
   $('st').innerHTML =
     `<div><small>⚑</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
     `<div><small>★</small><b id="sc">${score}/${run.target}</b><i class="bar${near(score) ? ' near' : ''}"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
-    `<div><small>▶</small><b>${run.moves}</b> <span>${'●'.repeat(run.placed) + '○'.repeat(Math.max(0, R.CARDS_PER_TURN - run.placed))}</span></div>` +
     `<div><small>T$</small><b>${run.coins}</b></div>`;
+
+  // máximos não ficam no engine: derivam de rules.js + mods (mesma conta do startBlind)
+  const mvMax = Math.max(run.moves, R.MOVES + (run.mods.includes('mv') ? 2 : 0)), dcMax = Math.max(run.disc, R.DISCARDS + (run.mods.includes('dc') ? 2 : 0));
+  const ctr = (cls, label, ico, left, max, txt) =>
+    `<div class="ct ${cls}${left === 1 ? ' last' : ''}${left === 0 ? ' zero' : ''}" role="group" aria-label="${left} de ${max} ${txt} restantes"><span class="cl">${label}</span><b class="cn" aria-hidden="true">${left}</b><span class="pp" aria-hidden="true">${Array.from({ length: max }, (_, k) => `<i class="${k < left ? 'on' : ''}">${ico}</i>`).join('')}</span></div>`;
+  const hudH = ctr('mv', 'JOGADAS', '', run.moves, mvMax, 'jogadas') + ctr('dc', 'DESCARTES', '↻', run.disc, dcMax, 'descartes');
+  if ($('hud').innerHTML !== hudH) $('hud').innerHTML = hudH; // só troca o DOM se mudou: o pulso da última não reinicia
+  const cp = Math.min(run.placed, R.CARDS_PER_TURN);
+  $('cs').setAttribute('aria-label', `${cp} de ${R.CARDS_PER_TURN} cartas nesta jogada`);
+  $('cs').innerHTML = `<span class="cl">CARTAS NESTA JOGADA</span><span class="sl" aria-hidden="true">${Array.from({ length: R.CARDS_PER_TURN }, (_, k) => `<i class="${k < cp ? 'on' : ''}"></i>`).join('')}</span><b aria-hidden="true">${cp} de ${R.CARDS_PER_TURN}</b>`;
 
   const bd = $('bd');
   bd.style.setProperty('--n', n);
@@ -306,7 +315,7 @@ function render() {
   $('ds').disabled = ui.busy || ui.sel == null || !run.disc;
   $('un').disabled = ui.busy || ui.tut != null || !undo(run);
   $('et').disabled = ui.busy || (!run.placed && !isFull(run.board));
-  $('et').className = 'p' + (T && T.end ? ' hint' : '');
+  $('et').className = 'p' + (T && T.end ? ' hint' : '') + (run.placed && !$('et').disabled ? ' go' : '');
   $('ds').className = 'p' + (T && T.ds ? ' hint' : '');
   $('mu').textContent = sound.muted ? '🔇' : '🔊';
   syncMusic(run.phase);
