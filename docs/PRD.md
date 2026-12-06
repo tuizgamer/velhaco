@@ -235,7 +235,7 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 
 ### E3 — Profundidade de jogo (inspirado em outros jogos)
 
-Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [MECANICAS.md](MECANICAS.md).
+Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [MECANICAS.md](MECANICAS.md). Decisões e especificação do que falta: [E3.md](E3.md).
 
 | Inspiração | O que eles fazem | Ideia para nós | P |
 |---|---|---|---|
@@ -339,6 +339,13 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 | Nomes | **Aprovados** (MECANICAS §6) | Bolas × Xis, Trapaças, Tostões, Mascate/Armazém, Família/Tipo/Valor, "Deu velha!" |
 | Menu DEV | **Nunca no jogo de produção** | Aparece no `pnpm dev` e na build de teste (`pnpm build:test`). Na de teste, quando houver contas, só para admin (papel no servidor, nunca senha no código). A build de produção nem inclui o código |
 | Tamanho da partida | **8 fases de 6 jogadas** (para os próximos testes) | Implementado na v0.5 |
+| Prêmio das Velhas (06/12) | 1ª vitória contra cada Velha dá **1 carta especial à escolha entre 3** | Precisa da coleção (linha "Baralho") |
+| Mapa da partida (06/12) | **"Caminho da Feira"**: as 8 fases + paradas entre elas (Mascate, Evento, Banco da praça, Tesouro) e fases difíceis que pagam mais. **A fase 8 é sempre uma Velha.** O mapa completo fica no backlog | 1ª partida linear; mapa da 2ª em diante; gerado pela seed, escolha = ação `go` |
+| Baralho e coleção (06/12) | **Híbrido**: baralhos permanentes com **6 espaços** para especiais da coleção (máx. 2 iguais); cartas comuns continuam sorteadas. Duplicatas: **Brechó + fusão** (3 → 1 melhor). Trocar espaço custa **T$1** | Números da economia num arquivo único, ajustáveis pelo servidor (SpacetimeDB) no E5. Ranking e desafio diário sem os espaços. Sem pacotes surpresa pagos |
+| Ordem do PvP (06/12) | **1) duelo de seed → 2) corrida ao vivo** (no máx. 2 ataques recebidos por fase) **→ 3) tabuleiro compartilhado**, só se houver interesse | O 1 sai junto com as contas (E5) |
+| Contraste (06/12) | Forma **de todos os baralhos**: 3 cartas numeradas em linha com Família, Tipo e Valor todos diferentes (**Coringa e ações não entram**). Bolas = soma dos Valores + 30; Xis 4 | Antes: ≠ apagado na casa que completa, acende ao selecionar a carta certa, selo ≠ entre vizinhas. Ao completar: contorno das 4 cores, "CONTRASTE!", som próprio. Balão na 1ª vez |
+| Armazém (06/12) | **4 vendedores**: Baralheiro (baralhos + mesa de montagem), Ourives (especiais, vitrine diária, fusão), Tipógrafo (versos e estilos), Brechó (compra especiais que sobram por 20 %) | Preços e limites num arquivo único de economia, ajustável pelo servidor no E5 |
+| Baralhos iniciais (06/12) | Inicial, Monocromo, Numerólogo, Caos, com as regras do MECANICAS §1.7/PRD E3, para testar. **Cada baralho tem visual próprio** (moldura, janela, número e verso), mantendo Família, Tipo e Valor no mesmo lugar | Conceito visual aprovado: [E3.md](E3.md) e `prototipos/` |
 
 ## 15. Fontes da pesquisa
 
