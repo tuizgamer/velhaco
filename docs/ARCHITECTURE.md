@@ -112,3 +112,11 @@ O SQL do SpacetimeDB é um subconjunto do SQL comum. Agregações pesadas (media
 3. Desafio diário no menu (`dailySeed(hoje)`).
 4. PWA: manifest, service worker e fonte local. ✅ v0.8
 5. Painel admin (acima).
+
+## Deploy (Cloudflare, plano gratuito)
+
+- **Onde:** Cloudflare Pages, só com arquivos estáticos (`dist/`). Não há código rodando no servidor nem segredos no repositório.
+- **Como:** o Pages acompanha o GitHub (`tuizgamer/velhaco`). Cada merge na `main` roda `pnpm build` e publica `dist/`. No painel: build command `pnpm build`, output `dist`, variáveis `NODE_VERSION=22` e `PNPM_VERSION=12.26.0` (a mesma versão do `packageManager` no `package.json` e do CI).
+- **Segurança:** `public/_headers` define a CSP (tudo só do próprio site, sem `style=""` nem script inline), HSTS, `nosniff`, `frame-ancestors 'none'` contra clickjacking e `Permissions-Policy` desligando câmera, microfone e localização. Regra para o código: não usar `style="..."` no HTML gerado. Estilo dinâmico vai por `el.style` ou variável CSS.
+- **Cache:** `sw.js` sem cache (as atualizações chegam), `/assets/*` imutável (o nome tem hash).
+- **Nunca** usar `build:test` em produção (ele liga o menu DEV para qualquer pessoa).

@@ -290,8 +290,9 @@ function render() {
 
   $('st').innerHTML =
     `<div>${ICO('fase', 'ic s')}<small>FASE</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
-    `<div>${ICO('pontos', 'ic s')}<small>PONTOS</small><b id="sc">${score}/${run.target}</b><i class="bar${near(score) ? ' near' : ''}"><i style="width:${Math.min(100, Math.round((score / run.target) * 100))}%"></i></i></div>` +
+    `<div>${ICO('pontos', 'ic s')}<small>PONTOS</small><b id="sc">${score}/${run.target}</b><i class="bar${near(score) ? ' near' : ''}"><i></i></i></div>` +
     `<div>${ICO('tostao', 'ic s')}<b>${run.coins}</b></div>`;
+  $('st').querySelector('.bar i').style.width = Math.min(100, Math.round((score / run.target) * 100)) + '%'; // via CSSOM: a CSP não libera style="" inline
 
   // máximos não ficam no engine: derivam de rules.js + mods (mesma conta do startBlind)
   const mvMax = Math.max(run.moves, R.MOVES + (run.mods.includes('mv') ? 2 : 0)), dcMax = Math.max(run.disc, R.DISCARDS + (run.mods.includes('dc') ? 2 : 0));

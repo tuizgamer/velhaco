@@ -10,7 +10,7 @@ const sw = () => ({
   name: 'velhaco-sw', apply: 'build',
   generateBundle(_, bundle) {
     const names = Object.keys(bundle).sort();
-    const pub = walk('public').map(f => '/' + relative('public', f).replaceAll('\\', '/')).filter(f => f !== '/sw.js' && !f.endsWith('.txt'));
+    const pub = walk('public').map(f => '/' + relative('public', f).replaceAll('\\', '/')).filter(f => !['/sw.js', '/_headers'].includes(f) && !f.endsWith('.txt'));
     const V = createHash('sha1').update(names.join() + pkg.version).digest('hex').slice(0, 10);
     const FILES = ['/', ...names.map(n => '/' + n), ...pub];
     this.emitFile({ type: 'asset', fileName: 'sw.js', source: `const V = '${V}';
