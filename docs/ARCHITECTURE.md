@@ -112,3 +112,11 @@ O SQL do SpacetimeDB é um subconjunto do SQL comum. Agregações pesadas (media
 3. Desafio diário no menu (`dailySeed(hoje)`).
 4. PWA: manifest, service worker e fonte local. ✅ v0.8
 5. Painel admin (acima).
+
+## Deploy (Cloudflare, plano gratuito)
+
+- **Onde:** Cloudflare Workers com arquivos estáticos (`wrangler.jsonc` → `dist/`). Não há código rodando no servidor nem segredos no repositório.
+- **Como:** a Cloudflare acompanha o GitHub (`tuizgamer/velhaco`). Cada merge na `main` roda `pnpm run build` e depois `npx wrangler deploy`. O pnpm fica travado em `packageManager` no `package.json`, a mesma versão do CI.
+- **Segurança:** `public/_headers` define a CSP (tudo só do próprio site, sem `style=""` nem script inline), HSTS, `nosniff`, `frame-ancestors 'none'` contra clickjacking e `Permissions-Policy` desligando câmera, microfone e localização. Regra para o código: não usar `style="..."` no HTML gerado. Estilo dinâmico vai por `el.style` ou variável CSS.
+- **Cache:** `sw.js` sem cache (as atualizações chegam), `/assets/*` imutável (o nome tem hash).
+- **Nunca** usar `build:test` em produção (ele liga o menu DEV para qualquer pessoa).

@@ -1,0 +1,6 @@
+// Deploy na Cloudflare (Workers com arquivos estáticos). Só arquivos estáticos: sem código no servidor, sem segredos aqui.
+{
+  "name": "velhaco",
+  "compatibility_date": "2026-12-06",
+  "assets": { "directory": "./dist" }
+}
