@@ -2,7 +2,7 @@
 // (nunca pode ir para o ranking). Mexe direto no estado em memória, sem passar pelo apply.
 import * as R from '../content/rules.js';
 import { MODS } from '../content/mods.js';
-import { apply, openShop } from '../engine/index.js';
+import { apply, openShop, targetOf } from '../engine/index.js';
 
 const CSS = `@media(max-width:899px){body{padding-top:26px}}
 #dv-b{position:fixed;top:2px;right:2px;z-index:60;font:9px 'Press Start 2P',monospace;padding:4px 6px;background:#181425;color:#feae34;border:2px solid #feae34;cursor:pointer}
@@ -54,7 +54,7 @@ Fase <select id="dv-ph">${opt(R.TARGETS, (_, i) => `<option>${i + 1}</option>`)}
       const n = +v('ph') - 1;
       r.pboss = null; r.hard = false;
       Object.assign(r, {
-        blind: n, target: R.TARGETS[n], score: n ? R.TARGETS[n - 1] : 0, phase: 'play', placed: 0,
+        blind: n, target: targetOf(r, n), score: n ? targetOf(r, n - 1) : 0, phase: 'play', placed: 0,
         moves: R.MOVES + (r.mods.some(m => m.id === 'mv') ? 2 : 0), disc: R.DISCARDS + (r.mods.some(m => m.id === 'dc') ? 2 : 0),
       });
       document.getElementById('ov').hidden = true;

@@ -1,13 +1,16 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
 import './ui/mapa.css';
-import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn, bossOf, hardTarget, evOk } from './engine/index.js';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn, bossOf, hardTarget, targetOf, SPECIALS, evOk } from './engine/index.js';
 import { t, setLang, getLang } from './i18n.js';
 import * as R from './content/rules.js';
 import { modById, RARITY, FINISHES } from './content/mods.js';
 import { BOSSES, bossById } from './content/bosses.js';
 import { EV as EVN, DIFICIL } from './content/events.js';
-import { DECKS } from './content/decks.js';
+import { DECKS, DECK_IDS } from './content/decks.js';
+import { ECO } from './content/economy.js';
+import * as COL from './meta/colecao.js';
+import * as ARM from './meta/armazem.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute, vol, setSfxVol } from './ui/sound.js';
 import { music, syncMusic, setMusicVol } from './ui/music.js';
@@ -22,6 +25,10 @@ const sleep = t => (skipping() ? Promise.resolve() : new Promise(r => setTimeout
 const vib = p => { if (localStorage.getItem(VIB_KEY) !== '0' && navigator.vibrate) navigator.vibrate(p); };
 const live = t => { const e = $('live'); e.textContent = ''; setTimeout(() => (e.textContent = t), 50); };
 const ICO = (n, c = 'ic') => `<img class="${c}" src="/icons/ICO-${n}.png" alt="">`;
+// verso: o do Tipógrafo equipado (b) vale sobre o do baralho
+const verso = (id, b = col.backs.eq) => (b ? `<i class="pv vb-${b}"></i>` : id === 'inicial' ? '<img src="/brand/VERSO-1.png" alt="">' : '<i class="pv"></i>');
+// carta de exemplo de cada especial (espaços do baralho, mesa de montagem, ficha)
+const spCard = id => (id === 'pedra' ? { a: 'pedra' } : { c: id[0] === 'o' ? 'Y' : 'B', s: id[0] === 'o' ? 'a' : 'c', n: 7, e: id });
 const symI = s => `<i class="mn in mn-${s}"></i>`;
 const cardName = c => (c.x ? t(c.a ? 'card.' + c.a : 'card.ice') : c.a ? t('act.' + c.a) : `${t('color.' + c.c)}, ${t('sym.' + c.s)}, ${c.n}${c.e ? ', ' + t('card.' + c.e) : ''}`);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,11 +122,23 @@ function newGame(seed = randomSeed(), opts) {
 // Banco do jogador (T$ que sobram no fim da partida). Só no navegador, fora do engine; partida DEV não conta.
 const DECK_KEY = 'velhaco.deckseen', TUT_KEY = 'velhaco.tutdone', BANK_KEY = 'velhaco.bank', BOSS_KEY = 'velhaco.bosses', banked = new WeakSet();
 const bank = () => +localStorage.getItem(BANK_KEY) || 0;
+const setBank = n => localStorage.setItem(BANK_KEY, n);
+// Coleção (src/meta/colecao.js): especiais e baralhos do jogador, no aparelho (velhaco.col)
+let col = COL.load();
+const setCol = s => { col = s; COL.save(col); };
+let armTab = 'deck', mesaBack = 'deck', cfm = null, caosNew = false; // aba do Armazém, volta da mesa, ação a confirmar, Caos recém-liberado
+const gameOpts = () => ({ ...normalOpts(), ...COL.deckOpts(col) }); // partida normal: mapa (2ª em diante) + baralho escolhido e seus espaços
 const beaten = () => { try { return JSON.parse(localStorage.getItem(BOSS_KEY)) || []; } catch { return []; } };
 function save() {
   if (!run || run.tutorial) return;
   if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); localStorage.setItem(BANK_KEY, bank() + run.coins); }
-  if (run.phase === 'victory' && run.boss && !run.dev && !beaten().includes(run.boss)) localStorage.setItem(BOSS_KEY, JSON.stringify([...beaten(), run.boss]));
+  if (run.phase === 'victory' && run.boss && !run.dev && !beaten().includes(run.boss)) { // 1ª vitória sobre a Velha: recompensa pendente (salva, não dá para rerrolar) e Caos
+    const nb = [...beaten(), run.boss];
+    localStorage.setItem(BOSS_KEY, JSON.stringify(nb));
+    setCol(ARM.setPending(col, run.boss, run.seed));
+    const u = COL.unlockDecks(col, nb.length);
+    if (u !== col) { caosNew = true; setCol(u); }
+  }
   if (isOver(run) && !run.boss && !run.dev) localStorage.setItem(PLAYED_KEY, '1');
   if (isOver(run)) localStorage.removeItem(SAVE_KEY);
   else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
@@ -255,7 +274,7 @@ function cardEl(c, cell) {
   const a = c.a, k = a ? ACT_MN[a] : c.s, name = t(a ? 'act.' + a : 'color.' + c.c), big = a === 'p2' ? '+2' : String(c.n);
   const ty = a === 'p2' ? '<i class="ty t2">+2</i>' : `<i class="ty"><i class="mn mn-${k}"></i></i>`;
   const win = `<span class="wn">${a && a !== 'p2' ? ACT_ART[a] : `<b class="nm" data-n="${big}">${big}</b>`}</span>`;
-  return `<div class="pc"><div class="card k${c.c} a-${a || 'n'}${cell ? ' cn' : ''}${c.e ? ' se e-' + c.e : ''}">${ty}${a || cell ? '' : `<i class="vl">${c.n}</i>`}${win}${cell ? '' : `<span class="fm">${name}${a === 'p2' ? '' : `<i class="mn mn-${k}"></i>`}</span>`}${c.e ? `<i class="sl" aria-hidden="true">${c.e === 'ouro' ? '✦' : '◇'}</i>` : ''}</div></div>`;
+  return `<div class="pc"><div class="card k${c.c} a-${a || 'n'}${cell ? ' cn' : ''}${c.e ? ' se e-' + c.e.replace('+', '') + (c.e.endsWith('+') ? ' pl' : '') : ''}">${ty}${a || cell ? '' : `<i class="vl">${c.n}</i>`}${win}${cell ? '' : `<span class="fm">${name}${a === 'p2' ? '' : `<i class="mn mn-${k}"></i>`}</span>`}${c.e ? `<i class="sl" aria-hidden="true">${c.e[0] === 'o' ? '✦' : '◇'}${c.e.endsWith('+') ? '+' : ''}</i>` : ''}</div></div>`;
 }
 function badges(B, n, i) {
   const c = B[i];
@@ -343,8 +362,9 @@ function render() {
   }).join('') + (cx.size ? `<b class="cx" aria-hidden="true">${t('ctr.big')}</b>` : '');
   if (!ui.busy && ui.tut == null && !localStorage.getItem(CTR_KEY) && bd.querySelector('.ne,.nq')) ctrBalloon();
 
+  for (const id of ['bw', 'hd', 'cs']) for (const k of DECK_IDS) $(id).classList.toggle('d-' + k, run.deckId === k); // estilo do baralho: mão, tabuleiro e pilha
   $('hd').style.setProperty('--n', run.hand.length);
-  const pileH = `<div class="pile" role="img" aria-label="${t('pile.aria', { n: run.deck.length })}"><img src="/brand/VERSO-1.png" alt=""><b aria-hidden="true">${run.deck.length}</b></div>`;
+  const pileH = `<div class="pile" role="img" aria-label="${t('pile.aria', { n: run.deck.length })}">${verso(run.deckId)}<b aria-hidden="true">${run.deck.length}</b></div>`;
   $('cs').insertAdjacentHTML('beforeend', pileH);
   $('hd').innerHTML = run.hand.map((c, i) =>
     `<button class="h${i === ui.sel ? ' sel' : ''}${T && T.go && c.id === T.go[0] ? ' hint' : ''}" data-h="${i}" aria-pressed="${i === ui.sel}" aria-label="${cardName(c)}">${cardEl(c.a === 'wild' && i === ui.sel ? { ...c, c: ui.wc } : c)}</button>`).join('') + pileH;
@@ -384,14 +404,25 @@ function box(cls, html) {
 }
 function showEnd() {
   if (run.phase === 'play') return;
-  const { miss, tip } = defeatTip(run), lost = run.phase === 'lost', last = run.phase === 'victory';
+  const { miss, tip } = defeatTip(run), lost = run.phase === 'lost', last = run.phase === 'victory', rwd = last && run.boss && col.pend?.boss === run.boss;
   snd(lost ? 'lose' : 'win');
   vib(lost ? [200, 80, 200, 80, 300] : [100, 60, 100, 60, 100, 60, 300]);
   live(lost ? t('live.lost', { score: run.score, target: run.target }) : last ? t('live.win') : t('live.phase'));
   const rw = `<div class="rw"><div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}</b></div><div>${ICO('pontos', 'ic s')}<small>${t('st.score')}</small><b>${run.score}</b></div></div>`;
   box('box', lost
     ? `${ICO('a-velha', 'ic vel')}<p class="tt">${t('end.lost')}</p><p>${t('end.lost.s', { score: run.score, target: run.target, n: run.blind + 1 })}</p><p class="why"><b>${miss === 1 ? t('end.miss1') : t('end.miss', { n: miss })}.</b><br>${tip}</p>${rw}<button class="p pri" data-act="new">${t('end.retry')}</button><button class="p" data-act="menu">${ICO('menu', 'ic s')}${t('end.menu')}</button>`
-    : `<p class="tt ok${last ? ' tx' : ''}">${last ? t('end.vic') : t('end.ph')}</p><p>${t('end.total', { score: run.score, target: run.target })} ${last ? t('end.won', { n: R.TARGETS.length }) : t('end.reward', { gain: gainText() })}</p><button class="p pri" data-act="${last ? 'new' : run.map ? 'map' : 'shop'}">${last ? t('end.new') : run.map ? `${ICO('fase', 'ic s')}${t('end.map')}` : `${ICO('mascate', 'ic s')}${t('end.shop')}`}</button>`);
+    : `<p class="tt ok${last ? ' tx' : ''}">${last ? t('end.vic') : t('end.ph')}</p><p>${t('end.total', { score: run.score, target: run.target })} ${last ? t('end.won', { n: R.TARGETS.length }) : t('end.reward', { gain: gainText() })}</p>${rwd && caosNew ? `<p class="why"><b>${t('rw.caos')}</b></p>` : ''}<button class="p pri" data-act="${rwd ? 'reward' : last ? 'new' : run.map ? 'map' : 'shop'}">${rwd ? t('rw.go') : last ? t('end.new') : run.map ? `${ICO('fase', 'ic s')}${t('end.map')}` : `${ICO('mascate', 'ic s')}${t('end.shop')}`}</button>`);
+}
+// confirmação própria (nunca window.confirm); a ação roda no SIM
+function confirmBox(msg, fn) {
+  cfm = fn;
+  box('box cf', `<p>${msg}</p><button class="p pri" data-act="cfyes">${t('cf.yes')}</button><button class="p" data-act="cfno">${t('cf.no')}</button>`);
+}
+// recompensa da 1ª vitória sobre uma Velha: 3 opções fixas (semente = Velha + seed), vale 1
+function rewardBox() {
+  const p = col.pend;
+  if (!p) return;
+  box('box rwd', `<p class="tt ok sm">${t('rw.title')}</p><p>${t('rw.msg', { name: bossById(p.boss)?.name ?? '' })}</p><div class="rwc">${ARM.rewardChoices(p.boss, p.seed).map(id => `<button data-rw="${id}"><span class="ac">${cardEl(spCard(id))}</span><span class="rtx"><b>${t('card.' + id)}</b><small>${strip(t('hint.' + id))}</small></span></button>`).join('')}</div>`);
 }
 const gainText = () => {
   const g = run.gains;
@@ -410,10 +441,10 @@ function trapCard(m, fin, price) {
 }
 // Ficha do baralho: carta de exemplo + o que olhar e como entra na conta (dados em content/decks.js)
 function deckCard(id = 'inicial') {
-  const d = DECKS[id], k = (a, f) => t(`deck.${id}.${a}.${f}`);
-  return `<div class="dk"><b>${t('deck.title', { name: t(`deck.${id}.name`).toUpperCase() })}</b><div class="dr">${cardEl(d.sample)}<ul>` +
-    d.attrs.map(a => `<li>${t('deck.li', { nome: t('arch.' + a.nome), onde: k(a.nome, 'onde'), sinal: a.sinal, conta: k(a.nome, 'conta') })}</li>`).join('') +
-    `<li>${t('deck.ctr')}</li></ul></div><div class="dr dsp">${cardEl({ ...d.sample, e: 'ouro' })}${cardEl({ c: 'B', s: 'c', n: 3, e: 'vidro' })}${cardEl({ a: 'pedra' })}<p>${t('deck.spec')}</p></div></div>`;
+  const d = DECKS[id], k = (a, f) => t(`deck.${a.own && f === 'conta' ? id : 'inicial'}.${a.nome}.${f}`);
+  return `<div class="dk d-${id}"><b>${t('deck.title', { name: t(`deck.${id}.name`).toUpperCase() })}</b><div class="dr">${cardEl(d.sample)}<ul>` +
+    d.attrs.map(a => `<li>${t('deck.li', { nome: t('arch.' + a.nome), onde: k(a, 'onde'), sinal: a.sinal, conta: k(a, 'conta') })}</li>`).join('') +
+    `<li>${t(`deck.${id}.rule`)}</li><li>${t('deck.ctr')}</li></ul></div><div class="dr dsp">${cardEl({ ...d.sample, e: 'ouro' })}${cardEl({ c: 'B', s: 'c', n: 3, e: 'vidro' })}${cardEl({ a: 'pedra' })}<p>${t('deck.spec')}</p></div></div>`;
 }
 // 4ª oferta do Mascate: Molde (miniatura da forma numa grade 3×3 + nível atual → próximo)
 const MOLDE_CELLS = { Linha: [3, 4, 5], T: [1, 3, 4, 5], Quadrado: [0, 1, 3, 4], Z: [0, 1, 4, 5] };
@@ -454,7 +485,7 @@ const STOP_G = { evento: '?', banco: '¤', tesouro: '✦' };
 const MAPS = k => t('mp.s.' + k), MAPD = k => t('mp.s.' + k + '.d');
 // nó de fase: botão quando dá para escolher, senão só um quadro; rótulo acessível explica meta, prêmio e risco
 function phaseNode(f, n, i, st) {
-  const b = n.boss && bossById(n.boss), goal = n.k === 'dificil' ? hardTarget(f) : R.TARGETS[f];
+  const b = n.boss && bossById(n.boss), goal = n.k === 'dificil' ? hardTarget(f, DECKS[run.deckId].rules.tgt) : targetOf(run, f);
   const label = n.k === 'normal' ? t('mp.n.normal', { n: f + 1, goal }) : t(n.k === 'dificil' ? 'mp.n.dificil' : 'mp.n.velha', { n: f + 1, goal, reward: DIFICIL.reward, boss: b.name, rule: b.rule });
   const inner = `<b>${n.k === 'normal' ? f + 1 : b.icon}</b><small>${goal}</small>${n.k === 'normal' ? '' : `<em>${t(n.k === 'dificil' ? 'mp.tag.hard' : 'mp.tag.velha')}</em>`}`;
   return st.can ? `<button class="p nd ${n.k} ${st.c}" data-go="${i}" aria-label="${label}">${inner}</button>` : `<div class="nd ${n.k} ${st.c}" role="img" aria-label="${label}${st.pk ? t('mp.done') : ''}${st.cur ? t('mp.cur') : ''}">${inner}</div>`;
@@ -521,6 +552,80 @@ const bossLine = (r, rule, plain) => { const b = bossById(bossOf(r)); return `${
 const vrow = (k, v) => `<div class="vr"><label for="v-${k}">${t('cfg.' + k)}</label><b id="vp-${k}">${v * 10}%</b><input id="v-${k}" type="range" min="0" max="10" step="1" value="${v}"></div>`;
 const grp = (k, h) => `<div class="cg" role="group" aria-labelledby="g-${k}"><h3 id="g-${k}">${t('cfg.' + k)}</h3>${h}</div>`;
 const mb = (s, ico, t) => `<button class="p big" data-s="${s}">${ICO(ico, 'ic')}${t}</button>`;
+// escolha do baralho: tiles com uma carta de exemplo no estilo de cada um; os bloqueados ficam cinza com a condição
+const strip = h => h.replace(/<[^>]+>/g, '');
+function deckScr() {
+  const n = beaten().length, sel = col.sel, d = col.decks[sel], rule = t(`deck.${sel}.rule`);
+  const u = COL.unlockDecks(col, n); // vencer Velhas libera o Caos
+  if (u !== col) setCol(u);
+  const tile = id => {
+    const own = COL.ownsDeck(col, id), name = t('dk.name.' + id), why = own ? '' : id === 'caos' ? t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: Math.min(n, ECO.CAOS_UNLOCK_BOSSES) }) : t('dk.lock.shop');
+    return `<button class="dkt d-${id}${own ? '' : ' lk0'}" data-d="${id}" aria-pressed="${sel === id}" aria-disabled="${!own}" aria-label="${t('dk.tile.aria', { name, rule: strip(t(`deck.${id}.rule`)) })}${sel === id ? ', ' + t('dk.tile.sel') : ''}${own ? '' : ', ' + t('dk.tile.lock', { why })}">${cardEl(DECKS[id].sample)}<span class="nmz">${name}</span>${sel === id ? `<small class="ck">${t('dk.tile.sel')}</small>` : ''}${own ? '' : `<small>${why}</small>`}</button>`;
+  };
+  return `<div class="pg wide"><h2 class="lg sm">${t('dk.title')}</h2><div class="dks">${DECK_IDS.map(tile).join('')}</div>` +
+    `<div class="dkp d-${sel}"><p>${rule}</p><p>${t('dk.slots', { n: d.slots.length, max: ECO.SLOTS })}</p><div class="sls">${Array.from({ length: ECO.SLOTS }, (_, k) => d.slots[k] ? `<span role="img" aria-label="${cardName(spCard(d.slots[k]))}">${cardEl(spCard(d.slots[k]))}</span>` : `<span class="em">${t('dk.empty')}</span>`).join('')}</div></div>` +
+    `<button class="p big pri" data-s="start">${t('dk.play')}</button><button class="p big" data-s="mesa">${t('dk.build')}</button><button class="p big" data-s="menu">${t('back')}</button></div>`;
+}
+// mesa de montagem: toque numa carta do espaço para tirar, numa livre para colocar; cada troca custa SWAP_FEE e some do Banco
+function mesaScr() {
+  const sel = col.sel, d = col.decks[sel], bal = bank(), fee = ECO.SWAP_FEE;
+  const why = w => t('mt.why.' + w, { n: w === 'max' ? ECO.MAX_COPIES : fee });
+  const free = SPECIALS.filter(id => COL.freeCount(col, id) > 0);
+  return `<div class="pg wide d-${sel}"><h2 class="lg sm">${t('mt.title')}</h2><p class="bk">${t('mt.bank', { n: bal, fee })}</p><p>${t('mt.msg')}</p>` +
+    `<div class="dkp"><b>${t('mt.slots', { name: t(`deck.${sel}.name`), n: d.slots.length, max: ECO.SLOTS })}</b><div class="sls">${Array.from({ length: ECO.SLOTS }, (_, k) => {
+      const id = d.slots[k], w = id && COL.canUnslot(col, sel, k, bal);
+      return id ? `<button class="sx" data-rm="${k}" aria-disabled="${!!w}" aria-label="${t('mt.rm', { name: cardName(spCard(id)) })}. ${t('mt.fee', { n: fee })}${w ? '. ' + why(w) : ''}">${cardEl(spCard(id))}</button>` : `<span class="em">${t('dk.empty')}</span>`;
+    }).join('')}</div></div>` +
+    `<div class="dkp"><b>${t('mt.free')}</b>${free.length ? `<div class="fr">${free.map(id => {
+      const w = COL.canSlot(col, sel, id, bal);
+      return `<div class="fi"><button data-sp="${id}" aria-disabled="${!!w}" aria-label="${t('mt.add', { name: cardName(spCard(id)) })}. ${t('mt.fee', { n: fee })}${w ? '. ' + why(w) : ''}">${cardEl(spCard(id))}</button><small>${t('mt.left', { n: COL.freeCount(col, id) })} · ${t('mt.fee', { n: fee })}</small>${w ? `<small class="why">${why(w)}</small>` : ''}</div>`;
+    }).join('')}</div>` : `<p>${t('mt.none')}</p>`}</div>` +
+    `<button class="p big pri" data-s="${mesaBack}">${t('mt.done')}</button></div>`;
+}
+// Armazém: 4 vendedores em abas; cada linha é um item com preço visível (nada de pacote sorteado)
+const GL = { deck: '▦', gold: '◆', type: '✎', thrift: '⚖' };
+function armScr() {
+  const bal = bank(), nb = beaten().length, d = ARM.utcDay(), ac = (id, cls = '') => `<span class="ac ${cls}">${cardEl(spCard(id))}</span>`;
+  const row = (ico, name, sub, ctl, cls = '') => `<div class="bs${cls}">${ico}<div class="bx"><b>${name}</b>${sub}</div>${ctl}</div>`;
+  const need = p => (bal < p ? `<small class="why">${t('arm.why.coins', { n: p - bal })}</small>` : '');
+  const buy = (attr, p, off) => `<button class="p pri" data-${attr}${off || bal < p ? ' disabled' : ''}>${t('arm.buy', { n: p })}</button>`;
+  const tabs = `<div class="tabs" role="tablist" aria-label="${t('arm.tabs')}">${Object.keys(GL).map(k => `<button class="tb" role="tab" data-tab="${k}" aria-selected="${armTab === k}"><span class="gl" aria-hidden="true">${GL[k]}</span>${t('arm.tab.' + k)}</button>`).join('')}</div>`;
+  let h = '';
+  if (armTab === 'deck') {
+    h = DECK_IDS.map(id => {
+      const own = COL.ownsDeck(col, id), name = t('dk.name.' + id), p = ECO.DECK_PRICE[id], ico = `<span class="ac d-${id}">${cardEl(DECKS[id].sample)}</span>`, rule = `<small>${strip(t(`deck.${id}.rule`))}</small>`;
+      if (own) return row(ico, name, rule, `<div class="rt"><b class="ok">✓ ${t('arm.own')}</b><button class="p" data-md="${id}">${t('arm.mesa')}</button></div>`);
+      if (!p) return row(ico, name, `<small>${t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: Math.min(nb, ECO.CAOS_UNLOCK_BOSSES) })}</small>`, '', ' gr');
+      return row(ico, name, rule + need(p), buy('bd="' + id + '"', p));
+    }).join('');
+  } else if (armTab === 'gold') {
+    const n = ARM.boughtToday(col, d), lim = n >= ECO.OURIVES_DAILY;
+    h = `<small>${t('arm.g.intro')}</small><p class="pr">${t('arm.g.today', { n, max: ECO.OURIVES_DAILY })}${lim ? ' · ' + t('arm.g.sold') : ''}</p>` +
+      ARM.stock(d).map(id => { const p = ARM.price(col, id); return row(ac(id), t('card.' + id), `<small>${strip(t('hint.' + id))}</small><span class="pr">${t('arm.g.next', { n: p })}</span>${need(p)}`, buy('bg="' + id + '"', p, lim)); }).join('') +
+      `<small>${t('arm.fuse.h', { n: ECO.FUSE_N })}</small>` +
+      Object.entries(ECO.FUSE).map(([id, to]) => row(ac(to), t('card.' + to), `<small>${t('arm.fuse.have', { have: COL.freeCount(col, id), n: ECO.FUSE_N })} (${t('card.' + id)})</small>`, `<button class="p pri" data-fu="${id}"${ARM.canFuse(col, id) ? ' disabled' : ''}>${t('arm.fuse')}</button>`)).join('') + `<small>${t('arm.fuse.no')}</small>`;
+  } else if (armTab === 'type') {
+    const eq = col.backs.eq, bk = id => `<span class="vbp">${verso(col.sel, id)}</span>`, tg = (id, on) => `<button class="p" data-eq="${id}" aria-pressed="${on}">${t(on ? 'arm.equipped' : 'arm.equip')}</button>`;
+    h = `<small>${t('arm.t.intro')}</small>` + row(`<span class="vbp d-${col.sel}">${verso(col.sel, '')}</span>`, t('arm.t.def'), '', tg('', !eq)) +
+      Object.keys(ECO.BACK_PRICE).map(id => { const own = col.backs.own.includes(id), p = ECO.BACK_PRICE[id]; return row(bk(id), t('arm.t.' + id), own ? '' : `<span class="pr">T$${p}</span>${need(p)}`, own ? tg(id, eq === id) : buy('bb="' + id + '"', p)); }).join('');
+  } else {
+    const have = SPECIALS.filter(id => col.cards[id] > 0);
+    h = `<small>${t('arm.b.intro', { pct: Math.round(ECO.BRECHO_PCT * 100) })}</small>` + (have.length ? have.map(id => {
+      const f = COL.freeCount(col, id), sub = `<small>${t('arm.b.free', { free: f, n: col.cards[id] })}${f < col.cards[id] ? ' · ' + t('arm.inuse') : ''}</small>`;
+      return row(ac(id), t('card.' + id), sub, f ? `<button class="p" data-sl="${id}">${t('arm.sell', { n: ARM.sellPrice(id) })}</button>` : `<small>${t('arm.inuse')}</small>`, f ? '' : ' gr');
+    }).join('') : `<p>${t('arm.b.none')}</p>`);
+  }
+  return `<div class="pg arm"><h2 class="lg sm">${t('arm.title')}</h2><p class="bk">${t('arm.bank', { n: bal })}</p>${tabs}<div class="tp" role="tabpanel">${h}</div><button class="p big" data-s="menu">${t('back')}</button></div>`;
+}
+// aplica o resultado de uma operação do Armazém: debita/credita o Banco, salva a coleção e redesenha
+function armDo(r, q, s) {
+  if (r.why) return snd('bad');
+  setBank(bank() - (r.cost ?? 0) + (r.gain ?? 0));
+  setCol(r.st);
+  snd(s);
+  rescr('arm', q);
+}
+const rescr = (k, q) => { showScr(k); $('scr').querySelector(q)?.focus(); };
 function showScr(k) {
   const e = $('scr');
   e.hidden = false;
@@ -529,9 +634,9 @@ function showScr(k) {
   const mini = `<img src="/brand/VERSO-1.png" alt="">${cardEl({ c: 'R', s: 'a', n: 7 })}${cardEl({ c: 'W', a: 'wild' })}`;
   const logo = '<img class="lgi" src="/brand/LOGO-A-vertical-transparente.png" alt="VELHACO">';
   const saved = loadSave();
-  e.innerHTML = {
+  e.innerHTML = { deck: deckScr, mesa: mesaScr, arm: armScr }[k]?.() ?? {
     title: `${logo}<div class="dm">${mini}</div><p class="bl">${t('title.tap')}</p>`,
-    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${mb('boss', 'a-velha', t('m.boss'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('cfg', 'config', t('m.cfg'))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
+    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${col.pend ? mb('rw', 'fase', t('rw.pend')) : ''}${mb('boss', 'a-velha', t('m.boss'))}${mb('arm', 'mascate', t('m.arm'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('cfg', 'config', t('m.cfg'))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
     cfg: `<div class="pg"><h2 class="lg sm">${t('m.cfg')}</h2>` +
       grp('snd', vrow('sfx', vol.sfx) + vrow('mus', music.vol)) +
       grp('lang', mb('lang', 'config', t('m.lang', { v: getLang().toUpperCase() }))) +
@@ -583,8 +688,8 @@ addEventListener('keydown', e => {
 $('ds').onclick = () => discard();
 $('mn').onclick = () => showScr('menu');
 $('mu').onclick = () => { toggleMute(); render(); };
-$('rb').onclick = () => box('box rl', $('rl').innerHTML + deckCard() + `<button class="p" data-act="close">${t('close')}</button>`);
-$('coach').onclick = e => { if (e.target.closest('[data-nx]')) { newGame(undefined, normalOpts()); showScr('intro'); } };
+$('rb').onclick = () => box('box rl', $('rl').innerHTML + deckCard(run.deckId) + `<button class="p" data-act="close">${t('close')}</button>`);
+$('coach').onclick = e => { if (e.target.closest('[data-nx]')) { newGame(undefined, gameOpts()); showScr('intro'); } };
 $('st').onclick = e => { if (e.target.closest('[data-mp]') && !ui.busy) mapBox(true); };
 $('ob').onclick = e => {
   const d = e.target.closest('button')?.dataset || {};
@@ -592,12 +697,15 @@ $('ob').onclick = e => {
   if (d.reroll) return act({ t: 'reroll' }, () => snd('sel')).then(r => r && shop());
   if (d.sell !== undefined) return act({ t: 'sell', m: +d.sell }, () => snd('coin')).then(r => r && shop());
   if (d.act === 'close') return ($('ov').hidden = true);
+  if (d.act === 'cfyes' || d.act === 'cfno') { $('ov').hidden = true; const f = d.act === 'cfyes' && cfm; cfm = null; return f && f(); }
+  if (d.act === 'reward') return rewardBox();
+  if (d.rw) { setCol(ARM.claim(col, d.rw)); caosNew = false; snd('buy'); return box('box cf', `<p class="tt ok sm">${t('rw.got', { name: t('card.' + d.rw) })}</p><button class="p pri" data-act="menu">${t('rw.ok')}</button>`); }
   if (d.act === 'menu') { $('ov').hidden = true; return showScr('menu'); }
   if (d.act === 'shop') { snd('coin'); return shop(); }
   if (d.act === 'next') { apply(run, { t: 'next' }); save(); if (run.phase === 'map') return mapBox(); $('ov').hidden = true; render(); return showScr('intro'); }
   if (d.act === 'map') { snd('coin'); return mapBox(); }
   if (d.go !== undefined || d.ev !== undefined) return d.go !== undefined ? doGo(+d.go) : doEv(+d.ev);
-  if (d.act === 'new') { $('ov').hidden = true; newGame(undefined, run.phase === 'lost' && run.boss ? { boss: run.boss } : normalOpts()); return showScr('intro'); } // derrota: tenta a mesma Velha
+  if (d.act === 'new') { $('ov').hidden = true; newGame(undefined, run.phase === 'lost' && run.boss ? { boss: run.boss, deck: run.deckId, specials: run.specials } : gameOpts()); return showScr('intro'); } // derrota: tenta a mesma Velha
 };
 // volumes: aplica na hora; efeitos tocam um 'sel' para ouvir o nível
 $('scr').oninput = e => {
@@ -611,11 +719,35 @@ $('scr').onclick = e => {
   snd('sel');
   if (k === 'title') return showScr('menu');
   if (a === 'cont') { run = loadSave(); ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); if (run.phase === 'play') return showScr('intro'); $('scr').hidden = true; return flow(); }
-  if (a === 'play') { newGame(undefined, normalOpts()); return showScr('intro'); }
+  if (a === 'play' || a === 'deck') return showScr('deck');
+  if (a === 'start') { newGame(undefined, gameOpts()); return showScr('intro'); }
+  if (a === 'mesa') { mesaBack = 'deck'; return showScr('mesa'); }
+  if (a === 'arm') return showScr('arm');
+  if (a === 'rw') return rewardBox();
+  const x = e.target.closest('button')?.dataset || {}, nm = id => t('card.' + id);
+  if (x.tab) { armTab = x.tab; return rescr('arm', `[data-tab="${x.tab}"]`); }
+  if (x.md) { setCol(COL.pickDeck(col, x.md)); mesaBack = 'arm'; return showScr('mesa'); }
+  if (x.bd) return confirmBox(t('arm.cf.deck', { name: t('dk.name.' + x.bd), n: ECO.DECK_PRICE[x.bd] }), () => armDo(ARM.buyDeck(col, x.bd, bank(), beaten().length), `[data-md="${x.bd}"]`, 'buy'));
+  if (x.bg) return armDo(ARM.buyCard(col, x.bg, bank(), ARM.utcDay()), `[data-bg="${x.bg}"]`, 'buy');
+  if (x.fu) return confirmBox(t('arm.cf.fuse', { n: ECO.FUSE_N, name: nm(x.fu), to: nm(ECO.FUSE[x.fu]) }), () => armDo(ARM.fuse(col, x.fu), `[data-fu="${x.fu}"]`, 'buy'));
+  if (x.bb) return armDo(ARM.buyBack(col, x.bb, bank()), `[data-eq="${x.bb}"]`, 'buy');
+  if (x.eq !== undefined) { setCol(ARM.equipBack(col, x.eq || col.backs.eq)); snd('sel'); return rescr('arm', `[data-eq="${x.eq}"]`); }
+  if (x.sl) return confirmBox(t('arm.cf.sell', { name: nm(x.sl), n: ARM.sellPrice(x.sl) }), () => armDo(ARM.sell(col, x.sl), '[data-tab="thrift"]', 'coin'));
+  const dd = e.target.closest('[data-d]'), rm = e.target.closest('[data-rm]'), sp = e.target.closest('[data-sp]');
+  if (dd) { if (!COL.ownsDeck(col, dd.dataset.d)) return snd('bad'); setCol(COL.pickDeck(col, dd.dataset.d)); return rescr('deck', `[data-d="${dd.dataset.d}"]`); }
+  if (rm || sp) { // troca na mesa: a taxa sai do Banco
+    const id = rm ? col.decks[col.sel].slots[+rm.dataset.rm] : sp.dataset.sp;
+    const r = rm ? COL.removeFromSlot(col, col.sel, +rm.dataset.rm, bank()) : COL.addToSlot(col, col.sel, id, bank());
+    if (r.why) { snd('bad'); return live(t('mt.why.' + r.why, { n: r.why === 'max' ? ECO.MAX_COPIES : ECO.SWAP_FEE })); }
+    setBank(bank() - r.fee);
+    setCol(r.st);
+    snd('coin');
+    return rescr('mesa', `[data-sp="${id}"]`);
+  }
   if (a === 'tut') { $('scr').hidden = true; return startTut(); }
   if (a === 'menu') return showScr('menu');
   if (a === 'cfg' || a === 'boss') return showScr(a);
-  if (e.target.closest('[data-b]')) { newGame(undefined, { boss: e.target.closest('[data-b]').dataset.b }); return showScr('intro'); }
+  if (e.target.closest('[data-b]')) { newGame(undefined, { boss: e.target.closest('[data-b]').dataset.b, ...COL.deckOpts(col) }); return showScr('intro'); }
   if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('cfg'); }
   if (a === 'lang') { const L = ['pt', 'en', 'es']; const l = L[(L.indexOf(getLang()) + 1) % 3]; localStorage.setItem(LANG_KEY, l); applyLang(l); render(); return showScr('cfg'); }
   if (a === 'anm') { localStorage.setItem(ANIM_KEY, { 1: '2', 2: '0', 0: '1' }[anim()]); return showScr('cfg'); }
@@ -623,7 +755,7 @@ $('scr').onclick = e => {
   if (a === 'go') {
     $('scr').hidden = true;
     if (run.phase !== 'play') flow();
-    else if (!localStorage.getItem(DECK_KEY)) { localStorage.setItem(DECK_KEY, '1'); box('box rl', deckCard() + `<button class="p" data-act="close">${t('deck.ok')}</button>`); } // 1ª partida: mostra a ficha uma vez
+    else if (!localStorage.getItem(DECK_KEY)) { localStorage.setItem(DECK_KEY, '1'); box('box rl', deckCard(run.deckId) + `<button class="p" data-act="close">${t('deck.ok')}</button>`); } // 1ª partida: mostra a ficha uma vez
   }
 };
 
