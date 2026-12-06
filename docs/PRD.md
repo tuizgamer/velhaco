@@ -10,7 +10,7 @@
 | Versão do doc | 0.3 — 05/12/2026 |
 | Estado do jogo | v0.4: projeto modular (engine + UI + servidor SpacetimeDB). O protótipo original está em `prototype/` |
 | Plataforma alvo | Web mobile primeiro (PWA), desktop em seguida |
-| Idioma | pt-BR (i18n depois) |
+| Idioma | pt-BR, en, es (v0.9) |
 
 ---
 
@@ -219,8 +219,8 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 | P0 | ✅ v0.4 · Salvar/continuar em localStorage com `schemaVersion` (D2) |
 | P0 | ✅ v0.8 · PWA: manifest, service worker, fonte local, aviso de atualização (D3) |
 | P0 | ✅ v0.8 · Deploy automático (Cloudflare Pages, velhaco.pages.dev) |
-| P1 | Telemetria anônima mínima |
-| P2 | i18n (en, es) |
+| P1 | ⏭ Telemetria anônima mínima: adiada para o E5, junto com o SpacetimeDB (decisão de 2026-12-06) |
+| P2 | ✅ v0.9 · i18n (en, es) com seletor no menu |
 
 ### E2 — Acessibilidade e UX
 | P | Item |

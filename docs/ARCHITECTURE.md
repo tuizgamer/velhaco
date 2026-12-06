@@ -27,7 +27,7 @@
 | Pasta | O que é | Pode importar |
 |---|---|---|
 | `src/engine/` | Regras: baralho, tabuleiro, formas, pontuação, partida | só `src/content/` |
-| `src/content/` | Dados: números do jogo (`rules.js`), modificadores, tutorial. **Balancear = editar aqui** | nada |
+| `src/content/` | Dados: números do jogo (`rules.js`), modificadores, tutorial, dicionários (`lang/`). **Balancear = editar aqui** | só `src/i18n.js` |
 | `src/ui/` | Som (e futuras peças de tela) | qualquer coisa do cliente |
 | `src/main.js` | Tela: desenha o estado e transforma toques em `apply(run, ação)` | engine, content, ui |
 | `server/` | Módulo SpacetimeDB (TypeScript): tabelas e reducers | `src/engine/` |
@@ -36,6 +36,16 @@
 | `docs/` | PRD e este documento | — |
 
 O conteúdo fica em arquivos `.js` e não `.json`: funciona igual no Vite e no empacotador do SpacetimeDB, sem configuração extra.
+
+## Idiomas
+
+pt (padrão), en e es. Dicionários em `src/content/lang/{pt,en,es}.js` (`export default { chave: 'texto' }`); `src/i18n.js` expõe `t(chave, vars)`, `setLang` e `getLang`. `t` cai para pt e depois para a própria chave; `{nome}` é substituído por `vars.nome`.
+
+- A UI (`main.js`) escolhe o idioma (`localStorage velhaco.lang`, senão `navigator.language`) e chama `setLang`. Fora da UI (testes, servidor) o idioma é pt.
+- **Todo texto novo na tela vai para os 3 dicionários.** `tests/i18n.test.js` falha se as chaves ou os `{placeholders}` divergirem.
+- Chaves internas continuam em português (`'Quadrado'`, `'Família'`, `comum`, ids de Trapaça): só o que é exibido passa por `t()`, com chave derivada do id (`mod.plus.name`, `shape.Quadrado`).
+- O engine só pode usar `t()` para texto de exibição (`steps`/`text` da pontuação, dicas de derrota). Nunca para validar nem decidir regra. `ENGINE_VERSION` não muda por tradução.
+- `src/ui/dev.js` (menu de desenvolvedor) e o manifest ficam só em pt.
 
 ## Engine: ações
 

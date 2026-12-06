@@ -1,4 +1,8 @@
 // Tabuleiro: ligações entre cartas, gravidade e detecção de formas. Funções puras sobre (board, n).
+import { t } from '../i18n.js';
+
+// nome exibido da forma; sh.k continua sendo a chave interna em português
+export const shapeName = k => (k.startsWith('Linha de ') ? t('shape.line', { n: k.slice(9) }) : t('shape.' + k));
 
 export function links(a, b) {
   return { c: a.c === b.c, s: !!a.s && a.s === b.s, n: a.n !== undefined && a.n === b.n };
