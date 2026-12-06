@@ -45,13 +45,16 @@ export function scoreShape(board, n, sh, lvl, mods) {
   }
   if (sq || cs.length === 4) { const bz = sh.k === 'Z' ? 25 : 20; acc += bz; steps.push('+' + bz); }
   else if (cs.length === 5) { acc += 50; steps.push('+50'); }
+  for (const { fin } of ms) if (fin === 'brilho') { acc += 30; steps.push('Brilho +30'); }
   const [m, name] = colorMult(all), kinds = new Set(all.map(c => c.c)).size;
   let mult = m + lvl + (sq || sh.k === 'Z' ? 1 : 0);
-  for (const { id } of ms) {
+  for (const { id, fin } of ms) {
     if (id === 'mult') mult += 1;
     else if (id === 'casc') mult += lvl;
     else if (id === 'arco') mult += 2 * kinds;
     else if (id === 'mono' && kinds === 1) mult *= 2;
+    if (fin === 'holo') { mult += 5; steps.push('Holo X+5'); }
+    else if (fin === 'prisma') { mult *= 1.5; steps.push('Prisma X×1,5'); }
   }
   let pts = Math.round(acc * mult);
   if (has('repete') && lvl >= 2) { pts *= 2; steps.push('Reprise ×2'); }

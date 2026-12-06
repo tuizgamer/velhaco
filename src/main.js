@@ -2,7 +2,7 @@
 import './style.css';
 import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape, defeatTip, undo } from './engine/index.js';
 import * as R from './content/rules.js';
-import { modById, ARCH, RARITY } from './content/mods.js';
+import { modById, ARCH, RARITY, FINISHES } from './content/mods.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute } from './ui/sound.js';
 import { music, syncMusic, toggleMusic } from './ui/music.js';
@@ -344,18 +344,19 @@ const gainText = () => {
   return `T$${g.base} da fase + T$${g.moves} das jogadas que sobraram + T$${g.interest} de juros = T$${run.gain}`;
 };
 // etiquetas: raridade (cor + texto, para quem não distingue cores) e arquétipo
-const tags = m => `<em class="ar" style="background:${RARITY[m.rarity].color}">${RARITY[m.rarity].name}</em><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em>`;
+const finTag = fin => (fin && fin !== 'base' ? `<em class="ar fl">${FINISHES[fin].name.toUpperCase()}</em>` : '');
+const tags = (m, fin) => `${finTag(fin)}<em class="ar" style="background:${RARITY[m.rarity].color}">${RARITY[m.rarity].name}</em><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em>`;
 function shop() {
   const full = run.mods.length >= R.MAX_MODS;
   const rows = run.offer.map((o, i) => {
     const m = modById(o.id), can = !o.ok && !run.bought && !full && run.coins >= o.price;
     const lock = !o.ok && run.bought;
-    return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><span class="tg">${tags(m)}</span><small>${m.desc}</small></div>` +
+    return `<div class="it f-${o.fin}${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><span class="tg">${tags(m, o.fin)}</span><small>${m.desc}${o.fin !== 'base' ? ` <b>${FINISHES[o.fin].name}: ${FINISHES[o.fin].desc}.</b>` : ''}</small></div>` +
       `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : lock ? '🔒<br>TRAVADO' : full ? 'VENDA UMA' : can ? 'T$' + o.price : 'T$' + o.price + '<br>faltam ' + (o.price - run.coins)}</button></div>`;
   }).join('');
   const rc = R.REROLL_BASE + run.rerolls;
   const owned = run.mods.length
-    ? `<p class="gn">SUAS TRAPAÇAS ${run.mods.length}/${R.MAX_MODS}</p><div class="mi">${run.mods.map((o, i) => `<span><i>${modById(o.id).icon} ${modById(o.id).name}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="Vender ${modById(o.id).name}">VENDER T$${Math.floor(o.paid / 2)}</button>`}</span>`).join('')}</div>`
+    ? `<p class="gn">SUAS TRAPAÇAS ${run.mods.length}/${R.MAX_MODS}</p><div class="mi">${run.mods.map((o, i) => `<span><i class="f-${o.fin}">${modById(o.id).icon} ${modById(o.id).name}${finTag(o.fin)}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="Vender ${modById(o.id).name}">VENDER T$${Math.floor(o.paid / 2)}</button>`}</span>`).join('')}</div>`
     : '';
   box('box sh',
     `<div class="wl"><span class="cn">T$</span><b>${run.coins}</b><small>SEUS TOSTÕES</small></div>` +

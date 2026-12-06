@@ -60,7 +60,7 @@ Fase <select id="dv-ph">${opt(R.TARGETS, (_, i) => `<option>${i + 1}</option>`)}
     },
     card: r => r.hand.push({ c: v('c'), s: v('s'), n: +v('n') }),
     act: r => r.hand.push({ c: v('a') === 'wild' || v('a') === 'clear' ? 'W' : v('c'), a: v('a') }),
-    mod: r => r.mods.some(m => m.id === v('m')) || r.mods.push({ id: v('m'), paid: 0 }),
+    mod: r => r.mods.some(m => m.id === v('m')) || r.mods.push({ id: v('m'), paid: 0, fin: 'base' }),
   };
   p.onclick = e => {
     const a = e.target.dataset.a;

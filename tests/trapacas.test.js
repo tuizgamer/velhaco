@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createRun, apply, openShop, findShapes, scoreShape } from '../src/engine/index.js';
-import { MODS, RARITY } from '../src/content/mods.js';
+import { MODS, FINISHES, priceOf } from '../src/content/mods.js';
 import * as R from '../src/content/rules.js';
 
 const C = (c, s, n) => ({ c, s, n });
@@ -134,5 +134,57 @@ describe('efeitos das Trapaças novas', () => {
     const c = run.coins;
     apply(run, { t: 'sell', m: 1 });
     expect(run.coins).toBe(c + 7);
+  });
+});
+
+describe('Acabamentos (Brilho, Holo, Prisma)', () => {
+  const B = row(C('R', 'a', 5), C('R', 'b', 2), C('R', 'c', 4)); // O 11 × Xis 3 (Mono)
+  const fin = (fin, id = 'diag') => [{ id, paid: 4, fin }];
+  it('Brilho: +30 Bolas por forma; Holo: +5 Xis; Prisma: Xis ×1,5', () => {
+    expect(score(B, fin('base'))).toMatchObject({ chips: 11, mult: 3, pts: 33 });
+    expect(score(B, fin('brilho'))).toMatchObject({ chips: 41, mult: 3, pts: 123 });
+    expect(score(B, fin('holo'))).toMatchObject({ chips: 11, mult: 8, pts: 88 });
+    expect(score(B, fin('prisma'))).toMatchObject({ chips: 11, mult: 4.5, pts: 50 });
+  });
+  it('os passos da conta mostram o acabamento', () => {
+    expect(score(B, fin('brilho')).steps).toContain('Brilho +30');
+    expect(score(B, fin('holo')).steps).toContain('Holo X+5');
+    expect(score(B, fin('prisma')).steps).toContain('Prisma X×1,5');
+    expect(score(B, fin('base')).steps).toEqual(['5', '+2', '+4']);
+  });
+  it('cada Trapaça com acabamento conta, na ordem de compra (Holo antes de Prisma ≠ depois)', () => {
+    const a = score(B, [{ id: 'x', fin: 'holo' }, { id: 'y', fin: 'prisma' }]).mult;
+    const b = score(B, [{ id: 'y', fin: 'prisma' }, { id: 'x', fin: 'holo' }]).mult;
+    expect([a, b]).toEqual([12, 9.5]); // (3+5)×1,5 e 3×1,5+5
+  });
+  it('preço = preço da fase + T$2 / T$3 / T$5', () => {
+    expect(FINISHES.brilho.cost).toBe(2);
+    expect(FINISHES.holo.cost).toBe(3);
+    expect(FINISHES.prisma.cost).toBe(5);
+    const run = createRun('FIN');
+    run.coins = 0;
+    const seen = new Set();
+    for (let k = 0; k < 400; k++) {
+      openShop(run);
+      for (const o of run.offer) {
+        seen.add(o.fin);
+        expect(o.price).toBe(priceOf(MODS.find(m => m.id === o.id), 1) + FINISHES[o.fin].cost);
+      }
+    }
+    expect([...seen].sort()).toEqual(['base', 'brilho', 'holo', 'prisma']);
+  });
+  it('comprar guarda o acabamento e o preço pago', () => {
+    const run = shopRun('FIN2');
+    run.coins = 999;
+    run.offer[0].fin = 'holo';
+    run.offer[0].price = 20;
+    apply(run, { t: 'buy', o: 0 });
+    expect(run.mods[0]).toEqual({ id: run.offer[0].id, paid: 20, fin: 'holo' });
+  });
+  it('chances: ~82% Base, 10% Brilho, 6% Holo, 2% Prisma', () => {
+    const run = createRun('ODDS'), n = { base: 0, brilho: 0, holo: 0, prisma: 0 };
+    for (let k = 0; k < 4000; k++) { openShop(run); run.offer.forEach(o => n[o.fin]++); }
+    const t = 12000;
+    for (const [f, p] of Object.entries(R.FINISH_ODDS)) expect(Math.abs((100 * n[f]) / t - p)).toBeLessThan(1.5);
   });
 });

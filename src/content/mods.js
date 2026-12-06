@@ -38,6 +38,13 @@ export const ARCH = { Família: '#e43b44', Tipo: '#0099db', Valor: '#63c74d', Po
 export const TEACHING = ['Posição', 'Cascata'];
 // Raridade: nome em texto (para quem não distingue cores) + cor da etiqueta
 export const RARITY = { comum: { name: 'COMUM', color: '#8b9bb4' }, incomum: { name: 'INCOMUM', color: '#63c74d' }, raro: { name: 'RARO', color: '#b55088' } };
+// Acabamentos: efeito aplicado uma vez por forma pontuada (engine/score.js). cost = extra no preço (T$).
+export const FINISHES = {
+  base: { name: 'Base', cost: 0, desc: '' },
+  brilho: { name: 'Brilho', cost: 2, desc: '+30 Bolas por forma' },
+  holo: { name: 'Holo', cost: 3, desc: '+5 Xis por forma' },
+  prisma: { name: 'Prisma', cost: 5, desc: 'Xis ×1,5 por forma' },
+};
 export const modById = id => MODS.find(m => m.id === id);
 // Preço no Mascate da fase `fase` (1 a 8): base com inflação de 20 % por fase, arredondado.
 export const priceOf = (mod, fase) => Math.round(mod.base * (1 + PRICE_STEP * (fase - 1)));

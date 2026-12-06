@@ -2,7 +2,7 @@
 // registra em run.actions e devolve os quadros (frames) para a UI animar.
 // Sem DOM, sem Math.random, sem Date: o servidor roda este mesmo código para validar replays.
 import * as R from '../content/rules.js';
-import { MODS, TEACHING, priceOf } from '../content/mods.js';
+import { MODS, TEACHING, FINISHES, priceOf } from '../content/mods.js';
 import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull } from './board.js';
 import { scoreShape } from './score.js';
@@ -113,7 +113,11 @@ function stock(run, first) {
     const t = pool.filter(m => m.rarity === 'comum' && TEACHING.includes(m.arch));
     if (t.length) pick[R.SHOP_OFFERS - 1] = t[int(run, t.length)];
   }
-  return pick.map(m => ({ id: m.id, price: priceOf(m, run.blind + 1), ok: 0 }));
+  return pick.map(m => {
+    let x = int(run, 100), fin = 'base'; // sempre 1 sorteio por oferta, para a vitrine não depender do acabamento
+    for (const f of Object.keys(R.FINISH_ODDS)) if ((x -= R.FINISH_ODDS[f]) < 0) { fin = f; break; }
+    return { id: m.id, fin, price: priceOf(m, run.blind + 1) + FINISHES[fin].cost, ok: 0 };
+  });
 }
 // Abre o Mascate: uma visita = 1 compra e o rerrolar volta a T$1.
 export function openShop(run) {
@@ -169,7 +173,7 @@ const HANDLERS = {
     const m = run.offer[o];
     if (run.phase !== 'shop' || !m || m.ok || run.bought || run.mods.length >= R.MAX_MODS || run.coins < m.price) return null;
     run.coins -= m.price;
-    run.mods.push({ id: m.id, paid: m.price });
+    run.mods.push({ id: m.id, paid: m.price, fin: m.fin });
     run.bought = 1; // 1 compra por visita: as outras ofertas travam
     m.ok = 1;
     return { frames: [], log: [] };
