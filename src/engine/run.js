@@ -4,12 +4,16 @@
 import * as R from '../content/rules.js';
 import { MODS, TEACHING, FINISHES, priceOf } from '../content/mods.js';
 import { hashSeed, int, shuffle } from './rng.js';
-import { findShapes, gravity, growBoard, cellsOf, isFull } from './board.js';
+import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.4.0';
+export const ENGINE_VERSION = '1.5.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
+
+// Velhas (content/bosses.js): contexto de regra que findShapes/scoreShape precisam; a UI usa o mesmo nos previews
+export const rulesOf = run => ({ noDiag: run.boss === 'reta', eclipse: run.boss === 'eclipse', dull: run.boss === 'desbotada' ? run.dull : undefined, lv: run.lv });
+export const cardsPerTurn = run => (run.boss === 'pressa' ? 1 : R.CARDS_PER_TURN);
 
 function mkDeck(run) {
   const d = [];
@@ -18,6 +22,10 @@ function mkDeck(run) {
     d.push({ c, a: 'skip' }, { c, a: 'p2' });
   }
   for (let i = 0; i < 3; i++) d.push({ c: 'W', a: 'wild' }, { c: 'W', a: 'clear' });
+  // cartas especiais: 2 Douradas e 2 de Vidro entre as numeradas + 1 Pedra
+  const nums = d.flatMap((c, i) => (c.s ? [i] : []));
+  for (const e of ['ouro', 'ouro', 'vidro', 'vidro']) { const k = int(run, nums.length), [i] = nums.splice(k, 1); d[i] = { ...d[i], e }; }
+  d.push({ a: 'pedra' });
   return shuffle(run, d);
 }
 function draw(run) {
@@ -31,6 +39,13 @@ function fill(run) {
 function startBlind(run) {
   const m = has(run, 'big') ? 4 : 3;
   if (m !== run.size) { run.board = growBoard(run.board, run.size, m); run.size = m; }
+  if (run.boss === 'gelo') { // some o gelo anterior e põe 2 blocos fixos em casas vazias sorteadas
+    run.board = run.board.map(c => (isFixed(c) && !c.a ? null : c)); // só o gelo some; a Pedra fica
+    gravity(run.board, run.size);
+    const free = run.board.flatMap((c, i) => (c ? [] : [i]));
+    for (let k = 0; k < 2 && free.length; k++) run.board[free.splice(int(run, free.length), 1)[0]] = { x: 1 };
+  }
+  if (run.boss === 'desbotada') run.dull = R.COLORS[int(run, R.COLORS.length)];
   Object.assign(run, {
     moves: R.MOVES + (has(run, 'mv') ? 2 : 0),
     placed: 0,
@@ -42,10 +57,10 @@ function startBlind(run) {
   fill(run);
 }
 
-export function createRun(seed) {
+export function createRun(seed, opts = {}) {
   const run = {
-    v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [],
-    size: 3, blind: 0, coins: 0, mods: [], score: 0,
+    v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [], boss: opts.boss || null, dull: null, // boss = id da Velha do desafio
+    size: 3, blind: 0, coins: 0, mods: [], lv: { Linha: 0, T: 0, Quadrado: 0, Z: 0 }, score: 0,
     deck: [], hand: [], board: Array(9).fill(null),
     offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
     moves: 0, placed: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
@@ -58,16 +73,20 @@ export function createRun(seed) {
 // Forma, pontua, some, gravidade, repete (cascata). Cada passo vira um frame para a UI.
 function resolve(run) {
   const frames = [], log = [];
+  const rules = rulesOf(run);
   if (run.grav) gravity(run.board, run.size);
   run.grav = false;
   for (let lvl = 0; ; lvl++) {
-    const shapes = findShapes(run.board, run.size);
+    const shapes = findShapes(run.board, run.size, rules);
     if (!shapes.length) break;
     if (lvl > 0 && has(run, 'cofre')) run.coins += 1;
     const clr = new Set(), pops = {}, shp = [];
     for (const sh of shapes) {
-      const r = scoreShape(run.board, run.size, sh, lvl, run.mods);
+      // Vidro: 1 em 4 quebra antes de pontuar (sem o ×2)
+      const broken = new Set(cellsOf(sh).filter(i => run.board[i].e === 'vidro' && int(run, 4) === 0));
+      const r = scoreShape(run.board, run.size, sh, lvl, run.mods, { ...rules, broken });
       run.score += r.pts;
+      run.coins += r.coins;
       log.push(r.text);
       pops[sh.idx[0]] = '+' + r.pts;
       shp.push({ k: sh.k, at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
@@ -96,7 +115,7 @@ function endTurn(run) {
   return res;
 }
 
-// Vitrine do Mascate: R.SHOP_OFFERS Trapaças que o jogador ainda não tem, sorteadas por raridade
+// Vitrine do Mascate: R.SHOP_OFFERS Trapaças (+ 1 Molde no fim) que o jogador ainda não tem, sorteadas por raridade
 // (pesos em R.RARITY_W) e com o preço da fase. Só usa o RNG da partida, então o replay reproduz a vitrine.
 function stock(run, first) {
   const w = R.RARITY_W[run.blind >= 3 ? 'late' : 'early'];
@@ -113,11 +132,14 @@ function stock(run, first) {
     const t = pool.filter(m => m.rarity === 'comum' && TEACHING.includes(m.arch));
     if (t.length) pick[R.SHOP_OFFERS - 1] = t[int(run, t.length)];
   }
-  return pick.map(m => {
+  const offers = pick.map(m => {
     let x = int(run, 100), fin = 'base'; // sempre 1 sorteio por oferta, para a vitrine não depender do acabamento
     for (const f of Object.keys(R.FINISH_ODDS)) if ((x -= R.FINISH_ODDS[f]) < 0) { fin = f; break; }
     return { id: m.id, fin, price: priceOf(m, run.blind + 1) + FINISHES[fin].cost, ok: 0 };
   });
+  // 4ª oferta: um Molde (sobe o nível de uma forma). Não ocupa espaço de Trapaça; sorteio depois das Trapaças.
+  offers.push({ molde: R.MOLDES[int(run, R.MOLDES.length)], price: Math.round(R.MOLDE_BASE * (1 + R.PRICE_STEP * run.blind)), ok: 0 });
+  return offers;
 }
 // Abre o Mascate: uma visita = 1 compra e o rerrolar volta a T$1.
 export function openShop(run) {
@@ -150,12 +172,12 @@ const HANDLERS = {
     } else {
       if (run.board[i]) return null;
       if (card.a === 'wild' && !R.COLORS.includes(wc)) return null;
-      run.board[i] = card.a === 'wild' ? { ...card, c: wc } : card;
+      run.board[i] = card.a === 'wild' ? { ...card, c: wc } : card.a === 'pedra' ? { x: 1, a: 'pedra' } : card; // Pedra vira bloco fixo
     }
     run.hand.splice(h, 1);
     if (card.a === 'p2') for (let k = 0; k < 2; k++) if (run.hand.length < R.HAND_MAX) run.hand.push(draw(run));
     if (card.a !== 'skip') run.placed++;
-    if (run.placed < R.CARDS_PER_TURN) return { frames: [], log: [] };
+    if (run.placed < cardsPerTurn(run)) return { frames: [], log: [] };
     return endTurn(run);
   },
   end(run) {
@@ -166,14 +188,16 @@ const HANDLERS = {
     if (run.phase !== 'play' || !run.hand[h] || !run.disc) return null;
     run.hand[h] = draw(run);
     run.disc--;
+    if (run.boss === 'ladra') run.coins = Math.max(0, run.coins - 1);
     if (!run.tutorial && stuck(run)) run.phase = 'lost';
     return { frames: [], log: [] };
   },
   buy(run, { o }) {
     const m = run.offer[o];
-    if (run.phase !== 'shop' || !m || m.ok || run.bought || run.mods.length >= R.MAX_MODS || run.coins < m.price) return null;
+    if (run.phase !== 'shop' || !m || m.ok || run.bought || (!m.molde && run.mods.length >= R.MAX_MODS) || run.coins < m.price) return null;
     run.coins -= m.price;
-    run.mods.push({ id: m.id, paid: m.price, fin: m.fin });
+    if (m.molde) run.lv[m.molde]++;
+    else run.mods.push({ id: m.id, paid: m.price, fin: m.fin });
     run.bought = 1; // 1 compra por visita: as outras ofertas travam
     m.ok = 1;
     return { frames: [], log: [] };
@@ -213,8 +237,8 @@ export function apply(run, action) {
 }
 
 // Refaz a partida inteira. Lança erro na 1ª ação inválida (usado pelo servidor contra trapaça).
-export function replay(seed, actions) {
-  const run = createRun(seed);
+export function replay(seed, actions, opts) {
+  const run = createRun(seed, opts);
   actions.forEach((a, k) => {
     if (!apply(run, a)) throw new Error(`ação inválida #${k}: ${JSON.stringify(a)}`);
   });
@@ -226,7 +250,7 @@ export function replay(seed, actions) {
 export function undo(run) {
   const last = run.actions[run.actions.length - 1];
   if (run.tutorial || run.dev || run.phase !== 'play' || !last || last.t !== 'place') return null;
-  const r = replay(run.seed, run.actions.slice(0, -1));
+  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss });
   return r.moves === run.moves ? r : null; // moves menor = a carta fechou a jogada e pontuou
 }
 

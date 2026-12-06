@@ -21,7 +21,7 @@ export default function initDev({ getRun, render, save, shop, showEnd, newGame }
   p.innerHTML = `<button data-a="coin">+T$50</button><button data-a="win">Ganhar fase</button><button data-a="shop">Mascate</button><button data-a="mv">+5 jogadas</button><button data-a="dc">+5 descartes</button><button data-a="clr">Limpar tabuleiro</button><hr>
 Fase <select id="dv-ph">${opt(R.TARGETS, (_, i) => `<option>${i + 1}</option>`)}</select><button data-a="ph">Ir</button><hr>
 <select id="dv-c">${opt(R.COLORS, c => `<option>${c}</option>`)}</select><select id="dv-s">${opt(R.SYMBOLS, s => `<option value="${s}">${R.SYMBOL_GLYPH[s]}</option>`)}</select><select id="dv-n">${opt([...Array(10).keys()], n => `<option>${n}</option>`)}</select><button data-a="card">Dar carta</button><br>
-<select id="dv-a">${opt(Object.keys(R.ACTION_CARDS), a => `<option>${a}</option>`)}</select><button data-a="act">Dar ação</button><hr>
+<select id="dv-a">${opt(Object.keys(R.ACTION_CARDS), a => `<option>${a}</option>`)}</select><button data-a="act">Dar ação</button><button data-a="ouro">Dourada</button><button data-a="vidro">Vidro</button><button data-a="pedra">Pedra</button><button data-a="lv">+Molde</button><hr>
 <select id="dv-m">${opt(MODS, m => `<option value="${m.id}">${m.name}</option>`)}</select><button data-a="mod">Dar mod</button><hr>
 <input id="dv-sd" placeholder="seed"><button data-a="seed">Nova</button>`;
   const b = document.createElement('button');
@@ -60,6 +60,10 @@ Fase <select id="dv-ph">${opt(R.TARGETS, (_, i) => `<option>${i + 1}</option>`)}
     },
     card: r => r.hand.push({ c: v('c'), s: v('s'), n: +v('n') }),
     act: r => r.hand.push({ c: v('a') === 'wild' || v('a') === 'clear' ? 'W' : v('c'), a: v('a') }),
+    ouro: r => r.hand.push({ c: v('c'), s: v('s'), n: +v('n'), e: 'ouro' }),
+    vidro: r => r.hand.push({ c: v('c'), s: v('s'), n: +v('n'), e: 'vidro' }),
+    pedra: r => r.hand.push({ a: 'pedra' }),
+    lv: r => R.MOLDES.forEach(k => r.lv[k]++),
     mod: r => r.mods.some(m => m.id === v('m')) || r.mods.push({ id: v('m'), paid: 0, fin: 'base' }),
   };
   p.onclick = e => {

@@ -145,8 +145,8 @@ describe('1ª loja didática', () => {
       run.placed = 1;
       apply(run, { t: 'end' });
       expect(run.phase).toBe('shop');
-      expect(run.offer.length).toBe(R.SHOP_OFFERS);
-      expect(run.offer.some(o => TEACHING.includes(modById(o.id).arch))).toBe(true);
+      expect(run.offer.length).toBe(R.SHOP_OFFERS + 1); // + o Molde
+      expect(run.offer.some(o => o.id && TEACHING.includes(modById(o.id).arch))).toBe(true);
     }
   });
 });

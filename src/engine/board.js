@@ -2,23 +2,35 @@
 import { t } from '../i18n.js';
 
 // nome exibido da forma; sh.k continua sendo a chave interna em português
-export const shapeName = k => (k.startsWith('Linha de ') ? t('shape.line', { n: k.slice(9) }) : t('shape.' + k));
+// lv > 0 acrescenta o nível do Molde ("Linha de 3 · Nv 2")
+export const shapeName = (k, lv) => (k.startsWith('Linha de ') ? t('shape.line', { n: k.slice(9) }) : t('shape.' + k)) + (lv ? t('shape.lv', { lv }) : '');
+export const moldeOf = k => (k.startsWith('Linha') ? 'Linha' : k); // chave do Molde (run.lv)
 
-export function links(a, b) {
-  return { c: a.c === b.c, s: !!a.s && a.s === b.s, n: a.n !== undefined && a.n === b.n };
+// bloco fixo = { x: 1 } (gelo) ou { x: 1, a: 'pedra' } (sem c/s/n): não liga, não forma e não cai. dull = cor que não liga por Família (Velha Desbotada)
+export const isFixed = c => !!(c && c.x);
+export function links(a, b, dull) {
+  return { c: a.c !== undefined && a.c === b.c && a.c !== dull, s: !!a.s && a.s === b.s, n: a.n !== undefined && a.n === b.n };
 }
-export function linked(a, b) {
-  const t = links(a, b);
+export function linked(a, b, dull) {
+  const t = links(a, b, dull);
   return t.c || t.s || t.n;
 }
 export const cellsOf = sh => (sh.top != null ? [...sh.idx, sh.top] : sh.idx);
 export const isFull = board => board.every(Boolean);
 
+// blocos fixos não caem: cada trecho da coluna entre eles compacta sozinho
 export function gravity(board, n) {
   for (let c = 0; c < n; c++) {
-    const col = [];
-    for (let r = n - 1; r >= 0; r--) if (board[r * n + c]) col.push(board[r * n + c]);
-    for (let r = n - 1, k = 0; r >= 0; r--, k++) board[r * n + c] = col[k] || null;
+    let col = [], top = n - 1;
+    const flush = end => {
+      for (let r = top, k = 0; r > end; r--, k++) board[r * n + c] = col[k] || null;
+      col = [];
+    };
+    for (let r = n - 1; r >= 0; r--) {
+      const x = board[r * n + c];
+      if (isFixed(x)) { flush(r); top = r - 1; } else if (x) col.push(x);
+    }
+    flush(-1);
   }
 }
 
@@ -38,31 +50,34 @@ const Z_PATTERNS = [
 
 // valor da carta em cada atributo (undefined = não tem): uma forma exige o MESMO valor em todas as cartas
 const ATTRS = ['c', 's', 'n'];
-const val = (card, a) => (a === 'c' ? card.c : a === 's' ? card.s || undefined : card.n);
-const shared = cards => ATTRS.filter(a => val(cards[0], a) !== undefined && cards.every(c => val(c, a) === val(cards[0], a)));
+const val = (card, a, dull) => (a === 'c' ? (card.c === dull ? undefined : card.c) : a === 's' ? card.s || undefined : card.n);
+const shared = (cards, dull) => ATTRS.filter(a => val(cards[0], a, dull) !== undefined && cards.every(c => val(c, a, dull) === val(cards[0], a, dull)));
 
-export function findShapes(B, n) {
+// rules = { noDiag, dull } (ver rulesOf em run.js): diagonais não contam / cor sem Família
+export function findShapes(B, n, { noDiag, dull } = {}) {
   const out = [];
+  const V = (c, a) => val(c, a, dull), S = cards => shared(cards, dull);
   // linhas (e T) nas 4 direções: por atributo, trechos máximos onde todas as cartas têm o mesmo valor
   for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+    if (noDiag && dr && dc) continue;
     const cand = [];
     for (const a of ATTRS)
       for (let r = 0; r < n; r++)
         for (let c = 0; c < n; c++) {
           const cur = B[r * n + c];
-          if (!cur || val(cur, a) === undefined) continue;
+          if (!cur || V(cur, a) === undefined) continue;
           const pr = r - dr, pc = c - dc;
-          if (pr >= 0 && pr < n && pc >= 0 && pc < n && B[pr * n + pc] && val(B[pr * n + pc], a) === val(cur, a)) continue;
+          if (pr >= 0 && pr < n && pc >= 0 && pc < n && B[pr * n + pc] && V(B[pr * n + pc], a) === V(cur, a)) continue;
           const run = [r * n + c];
           let y = r + dr, x = c + dc;
-          while (y >= 0 && y < n && x >= 0 && x < n && B[y * n + x] && val(B[y * n + x], a) === val(cur, a)) {
+          while (y >= 0 && y < n && x >= 0 && x < n && B[y * n + x] && V(B[y * n + x], a) === V(cur, a)) {
             run.push(y * n + x);
             y += dr;
             x += dc;
           }
           if (run.length < 3) continue;
           const L = run.slice(0, 5);
-          cand.push({ L, a, w: shared(L.map(i => B[i])).length });
+          cand.push({ L, a, w: S(L.map(i => B[i])).length });
         }
     // sobreposição na mesma direção: fica a mais longa, depois a que compartilha mais atributos
     cand.sort((p, q) => q.L.length - p.L.length || q.w - p.w);
@@ -74,7 +89,7 @@ export function findShapes(B, n) {
       let sh = { k: 'Linha de ' + L.length, idx: L };
       if (dr === 0 && L.length === 3 && r > 0) {
         const top = (r - 1) * n + c + 1;
-        if (B[top] && val(B[top], a) === val(B[L[0]], a)) sh = { k: 'T', idx: L, top };
+        if (B[top] && V(B[top], a) === V(B[L[0]], a)) sh = { k: 'T', idx: L, top };
       }
       out.push(sh);
     }
@@ -83,7 +98,7 @@ export function findShapes(B, n) {
   for (let r = 0; r < n - 1; r++)
     for (let c = 0; c < n - 1; c++) {
       const a = r * n + c, q = [a, a + 1, a + n + 1, a + n];
-      if (q.every(i => B[i]) && shared(q.map(i => B[i])).length) out.push({ k: 'Quadrado', idx: q });
+      if (q.every(i => B[i]) && S(q.map(i => B[i])).length) out.push({ k: 'Quadrado', idx: q });
     }
   // Z
   for (const P of Z_PATTERNS)
@@ -92,7 +107,7 @@ export function findShapes(B, n) {
         const q = P.map(([a, b]) => [r + a, c + b]);
         if (q.some(([y, x]) => y >= n || x >= n)) continue;
         const id = q.map(([y, x]) => y * n + x);
-        if (id.every(i => B[i]) && shared(id.map(i => B[i])).length) out.push({ k: 'Z', idx: id });
+        if (id.every(i => B[i]) && S(id.map(i => B[i])).length) out.push({ k: 'Z', idx: id });
       }
   return out;
 }
