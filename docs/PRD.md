@@ -236,6 +236,7 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 ### E3 — Profundidade de jogo (inspirado em outros jogos)
 
 Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [MECANICAS.md](MECANICAS.md).
+Propostas, decisões e situação de cada item do E3 (06/12/2026): [E3.md](E3.md).
 
 | Inspiração | O que eles fazem | Ideia para nós | P |
 |---|---|---|---|
