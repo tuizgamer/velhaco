@@ -358,7 +358,7 @@ function shop() {
   const rows = run.offer.map((o, i) => {
     const m = modById(o.id), can = !o.ok && !run.bought && !full && run.coins >= o.price;
     const lock = !o.ok && run.bought;
-    return `<div class="it f-${o.fin}${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><span class="tg">${tags(m, o.fin)}</span><small>${m.desc}${o.fin !== 'base' ? ` <b>${FINISHES[o.fin].name}: ${FINISHES[o.fin].desc}.</b>` : ''}</small></div>` +
+    return `<div class="it f-${o.fin}${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><span class="tg">${tags(m, o.fin)}</span><small>${m.desc}${o.fin !== 'base' ? ` <span class="fd">${FINISHES[o.fin].name}: ${FINISHES[o.fin].desc}.</span>` : ''}</small></div>` +
       `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : lock ? '🔒<br>TRAVADO' : full ? 'VENDA UMA' : can ? 'T$' + o.price : 'T$' + o.price + '<br>faltam ' + (o.price - run.coins)}</button></div>`;
   }).join('');
   const rc = R.REROLL_BASE + run.rerolls;
