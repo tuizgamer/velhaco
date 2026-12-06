@@ -2,8 +2,7 @@
 export const COLORS = ['R', 'Y', 'G', 'B'];
 export const SYMBOLS = ['a', 'b', 'c', 'd'];
 export const SYMBOL_GLYPH = { a: '●', b: '▲', c: '■', d: '◆' };
-export const COLOR_NAME = { R: 'Vermelho', Y: 'Amarelo', G: 'Verde', B: 'Azul' };
-export const ACTION_CARDS = { skip: ['⏭', 'Pular'], p2: ['+2', 'Comprar'], wild: ['★', 'Coringa'], clear: ['✕', 'Limpar'] };
+export const ACTION_CARDS = { skip: ['⏭'], p2: ['+2'], wild: ['★'], clear: ['✕'] }; // o nome exibido vem do dicionário: act.<id>
 
 export const TARGETS = [90, 270, 580, 1080, 1800, 2900, 4500, 6700]; // meta acumulada de cada fase
 export const MOVES = 6;          // jogadas por fase
