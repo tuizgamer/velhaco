@@ -7,7 +7,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.2.0';
+export const ENGINE_VERSION = '1.3.0';
 
 const has = (run, id) => run.mods.includes(id);
 
