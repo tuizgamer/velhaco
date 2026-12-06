@@ -385,9 +385,9 @@ Cada mudança de pontuação sobe `ENGINE_VERSION` (ver [ARCHITECTURE.md](ARCHIT
 
 ### Perguntas para decidir
 1. ~~Partida de 5 ou de 8 fases?~~ 8 fases.
-2. Pular a compra deve dar algo além dos juros (por exemplo, +$2)?
-3. Os baralhos temáticos são só desbloqueáveis, ou alguns ficam livres desde o início?
-4. Os temas de obras (quadrinhos, mangá, anime, filmes) entram na v1, ou ficam como atualizações posteriores?
+2. ~~Pular a compra dá bônus?~~ **Não.** Só os juros (05/12/2026).
+3. ~~Baralhos temáticos livres ou bloqueados?~~ **Bloqueados**, comprados no Armazém com Tostões. Os Tostões que sobram no fim de cada partida vão para a conta do jogador.
+4. ~~Temas de obras na v1?~~ **Não.** Quadrinhos, mangá, anime e filmes ficam para depois da v1.
 
 ---
 
@@ -434,5 +434,7 @@ Cada baralho temático renomeia os atributos (habitat, dieta, tamanho…), mas o
 | **Tipo** | ícone no canto superior | **×** Laço de tipo: multiplica | ● ▲ ■ ◆ | dieta | raiz | corpo celeste |
 | **Valor** | número grande | **=** Laço de valor: +10 | 0–9 | tamanho | altura | massa |
 | **Regra do baralho** (a 4ª) | selo do baralho no verso | própria | — | cadeia alimentar | crescimento | órbita |
+
+**Na tela, só os nomes fixos (decidido em 05/12/2026):** o jogo diz **Família**, **Tipo** e **Valor**, sem "(cor)" ao lado. Cada baralho tem uma ficha de apresentação que explica o que olhar na carta para achar as 3 características e como cada uma entra na conta: Família = soma (+), Tipo = multiplica (×), Valor = +10 (=). No baralho inicial: Família é a cor, Tipo é o símbolo (● ▲ ■ ◆), Valor é o número.
 
 Regra de desenho: em qualquer estilo (E01–E12), a **cor da moldura**, o **ícone do canto** e o **número** ficam nas mesmas posições. Assim um baralho novo nunca exige reaprender a ler a carta.

@@ -2,7 +2,8 @@
 import './style.css';
 import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape, defeatTip, undo } from './engine/index.js';
 import * as R from './content/rules.js';
-import { modById, ARCH } from './content/mods.js';
+import { modById, ARCH, RARITY, FINISHES } from './content/mods.js';
+import { DECKS } from './content/decks.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute } from './ui/sound.js';
 import { music, syncMusic, toggleMusic } from './ui/music.js';
@@ -103,8 +104,12 @@ function newGame(seed = randomSeed()) {
   save();
   render();
 }
+// Banco do jogador (T$ que sobram no fim da partida). Só no navegador, fora do engine; partida DEV não conta.
+const DECK_KEY = 'velhaco.deckseen', BANK_KEY = 'velhaco.bank', banked = new WeakSet();
+const bank = () => +localStorage.getItem(BANK_KEY) || 0;
 function save() {
   if (!run || run.tutorial) return;
+  if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); localStorage.setItem(BANK_KEY, bank() + run.coins); }
   if (isOver(run)) localStorage.removeItem(SAVE_KEY);
   else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
 }
@@ -304,9 +309,9 @@ function render() {
 
   $('pk').hidden = !(sel && sel.a === 'wild');
   $('msg').hidden = !$('pk').hidden;
-  $('pk').innerHTML = '<b>COR:</b> ' + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-pressed="${ui.wc === k}" aria-label="${R.COLOR_NAME[k]}">●</button>`).join('');
+  $('pk').innerHTML = '<b>FAMÍLIA:</b> ' + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-pressed="${ui.wc === k}" aria-label="${R.COLOR_NAME[k]}">●</button>`).join('');
   $('msg').innerHTML =
-    (sel && !sel.a ? `<div><b>${R.COLOR_NAME[sel.c]} ${R.SYMBOL_GLYPH[sel.s]} ${sel.n}</b> · liga: + cor · × símbolo · = nº</div>` : '') +
+    (sel && !sel.a ? `<div><b>${R.COLOR_NAME[sel.c]} ${R.SYMBOL_GLYPH[sel.s]} ${sel.n}</b> · liga: + Família · × Tipo · = Valor</div>` : '') +
     pv.slice(0, 2).map(sh => `<div><b>Prévia: ${scoreShape(B, n, sh, 0, run.mods).text}</b></div>`).join('') +
     (pv.length ? '<div>Forma pronta: toque em ✔</div>' : '') +
     ui.log.slice(0, 2).map(l => `<div>${l}</div>`).join('');
@@ -342,19 +347,39 @@ function showEnd() {
   live(lost ? `Deu velha! ${run.score} de ${run.target} pontos.` : last ? 'Vitória!' : 'Fase completa! Vá ao Mascate.');
   box('box', lost
     ? `<p><b>Deu velha!</b><br>${run.score} de ${run.target} pontos na fase ${run.blind + 1}.</p><p class="why"><b>${miss === 1 ? 'Faltou 1 ponto' : `Faltaram ${miss} pontos`}.</b><br>${tip}</p><button class="p" data-act="new">Tentar de novo</button>`
-    : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: T$${R.BLIND_REWARD} + T$${run.moves} (jogadas que sobraram) = T$${run.gain}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir ao Mascate'}</button>`);
+    : `<p><b>${last ? 'Vitória!' : 'Fase completa!'}</b><br>${run.score} pontos no total (meta ${run.target}).${last ? ` Você venceu as ${R.TARGETS.length} fases.` : ` Recompensa: ${gainText()}.`}</p><button class="p" data-act="${last ? 'new' : 'shop'}">${last ? 'Novo jogo' : 'Ir ao Mascate'}</button>`);
+}
+const gainText = () => {
+  const g = run.gains;
+  return `T$${g.base} da fase + T$${g.moves} das jogadas que sobraram + T$${g.interest} de juros = T$${run.gain}`;
+};
+// etiquetas: raridade (cor + texto, para quem não distingue cores) e arquétipo
+const finTag = fin => (fin && fin !== 'base' ? `<em class="ar fl">${FINISHES[fin].name.toUpperCase()}</em>` : '');
+const tags = (m, fin) => `${finTag(fin)}<em class="ar" style="background:${RARITY[m.rarity].color}">${RARITY[m.rarity].name}</em><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em>`;
+// Ficha do baralho: carta de exemplo + o que olhar e como entra na conta (dados em content/decks.js)
+function deckCard(d = DECKS.inicial) {
+  return `<div class="dk"><b>FICHA DO BARALHO: ${d.name.toUpperCase()}</b><div class="dr">${cardEl(d.sample)}<ul>` +
+    d.attrs.map(a => `<li><b>${a.nome}</b>: olhe ${a.onde}. Ligação <b>${a.sinal}</b>: ${a.conta}.</li>`).join('') +
+    `</ul></div></div>`;
 }
 function shop() {
+  const full = run.mods.length >= R.MAX_MODS;
   const rows = run.offer.map((o, i) => {
-    const m = modById(o.id), can = !o.ok && run.coins >= m.cost;
-    return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><em class="ar" style="background:${ARCH[m.arch]}">${m.arch}</em><small>${m.desc}</small></div>` +
-      `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : can ? 'T$' + m.cost : 'T$' + m.cost + '<br>faltam ' + (m.cost - run.coins)}</button></div>`;
+    const m = modById(o.id), can = !o.ok && !run.bought && !full && run.coins >= o.price;
+    const lock = !o.ok && run.bought;
+    return `<div class="it f-${o.fin}${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}"><i class="ic">${m.icon}</i><div class="tx"><b>${m.name}</b><span class="tg">${tags(m, o.fin)}</span><small>${m.desc}${o.fin !== 'base' ? ` <span class="fd">${FINISHES[o.fin].name}: ${FINISHES[o.fin].desc}.</span>` : ''}</small></div>` +
+      `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? '✓ TEM' : lock ? '🔒<br>TRAVADO' : full ? 'VENDA UMA' : can ? 'T$' + o.price : 'T$' + o.price + '<br>faltam ' + (o.price - run.coins)}</button></div>`;
   }).join('');
-  const owned = run.mods.length ? `<div class="mi">${run.mods.map(id => `<i>${modById(id).icon} ${modById(id).name}</i>`).join('')}</div>` : '';
+  const rc = R.REROLL_BASE + run.rerolls;
+  const owned = run.mods.length
+    ? `<p class="gn">SUAS TRAPAÇAS ${run.mods.length}/${R.MAX_MODS}</p><div class="mi">${run.mods.map((o, i) => `<span><i class="f-${o.fin}">${modById(o.id).icon} ${modById(o.id).name}${finTag(o.fin)}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="Vender ${modById(o.id).name}">VENDER T$${Math.floor(o.paid / 2)}</button>`}</span>`).join('')}</div>`
+    : '';
   box('box sh',
     `<div class="wl"><span class="cn">T$</span><b>${run.coins}</b><small>SEUS TOSTÕES</small></div>` +
-    `<p class="gn">Você ganhou T$${run.gain} nesta fase: T$${R.BLIND_REWARD} pela fase e T$${run.gain - R.BLIND_REWARD} pelas jogadas que sobraram. Os Tostões chegam quando você vence uma fase.</p>` +
-    `${rows || '<p>Você já tem tudo!</p>'}${owned}<div class="ft"><button class="p" data-act="next">FASE ${run.blind + 2} →</button></div>`);
+    (run.gain ? `<p class="gn">Você ganhou ${gainText()}.</p>` : '') +
+    `<p class="gn">${run.bought ? 'Você já comprou nesta visita: as outras ofertas travaram.' : 'Uma compra por visita. Pular não dá bônus, só juros (T$1 a cada T$5 guardados, até T$3).'}</p>` +
+    (full && !run.bought ? `<p class="gn warn">Espaços cheios (${run.mods.length}/${R.MAX_MODS}): venda uma Trapaça para poder comprar.</p>` : '') +
+    `${rows}<button class="p rr" data-reroll="1"${run.bought || run.coins < rc ? ' disabled' : ''}>↻ RERROLAR T$${rc}</button>${owned}<div class="ft"><button class="p" data-act="next">FASE ${run.blind + 2} →</button></div>`);
 }
 
 // ---------- telas ----------
@@ -366,7 +391,7 @@ function showScr(k) {
   const saved = loadSave();
   e.innerHTML = {
     title: `<div class="lg">VELHACO</div><div class="dm">${mini}</div><p class="bl">TOQUE PARA COMEÇAR</p>`,
-    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="mus">MÚSICA: ${music.on ? 'ON' : 'OFF'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button><button class="p big" data-s="anm">ANIMAÇÃO: ${{ 1: '1×', 2: '2×', 0: 'PULAR' }[anim()]}</button>${'vibrate' in navigator ? `<button class="p big" data-s="vib">VIBRAÇÃO: ${localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON'}</button>` : ''}`,
+    menu: `<div class="lg sm">MENU</div><p class="bk">BANCO: T$${bank()}</p>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="mus">MÚSICA: ${music.on ? 'ON' : 'OFF'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button><button class="p big" data-s="anm">ANIMAÇÃO: ${{ 1: '1×', 2: '2×', 0: 'PULAR' }[anim()]}</button>${'vibrate' in navigator ? `<button class="p big" data-s="vib">VIBRAÇÃO: ${localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON'}</button>` : ''}`,
     intro: `<div class="lg sm">FASE ${run.blind + 1}/${R.TARGETS.length}</div><div class="pn">META<b>${run.target}</b></div><div class="pn">JOGADAS<b>${run.moves}</b></div><div class="pn">DESCARTES<b>${run.disc}</b></div><div class="pn">TABULEIRO<b>${run.size}×${run.size}</b></div><div class="pn">SEED<b>${run.seed}</b></div><button class="p big" data-s="go">ENTRAR NA PARTIDA</button>`,
   }[k];
   e.querySelector('button')?.focus();
@@ -410,11 +435,13 @@ addEventListener('keydown', e => {
 $('ds').onclick = () => discard();
 $('mn').onclick = () => showScr('menu');
 $('mu').onclick = () => { toggleMute(); render(); };
-$('rb').onclick = () => box('box rl', $('rl').innerHTML + '<button class="p" data-act="close">FECHAR</button>');
+$('rb').onclick = () => box('box rl', $('rl').innerHTML + deckCard() + '<button class="p" data-act="close">FECHAR</button>');
 $('coach').onclick = e => { if (e.target.dataset.nx) { newGame(); showScr('intro'); } };
 $('ob').onclick = e => {
   const d = e.target.dataset;
   if (d.buy !== undefined) return act({ t: 'buy', o: +d.buy }, () => snd('buy')).then(r => r && shop());
+  if (d.reroll) return act({ t: 'reroll' }, () => snd('sel')).then(r => r && shop());
+  if (d.sell !== undefined) return act({ t: 'sell', m: +d.sell }, () => snd('coin')).then(r => r && shop());
   if (d.act === 'close') return ($('ov').hidden = true);
   if (d.act === 'shop') { snd('coin'); return shop(); }
   if (d.act === 'next') { apply(run, { t: 'next' }); save(); $('ov').hidden = true; render(); return showScr('intro'); }
@@ -432,7 +459,11 @@ $('scr').onclick = e => {
   if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('menu'); }
   if (a === 'anm') { localStorage.setItem(ANIM_KEY, { 1: '2', 2: '0', 0: '1' }[anim()]); return showScr('menu'); }
   if (a === 'vib') { localStorage.setItem(VIB_KEY, localStorage.getItem(VIB_KEY) === '0' ? '1' : '0'); vib(30); return showScr('menu'); }
-  if (a === 'go') { $('scr').hidden = true; if (run.phase === 'shop') shop(); }
+  if (a === 'go') {
+    $('scr').hidden = true;
+    if (run.phase === 'shop') shop();
+    else if (!localStorage.getItem(DECK_KEY)) { localStorage.setItem(DECK_KEY, '1'); box('box rl', deckCard() + '<button class="p" data-act="close">ENTENDI</button>'); } // 1ª partida: mostra a ficha uma vez
+  }
 };
 
 document.addEventListener('visibilitychange', () => syncMusic(run.phase));

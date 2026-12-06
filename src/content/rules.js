@@ -12,4 +12,18 @@ export const DISCARDS = 3;       // descartes por fase
 export const HAND_SIZE = 5;
 export const HAND_MAX = 8;       // limite da mão com +2
 export const SHOP_OFFERS = 3;
-export const BLIND_REWARD = 5;   // Tostões (T$) por fase vencida (+ T$1 por jogada que sobrou)
+export const BLIND_REWARD = 4;   // Tostões (T$) por fase vencida (+ T$1 por jogada que sobrou + juros)
+// Mascate (MECANICAS §2.2)
+export const PRICE_STEP = 0.2;   // inflação: preço = round(base × (1 + 0,2 × (fase − 1)))
+export const REROLL_BASE = 1;    // 1º rerrolar custa T$1, +T$1 a cada vez na mesma visita
+export const INTEREST_EVERY = 5; // juros: +T$1 para cada T$5 guardados no fim da fase...
+export const INTEREST_CAP = 3;   // ...até +T$3
+export const RARITY_BASE = { comum: 4, incomum: 6, raro: 9 }; // preço base (antes da inflação)
+// Acabamentos (MECANICAS §2.4): chance de cada oferta do Mascate sair com um, em % (soma 100).
+// Base é o normal; Prisma é raríssimo. O acabamento aumenta o preço (FINISHES em content/mods.js).
+export const FINISH_ODDS = { base: 82, brilho: 10, holo: 6, prisma: 2 };
+export const MAX_MODS = 5;       // espaços de Trapaça
+export const RARITIES = ['comum', 'incomum', 'raro'];
+// peso do sorteio de raridade na vitrine: fases 1–3 e da fase 4 em diante (MECANICAS §2.3)
+export const RARITY_W = { early: { comum: 70, incomum: 25, raro: 5 }, late: { comum: 60, incomum: 30, raro: 10 } };
+export const INTEREST_CAP_AGIO = 5; // teto de juros com a Trapaça Agiota

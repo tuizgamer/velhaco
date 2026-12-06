@@ -94,6 +94,22 @@ body{padding:8px;max-width:440px}
 .it button.p{flex:none;width:76px;padding:8px 4px;font-size:10px;line-height:1.5;text-align:center}
 .it.can button.p{background:var(--ac);color:var(--card);border-color:var(--card)}
 .mi{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.mi i{font-style:normal;font-size:10px;border:2px solid var(--line);padding:2px 5px}
+.mi span{display:flex;align-items:center;gap:4px}.mi button.p{font-size:8px;padding:4px 5px;box-shadow:2px 2px 0 #0b0a14;border-width:2px}
+/* Acabamentos (MECANICAS §2.4): Brilho pisca a borda, Holo move listras na diagonal, Prisma troca as 4 cores. Sempre há também o rótulo em texto. */
+.ar.fl{background:var(--fg);color:#181425}
+.f-brilho{border-color:#fff!important;animation:fbr 1s steps(2) infinite}
+.f-holo{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 6px,transparent 6px 14px);background-size:20px 20px;animation:fho 1s linear infinite}
+.f-prisma{animation:fpr 2s steps(4) infinite}
+@keyframes fbr{50%{border-color:var(--line)}}
+@keyframes fho{to{background-position:20px 0}}
+@keyframes fpr{0%{border-color:var(--R)}25%{border-color:var(--Y)}50%{border-color:var(--G)}75%{border-color:var(--B)}}
+.f-prisma:not(.it){border:2px solid var(--R)}.f-holo:not(.it){border-color:var(--mut)}.f-brilho:not(.it){border:2px solid #fff}
+@media (prefers-reduced-motion:reduce){.f-brilho,.f-holo,.f-prisma{animation:none}.f-prisma{border-color:var(--B)!important}}
+.mi i .ar{margin:0 0 0 4px}
+.dk{border:3px solid var(--ac);padding:8px;margin:10px 0;font-size:11px;line-height:1.4}.dk>b{display:block;font:400 9px 'Press Start 2P',monospace;color:var(--ac);margin-bottom:8px;line-height:1.5}
+.dr{display:flex;gap:10px;align-items:flex-start}.dr .pc{flex:none;width:64px;height:84px}.dr ul{margin:0;padding-left:14px}.dr li{margin-bottom:6px}
+.it.lock button.p{font-size:8px}.fd{color:var(--fg);font-weight:700}
+.it.lock{opacity:.35}.tg{display:flex;gap:4px;flex-wrap:wrap}.tg .ar{margin:4px 0 0}.gn.warn{color:var(--ac)}.rr{width:100%;margin:2px 0 6px}.bk{margin:0;font-size:11px;color:var(--ac)}
 .ft{display:flex;margin-top:10px}.ft button{flex:1}
 
 /* HUD de jogadas e descartes: pips cheios = restantes, vazios = usados. Cor nunca é o único sinal: pip + número + rótulo. */

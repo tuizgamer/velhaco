@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRun, apply, replay, undo, isOver, findShapes, scoreShape } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
+import { TEACHING, modById } from '../src/content/mods.js';
 
 const C = (c, s, n) => ({ c, s, n });
 
@@ -145,7 +146,7 @@ describe('1ª loja didática', () => {
       apply(run, { t: 'end' });
       expect(run.phase).toBe('shop');
       expect(run.offer.length).toBe(R.SHOP_OFFERS);
-      expect(run.offer.some(o => ['vert', 'diag'].includes(o.id))).toBe(true);
+      expect(run.offer.some(o => TEACHING.includes(modById(o.id).arch))).toBe(true);
     }
   });
 });
