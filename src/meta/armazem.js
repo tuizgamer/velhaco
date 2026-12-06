@@ -1,0 +1,82 @@
+// Armazém (meta, fora do engine): regras puras de compra, venda, fusão e recompensa. Sem DOM; main.js só desenha e chama.
+// Todas devolvem { st, cost|gain } ou { why }; quem chama debita/credita o Banco (como em colecao.js).
+import { ECO } from '../content/economy.js';
+import { DECKS } from '../content/decks.js';
+import { hashSeed, int } from '../engine/rng.js';
+import { grantCard, grantDeck, freeCount, ownsDeck, unlockedDeck } from './colecao.js';
+
+const edit = (st, f) => { const o = structuredClone(st); f(o); return o; };
+export const utcDay = (d = new Date()) => d.toISOString().slice(0, 10);
+
+// ---- Baralheiro ----
+export function canBuyDeck(st, id, bal, bosses) {
+  if (!ECO.DECK_PRICE[id] || !DECKS[id]) return 'nosale';
+  if (ownsDeck(st, id)) return 'owned';
+  if (!unlockedDeck(st, id, bosses)) return 'locked';
+  return bal < ECO.DECK_PRICE[id] ? 'coins' : '';
+}
+export function buyDeck(st, id, bal, bosses) {
+  const why = canBuyDeck(st, id, bal, bosses);
+  return why ? { why } : { st: grantDeck(st, id), cost: ECO.DECK_PRICE[id] };
+}
+
+// ---- Ourives ----
+// vitrine do dia: ECO.OURIVES_STOCK ofertas sorteadas da lista de preços, iguais para todos na mesma data UTC
+export function stock(day) {
+  const r = { rng: hashSeed('OURIVES-' + day) }, ids = Object.keys(ECO.CARD_PRICE);
+  return Array.from({ length: ECO.OURIVES_STOCK }, () => ids[int(r, ids.length)]);
+}
+export const price = (st, id) => Math.round(ECO.CARD_PRICE[id] * (1 + ECO.PRICE_STEP_COPY * (st.bought[id] | 0)));
+export const boughtToday = (st, day) => (st.day.d === day ? st.day.n : 0);
+export function canBuyCard(st, id, bal, day) {
+  if (!stock(day).includes(id)) return 'stock';
+  if (boughtToday(st, day) >= ECO.OURIVES_DAILY) return 'limit';
+  return bal < price(st, id) ? 'coins' : '';
+}
+export function buyCard(st, id, bal, day) {
+  const why = canBuyCard(st, id, bal, day), cost = why || price(st, id);
+  if (why) return { why };
+  const n = boughtToday(st, day) + 1;
+  return { st: edit(grantCard(st, id), o => { o.bought[id] = (o.bought[id] | 0) + 1; o.day = { d: day, n }; }), cost };
+}
+// fusão: FUSE_N cópias LIVRES (fora dos espaços) viram 1 versão +
+export const canFuse = (st, id) => (!ECO.FUSE[id] ? 'nofuse' : freeCount(st, id) < ECO.FUSE_N ? 'free' : '');
+export function fuse(st, id) {
+  const why = canFuse(st, id);
+  return why ? { why } : { st: edit(grantCard(st, ECO.FUSE[id]), o => { o.cards[id] -= ECO.FUSE_N; }) };
+}
+
+// ---- Brechó ----
+export const sellPrice = id => Math.floor((ECO.CARD_PRICE[id] ?? Object.entries(ECO.FUSE).reduce((a, [b, f]) => (f === id ? ECO.CARD_PRICE[b] * ECO.FUSE_VALUE : a), 0)) * ECO.BRECHO_PCT);
+export function sell(st, id) {
+  if (freeCount(st, id) < 1) return { why: 'free' };
+  return { st: edit(st, o => { o.cards[id]--; }), gain: sellPrice(id) };
+}
+
+// ---- Tipógrafo: versos só de enfeite ----
+export function buyBack(st, id, bal) {
+  if (!ECO.BACK_PRICE[id]) return { why: 'nosale' };
+  if (st.backs.own.includes(id)) return { why: 'owned' };
+  if (bal < ECO.BACK_PRICE[id]) return { why: 'coins' };
+  return { st: edit(st, o => { o.backs.own.push(id); }), cost: ECO.BACK_PRICE[id] };
+}
+// equipa; tocar no equipado volta ao verso do baralho
+export const equipBack = (st, id) => (st.backs.own.includes(id) ? edit(st, o => { o.backs.eq = o.backs.eq === id ? '' : id; }) : st);
+
+// ---- Recompensa da 1ª vitória sobre uma Velha ----
+// 3 especiais distintas, sorteadas por pesos; a semente (Velha + seed da partida) não muda ao recarregar
+export function rewardChoices(boss, seed) {
+  const r = { rng: hashSeed(`REWARD-${boss}-${seed}`) }, w = { ...ECO.REWARD_W }, out = [];
+  while (out.length < ECO.REWARD_N && Object.keys(w).length) {
+    let x = int(r, Object.values(w).reduce((a, b) => a + b, 0));
+    const id = Object.keys(w).find(k => (x -= w[k]) < 0);
+    out.push(id); delete w[id];
+  }
+  return out;
+}
+// registra a recompensa pendente (uma só: a 1ª vitória sobre aquela Velha)
+export const setPending = (st, boss, seed) => edit(st, o => { o.pend = { boss, seed: String(seed) }; });
+export function claim(st, id) {
+  if (!st.pend || !rewardChoices(st.pend.boss, st.pend.seed).includes(id)) return st;
+  return edit(grantCard(st, id), o => { o.pend = null; });
+}
