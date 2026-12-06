@@ -21,7 +21,7 @@ const vib = p => { if (localStorage.getItem(VIB_KEY) !== '0' && navigator.vibrat
 const live = t => { const e = $('live'); e.textContent = ''; setTimeout(() => (e.textContent = t), 50); };
 const ICO = (n, c = 'ic') => `<img class="${c}" src="/icons/ICO-${n}.png" alt="">`;
 const symI = s => `<i class="mn in mn-${s}"></i>`;
-const cardName = c => (c.x ? t('card.ice') : c.a ? t('act.' + c.a) : `${t('color.' + c.c)}, ${t('sym.' + c.s)}, ${c.n}`);
+const cardName = c => (c.x ? t(c.a ? 'card.' + c.a : 'card.ice') : c.a ? t('act.' + c.a) : `${t('color.' + c.c)}, ${t('sym.' + c.s)}, ${c.n}${c.e ? ', ' + t('card.' + c.e) : ''}`);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 addEventListener('pointerdown', () => { tap = true; });
 // tremor da tela proporcional ao valor; slam = pancada maior quando o Xis entra
@@ -244,10 +244,11 @@ function startTut() {
 // Carta no estilo FRENTE-num / FRENTE-num-casa (cell) / FRENTE-acao. Tudo em CSS, 1 px de arte = --u.
 const ACT_MN = { skip: 'skip', wild: 'wild', clear: 'clear' }, ACT_ART = { skip: '<i class="art px-chev"></i>', wild: '<i class="pa pa-star"></i>', clear: '<i class="pa pa-broom"></i>' };
 function cardEl(c, cell) {
+  if (c.a === 'pedra') return `<div class="pc"><div class="card kA a-pedra${cell ? ' cn' : ''}"><span class="wn"><i class="rock"></i></span>${cell ? '' : `<span class="fm">${t('lbl.pedra')}</span>`}</div></div>`;
   const a = c.a, k = a ? ACT_MN[a] : c.s, name = t(a ? 'act.' + a : 'color.' + c.c), big = a === 'p2' ? '+2' : String(c.n);
   const ty = a === 'p2' ? '<i class="ty t2">+2</i>' : `<i class="ty"><i class="mn mn-${k}"></i></i>`;
   const win = `<span class="wn">${a && a !== 'p2' ? ACT_ART[a] : `<b class="nm" data-n="${big}">${big}</b>`}</span>`;
-  return `<div class="pc"><div class="card k${c.c} a-${a || 'n'}${cell ? ' cn' : ''}">${ty}${a || cell ? '' : `<i class="vl">${c.n}</i>`}${win}${cell ? '' : `<span class="fm">${name}${a === 'p2' ? '' : `<i class="mn mn-${k}"></i>`}</span>`}</div></div>`;
+  return `<div class="pc"><div class="card k${c.c} a-${a || 'n'}${cell ? ' cn' : ''}${c.e ? ' se e-' + c.e : ''}">${ty}${a || cell ? '' : `<i class="vl">${c.n}</i>`}${win}${cell ? '' : `<span class="fm">${name}${a === 'p2' ? '' : `<i class="mn mn-${k}"></i>`}</span>`}${c.e ? `<i class="sl" aria-hidden="true">${c.e === 'ouro' ? '✦' : '◇'}</i>` : ''}</div></div>`;
 }
 function badges(B, n, i) {
   const c = B[i];
@@ -266,7 +267,7 @@ function badges(B, n, i) {
 }
 // mostra que ligação a carta selecionada faria naquela casa vazia
 function ghost(B, n, i, sel) {
-  if (!sel || ui.busy || sel.a === 'clear') return '';
+  if (!sel || ui.busy || sel.a === 'clear' || sel.a === 'pedra') return '';
   const r = (i / n) | 0, x = i % n, me = sel.a === 'wild' ? { ...sel, c: ui.wc } : sel, ops = new Set();
   for (let dr = -1; dr <= 1; dr++)
     for (let dc = -1; dc <= 1; dc++) {
@@ -314,7 +315,7 @@ function render() {
   bd.innerHTML = B.map((c, i) => {
     const tt = sel && !ui.busy && (sel.a === 'clear' ? c : !c);
     return `<button class="cell${c ? ' f' : ''}${tt ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${ui.fall && ui.fall.has(i) ? ' fall' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}" tabindex="${i === (ui.fc | 0) ? 0 : -1}" aria-label="${t('cell.aria', { r: ((i / n) | 0) + 1, c: (i % n) + 1, what: c ? cardName(c) : t('cell.empty') })}">` +
-      `${isFixed(c) ? '<i class="ice"></i>' : c ? cardEl(c, true) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
+      `${isFixed(c) ? `<i class="${c.a ? 'rock' : 'ice'}"></i>` : c ? cardEl(c, true) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
   }).join('');
 
   $('hd').style.setProperty('--n', run.hand.length);
@@ -328,6 +329,7 @@ function render() {
   $('pk').innerHTML = `<b>${t('pk')}</b> ` + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-pressed="${ui.wc === k}" aria-label="${t('color.' + k)}"></button>`).join('');
   $('msg').innerHTML =
     (sel && !sel.a ? `<div>${t('msg.sel', { what: `${t('color.' + sel.c)} ${symI(sel.s)} ${sel.n}` })}</div>` : '') +
+    (sel && (sel.e || sel.a === 'pedra') ? `<div>${t('hint.' + (sel.e || 'pedra'))}</div>` : '') +
     pv.slice(0, 2).map(sh => `<div><b>${t('msg.prev', { text: scoreShape(B, n, sh, 0, run.mods, rl).text })}</b></div>`).join('') +
     (pv.length ? `<div>${t('msg.ready')}</div>` : '') +
     ui.log.slice(0, 2).map(l => `<div>${l}</div>`).join('');
@@ -374,10 +376,11 @@ const gainText = () => {
 const ARCH_K = { Família: 'R', Tipo: 'B', Valor: 'G', Posição: 'Y', Cascata: 'P', Economia: 'E', Regra: 'A', Geral: 'A' };
 const RAR_N = { comum: 1, incomum: 2, raro: 3 };
 const cap = t => t[0] + t.slice(1).toLowerCase();
+const modIco = m => (m.glyph ? `<b class="gl">${m.icon}</b>` : `<i class="pa pa-t-${m.id}"></i>`); // sem sprite: glifo de texto
 const finTag = fin => (fin && fin !== 'base' ? `<em class="ar">${FINISHES[fin].name}</em>` : '');
 function trapCard(m, fin, price) {
   const f = fin && fin !== 'base' ? fin : '';
-  return `<div class="tc k${ARCH_K[m.arch]} r-${m.rarity}${f ? ' f-' + f : ''}" aria-hidden="true"><i class="fx"></i><span class="tn${m.name.length > 10 ? ' l' : ''}">${m.name}</span><span class="tw"><i class="pa pa-t-${m.id}"></i></span>` +
+  return `<div class="tc k${ARCH_K[m.arch]} r-${m.rarity}${f ? ' f-' + f : ''}" aria-hidden="true"><i class="fx"></i><span class="tn${m.name.length > 10 ? ' l' : ''}">${m.name}</span><span class="tw">${modIco(m)}</span>` +
     `<span class="tr">${'<i class="mn mn-d"></i>'.repeat(RAR_N[m.rarity])} ${RARITY[m.rarity].name}</span><span class="ta">${t('arch.' + m.arch)}</span><span class="td">${m.desc}</span>${price == null ? '' : `<span class="tp">T$${price}</span>`}${f ? `<em class="tf">${FINISHES[f].name}</em>` : ''}</div>`;
 }
 // Ficha do baralho: carta de exemplo + o que olhar e como entra na conta (dados em content/decks.js)
@@ -385,11 +388,22 @@ function deckCard(id = 'inicial') {
   const d = DECKS[id], k = (a, f) => t(`deck.${id}.${a}.${f}`);
   return `<div class="dk"><b>${t('deck.title', { name: t(`deck.${id}.name`).toUpperCase() })}</b><div class="dr">${cardEl(d.sample)}<ul>` +
     d.attrs.map(a => `<li>${t('deck.li', { nome: t('arch.' + a.nome), onde: k(a.nome, 'onde'), sinal: a.sinal, conta: k(a.nome, 'conta') })}</li>`).join('') +
-    `</ul></div></div>`;
+    `</ul></div><div class="dr dsp">${cardEl({ ...d.sample, e: 'ouro' })}${cardEl({ c: 'B', s: 'c', n: 3, e: 'vidro' })}${cardEl({ a: 'pedra' })}<p>${t('deck.spec')}</p></div></div>`;
+}
+// 4ª oferta do Mascate: Molde (miniatura da forma numa grade 3×3 + nível atual → próximo)
+const MOLDE_CELLS = { Linha: [3, 4, 5], T: [1, 3, 4, 5], Quadrado: [0, 1, 3, 4], Z: [0, 1, 4, 5] };
+function moldeRow(o, i) {
+  const [chips, xis] = R.MOLDE_BONUS[o.molde], shape = t('molde.' + o.molde), lv = run.lv[o.molde] - (o.ok ? 1 : 0);
+  const can = !o.ok && !run.bought && run.coins >= o.price, lock = !o.ok && run.bought, name = t('molde.name', { shape });
+  return `<div class="it mo${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}"><div class="tc kA r-incomum" aria-hidden="true"><span class="tn l">${name}</span><span class="tw"><span class="mg">${Array.from({ length: 9 }, (_, k) => `<i${MOLDE_CELLS[o.molde].includes(k) ? ' class="on"' : ''}></i>`).join('')}</span></span>` +
+    `<span class="tr">${t('molde.kind', { lv, next: lv + 1 })}</span><span class="td">${t('molde.short', { chips, xis })}</span><span class="tp">T$${o.price}</span></div>` +
+    `<div class="tx"><b>${name}</b><small class="mt">${t('molde.kind', { lv, next: lv + 1 })}</small><small>${t('molde.desc', { chips, xis })}</small></div>` +
+    `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? t('shop.have') : lock ? t('shop.lock') : can ? t('shop.buy', { p: o.price }) : t('shop.need', { p: o.price - run.coins })}</button></div>`;
 }
 function shop() {
   const full = run.mods.length >= R.MAX_MODS;
   const rows = run.offer.map((o, i) => {
+    if (o.molde) return moldeRow(o, i);
     const m = modById(o.id), can = !o.ok && !run.bought && !full && run.coins >= o.price;
     const lock = !o.ok && run.bought, fd = o.fin !== 'base';
     return `<div class="it${can ? ' can' : ''}${o.ok ? ' got' : ''}${lock ? ' lock' : ''}">${trapCard(m, o.fin, o.price)}<div class="tx"><b>${m.name}</b><small class="mt">${cap(RARITY[m.rarity].name)} · ${t('arch.' + m.arch)}${fd ? ` · ${FINISHES[o.fin].name}` : ''}</small><small>${m.desc}${fd ? ` <span class="fd">${FINISHES[o.fin].name}: ${FINISHES[o.fin].desc}.</span>` : ''}</small></div>` +
@@ -397,15 +411,16 @@ function shop() {
   }).join('');
   const rc = R.REROLL_BASE + run.rerolls;
   const owned = run.mods.length
-    ? `<div class="mi" role="group" aria-label="${t('shop.mods.aria', { n: run.mods.length, max: R.MAX_MODS })}">${run.mods.map((o, i) => `<span><i><i class="pa pa-t-${o.id}"></i>${modById(o.id).name}${finTag(o.fin)}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="${t('shop.sell.aria', { name: modById(o.id).name })}">${t('shop.sell', { p: Math.floor(o.paid / 2) })}</button>`}</span>`).join('')}</div>`
+    ? `<div class="mi" role="group" aria-label="${t('shop.mods.aria', { n: run.mods.length, max: R.MAX_MODS })}">${run.mods.map((o, i) => `<span><i>${modIco(modById(o.id))}${modById(o.id).name}${finTag(o.fin)}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="${t('shop.sell.aria', { name: modById(o.id).name })}">${t('shop.sell', { p: Math.floor(o.paid / 2) })}</button>`}</span>`).join('')}</div>`
     : '';
+  const moldes = `<div class="mi" role="group" aria-label="${t('shop.moldes.aria')}"><b class="mh">${t('shop.moldes')}</b>${R.MOLDES.map(k => `<span><i>${t('molde.' + k)}${t('shape.lv', { lv: run.lv[k] })}</i></span>`).join('')}</div>`;
   box('box sh',
     `<div class="shp"><div class="shl"><div class="hd">${ICO('mascate')}${t('shop.title')}</div>` +
     `<div class="wl" aria-label="${t('shop.wallet', { n: run.coins })}">${ICO('tostao')}T$ ${run.coins}</div>` +
     (run.gain ? `<p class="gn">${t('shop.gained', { gain: gainText() })}</p>` : '') +
     `<p class="gn">${run.bought ? t('shop.bought') : t('shop.rules')}</p>` +
     (full && !run.bought ? `<p class="gn warn">${t('shop.fullw', { n: run.mods.length, max: R.MAX_MODS })}</p>` : '') +
-    `<button class="p rr" data-reroll="1"${run.bought || run.coins < rc ? ' disabled' : ''}>${ICO('descartar', 'ic s')}${t('shop.reroll', { p: rc })}</button>${owned ? `<p class="gn">${t('shop.owned', { n: run.mods.length, max: R.MAX_MODS })}</p>` : ''}${owned}` +
+    `<button class="p rr" data-reroll="1"${run.bought || run.coins < rc ? ' disabled' : ''}>${ICO('descartar', 'ic s')}${t('shop.reroll', { p: rc })}</button>${owned ? `<p class="gn">${t('shop.owned', { n: run.mods.length, max: R.MAX_MODS })}</p>` : ''}${owned}${moldes}` +
     `<div class="ft"><button class="p pri" data-act="next" aria-label="${t('shop.next.aria', { n: run.blind + 2 })}">${t('shop.next')}${ICO('fase')}</button></div></div><div class="sho">${rows}</div></div>`);
 }
 
@@ -547,7 +562,7 @@ function applyLang(l) {
   document.documentElement.lang = HTML_LANG[l];
   $('et').lastChild.textContent = t('btn.end');
   for (const [id, k] of [['et', 'end'], ['ds', 'disc'], ['un', 'undo'], ['rb', 'rules'], ['mn', 'menu'], ['mu', 'sound']]) $(id).setAttribute('aria-label', t('aria.' + k));
-  $('rl').innerHTML = '<ul>' + [1, 2, 3, 4, 5, 6, 7].map(i => `<li>${t('rl.' + i)}</li>`).join('') + '</ul>';
+  $('rl').innerHTML = '<ul>' + [1, 2, 3, 4, 5, 6, 7, 8].map(i => `<li>${t('rl.' + i)}</li>`).join('') + '</ul>';
 }
 const nav = (navigator.language || '').slice(0, 2), sl = localStorage.getItem(LANG_KEY);
 applyLang(HTML_LANG[sl] ? sl : nav === 'pt' ? 'pt' : nav === 'es' ? 'es' : 'en');

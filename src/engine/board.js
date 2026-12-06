@@ -2,9 +2,11 @@
 import { t } from '../i18n.js';
 
 // nome exibido da forma; sh.k continua sendo a chave interna em português
-export const shapeName = k => (k.startsWith('Linha de ') ? t('shape.line', { n: k.slice(9) }) : t('shape.' + k));
+// lv > 0 acrescenta o nível do Molde ("Linha de 3 · Nv 2")
+export const shapeName = (k, lv) => (k.startsWith('Linha de ') ? t('shape.line', { n: k.slice(9) }) : t('shape.' + k)) + (lv ? t('shape.lv', { lv }) : '');
+export const moldeOf = k => (k.startsWith('Linha') ? 'Linha' : k); // chave do Molde (run.lv)
 
-// bloco fixo = { x: 1 } (sem c/s/n): não liga, não forma e não cai. dull = cor que não liga por Família (Velha Desbotada)
+// bloco fixo = { x: 1 } (gelo) ou { x: 1, a: 'pedra' } (sem c/s/n): não liga, não forma e não cai. dull = cor que não liga por Família (Velha Desbotada)
 export const isFixed = c => !!(c && c.x);
 export function links(a, b, dull) {
   return { c: a.c !== undefined && a.c === b.c && a.c !== dull, s: !!a.s && a.s === b.s, n: a.n !== undefined && a.n === b.n };

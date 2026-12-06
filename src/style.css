@@ -360,3 +360,32 @@ input[type=range]:focus-visible{outline-offset:calc(var(--u0)*2)}
 .bn{width:min(100%,calc(135*var(--u0)));background:var(--tinta-p1);border:var(--u0) solid var(--ouro);padding:calc(var(--u0)*3);color:var(--creme);line-height:1.35}
 .stats .bt{grid-column:1/-1;border-color:var(--ouro);color:var(--creme);font:600 calc(var(--fs)*.8)/1.25 var(--texto);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .ice{position:absolute;left:calc(-1*var(--u));top:calc(-1*var(--u));width:calc(48*var(--u));height:calc(48*var(--u));box-sizing:border-box;border:var(--u) solid #2c6f99;background:linear-gradient(135deg,#d6f3ff 0 18%,#8fd3f0 18% 60%,#5fb0d8);box-shadow:inset calc(var(--u)*3) calc(var(--u)*3) 0 rgba(255,255,255,.45),inset calc(var(--u)*-3) calc(var(--u)*-3) 0 rgba(44,111,153,.45)}
+
+/* ---------- cartas especiais (E3): moldura própria + selo sempre no canto de baixo à direita (nunca só cor) ---------- */
+.sl{left:calc(34*var(--u));top:calc(50*var(--u));width:calc(12*var(--u));height:calc(9*var(--u));z-index:2;border:var(--u) solid var(--tinta);display:flex;align-items:center;justify-content:center;font:700 calc(6*var(--u))/1 var(--texto);font-style:normal}
+.cn .sl{left:calc(35*var(--u));top:calc(35*var(--u));width:calc(11*var(--u));height:calc(11*var(--u))}
+.se .fm .mn{display:none}
+.card.e-ouro{box-shadow:inset 0 0 0 calc(2*var(--u)) var(--ouro),inset 0 0 0 calc(3*var(--u)) var(--tinta)}
+.e-ouro .sl{background:linear-gradient(var(--ouro-p2),var(--ouro) 55%,var(--ouro-m1));color:var(--tinta)}
+.e-ouro::after,.e-vidro::after{content:'';position:absolute;inset:0;z-index:3;pointer-events:none}
+.e-ouro::after{background:linear-gradient(115deg,transparent 42%,rgba(255,240,170,.65) 50%,transparent 58%) 0 0/300% 100%;animation:shm 3.2s steps(16) infinite}
+@keyframes shm{from{background-position:100% 0}to{background-position:0 0}}
+.card.e-vidro{background:repeating-conic-gradient(rgba(255,255,255,.14) 0 25%,transparent 0 50%) 0 0/calc(2*var(--u)) calc(2*var(--u)),linear-gradient(color-mix(in srgb,var(--c1) 55%,transparent) 0 calc(4*var(--u)),color-mix(in srgb,var(--c) 50%,transparent) 0 62%,color-mix(in srgb,var(--m1) 55%,transparent) 0);box-shadow:inset 0 0 0 var(--u) rgba(214,243,255,.9),inset 0 0 0 calc(2*var(--u)) rgba(11,10,20,.35)}
+.e-vidro::after{background:linear-gradient(115deg,transparent 0 22%,rgba(255,255,255,.5) 22% 30%,transparent 30% 38%,rgba(255,255,255,.3) 38% 42%,transparent 42%)}
+.e-vidro .sl{background:linear-gradient(#f2fbff,#b8e6ff);color:#1d5f86}
+@media (prefers-reduced-motion:reduce){.e-ouro::after{animation:none;background-position:50% 0}}
+/* Pedra: cinza, sem número nem Tipo; na mão é carta, no tabuleiro vira bloco fixo (cor e nome diferentes do gelo) */
+.card.a-pedra{background:repeating-conic-gradient(rgba(11,10,20,.18) 0 25%,transparent 0 50%) 0 0/calc(2*var(--u)) calc(2*var(--u)),linear-gradient(#a9adb6 0 calc(4*var(--u)),#7b8190 0 62%,#555b6b 0)}
+.a-pedra .wn{background:#6b7280}
+.rock{display:block;box-sizing:border-box;background:repeating-conic-gradient(rgba(11,10,20,.16) 0 25%,transparent 0 50%) 0 0/calc(4*var(--u)) calc(4*var(--u)),linear-gradient(135deg,#c3c7cf 0 18%,#8b919e 18% 60%,#626877)}
+.rock::after{content:'';position:absolute;left:38%;top:12%;width:var(--u);height:42%;background:var(--tinta);transform:rotate(28deg)}
+.wn>.rock{position:absolute;inset:0}
+.cell>.rock{position:absolute;left:calc(-1*var(--u));top:calc(-1*var(--u));width:calc(48*var(--u));height:calc(48*var(--u));border:var(--u) solid var(--tinta);box-shadow:inset calc(var(--u)*3) calc(var(--u)*3) 0 rgba(255,255,255,.28),inset calc(var(--u)*-3) calc(var(--u)*-3) 0 rgba(11,10,20,.4)}
+/* Mascate: Molde (miniatura da forma) e Trapaça sem sprite (glifo de texto) */
+.mg{display:grid;grid-template-columns:repeat(3,calc(5*var(--u)));gap:var(--u)}
+.mg i{display:block;height:calc(5*var(--u));background:var(--apagado-m2)}
+.mg i.on{background:var(--ouro);box-shadow:inset 0 calc(-1*var(--u)) 0 var(--ouro-m1)}
+.tc .tw .gl{font:700 calc(14*var(--u))/1 var(--texto);color:var(--ouro)}
+.mi .gl{font:700 calc(var(--fs)*.9)/1 var(--texto);color:var(--ouro);width:calc(var(--u0)*6);text-align:center}
+.mi .mh{flex:1 1 100%;font:600 calc(var(--fs)*.8)/1.2 var(--texto);color:var(--apagado)}
+.dsp{flex-wrap:wrap;margin-top:8px}.dsp p{flex:1 1 100%;margin:0}

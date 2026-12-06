@@ -31,7 +31,7 @@ describe('raridade e espaços', () => {
       const N = 4000;
       for (let k = 0; k < N; k++) {
         openShop(run);
-        run.offer.forEach(o => n[MODS.find(m => m.id === o.id).rarity]++);
+        run.offer.filter(o => o.id).forEach(o => n[MODS.find(m => m.id === o.id).rarity]++);
       }
       const t = N * R.SHOP_OFFERS;
       [n.comum, n.incomum, n.raro].forEach((c, i) => expect(Math.abs((100 * c) / t - w[i])).toBeLessThan(4));
@@ -166,7 +166,7 @@ describe('Acabamentos (Brilho, Holo, Prisma)', () => {
     const seen = new Set();
     for (let k = 0; k < 400; k++) {
       openShop(run);
-      for (const o of run.offer) {
+      for (const o of run.offer.filter(o => o.id)) {
         seen.add(o.fin);
         expect(o.price).toBe(priceOf(MODS.find(m => m.id === o.id), 1) + FINISHES[o.fin].cost);
       }

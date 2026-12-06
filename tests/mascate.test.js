@@ -37,7 +37,7 @@ describe('Mascate: compra, preço e rerrolar', () => {
 
   it('a oferta guarda o preço da fase', () => {
     const run = toShop('M2');
-    run.offer.forEach(o => expect(o.price).toBe(priceOf(mod(o.id), 1)));
+    run.offer.filter(o => o.id).forEach(o => expect(o.price).toBe(priceOf(mod(o.id), 1)));
   });
 
   it('rerrolar custa T$1, +T$1 a cada vez, e volta a T$1 na próxima visita', () => {
@@ -103,7 +103,7 @@ describe('Mascate: ganhos, juros e venda', () => {
   it('replay com rerrolar e vender reproduz a mesma partida', () => {
     // joga de verdade (sem mexer no estado) até o 1º Mascate
     let seed, run;
-    for (const sd of ['RP', 'A', 'B', 'C', 'D', 'E']) {
+    for (const sd of ['RP', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M']) {
       seed = sd;
       run = createRun(seed);
       for (let k = 0; k < 300 && run.phase === 'play'; k++) {

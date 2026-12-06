@@ -3,7 +3,8 @@
 import { RARITY_BASE, PRICE_STEP } from './rules.js';
 import { t } from '../i18n.js';
 // name/desc são getters: o texto vem do dicionário (content/lang) e segue o idioma ativo. Chave interna = id.
-const M = (id, icon, arch, rarity) => ({ id, get name() { return t(`mod.${id}.name`); }, icon, arch, rarity, get desc() { return t(`mod.${id}.desc`); }, base: RARITY_BASE[rarity] });
+// glyph = sem sprite pixel: a UI mostra o ícone em texto
+const M = (id, icon, arch, rarity, glyph) => ({ id, glyph, get name() { return t(`mod.${id}.name`); }, icon, arch, rarity, get desc() { return t(`mod.${id}.desc`); }, base: RARITY_BASE[rarity] });
 export const MODS = [
   // Família (+)
   M('plus', '+', 'Família', 'comum'),
@@ -21,6 +22,9 @@ export const MODS = [
   M('vert', '↕', 'Posição', 'comum'),
   M('diag', '⤢', 'Posição', 'comum'),
   M('centro', '◎', 'Posição', 'incomum'),
+  M('canto', '◤', 'Posição', 'comum', 1),
+  M('chao', '▁', 'Posição', 'incomum', 1),
+  M('torre', '▔', 'Posição', 'raro', 1),
   // Cascata
   M('casc', '↯', 'Cascata', 'comum'),
   M('cofre', '¢', 'Cascata', 'incomum'),

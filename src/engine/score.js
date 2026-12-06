@@ -1,5 +1,6 @@
 // Pontuação de uma forma: Bolas (soma/multiplica pelas ligações) × Xis (cor + forma + cascata + mods).
-import { links, cellsOf, shapeName } from './board.js';
+import { links, cellsOf, shapeName, moldeOf } from './board.js';
+import { MOLDE_BONUS } from '../content/rules.js';
 import { t } from '../i18n.js';
 
 const val = c => c.n || 0;
@@ -14,8 +15,9 @@ export function colorMult(cards) {
 
 // steps = cada passo da conta, para a UI animar.
 // As Trapaças valem na ordem em que o jogador as comprou (ms), por isso o laço sobre ms.
-// rules = { eclipse, dull } (rulesOf em run.js): eclipse = ligação de Tipo não multiplica; dull = cor sem Família
-export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull } = {}) {
+// rules = { eclipse, dull, lv, broken } (rulesOf em run.js): eclipse = ligação de Tipo não multiplica; dull = cor sem Família;
+// lv = níveis dos Moldes; broken = casas de Vidro que quebraram neste turno (sem o ×2). Devolve também coins (Dourada, Canto): quem aplica é o resolve.
+export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken } = {}) {
   const ms = mods.map(m => (typeof m === 'string' ? { id: m } : m)); // aceita ids soltos ou { id, ... }
   const has = id => ms.some(m => m.id === id);
   const cs = sh.idx.map(i => board[i]), sq = sh.k === 'Quadrado';
@@ -34,12 +36,19 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull } = {}) {
   }
   const all = cs.slice(), df = sh.idx[1] - sh.idx[0];
   if (sh.top != null) all.push(board[sh.top]);
-  const touch = new Set(cellsOf(sh)), mid = n % 2 ? [(n * n - 1) / 2] : [n * n / 2 - n / 2 - 1, n * n / 2 - n / 2, n * n / 2 + n / 2 - 1, n * n / 2 + n / 2];
+  const cells = cellsOf(sh), touch = new Set(cells), corners = [0, n - 1, n * (n - 1), n * n - 1], mid = n % 2 ? [(n * n - 1) / 2] : [n * n / 2 - n / 2 - 1, n * n / 2 - n / 2, n * n / 2 + n / 2 - 1, n * n / 2 + n / 2];
+  let coins = cells.filter(i => board[i].e === 'ouro').length;
+  if (coins) steps.push(t('step.ouro', { n: coins }));
   for (const { id } of ms) {
     if (id === 'vert' && df === n) { acc *= 2; steps.push(t('step.vert')); }
     else if (id === 'diag' && (df === n + 1 || df === n - 1)) { acc += 30; steps.push('+30'); }
     else if (id === 'centro' && mid.some(i => touch.has(i))) { acc *= 2; steps.push(t('step.centro')); }
     else if (id === 'trio' && all.every(c => val(c) === val(all[0]))) { acc *= 3; steps.push(t('step.trio')); }
+    else if (id === 'chao' && cells.every(i => i >= n * (n - 1))) { acc *= 2; steps.push(t('step.chao')); }
+    else if (id === 'canto') {
+      const k = cells.filter(i => corners.includes(i)).length;
+      if (k) { coins += k; steps.push(t('step.canto', { n: k })); }
+    }
   }
   if (sh.top != null) {
     const w = Math.max(1, val(board[sh.top])) + (has('tee') ? 2 : 0);
@@ -47,21 +56,29 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull } = {}) {
   }
   if (sq || cs.length === 4) { const bz = sh.k === 'Z' ? 25 : 20; acc += bz; steps.push('+' + bz); }
   else if (cs.length === 5) { acc += 50; steps.push('+50'); }
+  const mk = moldeOf(sh.k), L = (lv && lv[mk]) || 0, [mc, mx] = MOLDE_BONUS[mk];
+  if (L) { acc += mc * L; steps.push(t('step.molde', { lv: L, chips: mc * L, xis: mx * L })); }
   for (const { fin } of ms) if (fin === 'brilho') { acc += 30; steps.push(t('step.brilho')); }
   const [m, name] = colorMult(all), kinds = new Set(all.map(c => c.c)).size;
-  let mult = m + lvl + (sq || sh.k === 'Z' ? 1 : 0);
+  let mult = m + lvl + (sq || sh.k === 'Z' ? 1 : 0) + mx * L;
   for (const { id, fin } of ms) {
     if (id === 'mult') mult += 1;
     else if (id === 'casc') mult += lvl;
     else if (id === 'arco') mult += 2 * kinds;
     else if (id === 'mono' && kinds === 1) mult *= 2;
+    else if (id === 'torre' && cells.some(i => i < n)) { mult += 3; steps.push(t('step.torre')); }
     if (fin === 'holo') { mult += 5; steps.push(t('step.holo')); }
     else if (fin === 'prisma') { mult *= 1.5; steps.push(t('step.prisma')); }
+  }
+  for (const i of cells) {
+    if (board[i].e !== 'vidro') continue;
+    if (broken && broken.has(i)) steps.push(t('step.vidro.q'));
+    else { mult *= 2; steps.push(t('step.vidro')); }
   }
   let pts = Math.round(acc * mult);
   if (has('repete') && lvl >= 2) { pts *= 2; steps.push(t('step.repete')); }
   return {
-    pts, chips: acc, mult, steps,
-    text: t('sc.text', { k: shapeName(sh.k), steps: steps.join(' '), chips: acc, mult, name: t('cm.' + name), casc: lvl ? t('sc.casc', { n: lvl }) : '', pts }),
+    pts, chips: acc, mult, steps, coins,
+    text: t('sc.text', { k: shapeName(sh.k, L), steps: steps.join(' '), chips: acc, mult, name: t('cm.' + name), casc: lvl ? t('sc.casc', { n: lvl }) : '', pts }),
   };
 }

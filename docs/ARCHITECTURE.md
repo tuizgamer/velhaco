@@ -65,7 +65,13 @@ Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
 
 - `createRun(seed, opts)`: `opts.boss` (id de `src/content/bosses.js`) vale para a partida inteira e fica em `run.boss`; `replay(seed, ações, opts)` e `undo` repassam. `rulesOf(run)` (`run.js`) devolve `{ noDiag, eclipse, dull }` para `findShapes`/`scoreShape` (3º/6º parâmetro, opcionais), e `cardsPerTurn(run)` vale 1 na Velha Apressada. A UI usa os mesmos helpers nos previews.
 - Velhas: `gelo` (2 blocos fixos por fase), `reta` (sem diagonais), `eclipse` (Tipo não multiplica), `pressa` (1 carta/jogada), `ladra` (descarte custa T$1), `desbotada` (1 cor sorteada por fase não liga por Família, em `run.dull`).
-- **Bloco fixo** = casa com `{ x: 1 }` (sem `c/s/n`): não cai, não liga, não forma; a gravidade compacta cada trecho da coluna entre blocos. O Limpar remove.
+- **Bloco fixo** = casa com `{ x: 1 }` (sem `c/s/n`): não cai, não liga, não forma; a gravidade compacta cada trecho da coluna entre blocos. O Limpar remove. A **Pedra** (`{ x: 1, a: 'pedra' }`) é o mesmo bloco, vindo de uma carta de mão `{ a: 'pedra' }`; só o gelo some entre fases na Velha do Gelo.
+
+### Moldes, cartas especiais e Trapaças de posição (E3)
+
+- `run.lv = { Linha, T, Quadrado, Z }` (níveis dos **Moldes**, Linha de 3/4/5 contam como Linha). `rulesOf(run)` também devolve `lv`; `scoreShape` soma Bolas e Xis por nível (`R.MOLDE_BONUS`) com um passo `step.molde`. O Mascate tem uma 4ª oferta, `{ molde, price, ok }` (sorteada em `stock()` depois das Trapaças): a ação `buy` normal sobe `run.lv`, conta como a compra da visita e não ocupa espaço de Trapaça.
+- `card.e`: `'ouro'` (Dourada: +T$1 por carta na forma que pontua) ou `'vidro'` (Xis ×2 por carta; o `resolve` sorteia `int(run, 4) === 0` = quebra e passa o conjunto `broken` a `scoreShape`). `scoreShape` devolve `coins` (Dourada, Canto) e o `resolve` aplica. `mkDeck` converte 2 + 2 cartas numeradas e acrescenta 1 Pedra.
+- Trapaças de arquétipo Posição novas: `canto` (+T$1 por carta da forma num canto), `chao` (forma toda na fileira de baixo: Bolas ×2), `torre` (toca a fileira de cima: +3 Xis). Sem sprite pixel: `mod.glyph` faz a UI mostrar o `icon` em texto.
 - localStorage novo: `velhaco.vol.sfx` (0–10, padrão 10), `velhaco.vol.mus` (0–10, padrão 5; o antigo `velhaco.music = '0'` vira 0), `velhaco.bosses` (JSON com os ids das Velhas vencidas).
 
 **Mudou alguma regra que altera a pontuação?** Suba `ENGINE_VERSION` em `src/engine/run.js`. O servidor grava a versão em cada partida, e o ranking pode ser separado por versão (temporada).
