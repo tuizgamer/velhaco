@@ -203,13 +203,13 @@ Prioridade: **P0** = necessário para a v1.0 · **P1** = alto valor · **P2** = 
 ### E0 — Diversão e game feel (vem da pesquisa da §9)
 | P | Item |
 |---|---|
-| P0 | Conta animada passo a passo, com o tom subindo a cada passo e tremor proporcional aos pontos |
-| P0 | Total contando até o valor final, crescendo em tamanho e cor |
-| P1 | Partículas pixel ao limpar uma forma; quique na queda das cartas |
-| P1 | Tensão de "quase lá" perto da meta |
-| P1 | Tela de derrota que explica o que faltou |
-| P1 | Modificadores em arquétipos + 1ª loja didática |
-| P2 | Música chiptune dinâmica que acelera com a cascata |
+| P0 | ✅ v0.6 · Conta animada passo a passo, com o tom subindo a cada passo e tremor proporcional aos pontos |
+| P0 | ✅ v0.6 · Total contando até o valor final, crescendo em tamanho e cor |
+| P1 | ✅ v0.6 · Partículas pixel ao limpar uma forma; quique na queda das cartas |
+| P1 | ✅ v0.6 · Tensão de "quase lá" perto da meta |
+| P1 | ✅ v0.6 · Tela de derrota que explica o que faltou |
+| P1 | ✅ v0.6 · Modificadores em arquétipos + 1ª loja didática |
+| P2 | ✅ v0.6 · Música chiptune dinâmica que acelera com a cascata |
 
 ### E1 — Fundação técnica
 | P | Item |

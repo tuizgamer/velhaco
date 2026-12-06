@@ -7,6 +7,9 @@ export function toggleMute() {
   localStorage.setItem('velhaco.mute', sound.muted ? '1' : '0');
 }
 
+// contexto compartilhado; null até o primeiro som (que acontece num gesto do usuário)
+export const audioCtx = () => AC;
+
 function tone(f, d, ty, at) {
   const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
   o.type = ty;

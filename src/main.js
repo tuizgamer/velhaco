@@ -5,6 +5,7 @@ import * as R from './content/rules.js';
 import { modById, ARCH } from './content/mods.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute } from './ui/sound.js';
+import { music, syncMusic, toggleMusic } from './ui/music.js';
 
 const $ = id => document.getElementById(id);
 let skip = false; // toque durante a animação pula para o fim
@@ -124,6 +125,7 @@ async function act(action, onOk) {
       ui.disp = prev;
       if (f.clr) {
         snd('score', f.lvl);
+        music.lvl = f.lvl;
         burst(f);
         await playSteps(f);
       }
@@ -135,10 +137,12 @@ async function act(action, onOk) {
     }
     ui.frame = ui.pops = ui.fall = null;
     ui.busy = false;
+    music.lvl = 0;
   }
   if (res.resolved) ui.log = res.log.length ? res.log : ['Nenhuma forma foi feita.'];
   save();
   render();
+  music.near = near();
   if (run.phase !== before) showEnd();
   else if (res.resolved && near()) snd('beat'); // uma batida por jogada
   return res;
@@ -276,6 +280,7 @@ function render() {
   $('et').className = 'p' + (T && T.end ? ' hint' : '');
   $('ds').className = 'p' + (T && T.ds ? ' hint' : '');
   $('mu').textContent = sound.muted ? '🔇' : '🔊';
+  syncMusic(run.phase);
 
   const co = $('coach');
   co.hidden = !T;
@@ -319,7 +324,7 @@ function showScr(k) {
   const saved = loadSave();
   e.innerHTML = {
     title: `<div class="lg">VELHACO</div><div class="dm">${mini}</div><p class="bl">TOQUE PARA COMEÇAR</p>`,
-    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button>`,
+    menu: `<div class="lg sm">MENU</div>${saved ? '<button class="p big" data-s="cont">CONTINUAR</button>' : ''}<button class="p big" data-s="play">NOVO JOGO</button><button class="p big" data-s="tut">TUTORIAL</button><button class="p big" data-s="snd">SOM: ${sound.muted ? 'OFF' : 'ON'}</button><button class="p big" data-s="mus">MÚSICA: ${music.on ? 'ON' : 'OFF'}</button><button class="p big" data-s="cb">DALTÔNICO: ${cb() ? 'ON' : 'OFF'}</button>`,
     intro: `<div class="lg sm">FASE ${run.blind + 1}/${R.TARGETS.length}</div><div class="pn">META<b>${run.target}</b></div><div class="pn">JOGADAS<b>${run.moves}</b></div><div class="pn">DESCARTES<b>${run.disc}</b></div><div class="pn">TABULEIRO<b>${run.size}×${run.size}</b></div><div class="pn">SEED<b>${run.seed}</b></div><button class="p big" data-s="go">ENTRAR NA PARTIDA</button>`,
   }[k];
 }
@@ -357,10 +362,12 @@ $('scr').onclick = e => {
   if (a === 'play') { newGame(); return showScr('intro'); }
   if (a === 'tut') { $('scr').hidden = true; return startTut(); }
   if (a === 'snd') { toggleMute(); render(); return showScr('menu'); }
+  if (a === 'mus') { toggleMusic(); render(); return showScr('menu'); }
   if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('menu'); }
   if (a === 'go') { $('scr').hidden = true; if (run.phase === 'shop') shop(); }
 };
 
+document.addEventListener('visibilitychange', () => syncMusic(run.phase));
 document.body.classList.toggle('cb', cb());
 // shortcut: test build shows DEV to anyone with the URL; require server-side admin role once accounts exist (PRD E5).
 if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1')
