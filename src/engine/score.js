@@ -14,16 +14,17 @@ export function colorMult(cards) {
 
 // steps = cada passo da conta, para a UI animar.
 // As Trapaças valem na ordem em que o jogador as comprou (ms), por isso o laço sobre ms.
-export function scoreShape(board, n, sh, lvl, mods) {
+// rules = { eclipse, dull } (rulesOf em run.js): eclipse = ligação de Tipo não multiplica; dull = cor sem Família
+export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull } = {}) {
   const ms = mods.map(m => (typeof m === 'string' ? { id: m } : m)); // aceita ids soltos ou { id, ... }
   const has = id => ms.some(m => m.id === id);
   const cs = sh.idx.map(i => board[i]), sq = sh.k === 'Quadrado';
   let acc = val(cs[0]), firstX = true;
   const steps = [String(acc)];
   for (let k = 1; k < cs.length; k++) {
-    const lk = links(cs[k - 1], cs[k]), v = val(cs[k]);
+    const lk = links(cs[k - 1], cs[k], dull), v = val(cs[k]);
     if (lk.c) { const w = has('plus') ? 2 * v : v; acc += w; steps.push('+' + w); }
-    if (lk.s) {
+    if (lk.s && !eclipse) {
       const w = (v === 0 && has('zero') ? 2 : Math.max(1, v)) + (has('sym') ? 1 : 0);
       acc *= w; steps.push('×' + w);
       if (firstX && has('eco')) { acc *= w; steps.push(t('step.bis', { w })); }

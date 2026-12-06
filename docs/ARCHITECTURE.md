@@ -61,6 +61,13 @@ pt (padrão), en e es. Dicionários em `src/content/lang/{pt,en,es}.js` (`export
 
 Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
 
+### Velhas (Desafios), blocos fixos e opções
+
+- `createRun(seed, opts)`: `opts.boss` (id de `src/content/bosses.js`) vale para a partida inteira e fica em `run.boss`; `replay(seed, ações, opts)` e `undo` repassam. `rulesOf(run)` (`run.js`) devolve `{ noDiag, eclipse, dull }` para `findShapes`/`scoreShape` (3º/6º parâmetro, opcionais), e `cardsPerTurn(run)` vale 1 na Velha Apressada. A UI usa os mesmos helpers nos previews.
+- Velhas: `gelo` (2 blocos fixos por fase), `reta` (sem diagonais), `eclipse` (Tipo não multiplica), `pressa` (1 carta/jogada), `ladra` (descarte custa T$1), `desbotada` (1 cor sorteada por fase não liga por Família, em `run.dull`).
+- **Bloco fixo** = casa com `{ x: 1 }` (sem `c/s/n`): não cai, não liga, não forma; a gravidade compacta cada trecho da coluna entre blocos. O Limpar remove.
+- localStorage novo: `velhaco.vol.sfx` (0–10, padrão 10), `velhaco.vol.mus` (0–10, padrão 5; o antigo `velhaco.music = '0'` vira 0), `velhaco.bosses` (JSON com os ids das Velhas vencidas).
+
 **Mudou alguma regra que altera a pontuação?** Suba `ENGINE_VERSION` em `src/engine/run.js`. O servidor grava a versão em cada partida, e o ranking pode ser separado por versão (temporada).
 
 ## Servidor (SpacetimeDB)

@@ -1,10 +1,13 @@
 // Música chiptune procedural (0 KB de arquivos): lead quadrada, baixo triangular, chimbal de ruído.
-import { sound, audioCtx } from './sound.js';
+import { sound, audioCtx, getVol } from './sound.js';
 
-export const music = { on: localStorage.getItem('velhaco.music') !== '0', lvl: 0, near: false };
-export function toggleMusic() {
-  music.on = !music.on;
-  localStorage.setItem('velhaco.music', music.on ? '1' : '0');
+// volume 0–10; sem velhaco.vol.mus salvo, o antigo velhaco.music === '0' (desligada) vira 0
+export const music = { vol: getVol('mus', localStorage.getItem('velhaco.music') === '0' ? 0 : 5), lvl: 0, near: false };
+const gain = () => 0.03 * music.vol / 10;
+export function setMusicVol(v) {
+  music.vol = v;
+  localStorage.setItem('velhaco.vol.mus', v);
+  if (master) master.gain.value = gain();
 }
 
 // Lá menor pentatônica, 4 compassos (Am F C G), colcheias; null = pausa
@@ -76,11 +79,11 @@ function stop() {
 // Chamado a cada render: liga/desliga conforme gesto, mute, toggle, aba e fase. Só toca se o contexto já existe (criado num gesto).
 export function syncMusic(phase) {
   const ac = audioCtx();
-  const want = ac && music.on && !sound.muted && !document.hidden && (phase === 'play' || phase === 'shop') ? phase : null;
+  const want = ac && music.vol > 0 && !sound.muted && !document.hidden && (phase === 'play' || phase === 'shop') ? phase : null;
   if (!want) return stop();
   if (!master) {
     master = ac.createGain();
-    master.gain.value = 0.045;
+    master.gain.value = gain();
     master.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 0.1, ac.sampleRate);
     noise.getChannelData(0).forEach((_, i, a) => (a[i] = Math.random() * 2 - 1));

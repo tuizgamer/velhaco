@@ -4,12 +4,16 @@
 import * as R from '../content/rules.js';
 import { MODS, TEACHING, FINISHES, priceOf } from '../content/mods.js';
 import { hashSeed, int, shuffle } from './rng.js';
-import { findShapes, gravity, growBoard, cellsOf, isFull } from './board.js';
+import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.4.0';
+export const ENGINE_VERSION = '1.5.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
+
+// Velhas (content/bosses.js): contexto de regra que findShapes/scoreShape precisam; a UI usa o mesmo nos previews
+export const rulesOf = run => ({ noDiag: run.boss === 'reta', eclipse: run.boss === 'eclipse', dull: run.boss === 'desbotada' ? run.dull : undefined });
+export const cardsPerTurn = run => (run.boss === 'pressa' ? 1 : R.CARDS_PER_TURN);
 
 function mkDeck(run) {
   const d = [];
@@ -31,6 +35,13 @@ function fill(run) {
 function startBlind(run) {
   const m = has(run, 'big') ? 4 : 3;
   if (m !== run.size) { run.board = growBoard(run.board, run.size, m); run.size = m; }
+  if (run.boss === 'gelo') { // some o gelo anterior e põe 2 blocos fixos em casas vazias sorteadas
+    run.board = run.board.map(c => (isFixed(c) ? null : c));
+    gravity(run.board, run.size);
+    const free = run.board.flatMap((c, i) => (c ? [] : [i]));
+    for (let k = 0; k < 2 && free.length; k++) run.board[free.splice(int(run, free.length), 1)[0]] = { x: 1 };
+  }
+  if (run.boss === 'desbotada') run.dull = R.COLORS[int(run, R.COLORS.length)];
   Object.assign(run, {
     moves: R.MOVES + (has(run, 'mv') ? 2 : 0),
     placed: 0,
@@ -42,9 +53,9 @@ function startBlind(run) {
   fill(run);
 }
 
-export function createRun(seed) {
+export function createRun(seed, opts = {}) {
   const run = {
-    v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [],
+    v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [], boss: opts.boss || null, dull: null, // boss = id da Velha do desafio
     size: 3, blind: 0, coins: 0, mods: [], score: 0,
     deck: [], hand: [], board: Array(9).fill(null),
     offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
@@ -58,15 +69,16 @@ export function createRun(seed) {
 // Forma, pontua, some, gravidade, repete (cascata). Cada passo vira um frame para a UI.
 function resolve(run) {
   const frames = [], log = [];
+  const rules = rulesOf(run);
   if (run.grav) gravity(run.board, run.size);
   run.grav = false;
   for (let lvl = 0; ; lvl++) {
-    const shapes = findShapes(run.board, run.size);
+    const shapes = findShapes(run.board, run.size, rules);
     if (!shapes.length) break;
     if (lvl > 0 && has(run, 'cofre')) run.coins += 1;
     const clr = new Set(), pops = {}, shp = [];
     for (const sh of shapes) {
-      const r = scoreShape(run.board, run.size, sh, lvl, run.mods);
+      const r = scoreShape(run.board, run.size, sh, lvl, run.mods, rules);
       run.score += r.pts;
       log.push(r.text);
       pops[sh.idx[0]] = '+' + r.pts;
@@ -155,7 +167,7 @@ const HANDLERS = {
     run.hand.splice(h, 1);
     if (card.a === 'p2') for (let k = 0; k < 2; k++) if (run.hand.length < R.HAND_MAX) run.hand.push(draw(run));
     if (card.a !== 'skip') run.placed++;
-    if (run.placed < R.CARDS_PER_TURN) return { frames: [], log: [] };
+    if (run.placed < cardsPerTurn(run)) return { frames: [], log: [] };
     return endTurn(run);
   },
   end(run) {
@@ -166,6 +178,7 @@ const HANDLERS = {
     if (run.phase !== 'play' || !run.hand[h] || !run.disc) return null;
     run.hand[h] = draw(run);
     run.disc--;
+    if (run.boss === 'ladra') run.coins = Math.max(0, run.coins - 1);
     if (!run.tutorial && stuck(run)) run.phase = 'lost';
     return { frames: [], log: [] };
   },
@@ -213,8 +226,8 @@ export function apply(run, action) {
 }
 
 // Refaz a partida inteira. Lança erro na 1ª ação inválida (usado pelo servidor contra trapaça).
-export function replay(seed, actions) {
-  const run = createRun(seed);
+export function replay(seed, actions, opts) {
+  const run = createRun(seed, opts);
   actions.forEach((a, k) => {
     if (!apply(run, a)) throw new Error(`ação inválida #${k}: ${JSON.stringify(a)}`);
   });
@@ -226,7 +239,7 @@ export function replay(seed, actions) {
 export function undo(run) {
   const last = run.actions[run.actions.length - 1];
   if (run.tutorial || run.dev || run.phase !== 'play' || !last || last.t !== 'place') return null;
-  const r = replay(run.seed, run.actions.slice(0, -1));
+  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss });
   return r.moves === run.moves ? r : null; // moves menor = a carta fechou a jogada e pontuou
 }
 

@@ -14,7 +14,7 @@ describe('i18n', () => {
   it('t cai para pt e depois para a chave; idioma padrão é pt', () => {
     expect(getLang()).toBe('pt');
     setLang('xx');
-    expect(t('m.new')).toBe('NOVO JOGO');
+    expect(t('m.new')).toBe('NOVA PARTIDA');
     expect(t('nao.existe')).toBe('nao.existe');
     setLang('en');
     expect(t('m.bank', { n: 3 })).toBe('BANK: T$3');

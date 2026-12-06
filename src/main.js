@@ -1,13 +1,14 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
-import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, cellsOf, isFull, scoreShape, defeatTip, undo, shapeName } from './engine/index.js';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn } from './engine/index.js';
 import { t, setLang, getLang } from './i18n.js';
 import * as R from './content/rules.js';
 import { modById, RARITY, FINISHES } from './content/mods.js';
+import { BOSSES, bossById } from './content/bosses.js';
 import { DECKS } from './content/decks.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
-import { snd, sound, toggleMute } from './ui/sound.js';
-import { music, syncMusic, toggleMusic } from './ui/music.js';
+import { snd, sound, toggleMute, vol, setSfxVol } from './ui/sound.js';
+import { music, syncMusic, setMusicVol } from './ui/music.js';
 
 const $ = id => document.getElementById(id);
 const ANIM_KEY = 'velhaco.anim', VIB_KEY = 'velhaco.vib';
@@ -20,7 +21,7 @@ const vib = p => { if (localStorage.getItem(VIB_KEY) !== '0' && navigator.vibrat
 const live = t => { const e = $('live'); e.textContent = ''; setTimeout(() => (e.textContent = t), 50); };
 const ICO = (n, c = 'ic') => `<img class="${c}" src="/icons/ICO-${n}.png" alt="">`;
 const symI = s => `<i class="mn in mn-${s}"></i>`;
-const cardName = c => (c.a ? t('act.' + c.a) : `${t('color.' + c.c)}, ${t('sym.' + c.s)}, ${c.n}`);
+const cardName = c => (c.x ? t('card.ice') : c.a ? t('act.' + c.a) : `${t('color.' + c.c)}, ${t('sym.' + c.s)}, ${c.n}`);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 addEventListener('pointerdown', () => { tap = true; });
 // tremor da tela proporcional ao valor; slam = pancada maior quando o Xis entra
@@ -100,18 +101,20 @@ function randomSeed() {
   crypto.getRandomValues(a);
   return a[0].toString(36).toUpperCase().padStart(6, '0').slice(-6);
 }
-function newGame(seed = randomSeed()) {
-  run = createRun(seed);
+function newGame(seed = randomSeed(), opts) {
+  run = createRun(seed, opts);
   ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.start')] };
   save();
   render();
 }
 // Banco do jogador (T$ que sobram no fim da partida). Só no navegador, fora do engine; partida DEV não conta.
-const DECK_KEY = 'velhaco.deckseen', TUT_KEY = 'velhaco.tutdone', BANK_KEY = 'velhaco.bank', banked = new WeakSet();
+const DECK_KEY = 'velhaco.deckseen', TUT_KEY = 'velhaco.tutdone', BANK_KEY = 'velhaco.bank', BOSS_KEY = 'velhaco.bosses', banked = new WeakSet();
 const bank = () => +localStorage.getItem(BANK_KEY) || 0;
+const beaten = () => { try { return JSON.parse(localStorage.getItem(BOSS_KEY)) || []; } catch { return []; } };
 function save() {
   if (!run || run.tutorial) return;
   if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); localStorage.setItem(BANK_KEY, bank() + run.coins); }
+  if (run.phase === 'victory' && run.boss && !run.dev && !beaten().includes(run.boss)) localStorage.setItem(BOSS_KEY, JSON.stringify([...beaten(), run.boss]));
   if (isOver(run)) localStorage.removeItem(SAVE_KEY);
   else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
 }
@@ -182,7 +185,7 @@ async function play(i) {
   if (card.a === 'wild') action.wc = ui.wc;
   const res = await act(action, () => { ui.sel = null; snd('place'); vib(15); live(t('live.place', { card: cardName(card), n: i + 1 })); });
   if (!res) return;
-  if (!res.resolved) { ui.log = [t('msg.more')]; live(t('live.placed', { n: run.placed, max: R.CARDS_PER_TURN })); }
+  if (!res.resolved) { ui.log = [t('msg.more')]; live(t('live.placed', { n: run.placed, max: cardsPerTurn(run) })); }
   if (ui.tut != null) {
     tutAdv();
     if (res.resolved && TUTORIAL[ui.tut].end) tutAdv();
@@ -256,7 +259,7 @@ function badges(B, n, i) {
     if (y >= n || z < 0 || z >= n) continue;
     const o = B[y * n + z];
     if (!o) continue;
-    const t = links(c, o), s = (t.c ? '+' : '') + (t.s ? '×' : '') + (t.n ? '=' : '');
+    const t = links(c, o, rulesOf(run).dull), s = (t.c ? '+' : '') + (t.s ? '×' : '') + (t.n ? '=' : '');
     if (s) h += `<i class="lk ${cl}">${s}</i>`;
   }
   return h;
@@ -272,7 +275,7 @@ function ghost(B, n, i, sel) {
       if (y < 0 || y >= n || z < 0 || z >= n) continue;
       const o = B[y * n + z];
       if (!o) continue;
-      const t = links(me, o);
+      const t = links(me, o, rulesOf(run).dull);
       if (t.c) ops.add('+');
       if (t.s) ops.add('×');
       if (t.n) ops.add('=');
@@ -284,14 +287,15 @@ function render() {
   const a = document.activeElement, d = a && a.dataset, fq = d && (d.i != null ? `#bd [data-i="${d.i}"]` : d.h != null ? `#hd [data-h="${d.h}"]` : d.k != null ? `#pk [data-k="${d.k}"]` : null);
   const n = run.size, F = ui.frame, B = F ? F.board : run.board, score = ui.disp ?? (F ? F.score : run.score);
   const sel = run.hand[ui.sel], T = ui.tut != null ? TUTORIAL[ui.tut] : null, hint = T && T.go ? T.go[1] : -1;
-  const pv = ui.busy ? [] : findShapes(B, n), pre = new Set(pv.flatMap(cellsOf)), tg = {};
+  const rl = rulesOf(run), pv = ui.busy ? [] : findShapes(B, n, rl), pre = new Set(pv.flatMap(cellsOf)), tg = {};
   const clr = new Set(F && F.clr ? F.clr : []), pops = ui.pops || (F && F.pops) || {};
   pv.forEach(sh => (tg[sh.idx[0]] = sh.k === 'Quadrado' ? '2×2' : sh.k === 'T' ? 'T' : sh.k === 'Z' ? 'Z' : 'L' + sh.idx.length));
 
   $('st').innerHTML =
     `<div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
     `<div>${ICO('pontos', 'ic s')}<small>${t('st.score')}</small><b id="sc">${score}/${run.target}</b><i class="bar${near(score) ? ' near' : ''}"><i></i></i></div>` +
-    `<div>${ICO('tostao', 'ic s')}<b>${run.coins}</b></div>`;
+    `<div>${ICO('tostao', 'ic s')}<b>${run.coins}</b></div>` +
+    (run.boss ? `<div class="bt" title="${bossById(run.boss).rule}" aria-label="${bossLine(run, 1, 1)}"><span aria-hidden="true">${bossLine(run)}</span></div>` : '');
   $('st').querySelector('.bar i').style.width = Math.min(100, Math.round((score / run.target) * 100)) + '%'; // via CSSOM: a CSP não libera style="" inline
 
   // máximos não ficam no engine: derivam de rules.js + mods (mesma conta do startBlind)
@@ -300,9 +304,9 @@ function render() {
     `<div class="ct ${cls}${left === 1 ? ' last' : ''}${left === 0 ? ' zero' : ''}" role="group" aria-label="${t('hud.' + cls + '.aria', { left, max })}"><span class="cl">${ico}${label}</span><b class="cn" aria-hidden="true">${left}</b><span class="pp" aria-hidden="true">${Array.from({ length: max }, (_, k) => `<i class="${k < left ? 'on' : ''}"></i>`).join('')}</span></div>`;
   const hudH = ctr('mv', t('hud.mv'), ICO('jogadas', 'ic s'), run.moves, mvMax) + ctr('dc', t('hud.dc'), ICO('descartes', 'ic s'), run.disc, dcMax);
   if ($('hud').innerHTML !== hudH) $('hud').innerHTML = hudH; // só troca o DOM se mudou: o pulso da última não reinicia
-  const cp = Math.min(run.placed, R.CARDS_PER_TURN);
-  $('cs').setAttribute('aria-label', t('cs.aria', { n: cp, max: R.CARDS_PER_TURN }));
-  $('cs').innerHTML = `<span class="cl">${t('cs.label')}</span><span class="sl" aria-hidden="true">${Array.from({ length: R.CARDS_PER_TURN }, (_, k) => `<i class="${k < cp ? 'on' : ''}"></i>`).join('')}</span><b aria-hidden="true">${t('cs.n', { n: cp, max: R.CARDS_PER_TURN })}</b>`;
+  const cpt = cardsPerTurn(run), cp = Math.min(run.placed, cpt);
+  $('cs').setAttribute('aria-label', t('cs.aria', { n: cp, max: cpt }));
+  $('cs').innerHTML = `<span class="cl">${t('cs.label')}</span><span class="sl" aria-hidden="true">${Array.from({ length: cpt }, (_, k) => `<i class="${k < cp ? 'on' : ''}"></i>`).join('')}</span><b aria-hidden="true">${t('cs.n', { n: cp, max: cpt })}</b>`;
 
   const bd = $('bd');
   bd.style.setProperty('--n', n);
@@ -310,7 +314,7 @@ function render() {
   bd.innerHTML = B.map((c, i) => {
     const tt = sel && !ui.busy && (sel.a === 'clear' ? c : !c);
     return `<button class="cell${c ? ' f' : ''}${tt ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${ui.fall && ui.fall.has(i) ? ' fall' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}" tabindex="${i === (ui.fc | 0) ? 0 : -1}" aria-label="${t('cell.aria', { r: ((i / n) | 0) + 1, c: (i % n) + 1, what: c ? cardName(c) : t('cell.empty') })}">` +
-      `${c ? cardEl(c, true) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
+      `${isFixed(c) ? '<i class="ice"></i>' : c ? cardEl(c, true) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
   }).join('');
 
   $('hd').style.setProperty('--n', run.hand.length);
@@ -324,7 +328,7 @@ function render() {
   $('pk').innerHTML = `<b>${t('pk')}</b> ` + R.COLORS.map(k => `<button class="sw k${k}${ui.wc === k ? ' on' : ''}" data-k="${k}" aria-pressed="${ui.wc === k}" aria-label="${t('color.' + k)}"></button>`).join('');
   $('msg').innerHTML =
     (sel && !sel.a ? `<div>${t('msg.sel', { what: `${t('color.' + sel.c)} ${symI(sel.s)} ${sel.n}` })}</div>` : '') +
-    pv.slice(0, 2).map(sh => `<div><b>${t('msg.prev', { text: scoreShape(B, n, sh, 0, run.mods).text })}</b></div>`).join('') +
+    pv.slice(0, 2).map(sh => `<div><b>${t('msg.prev', { text: scoreShape(B, n, sh, 0, run.mods, rl).text })}</b></div>`).join('') +
     (pv.length ? `<div>${t('msg.ready')}</div>` : '') +
     ui.log.slice(0, 2).map(l => `<div>${l}</div>`).join('');
 
@@ -406,6 +410,10 @@ function shop() {
 }
 
 // ---------- telas ----------
+// linha da Velha ativa (ícone, nome e, na Desbotada, a cor apagada); rule = com a regra; plain = sem ícone (aria-label)
+const bossLine = (r, rule, plain) => { const b = bossById(r.boss); return `${plain ? '' : b.icon + ' '}${b.name}${r.dull ? ` (${t('color.' + r.dull)})` : ''}${rule ? ': ' + b.rule : ''}`; };
+const vrow = (k, v) => `<div class="vr"><label for="v-${k}">${t('cfg.' + k)}</label><b id="vp-${k}">${v * 10}%</b><input id="v-${k}" type="range" min="0" max="10" step="1" value="${v}"></div>`;
+const grp = (k, h) => `<div class="cg" role="group" aria-labelledby="g-${k}"><h3 id="g-${k}">${t('cfg.' + k)}</h3>${h}</div>`;
 const mb = (s, ico, t) => `<button class="p big" data-s="${s}">${ICO(ico, 'ic')}${t}</button>`;
 function showScr(k) {
   const e = $('scr');
@@ -417,8 +425,16 @@ function showScr(k) {
   const saved = loadSave();
   e.innerHTML = {
     title: `${logo}<div class="dm">${mini}</div><p class="bl">${t('title.tap')}</p>`,
-    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('snd', sound.muted ? 'som-desligado' : 'som-ligado', t('m.snd', { v: sound.muted ? 'OFF' : 'ON' }))}${mb('mus', 'musica', t('m.mus', { v: music.on ? 'ON' : 'OFF' }))}${mb('cb', 'config', t('m.cb', { v: cb() ? 'ON' : 'OFF' }))}${mb('anm', 'config', t('m.anm', { v: { 1: '1×', 2: '2×', 0: t('m.skip') }[anim()] }))}${'vibrate' in navigator ? mb('vib', 'config', t('m.vib', { v: localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON' })) : ''}${mb('lang', 'config', t('m.lang', { v: getLang().toUpperCase() }))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
-    intro: `<div class="lg sm">${t('in.phase', { n: run.blind + 1, max: R.TARGETS.length })}</div><div class="pn">${t('in.goal')}<b>${run.target}</b></div><div class="pn">${t('in.moves')}<b>${run.moves}</b></div><div class="pn">${t('in.disc')}<b>${run.disc}</b></div><div class="pn">${t('in.board')}<b>${run.size}×${run.size}</b></div><div class="pn">${t('in.seed')}<b>${run.seed}</b></div><button class="p big pri" data-s="go">${t('in.go')}</button>`,
+    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${mb('boss', 'a-velha', t('m.boss'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('cfg', 'config', t('m.cfg'))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
+    cfg: `<div class="pg"><h2 class="lg sm">${t('m.cfg')}</h2>` +
+      grp('snd', vrow('sfx', vol.sfx) + vrow('mus', music.vol)) +
+      grp('lang', mb('lang', 'config', t('m.lang', { v: getLang().toUpperCase() }))) +
+      grp('acc', mb('cb', 'config', t('m.cb', { v: cb() ? 'ON' : 'OFF' })) + mb('anm', 'config', t('m.anm', { v: { 1: '1×', 2: '2×', 0: t('m.skip') }[anim()] })) + ('vibrate' in navigator ? mb('vib', 'config', t('m.vib', { v: localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON' })) : '')) +
+      `<button class="p big" data-s="menu">${t('back')}</button></div>`,
+    boss: `<div class="pg"><h2 class="lg sm">${t('m.boss')}</h2>` +
+      BOSSES.map(b => `<div class="bs"><span class="bi" aria-hidden="true">${b.icon}</span><div class="bx"><b>${b.name}${beaten().includes(b.id) ? ` <span class="ok" aria-label="${t('boss.done')}">✓</span>` : ''}</b><small>${b.rule}</small></div><button class="p" data-b="${b.id}">${t('boss.play')}</button></div>`).join('') +
+      `<button class="p big" data-s="menu">${t('back')}</button></div>`,
+    intro: `<div class="lg sm">${t('in.phase', { n: run.blind + 1, max: R.TARGETS.length })}</div><div class="pn">${t('in.goal')}<b>${run.target}</b></div><div class="pn">${t('in.moves')}<b>${run.moves}</b></div><div class="pn">${t('in.disc')}<b>${run.disc}</b></div><div class="pn">${t('in.board')}<b>${run.size}×${run.size}</b></div><div class="pn">${t('in.seed')}<b>${run.seed}</b></div>${run.boss ? `<div class="bn">${bossLine(run, 1)}</div>` : ''}<button class="p big pri" data-s="go">${t('in.go')}</button>`,
   }[k];
   e.querySelector('button')?.focus();
 }
@@ -472,21 +488,29 @@ $('ob').onclick = e => {
   if (d.act === 'menu') { $('ov').hidden = true; return showScr('menu'); }
   if (d.act === 'shop') { snd('coin'); return shop(); }
   if (d.act === 'next') { apply(run, { t: 'next' }); save(); $('ov').hidden = true; render(); return showScr('intro'); }
-  if (d.act === 'new') { $('ov').hidden = true; newGame(); return showScr('intro'); }
+  if (d.act === 'new') { $('ov').hidden = true; newGame(undefined, run.phase === 'lost' ? { boss: run.boss } : undefined); return showScr('intro'); } // derrota: tenta a mesma Velha
+};
+// volumes: aplica na hora; efeitos tocam um 'sel' para ouvir o nível
+$('scr').oninput = e => {
+  const i = e.target, v = +i.value, k = i.id.slice(2);
+  $('vp-' + k).textContent = v * 10 + '%';
+  if (k === 'sfx') { setSfxVol(v); snd('sel'); } else { setMusicVol(v); syncMusic(run.phase); }
 };
 $('scr').onclick = e => {
   const k = $('scr').dataset.k, a = e.target.closest('button')?.dataset.s;
+  if (e.target.closest('input')) return; // slider de volume: tratado no oninput
   snd('sel');
   if (k === 'title') return showScr('menu');
   if (a === 'cont') { run = loadSave(); ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); return showScr('intro'); }
   if (a === 'play') { newGame(); return showScr('intro'); }
   if (a === 'tut') { $('scr').hidden = true; return startTut(); }
-  if (a === 'snd') { toggleMute(); render(); return showScr('menu'); }
-  if (a === 'mus') { toggleMusic(); render(); return showScr('menu'); }
-  if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('menu'); }
-  if (a === 'lang') { const L = ['pt', 'en', 'es']; const l = L[(L.indexOf(getLang()) + 1) % 3]; localStorage.setItem(LANG_KEY, l); applyLang(l); render(); return showScr('menu'); }
-  if (a === 'anm') { localStorage.setItem(ANIM_KEY, { 1: '2', 2: '0', 0: '1' }[anim()]); return showScr('menu'); }
-  if (a === 'vib') { localStorage.setItem(VIB_KEY, localStorage.getItem(VIB_KEY) === '0' ? '1' : '0'); vib(30); return showScr('menu'); }
+  if (a === 'menu') return showScr('menu');
+  if (a === 'cfg' || a === 'boss') return showScr(a);
+  if (e.target.closest('[data-b]')) { newGame(undefined, { boss: e.target.closest('[data-b]').dataset.b }); return showScr('intro'); }
+  if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('cfg'); }
+  if (a === 'lang') { const L = ['pt', 'en', 'es']; const l = L[(L.indexOf(getLang()) + 1) % 3]; localStorage.setItem(LANG_KEY, l); applyLang(l); render(); return showScr('cfg'); }
+  if (a === 'anm') { localStorage.setItem(ANIM_KEY, { 1: '2', 2: '0', 0: '1' }[anim()]); return showScr('cfg'); }
+  if (a === 'vib') { localStorage.setItem(VIB_KEY, localStorage.getItem(VIB_KEY) === '0' ? '1' : '0'); vib(30); return showScr('cfg'); }
   if (a === 'go') {
     $('scr').hidden = true;
     if (run.phase === 'shop') shop();

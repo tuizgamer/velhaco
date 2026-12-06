@@ -2,6 +2,14 @@
 let AC = null;
 export const sound = { muted: localStorage.getItem('velhaco.mute') === '1' };
 
+// volume 0–10 (efeitos e música), salvo em localStorage
+export const getVol = (k, def) => { const v = localStorage.getItem('velhaco.vol.' + k); return v === null ? def : Math.max(0, Math.min(10, +v || 0)); };
+export const vol = { sfx: getVol('sfx', 10) };
+export function setSfxVol(v) {
+  vol.sfx = v;
+  localStorage.setItem('velhaco.vol.sfx', v);
+}
+
 export function toggleMute() {
   sound.muted = !sound.muted;
   localStorage.setItem('velhaco.mute', sound.muted ? '1' : '0');
@@ -14,7 +22,7 @@ function tone(f, d, ty, at) {
   const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
   o.type = ty;
   o.frequency.value = f;
-  g.gain.setValueAtTime(0.12, t);
+  g.gain.setValueAtTime(0.12 * vol.sfx / 10, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g);
   g.connect(AC.destination);
@@ -37,7 +45,7 @@ const SFX = {
 
 // lvl sobe o tom (cascata ou passo da conta)
 export function snd(k, lvl = 0) {
-  if (sound.muted) return;
+  if (sound.muted || !vol.sfx) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     if (AC.state === 'suspended') AC.resume();
