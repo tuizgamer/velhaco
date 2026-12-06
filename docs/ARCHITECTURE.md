@@ -55,7 +55,9 @@ pt (padrão), en e es. Dicionários em `src/content/lang/{pt,en,es}.js` (`export
 | `end` | — | fase `play` e já jogou carta (ou o tabuleiro está cheio) |
 | `discard` | `h` | fase `play` e ainda tem descartes |
 | `buy` | `o` (oferta da loja) | fase `shop` e tem dinheiro |
-| `next` | — | fase `shop` |
+| `next` | — | fase `shop` (com mapa, volta ao `map`) |
+| `go` | `no` | fase `map`: 1º índice da parada em `map.stops[blind]`, depois da próxima fase em `map.phases[blind+1]` |
+| `ev` | `o` | fase `event` (evento ou Banco): opção `o` liberada, ou `-1` = seguir |
 
 `apply` devolve `null` quando a ação é inválida (nada muda). Senão, devolve `{ frames, log }`; os `frames` são os quadros da cascata para a UI animar. `replay(seed, ações)` lança erro na primeira ação inválida.
 
@@ -74,6 +76,13 @@ Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
 - Trapaças de arquétipo Posição novas: `canto` (+T$1 por carta da forma num canto), `chao` (forma toda na fileira de baixo: Bolas ×2), `torre` (toca a fileira de cima: +3 Xis). Sem sprite pixel: `mod.glyph` faz a UI mostrar o `icon` em texto.
 - **Contraste** (engine 1.6.0): `findShapes` devolve `{ k: 'Contraste', idx: [a, b, c] }` para 3 cartas numeradas (`isNum`: sem `a`/`x`) em linha com `c`, `s` e `n` todos diferentes (`allDiff`); no 4×4 as janelas da mesma direção não se sobrepõem (guloso) e ele convive com outras formas nas mesmas casas. `scoreShape`: Bolas = soma dos Valores + 30, Xis base 4 + cascata, sem ligações, sem Molde e sem Trapaças de posição. `resolve` põe `ctr` (casas) nos frames. UI: `contrasteGaps` (pares "tudo diferente" + casa vazia na ponta) alimenta o ≠ apagado, a casa acesa pela carta selecionada e o selo ≠ do `badges()`; contorno nas 4 cores (`.ctr`), texto `.cx`, som `contraste` e balão único (`velhaco.contraste`).
 - localStorage novo: `velhaco.vol.sfx` (0–10, padrão 10), `velhaco.vol.mus` (0–10, padrão 5; o antigo `velhaco.music = '0'` vira 0), `velhaco.bosses` (JSON com os ids das Velhas vencidas).
+
+### Mapa "Caminho da Feira"
+
+- `createRun(seed, { map: true })` (ignorado com `opts.boss`) sorteia `run.map = { phases, stops, at, step, pick, stop, nd, res }` no RNG da partida; sem `map` nada é sorteado e as partidas antigas replayam igual. `replay` e `undo` repassam `{ boss, map }`. São 8 andares: o 0 é normal, 1–6 normal ou (a partir do 2, ~50 %) normal + `dificil` com uma Velha, o 7 é a Velha final (`velha`). Entre os andares há 2 paradas distintas (`mascate` 40, `evento` 25, `banco` 25, `tesouro` 10, pesos em `content/events.js`).
+- Vencer a fase `f < 7` abre a fase `map` (`map.step = 'stop'`); `go` escolhe a parada (Mascate abre a loja e o `next` volta ao mapa; evento/Banco abrem a fase `event`, ação `ev`; Tesouro dá o prêmio na hora) e depois a próxima fase (`step = 'phase'`), que chama `startBlind`. `map.res` guarda o que a parada deu (a UI mostra); `map.nd` = descartes a somar/tirar na próxima fase. Eventos: ids e números em `content/events.js`, efeitos em `EV` (`run.js`): Troca, Ourives ambulante, Afiador; sem aposta.
+- **Velha da fase**: `run.pboss` (definida em `startBlind` pelo nó escolhido, limpa nas outras fases) e `bossOf(run) = run.boss || run.pboss`, usado por `rulesOf`, `cardsPerTurn`, `startBlind` (gelo, cor da Desbotada) e pelo descarte da Ladra. Fase `dificil`: meta = `hardTarget(b)` (+30 % do degrau), `run.hard`, +T$5 na vitória (`gains.extra`).
+- localStorage: `velhaco.played = '1'` (uma partida normal, sem tutorial e sem desafio, terminou) liga o mapa nas partidas normais seguintes (a 1ª fica linear); `velhaco.mapintro` marca que a explicação do mapa já apareceu. O botão MAPA no HUD abre o mapa só para ver.
 
 **Mudou alguma regra que altera a pontuação?** Suba `ENGINE_VERSION` em `src/engine/run.js`. O servidor grava a versão em cada partida, e o ranking pode ser separado por versão (temporada).
 

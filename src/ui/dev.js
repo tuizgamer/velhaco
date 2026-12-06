@@ -52,6 +52,7 @@ Fase <select id="dv-ph">${opt(R.TARGETS, (_, i) => `<option>${i + 1}</option>`)}
     },
     ph(r) {
       const n = +v('ph') - 1;
+      r.pboss = null; r.hard = false;
       Object.assign(r, {
         blind: n, target: R.TARGETS[n], score: n ? R.TARGETS[n - 1] : 0, phase: 'play', placed: 0,
         moves: R.MOVES + (r.mods.some(m => m.id === 'mv') ? 2 : 0), disc: R.DISCARDS + (r.mods.some(m => m.id === 'dc') ? 2 : 0),

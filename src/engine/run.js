@@ -3,6 +3,8 @@
 // Sem DOM, sem Math.random, sem Date: o servidor roda este mesmo código para validar replays.
 import * as R from '../content/rules.js';
 import { MODS, TEACHING, FINISHES, priceOf } from '../content/mods.js';
+import { BOSSES } from '../content/bosses.js';
+import { STOPS, EVENTS, EV as EVN, DIFICIL } from '../content/events.js';
 import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
@@ -12,8 +14,12 @@ export const ENGINE_VERSION = '1.6.0';
 const has = (run, id) => run.mods.some(m => m.id === id);
 
 // Velhas (content/bosses.js): contexto de regra que findShapes/scoreShape precisam; a UI usa o mesmo nos previews
-export const rulesOf = run => ({ noDiag: run.boss === 'reta', eclipse: run.boss === 'eclipse', dull: run.boss === 'desbotada' ? run.dull : undefined, lv: run.lv });
-export const cardsPerTurn = run => (run.boss === 'pressa' ? 1 : R.CARDS_PER_TURN);
+// Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
+export const bossOf = run => run.boss || run.pboss;
+export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv });
+export const cardsPerTurn = run => (bossOf(run) === 'pressa' ? 1 : R.CARDS_PER_TURN);
+// meta da fase difícil: +30 % do degrau entre esta meta e a anterior
+export const hardTarget = b => R.TARGETS[b] + Math.round(DIFICIL.up * (R.TARGETS[b] - (R.TARGETS[b - 1] ?? R.TARGETS[0])));
 
 function mkDeck(run) {
   const d = [];
@@ -36,22 +42,28 @@ function fill(run) {
   while (run.hand.length < R.HAND_SIZE) run.hand.push(draw(run));
 }
 
-function startBlind(run) {
+function startBlind(run, node) {
+  run.pboss = (node && node.boss) || null;
+  run.hard = !!node && node.k === 'dificil';
+  const bs = bossOf(run), nd = run.map ? run.map.nd : 0;
+  if (run.map) run.map.nd = 0;
   const m = has(run, 'big') ? 4 : 3;
   if (m !== run.size) { run.board = growBoard(run.board, run.size, m); run.size = m; }
-  if (run.boss === 'gelo') { // some o gelo anterior e põe 2 blocos fixos em casas vazias sorteadas
+  if (bs === 'gelo' || run.board.some(c => isFixed(c) && !c.a)) { // some o gelo anterior (também ao sair da fase do Gelo no mapa)
     run.board = run.board.map(c => (isFixed(c) && !c.a ? null : c)); // só o gelo some; a Pedra fica
     gravity(run.board, run.size);
+  }
+  if (bs === 'gelo') { // põe 2 blocos fixos em casas vazias sorteadas
     const free = run.board.flatMap((c, i) => (c ? [] : [i]));
     for (let k = 0; k < 2 && free.length; k++) run.board[free.splice(int(run, free.length), 1)[0]] = { x: 1 };
   }
-  if (run.boss === 'desbotada') run.dull = R.COLORS[int(run, R.COLORS.length)];
+  run.dull = bs === 'desbotada' ? R.COLORS[int(run, R.COLORS.length)] : null;
   Object.assign(run, {
     moves: R.MOVES + (has(run, 'mv') ? 2 : 0),
     placed: 0,
-    disc: R.DISCARDS + (has(run, 'dc') ? 2 : 0),
+    disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd),
     grav: false,
-    target: R.TARGETS[run.blind],
+    target: run.hard ? hardTarget(run.blind) : R.TARGETS[run.blind],
     phase: 'play',
   });
   fill(run);
@@ -66,8 +78,29 @@ export function createRun(seed, opts = {}) {
     moves: 0, placed: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
   };
   run.deck = mkDeck(run);
-  startBlind(run);
+  if (opts.map && !opts.boss) run.map = mkMap(run);
+  startBlind(run, run.map && run.map.phases[0][0]);
   return run;
+}
+
+// Mapa (opts.map): 8 andares de fase + 7 intervalos com 2 paradas. Tudo sorteado no RNG da partida (replay reproduz).
+const bossId = run => BOSSES[int(run, BOSSES.length)].id;
+function mkMap(run) {
+  const last = R.TARGETS.length - 1, phases = [[{ k: 'normal' }]], stops = [];
+  for (let f = 1; f < last; f++) phases.push(f >= 2 && int(run, 2) ? [{ k: 'normal' }, { k: 'dificil', boss: bossId(run) }] : [{ k: 'normal' }]);
+  phases.push([{ k: 'velha', boss: bossId(run) }]);
+  for (let f = 0; f < last; f++) {
+    const pool = Object.keys(STOPS), pick = [];
+    for (let k = 0; k < 2; k++) {
+      let x = int(run, pool.reduce((a, id) => a + STOPS[id], 0));
+      const id = pool.find(q => (x -= STOPS[q]) < 0);
+      pick.push(id);
+      pool.splice(pool.indexOf(id), 1);
+    }
+    stops.push(pick);
+  }
+  // at = andar atual; step = 'stop' (escolhe a parada) | 'phase' (escolhe a próxima fase); pick/stop = escolhas feitas; nd = descartes da próxima fase; res = o que a parada deu
+  return { phases, stops, at: 0, step: 'stop', pick: [0], stop: [], nd: 0, res: [] };
 }
 
 // Forma, pontua, some, gravidade, repete (cascata). Cada passo vira um frame para a UI.
@@ -155,10 +188,32 @@ function win(run) {
   // juros sobre o que o jogador guardou ANTES desta recompensa
   const interest = Math.min(has(run, 'agio') ? R.INTEREST_CAP_AGIO : R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY));
   const moves = run.moves * (has(run, 'bolso') ? 2 : 1);
-  run.gains = { base: R.BLIND_REWARD, moves, interest };
-  run.gain = R.BLIND_REWARD + moves + interest;
+  const extra = run.hard ? DIFICIL.reward : 0;
+  run.gains = { base: R.BLIND_REWARD, moves, interest, ...(extra ? { extra } : {}) };
+  run.gain = R.BLIND_REWARD + moves + interest + extra;
   run.coins += run.gain;
-  openShop(run);
+  if (run.map) { Object.assign(run, { phase: 'map', offer: [] }); Object.assign(run.map, { step: 'stop', res: [] }); }
+  else openShop(run);
+}
+
+// Efeitos dos eventos: ok = a opção está liberada; go = aplica e devolve os itens para a UI mostrar (map.res)
+const cheap = run => run.mods.reduce((b, m, i) => (m.id !== 'big' && (b < 0 || m.paid < run.mods[b].paid) ? i : b), -1); // Trapaça mais barata (a 4x4 não sai)
+const plain = run => run.deck.flatMap((c, i) => (c.s && !c.e ? [i] : []));
+const molde = (run, n, k = R.MOLDES[int(run, R.MOLDES.length)]) => ((run.lv[k] += n), { k: 'lv', m: k, n });
+const gild = (run, e = 'ouro') => { const l = plain(run), i = l[int(run, l.length)]; run.deck[i] = { ...run.deck[i], e }; return { k: 'card', e }; };
+const pay = (run, n) => ((run.coins -= n), { k: 'coins', n: -n });
+const EV = {
+  troca: [{ ok: r => cheap(r) >= 0, go: r => (r.mods.splice(cheap(r), 1), (r.coins += EVN.troca), [{ k: 'coins', n: EVN.troca }]) }, { ok: r => cheap(r) >= 0, go: r => (r.mods.splice(cheap(r), 1), [molde(r, 1)]) }],
+  ourives: [{ ok: r => plain(r).length > 0, go: r => (r.map.nd--, [gild(r), { k: 'disc', n: -1 }]) }, { ok: r => plain(r).length > 0 && r.coins >= EVN.ourives, go: r => [pay(r, EVN.ourives), gild(r)] }],
+  afiador: [{ ok: r => r.coins >= EVN.afiador[0], go: r => [pay(r, EVN.afiador[0]), molde(r, 1)] }, { ok: r => r.coins >= EVN.afiador[1], go: r => [pay(r, EVN.afiador[1]), molde(r, 2)] }],
+  banco: [{ ok: () => 1, go: r => (r.map.nd++, [{ k: 'disc', n: 1 }]) }, ...R.MOLDES.map(k => ({ ok: () => 1, go: r => [molde(r, 1, k)] }))],
+};
+// Tesouro: 1 nível de Molde ou 1 carta especial (Dourada/Vidro) em posição aleatória do baralho
+function treasure(run) {
+  if (int(run, 2)) return [molde(run, 1)];
+  const e = ['ouro', 'vidro'][int(run, 2)];
+  run.deck.splice(int(run, run.deck.length + 1), 0, { c: R.COLORS[int(run, 4)], s: R.SYMBOLS[int(run, 4)], n: int(run, 10), e });
+  return [{ k: 'card', e }];
 }
 
 const HANDLERS = {
@@ -189,7 +244,7 @@ const HANDLERS = {
     if (run.phase !== 'play' || !run.hand[h] || !run.disc) return null;
     run.hand[h] = draw(run);
     run.disc--;
-    if (run.boss === 'ladra') run.coins = Math.max(0, run.coins - 1);
+    if (bossOf(run) === 'ladra') run.coins = Math.max(0, run.coins - 1);
     if (!run.tutorial && stuck(run)) run.phase = 'lost';
     return { frames: [], log: [] };
   },
@@ -221,10 +276,41 @@ const HANDLERS = {
   },
   next(run) {
     if (run.phase !== 'shop') return null;
-    run.blind++;
     run.offer = [];
     run.bought = run.rerolls = 0;
+    if (run.map) { run.phase = 'map'; run.map.step = 'phase'; return { frames: [], log: [] }; } // do Mascate volta ao mapa para escolher a fase
+    run.blind++;
     startBlind(run);
+    return { frames: [], log: [] };
+  },
+  // { no }: no mapa, 1º a parada (índice em map.stops[blind]), depois a próxima fase (índice em map.phases[blind + 1])
+  go(run, { no }) {
+    const M = run.map;
+    if (run.phase !== 'map' || !M || !Number.isInteger(no)) return null;
+    if (M.step === 'phase') {
+      const node = M.phases[run.blind + 1][no];
+      if (!node) return null;
+      M.pick[++run.blind] = no;
+      M.at = run.blind;
+      startBlind(run, node);
+      return { frames: [], log: [] };
+    }
+    const k = M.stops[run.blind][no];
+    if (!k) return null;
+    M.stop[run.blind] = no;
+    M.step = 'phase';
+    if (k === 'mascate') openShop(run);
+    else if (k === 'tesouro') M.res = treasure(run);
+    else { run.phase = 'event'; run.ev = k === 'banco' ? 'banco' : EVENTS[int(run, EVENTS.length)]; }
+    return { frames: [], log: [] };
+  },
+  // { o }: opção do evento/Banco; -1 = seguir sem nada
+  ev(run, { o }) {
+    const E = run.phase === 'event' && EV[run.ev];
+    if (!E || !Number.isInteger(o) || o < -1 || o >= E.length || (o >= 0 && !E[o].ok(run))) return null;
+    run.map.res = o < 0 ? [] : E[o].go(run);
+    run.phase = 'map';
+    run.ev = null;
     return { frames: [], log: [] };
   },
 };
@@ -251,10 +337,12 @@ export function replay(seed, actions, opts) {
 export function undo(run) {
   const last = run.actions[run.actions.length - 1];
   if (run.tutorial || run.dev || run.phase !== 'play' || !last || last.t !== 'place') return null;
-  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss });
+  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss, map: !!run.map });
   return r.moves === run.moves ? r : null; // moves menor = a carta fechou a jogada e pontuou
 }
 
+// opção do evento atual está liberada? (UI)
+export const evOk = (run, o) => !!(EV[run.ev] && EV[run.ev][o] && EV[run.ev][o].ok(run));
 export const isOver = run => run.phase === 'lost' || run.phase === 'victory';
 
 // desafio diário: todo mundo joga a mesma seed no mesmo dia (UTC, formato AAAA-MM-DD)
