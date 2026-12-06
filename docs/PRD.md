@@ -239,12 +239,12 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 
 | Inspiração | O que eles fazem | Ideia para nós | P |
 |---|---|---|---|
-| **Balatro** | Jokers com sinergias, "blinds" com chefes que mudam regras | **Chefes** na 3ª e 5ª fases: "× não funciona", "diagonais bloqueadas", "a gravidade inverte" | P1 |
-| **Balatro** | Cartas Tarô/Planeta que melhoram mãos | **Melhorar formas**: o nível da Linha/T/Z sobe e cada nível soma fichas e Mult | P1 |
-| **Balatro** | Edições (foil, holo, polychrome) | **Cartas especiais**: Dourada (+$ ao pontuar), Vidro (×2, quebra 1 em 4 vezes), Pedra (bloqueia e não cai) | P1 |
+| **Balatro** | Jokers com sinergias, "blinds" com chefes que mudam regras | ✅ v0.10 · **Chefes** como Desafios da Velha escolhidos no menu (6 Velhas; ver [E3.md](E3.md)) | P1 |
+| **Balatro** | Cartas Tarô/Planeta que melhoram mãos | ✅ v0.10 · **Melhorar formas** (Moldes): o nível da Linha/T/Z sobe e cada nível soma fichas e Mult | P1 |
+| **Balatro** | Edições (foil, holo, polychrome) | ✅ v0.10 · **Cartas especiais**: Dourada (+$ ao pontuar), Vidro (×2, quebra 1 em 4 vezes), Pedra (bloqueia e não cai) | P1 |
 | **Slay the Spire** | Mapa com caminhos e escolhas | **Mapa da partida**: escolher entre fase normal, loja, evento ou elite | P2 |
 | **Slay the Spire** | Montar e enxugar o baralho | **Editar o baralho** na loja: remover cartas, duplicar, mudar o símbolo | P1 |
-| **Luck be a Landlord** | Itens que interagem pela posição | Modificadores **posicionais**: "o centro vale ×2", "os cantos dão $1" | P1 |
+| **Luck be a Landlord** | Itens que interagem pela posição | ✅ v0.10 · Modificadores **posicionais** (Cantos, Chão, Torre): "o centro vale ×2", "os cantos dão $1" | P1 |
 | **Triple Triad (FFVIII)** | Cartas com números nas bordas viram as vizinhas | **Modo Captura** para PvP: a carta maior captura a vizinha | P3 |
 | **UNO** | Ações que interferem no outro | Base das **cartas de ataque** no PvP (3d) | P3 |
 | **SET** | Atributos combinatórios | Nova ligação **"tudo diferente"** (cor, símbolo e número distintos = bônus) | P2 |
