@@ -54,6 +54,10 @@ export default {
   'color.R': 'Red', 'color.Y': 'Yellow', 'color.G': 'Green', 'color.B': 'Blue',
   'act.skip': 'Skip', 'act.p2': 'Draw', 'act.wild': 'Wild', 'act.clear': 'Clear',
   'shape.line': 'Line of {n}', 'shape.T': 'T', 'shape.Quadrado': 'Square', 'shape.Z': 'Z',
+  // Contraste
+  'shape.Contraste': 'Contrast', 'step.contraste': '≠ {n}', 'cm.Contraste': 'Contrast', 'ctr.big': 'CONTRAST!',
+  'ctr.tip': '≠ means all different: 3 cards in a line with different Families, Types and Values make a Contrast.',
+  'deck.ctr': '<b>≠ all different</b>: 3 numbered cards in a line with all Families, Types and Values different make a Contrast (sum of Values +30 Os, Xs 4). Wild and action cards do not count.',
   'cm.Mono': 'Mono', 'cm.Complementar': 'Complementary', 'cm.Análogo': 'Analogous', 'cm.Trio': 'Trio', 'cm.Arco-íris': 'Rainbow',
   'sc.text': '{k}: {steps} = O {chips} × X {mult} ({name}{casc}) → {pts}', 'sc.casc': ', cascade +{n}',
   'step.bis': 'Encore ×{w}', 'step.vert': 'Plumb ×2', 'step.centro': 'Center ×2', 'step.trio': 'Twins ×3', 'step.tee': 'T×{w}',

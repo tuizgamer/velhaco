@@ -1,6 +1,6 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
-import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn } from './engine/index.js';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn } from './engine/index.js';
 import { t, setLang, getLang } from './i18n.js';
 import * as R from './content/rules.js';
 import { modById, RARITY, FINISHES } from './content/mods.js';
@@ -145,6 +145,7 @@ async function act(action, onOk) {
       ui.disp = prev;
       if (f.clr) {
         if (!scored) snd('score', f.lvl);
+        if (f.ctr.length) snd('contraste');
         scored = scored || anim() === '0'; // PULAR: um som curto só
         vib(Array.from({ length: Math.min(5, 1 + Math.floor(f.shapes.reduce((a, x) => a + x.pts, 0) / 40)) * 2 - 1 }, (_, k) => (k % 2 ? 40 : 25)));
         music.lvl = f.lvl;
@@ -260,8 +261,8 @@ function badges(B, n, i) {
     if (y >= n || z < 0 || z >= n) continue;
     const o = B[y * n + z];
     if (!o) continue;
-    const t = links(c, o, rulesOf(run).dull), s = (t.c ? '+' : '') + (t.s ? '×' : '') + (t.n ? '=' : '');
-    if (s) h += `<i class="lk ${cl}">${s}</i>`;
+    const t = links(c, o, rulesOf(run).dull), s = (t.c ? '+' : '') + (t.s ? '×' : '') + (t.n ? '=' : ''), ne = !s && isNum(c) && isNum(o) && allDiff([c, o]) && !(rulesOf(run).noDiag && dr && dc);
+    if (s || ne) h += `<i class="lk ${cl}${ne ? ' nq' : ''}">${s || '≠'}</i>`;
   }
   return h;
 }
@@ -284,13 +285,30 @@ function ghost(B, n, i, sel) {
   return ops.size ? `<span class="gh">${[...ops].join('')}</span>` : '';
 }
 
+// balão de uma vez só: a 1ª vez que um ≠ aparece no tabuleiro
+const CTR_KEY = 'velhaco.contraste';
+function ctrBalloon() {
+  localStorage.setItem(CTR_KEY, '1');
+  const b = document.createElement('div');
+  b.className = 'cbl';
+  b.setAttribute('role', 'status');
+  b.textContent = t('ctr.tip');
+  b.onclick = () => b.remove();
+  document.body.append(b);
+  setTimeout(() => b.remove(), 8000);
+}
+
 function render() {
   const a = document.activeElement, d = a && a.dataset, fq = d && (d.i != null ? `#bd [data-i="${d.i}"]` : d.h != null ? `#hd [data-h="${d.h}"]` : d.k != null ? `#pk [data-k="${d.k}"]` : null);
   const n = run.size, F = ui.frame, B = F ? F.board : run.board, score = ui.disp ?? (F ? F.score : run.score);
   const sel = run.hand[ui.sel], T = ui.tut != null ? TUTORIAL[ui.tut] : null, hint = T && T.go ? T.go[1] : -1;
   const rl = rulesOf(run), pv = ui.busy ? [] : findShapes(B, n, rl), pre = new Set(pv.flatMap(cellsOf)), tg = {};
   const clr = new Set(F && F.clr ? F.clr : []), pops = ui.pops || (F && F.pops) || {};
-  pv.forEach(sh => (tg[sh.idx[0]] = sh.k === 'Quadrado' ? '2×2' : sh.k === 'T' ? 'T' : sh.k === 'Z' ? 'Z' : 'L' + sh.idx.length));
+  pv.forEach(sh => (tg[sh.idx[0]] ??= sh.k === 'Quadrado' ? '2×2' : sh.k === 'T' ? 'T' : sh.k === 'Z' ? 'Z' : sh.k === 'Contraste' ? '≠' : 'L' + sh.idx.length));
+  // Contraste: casas vazias que fechariam um par "tudo diferente" (apagado) e as que a carta selecionada fecharia (acesa)
+  const gaps = ui.busy ? [] : contrasteGaps(B, n, rl.noDiag), ce = new Set(gaps.map(g => g.cell));
+  const lit = new Set(isNum(sel) && !ui.busy ? gaps.filter(g => allDiff([B[g.pair[0]], B[g.pair[1]], sel])).map(g => g.cell) : []);
+  const cx = new Set(F && F.ctr ? F.ctr : []);
 
   $('st').innerHTML =
     `<div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}</div>` +
@@ -314,9 +332,10 @@ function render() {
   bd.className = 'board' + (n > 3 ? ' b4' : '');
   bd.innerHTML = B.map((c, i) => {
     const tt = sel && !ui.busy && (sel.a === 'clear' ? c : !c);
-    return `<button class="cell${c ? ' f' : ''}${tt ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${ui.fall && ui.fall.has(i) ? ' fall' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}" tabindex="${i === (ui.fc | 0) ? 0 : -1}" aria-label="${t('cell.aria', { r: ((i / n) | 0) + 1, c: (i % n) + 1, what: c ? cardName(c) : t('cell.empty') })}">` +
-      `${isFixed(c) ? `<i class="${c.a ? 'rock' : 'ice'}"></i>` : c ? cardEl(c, true) + badges(B, n, i) : ghost(B, n, i, sel)}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
-  }).join('');
+    return `<button class="cell${c ? ' f' : ''}${tt ? ' tgt' : ''}${clr.has(i) ? ' clr' : ''}${cx.has(i) ? ' ctr' : ''}${lit.has(i) ? ' ctl' : ''}${ui.fall && ui.fall.has(i) ? ' fall' : ''}${pre.has(i) ? ' pre' : ''}${hint === i ? ' hint' : ''}" data-i="${i}" tabindex="${i === (ui.fc | 0) ? 0 : -1}" aria-label="${t('cell.aria', { r: ((i / n) | 0) + 1, c: (i % n) + 1, what: c ? cardName(c) : t('cell.empty') })}">` +
+      `${isFixed(c) ? `<i class="${c.a ? 'rock' : 'ice'}"></i>` : c ? cardEl(c, true) + badges(B, n, i) : ghost(B, n, i, sel) + (ce.has(i) ? `<i class="ne${lit.has(i) ? ' on' : ''}">≠</i>` : '')}${tg[i] ? `<i class="tag">${tg[i]}</i>` : ''}${pops[i] ? `<em class="pop">${pops[i]}</em>` : ''}</button>`;
+  }).join('') + (cx.size ? `<b class="cx" aria-hidden="true">${t('ctr.big')}</b>` : '');
+  if (!ui.busy && ui.tut == null && !localStorage.getItem(CTR_KEY) && bd.querySelector('.ne,.nq')) ctrBalloon();
 
   $('hd').style.setProperty('--n', run.hand.length);
   const pileH = `<div class="pile" role="img" aria-label="${t('pile.aria', { n: run.deck.length })}"><img src="/brand/VERSO-1.png" alt=""><b aria-hidden="true">${run.deck.length}</b></div>`;
@@ -388,7 +407,7 @@ function deckCard(id = 'inicial') {
   const d = DECKS[id], k = (a, f) => t(`deck.${id}.${a}.${f}`);
   return `<div class="dk"><b>${t('deck.title', { name: t(`deck.${id}.name`).toUpperCase() })}</b><div class="dr">${cardEl(d.sample)}<ul>` +
     d.attrs.map(a => `<li>${t('deck.li', { nome: t('arch.' + a.nome), onde: k(a.nome, 'onde'), sinal: a.sinal, conta: k(a.nome, 'conta') })}</li>`).join('') +
-    `</ul></div><div class="dr dsp">${cardEl({ ...d.sample, e: 'ouro' })}${cardEl({ c: 'B', s: 'c', n: 3, e: 'vidro' })}${cardEl({ a: 'pedra' })}<p>${t('deck.spec')}</p></div></div>`;
+    `<li>${t('deck.ctr')}</li></ul></div><div class="dr dsp">${cardEl({ ...d.sample, e: 'ouro' })}${cardEl({ c: 'B', s: 'c', n: 3, e: 'vidro' })}${cardEl({ a: 'pedra' })}<p>${t('deck.spec')}</p></div></div>`;
 }
 // 4ª oferta do Mascate: Molde (miniatura da forma numa grade 3×3 + nível atual → próximo)
 const MOLDE_CELLS = { Linha: [3, 4, 5], T: [1, 3, 4, 5], Quadrado: [0, 1, 3, 4], Z: [0, 1, 4, 5] };

@@ -7,7 +7,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.5.0';
+export const ENGINE_VERSION = '1.6.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 
@@ -80,7 +80,7 @@ function resolve(run) {
     const shapes = findShapes(run.board, run.size, rules);
     if (!shapes.length) break;
     if (lvl > 0 && has(run, 'cofre')) run.coins += 1;
-    const clr = new Set(), pops = {}, shp = [];
+    const clr = new Set(), ctr = new Set(), pops = {}, shp = [];
     for (const sh of shapes) {
       // Vidro: 1 em 4 quebra antes de pontuar (sem o ×2)
       const broken = new Set(cellsOf(sh).filter(i => run.board[i].e === 'vidro' && int(run, 4) === 0));
@@ -91,9 +91,10 @@ function resolve(run) {
       pops[sh.idx[0]] = '+' + r.pts;
       shp.push({ k: sh.k, at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
       cellsOf(sh).forEach(i => clr.add(i));
+      if (sh.k === 'Contraste') sh.idx.forEach(i => ctr.add(i));
       run.best = Math.max(run.best, cellsOf(sh).length);
     }
-    frames.push({ board: run.board.slice(), clr: [...clr], pops, shapes: shp, lvl, score: run.score, wait: 600 });
+    frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, lvl, score: run.score, wait: 600 });
     clr.forEach(i => (run.board[i] = null));
     gravity(run.board, run.size);
     frames.push({ board: run.board.slice(), score: run.score, wait: 250 });

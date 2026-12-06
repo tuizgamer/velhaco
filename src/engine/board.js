@@ -15,6 +15,27 @@ export function linked(a, b, dull) {
   const t = links(a, b, dull);
   return t.c || t.s || t.n;
 }
+// Contraste: carta numerada (sem `a`: Coringa, ações, gelo e Pedra ficam de fora) e "tudo diferente" em Família, Tipo e Valor
+export const isNum = c => !!(c && !c.a && !c.x && c.s && c.c !== undefined && c.n !== undefined);
+export const allDiff = cs => ['c', 's', 'n'].every(a => new Set(cs.map(c => c[a])).size === cs.length);
+const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+// pares vizinhos numerados "tudo diferente" e a casa vazia que continua a linha, em cada ponta: [{ pair: [p, q], cell }]
+export function contrasteGaps(B, n, noDiag) {
+  const out = [];
+  for (const [dr, dc] of DIRS) {
+    if (noDiag && dr && dc) continue;
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) {
+        const r2 = r + dr, c2 = c + dc;
+        if (r2 >= n || c2 < 0 || c2 >= n) continue;
+        const p = r * n + c, q = r2 * n + c2;
+        if (!isNum(B[p]) || !isNum(B[q]) || !allDiff([B[p], B[q]])) continue;
+        for (const [y, x] of [[r - dr, c - dc], [r2 + dr, c2 + dc]])
+          if (y >= 0 && y < n && x >= 0 && x < n && !B[y * n + x]) out.push({ pair: [p, q], cell: y * n + x });
+      }
+  }
+  return out;
+}
 export const cellsOf = sh => (sh.top != null ? [...sh.idx, sh.top] : sh.idx);
 export const isFull = board => board.every(Boolean);
 
@@ -93,6 +114,20 @@ export function findShapes(B, n, { noDiag, dull } = {}) {
       }
       out.push(sh);
     }
+  }
+  // Contraste: janelas de 3 em linha; na mesma direção não repete casa (guloso). Convive com as outras formas
+  for (const [dr, dc] of DIRS) {
+    if (noDiag && dr && dc) continue;
+    const used = new Set();
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) {
+        const r2 = r + 2 * dr, c2 = c + 2 * dc;
+        if (r2 >= n || c2 < 0 || c2 >= n) continue;
+        const id = [r * n + c, (r + dr) * n + c + dc, r2 * n + c2];
+        if (id.some(i => used.has(i) || !isNum(B[i])) || !allDiff(id.map(i => B[i]))) continue;
+        id.forEach(i => used.add(i));
+        out.push({ k: 'Contraste', idx: id });
+      }
   }
   // quadrado 2×2
   for (let r = 0; r < n - 1; r++)
