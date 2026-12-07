@@ -498,6 +498,10 @@ button.p[aria-pressed=true]{border-color:var(--ouro);color:var(--ouro)}
 .pv.vb-noite{background:radial-gradient(circle,#fff6c4 0 8%,transparent 9%) 8px 10px/28px 30px,radial-gradient(circle,#f2e6c9 0 5%,transparent 6%) 20px 24px/28px 30px,linear-gradient(#1b1f4a,#0d0f2a)}
 .pv.vb-cordel{background:repeating-linear-gradient(135deg,#181425 0 3px,transparent 3px 10px),repeating-linear-gradient(45deg,#e43b44 0 3px,transparent 3px 10px),#f2e6c9}
 .pv.vb-azulejo{background:radial-gradient(circle,transparent 0 22%,#1d5f86 23% 30%,transparent 31%) 0 0/16px 16px,repeating-conic-gradient(#fbfaf3 0 25%,#9fd0ee 0 50%) 0 0/16px 16px}
+/* versos exclusivos de conquista (não vendidos no Tipógrafo) */
+.pv.vb-cume{background:linear-gradient(135deg,transparent 46%,#fbfaf3 46% 54%,transparent 54%) 0 0/20px 20px,repeating-conic-gradient(from 20deg at 50% 100%,#feae34 0 10deg,#3a2a1a 10deg 20deg)}
+.pv.vb-luto{background:radial-gradient(circle,#8b9bb4 0 7%,transparent 8%) 0 0/18px 18px,repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 9px),linear-gradient(#2a1f3a,#120d1c)}
+.pv.vb-roda{background:radial-gradient(circle,#181425 0 9%,#fbfaf3 10% 14%,transparent 15%),repeating-conic-gradient(#feae34 0 15deg,#0099db 15deg 30deg)}
 .pg.arm{max-width:640px;margin:0}
 .bs .vbp img{display:block;width:100%;height:100%}
 
@@ -534,3 +538,15 @@ button.p.ld[aria-pressed=true]{background:linear-gradient(var(--ouro-p1),var(--o
 .sp button.big.lkd{opacity:.55;cursor:not-allowed}
 .sp .lkn{color:var(--apagado);text-align:center;margin-top:calc(var(--u0)*-2);line-height:1.25}
 .dkp{font-variant-ligatures:none}
+
+/* Conquistas (E4 3/3): lista, resumo do fim da partida e aviso no canto */
+.cpr.aok{border-color:var(--ouro)}
+.cpr.ano{opacity:.85}
+.cpr .ast{color:var(--creme);font-weight:600}
+.cpr.aok .ast{color:var(--ouro)}
+.cpv:has(small){flex-direction:column;gap:0}
+.cpv small{color:var(--apagado)}
+.box .sum{text-align:left;margin:calc(var(--u0)*2) 0}
+.box .sum ul{margin:calc(var(--u0)*1) 0;padding-left:calc(var(--u0)*6);line-height:1.35}
+#toasts{position:fixed;z-index:60;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;max-width:min(70vw,320px);pointer-events:none}
+.toast{margin:0;padding:8px 10px;background:var(--creme);color:var(--tinta);border:3px solid var(--tinta);font:700 13px/1.35 var(--texto);overflow-wrap:break-word}

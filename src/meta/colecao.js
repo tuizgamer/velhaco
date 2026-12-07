@@ -6,12 +6,14 @@ import { ECO } from '../content/economy.js';
 import { DECKS } from '../content/decks.js';
 import { SPECIALS } from '../engine/run.js';
 import { LAD_MAX } from '../content/ladeira.js';
+import { ACH, EXCL } from '../content/conquistas.js';
+import { MOD_LOCKS } from '../content/desbloqueios.js';
 
 export const COL_KEY = 'velhaco.col';
 const nat = x => (Number.isInteger(x) && x >= 0 ? x : 0);
 
 // presente inicial: o baralho Inicial com as 5 especiais de hoje (também para quem já jogava)
-export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: null, pq: [], nw: 0, lad: {} }); // nw = vitórias em partidas normais (abre a Ladeira e a Feira sem fim); lad[baralho] = degrau mais alto vencido (E4 2/3). Não vive nos Números: apagar os números não tranca nada
+export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: null, pq: [], nw: 0, lad: {}, ach: [], unl: [] }); // ach = conquistas ganhas; unl = Trapaças liberadas por marco (E4 3/3, fora dos Números: apagá-los não tranca nada); nw = vitórias em partidas normais (abre a Ladeira e a Feira sem fim); lad[baralho] = degrau mais alto vencido (E4 2/3). Não vive nos Números: apagar os números não tranca nada
 
 // valida/limpa um estado vindo do disco (ou de fora): ids desconhecidos saem, números viram inteiros >= 0,
 // espaços respeitam SLOTS, MAX_COPIES e o que o jogador realmente tem
@@ -34,7 +36,11 @@ export function clamp(raw) {
   o.sel = o.decks[raw.sel] ? raw.sel : ECO.GIFT.deck;
   for (const id of [...SPECIALS, ...Object.keys(DECKS)]) if (nat(raw.bought?.[id])) o.bought[id] = nat(raw.bought[id]);
   if (raw.day && typeof raw.day.d === 'string') o.day = { d: raw.day.d.slice(0, 10), n: nat(raw.day.n) };
-  const own = (Array.isArray(raw.backs?.own) ? raw.backs.own : []).filter((b, i, a) => ECO.BACK_PRICE[b] && a.indexOf(b) === i);
+  const ids = (a, ok) => (Array.isArray(a) ? a.slice(0, 100) : []).filter((id, i, l) => typeof id === 'string' && ok(id) && l.indexOf(id) === i);
+  o.ach = ids(raw.ach, id => ACH.some(a => a.id === id));
+  o.unl = ids(raw.unl, id => Object.hasOwn(MOD_LOCKS, id));
+  // verso à venda, ou exclusivo só se a conquista dele está ganha (estado adulterado não dá verso de graça)
+  const own = ids(raw.backs?.own, b => Object.hasOwn(ECO.BACK_PRICE, b) || (Object.hasOwn(EXCL, b) && o.ach.includes(EXCL[b])));
   o.backs = { own, eq: own.includes(raw.backs?.eq) ? raw.backs.eq : '' };
   const pd = raw.pend; // recompensa pendente da 1ª vitória sobre uma Velha (não dá para rerrolar recarregando)
   const okP = p => p && typeof p.boss === 'string' && typeof p.seed === 'string' ? { boss: p.boss.slice(0, 20), seed: p.seed.slice(0, 40) } : null;

@@ -10,7 +10,7 @@ const finish = r => { r.placed = 1; return apply(r, { t: 'end' }); };
 
 describe('contadores do engine (run.st)', () => {
   it('começam zerados', () => {
-    expect(createRun('ST').st).toEqual({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, glass: 0, moldes: 0, rr: 0, trades: 0, stops: 0, evs: 0, mb: {} });
+    expect(createRun('ST').st).toEqual({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, glass: 0, moldes: 0, rr: 0, trades: 0, stops: 0, evs: 0, mb: {}, mono: 0, rb: 0, zc: 0, maxc: 0 });
   });
   it('forma, cascata, maior jogada e T$ da Dourada', () => {
     const r = createRun('ST1');
