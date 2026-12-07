@@ -48,6 +48,8 @@
   - o Semanal e a Feira com o baralho escolhido, mas as especiais e as Trapaças liberadas também são checadas pelo servidor **só quando a coleção estiver no servidor** (item 8). Até lá, eles usam o conjunto fixo do Diário.
 - **B** Confiar no aparelho (mais simples, mas trapaça fácil).
 
+  *Atenção:* o `E3.md` (seção E) e o `fairOpts` do código dizem que ranking e diário são **sem** especiais; a opção A usa os 5 do presente. Ao responder, diga qual vale.
+
 **8. Coleção, banco e conquistas no servidor**
 - **A (Rec.)** Sim, numa **2ª etapa do E5**. Quem estiver online passa a ter a coleção no servidor: as compras e as recompensas viram reducers validados, e funciona em mais de um aparelho. Quem joga offline continua com tudo local.
 - **B** Ficam só no aparelho até depois do E5.
