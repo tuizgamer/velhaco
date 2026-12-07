@@ -281,8 +281,8 @@ Especificação completa: [E4.md](E4.md). Entrega em 3 PRs: Caderno (Números + 
 ### E6 — Distribuição
 | P | Item |
 |---|---|
-| P0 | Nome, logo e ícone próprios (D7) |
-| P1 | Site próprio no Cloudflare Pages (domínio próprio), jogo grátis no navegador |
+| P0 | ✅ v0.8 · Nome, logo e ícone próprios (D7): logo A, favicons, ícones e manifest do PWA |
+| P1 | ✅ v0.8 · Site no Cloudflare Pages (velhaco.pages.dev), jogo grátis no navegador. **Falta o domínio próprio** (compra do usuário) |
 | P2 | Pacote Android (Capacitor ou TWA) na Play Store |
 | P3 | iOS (Capacitor) |
 | P3 | Versão desktop para a Steam (Tauri), conquistas e salvamento na nuvem |
