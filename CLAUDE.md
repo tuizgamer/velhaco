@@ -5,10 +5,14 @@ Roguelike de cartas sobre um tabuleiro de jogo da velha. Vite 7 + JS puro, engin
 ## Antes de começar
 Leia `docs/`: PRD.md (visão, backlog E0–E6, decisões no §14), ARCHITECTURE.md, MECANICAS.md, E3.md, E4.md, SPACETIMEDB.md. O histórico de conversa não passa entre máquinas: o contexto vive nesses arquivos.
 
+## PRÓXIMO PASSO
+O usuário vai trazer **as respostas das perguntas de `docs/E5-decisoes.md`** no próximo chat. Comece por elas.
+
 ## Estado atual (07/12/2026)
-- v0.14.0: E0 a E4 entregues.
+- v0.14.1: E0 a E4 entregues.
 - **Próximo: E5.** As perguntas estão em `docs/E5-decisoes.md`, à espera das respostas do usuário. Quando estiverem respondidas, o conteúdo vira `docs/E5.md`, o PRD é atualizado (E5 e §14), `E5-decisoes.md` é apagado e a implementação começa na ordem decidida.
-- E6: P0 (nome, logo, ícone) e P1 (site no Pages) estão prontos; falta o domínio próprio. Marcar isso no PRD no 1º PR do E5.
+- E6: P0 (nome, logo, ícone) e P1 (site no Pages) estão prontos; falta o domínio próprio. Já marcado no PRD.
+- E3 e E4 conferidos com o código em 07/12: diferenças confirmadas e 3 bugs corrigidos (ver o fim de cada um). As correções passaram no CI (PR #22). Depois do merge dele, falta a tag `v0.14.1` na `main`.
 - Pendência do E5: o servidor (`server/src/index.ts`) chama `replay(seed, list)` sem as opções da partida (boss, map, deck, specials, lad, endless, pool). Ele precisa recebê-las.
 
 ## Como trabalhar (regras do usuário)

@@ -15,6 +15,8 @@ import { scoreShape } from './score.js';
 export const ENGINE_VERSION = '1.10.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
+// T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
+export const sellValue = (run, m) => (has(run, 'reembolso') ? m.paid : Math.floor(m.paid / 2));
 
 // Velhas (content/bosses.js): contexto de regra que findShapes/scoreShape precisam; a UI usa o mesmo nos previews
 // Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
@@ -331,11 +333,11 @@ const HANDLERS = {
     run.offer = stock(run, false);
     return { frames: [], log: [] };
   },
-  // { m: índice em run.mods }. Devolve metade do preço pago, arredondada para baixo.
+  // { m: índice em run.mods }. Devolve sellValue: metade do preço pago (tudo com o reembolso).
   sell(run, { m }) {
     const o = run.mods[m];
     if (run.phase !== 'shop' || !o || o.id === 'big') return null; // Mapa 4×4 não se vende: o tabuleiro não encolhe
-    run.coins += has(run, 'reembolso') ? o.paid : Math.floor(o.paid / 2);
+    run.coins += sellValue(run, o);
     run.mods.splice(m, 1);
     run.st.trades++;
     return { frames: [], log: [] };

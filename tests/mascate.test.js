@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay } from '../src/engine/index.js';
+import { createRun, apply, replay, sellValue } from '../src/engine/index.js';
 import { MODS, priceOf } from '../src/content/mods.js';
 import * as R from '../src/content/rules.js';
 
@@ -135,5 +135,12 @@ describe('Mascate: ganhos, juros e venda', () => {
   it('replay puro de ações rejeita rerrolar e vender fora do Mascate', () => {
     expect(() => replay('X', [{ t: 'reroll' }])).toThrow();
     expect(() => replay('X', [{ t: 'sell', m: 0 }])).toThrow();
+  });
+});
+
+describe('sellValue', () => {
+  it('metade do preço pago; tudo com o reembolso', () => {
+    expect(sellValue({ mods: [] }, { paid: 7 })).toBe(3);
+    expect(sellValue({ mods: [{ id: 'reembolso' }] }, { paid: 7 })).toBe(7);
   });
 });
