@@ -69,7 +69,7 @@ const edit = (st, f) => { const o = structuredClone(st); f(o); return o; };
 export const start = (st, run) => (run && (run.boss || run.tutorial || run.dev) ? st : edit(st, o => { o.g.started++; }));
 
 // visto no Compêndio. Devolve o MESMO objeto se nada mudou (quem chama só salva quando muda)
-export const see = (st, kind, id) => (SEEN[kind]?.includes(id) && !st.seen[kind].includes(id) ? edit(st, o => { o.seen[kind].push(id); }) : st);
+export const see = (st, kind, id) => (Object.hasOwn(SEEN, kind) && SEEN[kind].includes(id) && !st.seen[kind].includes(id) ? edit(st, o => { o.seen[kind].push(id); }) : st);
 
 // T$ do Armazém: kind 'armIn' | 'armOut' | 'run'
 export const coin = (st, kind, n) => (kind in st.coins && Number.isInteger(n) && n > 0 ? edit(st, o => { o.coins[kind] = nat(o.coins[kind] + n); }) : st);
