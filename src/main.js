@@ -588,9 +588,9 @@ function deckScr() {
   };
   const inf = mode === 'inf', lm = inf ? 0 : COL.ladMax(col, sel), lv = curLad();
   const lad = lm ? `<div class="dkp ladp"><b>${t('lad.title')}</b><div class="ldb" role="group" aria-label="${t('lad.title')}">${Array.from({ length: lm + 1 }, (_, i) => `<button class="p ld" data-lad="${i}" aria-pressed="${i === lv}" aria-label="${t('lad.btn.aria', { n: i })}">${i}</button>`).join('')}</div>` +
-    (lv ? `<p>${t('lad.cur', { n: lv })}</p><ul class="lrl">${ladRules(lv).map(i => `<li>${t('lad.r.' + i, { p: DEGREES[i - 1].tgt })}</li>`).join('')}</ul>` : `<p>${t('lad.0')}</p>`) + '</div>' : '';
+    (lv ? `<p>${dig(t('lad.cur', { n: lv }))}</p><ul class="lrl">${ladRules(lv).map(i => `<li>${dig(t('lad.r.' + i, { p: DEGREES[i - 1].tgt }))}</li>`).join('')}</ul>` : `<p>${t('lad.0')}</p>`) + '</div>' : '';
   return `<div class="pg wide"><h2 class="lg sm">${t(inf ? 'dk.title.inf' : 'dk.title')}</h2><div class="dks">${DECK_IDS.map(tile).join('')}</div>` +
-    `<div class="dkp d-${sel}"><p>${rule}</p><p>${t('dk.slots', { n: d.slots.length, max: ECO.SLOTS })}</p><div class="sls">${Array.from({ length: ECO.SLOTS }, (_, k) => d.slots[k] ? `<span role="img" aria-label="${cardName(spCard(d.slots[k]))}">${cardEl(spCard(d.slots[k]))}</span>` : `<span class="em">${t('dk.empty')}</span>`).join('')}</div></div>` + (inf ? `<div class="dkp"><p>${t('dk.inf')}</p></div>` : lad) +
+    `<div class="dkp d-${sel}"><p>${rule}</p><p>${t('dk.slots', { n: d.slots.length, max: ECO.SLOTS })}</p><div class="sls">${Array.from({ length: ECO.SLOTS }, (_, k) => d.slots[k] ? `<span role="img" aria-label="${cardName(spCard(d.slots[k]))}">${cardEl(spCard(d.slots[k]))}</span>` : `<span class="em">${t('dk.empty')}</span>`).join('')}</div></div>` + (inf ? `<div class="dkp"><p>${dig(t('dk.inf'))}</p></div>` : lad) +
     `<button class="p big pri" data-s="start">${t('dk.play')}</button><button class="p big" data-s="mesa">${t('dk.build')}</button><button class="p big" data-s="menu">${t('back')}</button></div>`;
 }
 // ---------- Caderno: Números e Compêndio ----------
