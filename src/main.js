@@ -1,7 +1,7 @@
 // UI do jogo: desenha o estado do engine e transforma toques em ações. Não contém regra de jogo.
 import './style.css';
 import './ui/mapa.css';
-import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn, bossOf, phaseTarget, targetOf, SPECIALS, evOk } from './engine/index.js';
+import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn, bossOf, phaseTarget, targetOf, SPECIALS, evOk, sellValue } from './engine/index.js';
 import { t, setLang, getLang } from './i18n.js';
 import * as R from './content/rules.js';
 import { MODS, modById, RARITY, FINISHES } from './content/mods.js';
@@ -9,7 +9,7 @@ import { BOSSES, bossById } from './content/bosses.js';
 import { EV as EVN, DIFICIL } from './content/events.js';
 import { DECKS, DECK_IDS } from './content/decks.js';
 import { ECO } from './content/economy.js';
-import { DEGREES, ladRules } from './content/ladeira.js';
+import { DEGREES, ladRules, ladFx } from './content/ladeira.js';
 import { ACH, TIERS, EXCL } from './content/conquistas.js';
 import { MOD_LOCKS } from './content/desbloqueios.js';
 import * as CON from './meta/conquistas.js';
@@ -394,7 +394,8 @@ function render() {
   $('st').querySelector('.bar i').style.width = Math.min(100, Math.round((score / run.target) * 100)) + '%'; // via CSSOM: a CSP não libera style="" inline
 
   // máximos não ficam no engine: derivam de rules.js + mods (mesma conta do startBlind)
-  const mvMax = Math.max(run.moves, R.MOVES + (run.mods.includes('mv') ? 2 : 0)), dcMax = Math.max(run.disc, R.DISCARDS + (run.mods.includes('dc') ? 2 : 0));
+  const fx = ladFx(run.lad), bonus = id => (run.mods.some(m => m.id === id) ? 2 : 0);
+  const mvMax = Math.max(run.moves, R.MOVES + bonus('mv') - fx.moves), dcMax = Math.max(run.disc, R.DISCARDS + bonus('dc') - fx.disc);
   const ctr = (cls, label, ico, left, max) =>
     `<div class="ct ${cls}${left === 1 ? ' last' : ''}${left === 0 ? ' zero' : ''}" role="group" aria-label="${t('hud.' + cls + '.aria', { left, max })}"><span class="cl">${ico}${label}</span><b class="cn" aria-hidden="true">${left}</b><span class="pp" aria-hidden="true">${Array.from({ length: max }, (_, k) => `<i class="${k < left ? 'on' : ''}"></i>`).join('')}</span></div>`;
   const hudH = ctr('mv', t('hud.mv'), ICO('jogadas', 'ic s'), run.moves, mvMax) + ctr('dc', t('hud.dc'), ICO('descartes', 'ic s'), run.disc, dcMax);
@@ -526,7 +527,7 @@ function shop() {
   }).join('');
   const rc = R.REROLL_BASE + run.rerolls;
   const owned = run.mods.length
-    ? `<div class="mi" role="group" aria-label="${t('shop.mods.aria', { n: run.mods.length, max: R.MAX_MODS })}">${run.mods.map((o, i) => `<span><i>${modIco(modById(o.id))}${modById(o.id).name}${finTag(o.fin)}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="${t('shop.sell.aria', { name: modById(o.id).name })}">${t('shop.sell', { p: Math.floor(o.paid / 2) })}</button>`}</span>`).join('')}</div>`
+    ? `<div class="mi" role="group" aria-label="${t('shop.mods.aria', { n: run.mods.length, max: R.MAX_MODS })}">${run.mods.map((o, i) => `<span><i>${modIco(modById(o.id))}${modById(o.id).name}${finTag(o.fin)}</i>${o.id === 'big' ? '' : `<button class="p" data-sell="${i}" aria-label="${t('shop.sell.aria', { name: modById(o.id).name })}">${t('shop.sell', { p: sellValue(run, o) })}</button>`}</span>`).join('')}</div>`
     : '';
   const moldes = `<div class="mi" role="group" aria-label="${t('shop.moldes.aria')}"><b class="mh">${t('shop.moldes')}</b>${R.MOLDES.map(k => `<span><i>${t('molde.' + k)}${t('shape.lv', { lv: run.lv[k] })}</i></span>`).join('')}</div>`;
   box('box sh',
@@ -838,7 +839,7 @@ $('ob').onclick = e => {
   if (d.act === 'next') { apply(run, { t: 'next' }); save(); if (run.phase === 'map') return mapBox(); $('ov').hidden = true; render(); return showScr('intro'); }
   if (d.act === 'map') { snd('coin'); return mapBox(); }
   if (d.go !== undefined || d.ev !== undefined) return d.go !== undefined ? doGo(+d.go) : doEv(+d.ev);
-  if (d.act === 'new') { $('ov').hidden = true; newGame(undefined, run.phase === 'lost' && run.boss ? { boss: run.boss, deck: run.deckId, specials: run.specials } : run.endless ? endlessOpts() : gameOpts()); return showScr('intro'); } // derrota: tenta a mesma Velha
+  if (d.act === 'new') { $('ov').hidden = true; newGame(undefined, run.phase === 'lost' && run.boss ? { boss: run.boss, deck: run.deckId, specials: run.specials, ...CON.poolOpts(col) } : run.endless ? endlessOpts() : gameOpts()); return showScr('intro'); } // derrota: tenta a mesma Velha
 };
 // volumes: aplica na hora; efeitos tocam um 'sel' para ouvir o nível
 $('scr').oninput = e => {
@@ -896,7 +897,7 @@ $('scr').onclick = e => {
   if (a === 'tut') { $('scr').hidden = true; return startTut(); }
   if (a === 'menu') return showScr('menu');
   if (a === 'cfg' || a === 'boss') return showScr(a);
-  if (e.target.closest('[data-b]')) { newGame(undefined, { boss: e.target.closest('[data-b]').dataset.b, ...COL.deckOpts(col) }); return showScr('intro'); }
+  if (e.target.closest('[data-b]')) { newGame(undefined, { boss: e.target.closest('[data-b]').dataset.b, ...COL.deckOpts(col), ...CON.poolOpts(col) }); return showScr('intro'); }
   if (a === 'cb') { localStorage.setItem(CB_KEY, cb() ? '0' : '1'); document.body.classList.toggle('cb', cb()); return showScr('cfg'); }
   if (a === 'lang') { const L = ['pt', 'en', 'es']; const l = L[(L.indexOf(getLang()) + 1) % 3]; localStorage.setItem(LANG_KEY, l); applyLang(l); render(); return showScr('cfg'); }
   if (a === 'anm') { localStorage.setItem(ANIM_KEY, { 1: '2', 2: '0', 0: '1' }[anim()]); return showScr('cfg'); }
