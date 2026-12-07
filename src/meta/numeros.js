@@ -72,7 +72,7 @@ export const start = (st, run) => (run && (run.boss || run.tutorial || run.dev) 
 export const see = (st, kind, id) => (Object.hasOwn(SEEN, kind) && SEEN[kind].includes(id) && !st.seen[kind].includes(id) ? edit(st, o => { o.seen[kind].push(id); }) : st);
 
 // T$ do Armazém: kind 'armIn' | 'armOut' | 'run'
-export const coin = (st, kind, n) => (kind in st.coins && Number.isInteger(n) && n > 0 ? edit(st, o => { o.coins[kind] = nat(o.coins[kind] + n); }) : st);
+export const coin = (st, kind, n) => (Object.hasOwn(st.coins, kind) && Number.isInteger(n) && n > 0 ? edit(st, o => { o.coins[kind] = nat(o.coins[kind] + n); }) : st);
 
 // fim de partida (chamar UMA vez): outcome 'win' | 'loss' | 'abandon'; { ms, day, undos } vêm da UI. Tutorial e partida DEV não contam.
 export function record(st, run, outcome, { ms = 0, day = '', undos = 0 } = {}) {

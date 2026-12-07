@@ -123,6 +123,7 @@ describe('record', () => {
     expect(s.coins).toEqual({ run: 2, armIn: 5, armOut: 3 });
     expect(NUM.coin(s, 'armIn', -1)).toBe(s);
     expect(NUM.coin(s, 'x', 1)).toBe(s);
+    for (const k of ['toString', '__proto__', 'constructor']) expect(NUM.coin(s, k, 1)).toBe(s);
     expect(NUM.coin(s, 'armIn', 1.5)).toBe(s);
   });
 });
