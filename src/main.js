@@ -4,13 +4,14 @@ import './ui/mapa.css';
 import { ENGINE_VERSION, createRun, apply, isOver, findShapes, links, isFixed, cellsOf, isFull, isNum, allDiff, contrasteGaps, scoreShape, defeatTip, undo, shapeName, rulesOf, cardsPerTurn, bossOf, hardTarget, targetOf, SPECIALS, evOk } from './engine/index.js';
 import { t, setLang, getLang } from './i18n.js';
 import * as R from './content/rules.js';
-import { modById, RARITY, FINISHES } from './content/mods.js';
+import { MODS, modById, RARITY, FINISHES } from './content/mods.js';
 import { BOSSES, bossById } from './content/bosses.js';
 import { EV as EVN, DIFICIL } from './content/events.js';
 import { DECKS, DECK_IDS } from './content/decks.js';
 import { ECO } from './content/economy.js';
 import * as COL from './meta/colecao.js';
 import * as ARM from './meta/armazem.js';
+import * as NUM from './meta/numeros.js';
 import { TUTORIAL, TUTORIAL_RUN } from './content/tutorial.js';
 import { snd, sound, toggleMute, vol, setSfxVol } from './ui/sound.js';
 import { music, syncMusic, setMusicVol } from './ui/music.js';
@@ -114,7 +115,12 @@ function randomSeed() {
 const PLAYED_KEY = 'velhaco.played', MAPINTRO_KEY = 'velhaco.mapintro';
 const normalOpts = () => (localStorage.getItem(PLAYED_KEY) === '1' ? { map: true } : undefined);
 function newGame(seed = randomSeed(), opts) {
+  const prev = loadSave(); // partida salva e não terminada, trocada por esta = abandonada
+  if (prev && !isOver(prev) && !prev.dev) endRun(prev, 'abandon', run && run.seed === prev.seed ? Date.now() - t0 : 0);
   run = createRun(seed, opts);
+  setNum(NUM.start(num, run));
+  t0 = Date.now();
+  undos = 0;
   ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.start')] };
   save();
   render();
@@ -126,12 +132,18 @@ const setBank = n => localStorage.setItem(BANK_KEY, n);
 // Coleção (src/meta/colecao.js): especiais e baralhos do jogador, no aparelho (velhaco.col)
 let col = COL.load();
 const setCol = s => { col = s; COL.save(col); };
+// Números e Compêndio (src/meta/numeros.js, velhaco.num). t0/undos: duração e desfazer da partida em curso (medidos aqui, a UI passa para o record)
+let num = NUM.load(), nbTab = 'num', cpTab = 'card', t0 = Date.now(), undos = 0;
+const setNum = s => { if (s !== num) { num = s; NUM.save(num); } };
+const seeAll = (kind, ids) => setNum(ids.reduce((a, id) => NUM.see(a, kind, id), num));
+const cardId = c => (c.a || (c.x ? '' : c.c));
+const endRun = (r, outcome, ms) => { setNum(NUM.coin(NUM.record(num, r, outcome, { ms, day: ARM.utcDay(), undos }), 'run', outcome === 'abandon' ? 0 : r.coins)); undos = 0; }; // abandonada: os T$ não vão para o Banco
 let armTab = 'deck', mesaBack = 'deck', cfm = null, caosNew = false; // aba do Armazém, volta da mesa, ação a confirmar, Caos recém-liberado
 const gameOpts = () => ({ ...normalOpts(), ...COL.deckOpts(col) }); // partida normal: mapa (2ª em diante) + baralho escolhido e seus espaços
 const beaten = () => { try { return JSON.parse(localStorage.getItem(BOSS_KEY)) || []; } catch { return []; } };
 function save() {
   if (!run || run.tutorial) return;
-  if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); localStorage.setItem(BANK_KEY, bank() + run.coins); }
+  if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); localStorage.setItem(BANK_KEY, bank() + run.coins); endRun(run, run.phase === 'victory' ? 'win' : 'loss', Date.now() - t0); }
   if (run.phase === 'victory' && run.boss && !run.dev && !beaten().includes(run.boss)) { // 1ª vitória sobre a Velha: recompensa pendente (salva, não dá para rerrolar) e Caos
     const nb = [...beaten(), run.boss];
     localStorage.setItem(BOSS_KEY, JSON.stringify(nb));
@@ -233,6 +245,7 @@ function doUndo() {
   const r = !ui.busy && ui.tut == null && undo(run);
   if (!r) return snd('bad');
   run = r;
+  undos++;
   ui.sel = null;
   ui.log = [t('msg.undo')];
   save();
@@ -334,6 +347,11 @@ function render() {
   const gaps = ui.busy ? [] : contrasteGaps(B, n, rl.noDiag), ce = new Set(gaps.map(g => g.cell));
   const lit = new Set(isNum(sel) && !ui.busy ? gaps.filter(g => allDiff([B[g.pair[0]], B[g.pair[1]], sel])).map(g => g.cell) : []);
   const cx = new Set(F && F.ctr ? F.ctr : []);
+  if ($('scr').hidden) { // Compêndio: só o que apareceu de verdade (não o fundo da tela inicial)
+    seeAll('card', [...run.hand, ...B].filter(Boolean).flatMap(c => [cardId(c), c.e]));
+    seeAll('shape', pv.map(sh => sh.k));
+    if (bossOf(run)) seeAll('boss', [bossOf(run)]);
+  }
 
   $('st').innerHTML =
     `<div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}/${R.TARGETS.length}</b>${run.dev ? ' <small>DEV</small>' : ''}${run.map ? `<button class="p mpt" data-mp="1" aria-label="${t('mp.hud.aria')}">${t('mp.hud')}</button>` : ''}</div>` +
@@ -457,6 +475,7 @@ function moldeRow(o, i) {
     `<button class="p" data-buy="${i}"${can ? '' : ' disabled'}>${o.ok ? t('shop.have') : lock ? t('shop.lock') : can ? t('shop.buy', { p: o.price }) : t('shop.need', { p: o.price - run.coins })}</button></div>`;
 }
 function shop() {
+  seeAll('mod', [...run.offer.map(o => o.id), ...run.mods.map(o => o.id)]);
   const full = run.mods.length >= R.MAX_MODS;
   const rows = run.offer.map((o, i) => {
     if (o.molde) return moldeRow(o, i);
@@ -566,6 +585,61 @@ function deckScr() {
     `<div class="dkp d-${sel}"><p>${rule}</p><p>${t('dk.slots', { n: d.slots.length, max: ECO.SLOTS })}</p><div class="sls">${Array.from({ length: ECO.SLOTS }, (_, k) => d.slots[k] ? `<span role="img" aria-label="${cardName(spCard(d.slots[k]))}">${cardEl(spCard(d.slots[k]))}</span>` : `<span class="em">${t('dk.empty')}</span>`).join('')}</div></div>` +
     `<button class="p big pri" data-s="start">${t('dk.play')}</button><button class="p big" data-s="mesa">${t('dk.build')}</button><button class="p big" data-s="menu">${t('back')}</button></div>`;
 }
+// ---------- Caderno: Números e Compêndio ----------
+const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmtMs = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
+const dig = x => esc(x).replace(/\d+|\bZ\b/g, '<span class="dg">$&</span>'); // números e o Z na fonte de display (o 5 da fonte de texto parece S, o Z parece 2)
+const nbRow = (label, v) => `<div class="nbr"><span>${dig(label)}</span><b>${dig(v)}</b></div>`;
+const nbStat = (k, v) => nbRow(t('s.' + k), v);
+const nbGroup = (k, h) => `<section class="nbg" aria-labelledby="ng-${k}"><h3 id="ng-${k}">${t('nb.g.' + k)}</h3>${h}</section>`;
+const nbSub = (k, rows) => `<h4>${t('s.' + k)}</h4>` + (rows.length ? rows.join('') : `<p class="nbe">${t('s.none')}</p>`);
+function numPanel() {
+  const n = num, g = n.g, fin = g.won + g.lost;
+  const geral = nbStat('started', g.started) + nbStat('finished', fin) + nbStat('aband', g.aband) + nbStat('won', g.won) + nbStat('pct', fin ? Math.round((100 * g.won) / fin) + '%' : '—') +
+    nbStat('streak', g.streak) + nbStat('best', g.best) + nbStat('time', fmtMs(g.ms)) + nbStat('avg', g.n ? fmtMs(g.ms / g.n) : '—') + nbStat('days', g.days);
+  const rec = nbStat('rscore', n.rec.score) + nbStat('rplay', n.rec.play) + nbStat('rform', n.rec.form) + nbStat('rcasc', n.rec.casc);
+  const mx = Math.max(1, ...n.lossAt);
+  const jogo = `<h4>${t('s.shapes')}</h4>` + NUM.SHAPES.map(k => nbRow(shapeName(k), n.sh[k])).join('') + nbStat('cards', n.cards) + nbStat('disc', n.disc) + nbStat('undo', n.undo) + nbStat('gold', n.gold) + nbStat('glass', n.glass) +
+    `<h4>${t('s.lossat')}</h4>` + n.lossAt.map((v, i) => `<div class="nbr"><span>${dig(t('s.ph', { n: i + 1 }))}</span><meter class="nbm" min="0" max="${mx}" value="${v}" aria-label="${t('s.ph', { n: i + 1 })}: ${v}"></meter><b>${dig(v)}</b></div>`).join('');
+  const esco = nbSub('decks', DECK_IDS.filter(id => n.decks[id].p).map(id => nbRow(t('dk.name.' + id), t('s.deck', n.decks[id])))) +
+    nbSub('bosses', BOSSES.filter(b => n.bosses[b.id].a).map(b => nbRow(b.name, t('s.boss', n.bosses[b.id])))) +
+    nbSub('mods', MODS.filter(m => n.mods[m.id].b).map(m => nbRow(m.name, t('s.mod', n.mods[m.id])))) +
+    nbStat('moldes', n.moldes) + nbStat('trades', n.trades) + nbStat('rr', n.rr) + nbStat('stops', n.stops) + nbStat('evs', n.evs);
+  const eco = nbStat('coinrun', 'T$' + n.coins.run) + nbStat('armin', 'T$' + n.coins.armIn) + nbStat('armout', 'T$' + n.coins.armOut);
+  return nbGroup('g', geral) + nbGroup('rec', rec) + nbGroup('play', jogo) + nbGroup('ch', esco) + nbGroup('eco', eco) + `<p class="nbn">${t('nb.note')}</p><button class="p big" data-nberase="1">${t('nb.erase')}</button>`;
+}
+// Compêndio: visto = descrição; não visto = "?" com dica
+const SHAPE_G = { 'Linha de 3': 'L3', 'Linha de 4': 'L4', 'Linha de 5': 'L5', T: 'T', Quadrado: '2×2', Z: 'Z', Contraste: '≠' };
+const ACT_SAMPLE = { skip: { c: 'R', a: 'skip' }, p2: { c: 'R', a: 'p2' }, wild: { c: 'W', a: 'wild' }, clear: { c: 'W', a: 'clear' } };
+function cpPanel() {
+  const seen = (kind, id) => num.seen[kind].includes(id);
+  const row = (kind, id, hint, vis, name, desc, cls = '', un = '?') => seen(kind, id)
+    ? `<li class="cpr"><span class="cpv ${cls}" aria-hidden="true">${vis}</span><div class="bx"><b>${dig(name)}</b><small>${dig(desc)}</small></div></li>`
+    : `<li class="cpr un" aria-label="${esc(un)}. ${t('cp.unseen')}. ${t(hint)}"><span class="cpv" aria-hidden="true"><b class="cpg">?</b></span><div class="bx"><b aria-hidden="true">${esc(un)}</b><small>${t(hint)}</small></div></li>`;
+  const count = (kind, ids) => `<p class="nbn">${dig(t('cp.count', { n: ids.filter(id => seen(kind, id)).length, max: ids.length }))}</p>`;
+  const list = (kind, ids, f) => count(kind, ids) + `<ul class="cpl">${ids.map(f).join('')}</ul>`;
+  if (cpTab === 'card') {
+    const sub = (k, ids, f) => `<h4>${t('cp.sub.' + k)}</h4><ul class="cpl">${ids.map(f).join('')}</ul>`;
+    const all = NUM.CARDS;
+    return count('card', all) +
+      sub('common', R.COLORS, id => row('card', id, 'cp.h.card', cardEl({ c: id, s: 'a', n: 7 }), t('color.' + id), t('cp.d.fam'), 'ac')) +
+      sub('action', Object.keys(ACT_SAMPLE), id => row('card', id, 'cp.h.action', cardEl(ACT_SAMPLE[id]), t('act.' + id), t('cp.d.' + id), 'ac')) +
+      sub('special', SPECIALS, id => row('card', id, 'cp.h.special', cardEl(spCard(id)), t('card.' + id), strip(t('hint.' + id)), 'ac'));
+  }
+  if (cpTab === 'shape') return list('shape', NUM.SHAPES, k => row('shape', k, 'cp.h.shape', `<b class="cpg">${SHAPE_G[k]}</b>`, shapeName(k), k.startsWith('Linha') ? t('cp.d.line', { n: k.slice(9) }) : t('cp.d.' + k)));
+  if (cpTab === 'mod') { // por arquétipo; a Trapaça não vista mostra só arquétipo e raridade
+    const archs = [...new Set(MODS.map(m => m.arch))];
+    return count('mod', MODS.map(m => m.id)) + archs.map(a => `<h4>${t('arch.' + a)}</h4><ul class="cpl">${MODS.filter(m => m.arch === a).map(m => row('mod', m.id, 'cp.h.mod', `<b class="cpg">${esc(m.icon)}</b>`, `${m.name} · ${cap(RARITY[m.rarity].name)}`, m.desc, '', `${t('arch.' + a)} · ${cap(RARITY[m.rarity].name)}`)).join('')}</ul>`).join('');
+  }
+  if (cpTab === 'boss') return list('boss', BOSSES.map(b => b.id), id => { const b = bossById(id); return row('boss', id, 'cp.h.boss', `<b class="cpg">${esc(b.icon)}</b>`, b.name, b.rule); });
+  return list('deck', DECK_IDS, id => row('deck', id, 'cp.h.deck', cardEl(DECKS[id].sample), t('dk.name.' + id), strip(t(`deck.${id}.rule`)), 'ac d-' + id));
+}
+function nbScr() {
+  const tab = (id, label, attr, cur, cls = '') => `<button class="tb${cls}" role="tab" id="${attr}-${id}" data-${attr}="${id}" aria-selected="${cur === id}" aria-controls="${attr}-p"><span>${label}</span></button>`;
+  const inner = nbTab === 'cmp' ? `<div class="tabs sub" role="tablist" aria-label="${t('cp.tabs')}">${['card', 'shape', 'mod', 'boss', 'deck'].map(k => tab(k, t('cp.tab.' + k), 'cptab', cpTab, ' sm')).join('')}</div><div id="cptab-p" role="tabpanel" aria-labelledby="cptab-${cpTab}">${cpPanel()}</div>` : numPanel();
+  return `<div class="pg nb"><h2 class="lg sm">${t('m.nb')}</h2><div class="tabs" role="tablist" aria-label="${t('nb.tabs')}">${tab('num', t('nb.tab.num'), 'nbtab', nbTab)}${tab('cmp', t('nb.tab.cmp'), 'nbtab', nbTab)}</div>` +
+    `<div class="tp" id="nbtab-p" role="tabpanel" aria-labelledby="nbtab-${nbTab}">${inner}</div><button class="p big" data-s="menu">${t('back')}</button></div>`;
+}
 // mesa de montagem: toque numa carta do espaço para tirar, numa livre para colocar; cada troca custa SWAP_FEE e some do Banco
 function mesaScr() {
   const sel = col.sel, d = col.decks[sel], bal = bank(), fee = ECO.SWAP_FEE;
@@ -621,6 +695,7 @@ function armScr() {
 function armDo(r, q, s) {
   if (r.why) return snd('bad');
   setBank(bank() - (r.cost ?? 0) + (r.gain ?? 0));
+  setNum(NUM.coin(NUM.coin(num, 'armOut', r.cost), 'armIn', r.gain));
   setCol(r.st);
   snd(s);
   rescr('arm', q);
@@ -634,9 +709,11 @@ function showScr(k) {
   const mini = `<img src="/brand/VERSO-1.png" alt="">${cardEl({ c: 'R', s: 'a', n: 7 })}${cardEl({ c: 'W', a: 'wild' })}`;
   const logo = '<img class="lgi" src="/brand/LOGO-A-vertical-transparente.png" alt="VELHACO">';
   const saved = loadSave();
-  e.innerHTML = { deck: deckScr, mesa: mesaScr, arm: armScr }[k]?.() ?? {
+  if (k === 'boss') seeAll('boss', BOSSES.map(b => b.id));
+  if (k === 'deck') seeAll('deck', DECK_IDS.filter(id => COL.ownsDeck(col, id)));
+  e.innerHTML = { deck: deckScr, mesa: mesaScr, arm: armScr, nb: nbScr }[k]?.() ?? {
     title: `${logo}<div class="dm">${mini}</div><p class="bl">${t('title.tap')}</p>`,
-    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${col.pend ? mb('rw', 'fase', t('rw.pend')) : ''}${mb('boss', 'a-velha', t('m.boss'))}${mb('arm', 'mascate', t('m.arm'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('cfg', 'config', t('m.cfg'))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
+    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${col.pend ? mb('rw', 'fase', t('rw.pend')) : ''}${mb('boss', 'a-velha', t('m.boss'))}${mb('arm', 'mascate', t('m.arm'))}${mb('nb', 'menu', t('m.nb'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('cfg', 'config', t('m.cfg'))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
     cfg: `<div class="pg"><h2 class="lg sm">${t('m.cfg')}</h2>` +
       grp('snd', vrow('sfx', vol.sfx) + vrow('mus', music.vol)) +
       grp('lang', mb('lang', 'config', t('m.lang', { v: getLang().toUpperCase() }))) +
@@ -718,13 +795,17 @@ $('scr').onclick = e => {
   if (e.target.closest('input')) return; // slider de volume: tratado no oninput
   snd('sel');
   if (k === 'title') return showScr('menu');
-  if (a === 'cont') { run = loadSave(); ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); if (run.phase === 'play') return showScr('intro'); $('scr').hidden = true; return flow(); }
+  if (a === 'cont') { run = loadSave(); t0 = Date.now(); undos = 0; ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); if (run.phase === 'play') return showScr('intro'); $('scr').hidden = true; return flow(); }
   if (a === 'play' || a === 'deck') return showScr('deck');
   if (a === 'start') { newGame(undefined, gameOpts()); return showScr('intro'); }
   if (a === 'mesa') { mesaBack = 'deck'; return showScr('mesa'); }
   if (a === 'arm') return showScr('arm');
+  if (a === 'nb') return showScr('nb');
   if (a === 'rw') return rewardBox();
   const x = e.target.closest('button')?.dataset || {}, nm = id => t('card.' + id);
+  if (x.nbtab) { nbTab = x.nbtab; return rescr('nb', `[data-nbtab="${nbTab}"]`); }
+  if (x.cptab) { cpTab = x.cptab; return rescr('nb', `[data-cptab="${cpTab}"]`); }
+  if (x.nberase !== undefined) return confirmBox(t('nb.cf'), () => { NUM.clear(); num = NUM.fresh(); rescr('nb', '[data-nberase]'); live(t('nb.erased')); });
   if (x.tab) { armTab = x.tab; return rescr('arm', `[data-tab="${x.tab}"]`); }
   if (x.md) { setCol(COL.pickDeck(col, x.md)); mesaBack = 'arm'; return showScr('mesa'); }
   if (x.bd) return confirmBox(t('arm.cf.deck', { name: t('dk.name.' + x.bd), n: ECO.DECK_PRICE[x.bd] }), () => armDo(ARM.buyDeck(col, x.bd, bank(), beaten().length), `[data-md="${x.bd}"]`, 'buy'));
@@ -740,6 +821,7 @@ $('scr').onclick = e => {
     const r = rm ? COL.removeFromSlot(col, col.sel, +rm.dataset.rm, bank()) : COL.addToSlot(col, col.sel, id, bank());
     if (r.why) { snd('bad'); return live(t('mt.why.' + r.why, { n: r.why === 'max' ? ECO.MAX_COPIES : ECO.SWAP_FEE })); }
     setBank(bank() - r.fee);
+    setNum(NUM.coin(num, 'armOut', r.fee));
     setCol(r.st);
     snd('coin');
     return rescr('mesa', `[data-sp="${id}"]`);

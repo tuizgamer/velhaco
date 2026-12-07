@@ -89,6 +89,12 @@ Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
 - UI: menu ARMAZÉM (`showScr('arm')`, 4 abas) com confirmação própria (`confirmBox`, nunca `window.confirm`); a mesa de montagem aberta pelo Armazém volta para ele (`mesaBack`). O verso equipado substitui o da pilha de compra em jogo.
 - localStorage: `velhaco.col` (coleção).
 
+### Caderno: Números e Compêndio (engine 1.8.0)
+
+- `run.st` (engine): contadores que só contam, sem mudar regra nem pontuação: `sh` (formas por nome interno), `cards`, `disc`, `big` (maior pontuação numa jogada), `casc` (maior cascata), `gold`, `glass`, `moldes`, `rr`, `trades`, `stops`, `evs`, `mb` (Trapaças compradas por id). Vivem no estado, então `replay` e `undo` os refazem. O desfazer não deixa rastro no log: a UI conta (`undos`) e passa ao `record`.
+- `src/meta/numeros.js` (puro; só `load`/`save`/`clear` tocam o `localStorage`, chave `velhaco.num`): `fresh`, `clamp` (valida tudo: tipos, faixas, tamanhos fixos, só ids conhecidos, sem `__proto__`), `start`, `record(st, run, 'win'|'loss'|'abandon', { ms, day, undos })` (uma vez por partida; tutorial e DEV não contam; Desafio só conta nos números da Velha e nos contadores de jogo), `see(st, kind, id)` e `coin`. Privacidade: só contagens e o dia UTC; nada digitado, sem hora nem identificador. Campos `decks[id].lad` e `inf[id]` já existem para a Ladeira e a Feira sem fim (E4 2/3).
+- UI: botão CADERNO (`showScr('nb')`), abas Números e Compêndio (a de Conquistas chega no E4 3/3) e "Apagar meus números" com `confirmBox`. A partida abandonada é a salva e não terminada que `newGame` substitui.
+
 ### Mapa "Caminho da Feira"
 
 - `createRun(seed, { map: true })` (ignorado com `opts.boss`) sorteia `run.map = { phases, stops, at, step, pick, stop, nd, res }` no RNG da partida; sem `map` nada é sorteado e as partidas antigas replayam igual. `replay` e `undo` repassam `{ boss, map }`. São 8 andares: o 0 é normal, 1–6 normal ou (a partir do 2, ~50 %) normal + `dificil` com uma Velha, o 7 é a Velha final (`velha`). Entre os andares há 2 paradas distintas (`mascate` 40, `evento` 25, `banco` 25, `tesouro` 10, pesos em `content/events.js`).

@@ -11,7 +11,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.7.0';
+export const ENGINE_VERSION = '1.8.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 
@@ -82,6 +82,11 @@ function startBlind(run, node) {
   fill(run);
 }
 
+// Contadores para os Números (meta/numeros.js). Só contam; não mudam regra nem pontuação. Vivem no estado, então replay/undo os refazem.
+// sh = formas por nome interno; cards = cartas jogadas; disc = descartes; big = maior pontuação numa jogada; casc = maior cascata (nº de rodadas);
+// gold = T$ da Dourada; glass = Vidros quebrados; moldes/rr/trades = compras de Molde, rerrolagens, compras+vendas de Trapaça; stops/evs = paradas do mapa e opções de evento; mb = Trapaças compradas por id
+const mkStats = () => ({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, glass: 0, moldes: 0, rr: 0, trades: 0, stops: 0, evs: 0, mb: {} });
+
 export function createRun(seed, opts = {}) {
   const run = {
     v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [], boss: opts.boss || null, dull: null, // boss = id da Velha do desafio
@@ -90,6 +95,7 @@ export function createRun(seed, opts = {}) {
     deck: [], hand: [], board: Array(9).fill(null),
     offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
     moves: 0, placed: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
+    st: mkStats(),
   };
   run.deck = mkDeck(run);
   if (opts.map && !opts.boss) run.map = mkMap(run);
@@ -128,12 +134,16 @@ function resolve(run) {
     if (!shapes.length) break;
     if (lvl > 0 && has(run, 'cofre')) run.coins += 1;
     const clr = new Set(), ctr = new Set(), pops = {}, shp = [];
+    run.st.casc = Math.max(run.st.casc, lvl + 1);
     for (const sh of shapes) {
       // Vidro: 1 em 4 (Vidro+: 1 em 8) quebra antes de pontuar (sem o ×2)
       const broken = new Set(cellsOf(sh).filter(i => /^vidro/.test(run.board[i].e) && int(run, run.board[i].e === 'vidro+' ? 8 : 4) === 0));
       const r = scoreShape(run.board, run.size, sh, lvl, run.mods, { ...rules, broken });
       run.score += r.pts;
       run.coins += r.coins;
+      run.st.sh[sh.k] = (run.st.sh[sh.k] | 0) + 1;
+      run.st.glass += broken.size;
+      run.st.gold += cellsOf(sh).reduce((a, i) => a + (run.board[i].e === 'ouro' ? 1 : run.board[i].e === 'ouro+' ? 2 : 0), 0);
       log.push(r.text);
       pops[sh.idx[0]] = '+' + r.pts;
       shp.push({ k: sh.k, at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
@@ -155,7 +165,8 @@ function endTurn(run) {
   run.moves--;
   run.placed = 0;
   if (!run.tutorial) fill(run);
-  const res = resolve(run);
+  const s0 = run.score, res = resolve(run);
+  run.st.big = Math.max(run.st.big, run.score - s0);
   res.resolved = true;
   if (run.tutorial) return res;
   if (run.score >= run.target) win(run);
@@ -245,6 +256,7 @@ const HANDLERS = {
       run.board[i] = card.a === 'wild' ? { ...card, c: wc } : card.a === 'pedra' ? { x: 1, a: 'pedra' } : card; // Pedra vira bloco fixo
     }
     run.hand.splice(h, 1);
+    run.st.cards++;
     if (card.a === 'p2') for (let k = 0; k < 2; k++) if (run.hand.length < R.HAND_MAX) run.hand.push(draw(run));
     if (card.a !== 'skip') run.placed++;
     if (run.placed < cardsPerTurn(run)) return { frames: [], log: [] };
@@ -258,6 +270,7 @@ const HANDLERS = {
     if (run.phase !== 'play' || !run.hand[h] || !run.disc) return null;
     run.hand[h] = draw(run);
     run.disc--;
+    run.st.disc++;
     if (bossOf(run) === 'ladra') run.coins = Math.max(0, run.coins - 1);
     if (!run.tutorial && stuck(run)) run.phase = 'lost';
     return { frames: [], log: [] };
@@ -266,8 +279,8 @@ const HANDLERS = {
     const m = run.offer[o];
     if (run.phase !== 'shop' || !m || m.ok || run.bought || (!m.molde && run.mods.length >= R.MAX_MODS) || run.coins < m.price) return null;
     run.coins -= m.price;
-    if (m.molde) run.lv[m.molde]++;
-    else run.mods.push({ id: m.id, paid: m.price, fin: m.fin });
+    if (m.molde) { run.lv[m.molde]++; run.st.moldes++; }
+    else { run.mods.push({ id: m.id, paid: m.price, fin: m.fin }); run.st.mb[m.id] = (run.st.mb[m.id] | 0) + 1; run.st.trades++; }
     run.bought = 1; // 1 compra por visita: as outras ofertas travam
     m.ok = 1;
     return { frames: [], log: [] };
@@ -277,6 +290,7 @@ const HANDLERS = {
     if (run.phase !== 'shop' || run.bought || run.coins < cost) return null;
     run.coins -= cost;
     run.rerolls++;
+    run.st.rr++;
     run.offer = stock(run, false);
     return { frames: [], log: [] };
   },
@@ -286,6 +300,7 @@ const HANDLERS = {
     if (run.phase !== 'shop' || !o || o.id === 'big') return null; // Mapa 4×4 não se vende: o tabuleiro não encolhe
     run.coins += has(run, 'reembolso') ? o.paid : Math.floor(o.paid / 2);
     run.mods.splice(m, 1);
+    run.st.trades++;
     return { frames: [], log: [] };
   },
   next(run) {
@@ -312,6 +327,7 @@ const HANDLERS = {
     const k = M.stops[run.blind][no];
     if (!k) return null;
     M.stop[run.blind] = no;
+    run.st.stops++;
     M.step = 'phase';
     if (k === 'mascate') openShop(run);
     else if (k === 'tesouro') M.res = treasure(run);
@@ -322,6 +338,7 @@ const HANDLERS = {
   ev(run, { o }) {
     const E = run.phase === 'event' && EV[run.ev];
     if (!E || !Number.isInteger(o) || o < -1 || o >= E.length || (o >= 0 && !E[o].ok(run))) return null;
+    if (o >= 0) run.st.evs++;
     run.map.res = o < 0 ? [] : E[o].go(run);
     run.phase = 'map';
     run.ev = null;

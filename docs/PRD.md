@@ -256,15 +256,15 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 
 ### E4 — Meta-progressão e retenção
 
-Em definição: perguntas e propostas em `docs/E4-decisoes.md` (local). Ao fechar, viram o `E4.md`, como no E3.
+Especificação completa: [E4.md](E4.md). Entrega em 3 PRs: Caderno (Números + Compêndio) → Ladeira + Feira sem fim → Conquistas + desbloqueio de Trapaças.
 
 | P | Item |
 |---|---|
-| P1 | Desbloqueios: novos modificadores e baralhos aparecem conforme você joga |
-| P1 | Conquistas (ex.: "Cascata 4", "Arco-íris de 5", "Vencer sem descartar") |
-| P1 | Níveis de dificuldade após a 1ª vitória ("Ante +1…+8", metas maiores) |
-| P2 | Modo infinito: depois da fase 8 as metas continuam crescendo |
-| P2 | Compêndio: cartas, formas e modificadores já vistos |
+| P1 | Desbloqueios: 16 das 25 Trapaças começam liberadas, as outras 9 abrem por marcos; chave de admin `MODS_LOCK` libera todas |
+| P1 | Conquistas: 20 na 1ª leva; selo + T$ uma única vez, e um verso exclusivo nas difíceis |
+| P1 | **Ladeira** 1–8 após a 1ª vitória, por baralho, com degraus cumulativos |
+| P2 | **Feira sem fim**: modo separado no menu, metas ×1,5 por fase após a 8, sem Tostões |
+| P2 | **Caderno** no menu: Números (estatísticas locais, fecha o R9), Conquistas e Compêndio (o que ainda não foi visto aparece como "?") |
 
 ### E5 — Social, ranking e PvP
 | P | Item |
@@ -349,6 +349,8 @@ Em definição: perguntas e propostas em `docs/E4-decisoes.md` (local). Ao fecha
 | Contraste (06/12) | Forma **de todos os baralhos**: 3 cartas numeradas em linha com Família, Tipo e Valor todos diferentes (**Coringa e ações não entram**). Bolas = soma dos Valores + 30; Xis 4 | Antes: ≠ apagado na casa que completa, acende ao selecionar a carta certa, selo ≠ entre vizinhas. Ao completar: contorno das 4 cores, "CONTRASTE!", som próprio. Balão na 1ª vez |
 | Armazém (06/12) | **4 vendedores**: Baralheiro (baralhos + mesa de montagem), Ourives (especiais, vitrine diária, fusão), Tipógrafo (versos e estilos), Brechó (compra especiais que sobram por 20 %) | Preços e limites num arquivo único de economia, ajustável pelo servidor no E5 |
 | Baralhos iniciais (06/12) | Inicial, Monocromo, Numerólogo, Caos, com as regras do MECANICAS §1.7/PRD E3, para testar. **Cada baralho tem visual próprio** (moldura, janela, número e verso), mantendo Família, Tipo e Valor no mesmo lugar | Conceito visual aprovado: [E3.md](E3.md) e `prototipos/` |
+| Meta-progressão (06/12) | **Ladeira** 1–8 por baralho; **Feira sem fim** como modo separado, sem Tostões; 20 conquistas (selo + T$ uma única vez); 16 de 25 Trapaças liberadas no começo, com chave de admin; menu **Caderno** | Ver [E4.md](E4.md). Prêmios além de Tostões ficam em aberto (E4.md §A) |
+| Estatísticas (06/12) | Coletar tudo o que for possível **sem ferir a LGPD nem o GDPR**: tudo no aparelho, sem identificador, só o dia nas datas, botão para apagar | No E5, só agregado e anônimo, com base legal revisada (público 13+) |
 
 ## 15. Fontes da pesquisa
 
