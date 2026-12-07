@@ -109,6 +109,13 @@ Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
 - Ganchos: metas (`targetOf`/`hardTarget`/`phaseTarget`), juros (`win`), Velha da fase 8 e fase difícil a mais (`mkMap`), descartes e jogadas (`startBlind`), ofertas (`stock`). Infinito: `win` não dá vitória e `extendMap` cria a próxima parada/fase.
 - Progresso na coleção (`velhaco.col`): `nw` (vitórias normais; abre Ladeira e Feira sem fim) e `lad[baralho]` (degrau mais alto vencido), com `ladOpen`, `ladMax`, `recordWin` e `banks` (a Feira sem fim não manda T$ ao Banco). Os Números guardam `decks[id].lad` e `inf[id]` (fase mais longe), mas apagar os números não tranca nada.
 
+### Conquistas e desbloqueio de Trapaças (engine 1.10.0)
+
+- `src/content/conquistas.js` (20 conquistas: degrau T$5/10/20, condição `ok(ctx)`, verso exclusivo `luto`/`cume`/`roda`) e `src/content/desbloqueios.js` (`MODS_LOCK` e os 9 marcos em `MOD_LOCKS`). Lógica pura em `src/meta/conquistas.js` (`finish`, `grant`, `poolOf`, `poolOpts`).
+- Opção `pool` do `createRun`/`replay`/`undo` (ids de Trapaça, validados e ordenados; `run.pool`, `null` = todas): o Mascate (`stock`) só oferece estas. A UI passa as liberadas quando `MODS_LOCK`; Desafios e tutorial não passam. **O servidor do E5 precisa receber `pool` no `replay`** e deve conferir as conquistas pelo replay.
+- Contadores novos em `run.st`: `mono`, `rb` (4 Famílias), `zc` (Z em cascata), `maxc` (mais T$ segurados).
+- Coleção (`velhaco.col`): `ach` (conquistas ganhas) e `unl` (Trapaças liberadas), validados no `clamp`; verso exclusivo só vale com a conquista dele. Só partida terminada (vitória ou derrota) dá algo; o aviso no canto durante a partida não grava nada.
+
 **Mudou alguma regra que altera a pontuação?** Suba `ENGINE_VERSION` em `src/engine/run.js`. O servidor grava a versão em cada partida, e o ranking pode ser separado por versão (temporada).
 
 ## Servidor (SpacetimeDB)

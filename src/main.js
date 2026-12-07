@@ -10,6 +10,9 @@ import { EV as EVN, DIFICIL } from './content/events.js';
 import { DECKS, DECK_IDS } from './content/decks.js';
 import { ECO } from './content/economy.js';
 import { DEGREES, ladRules } from './content/ladeira.js';
+import { ACH, TIERS, EXCL } from './content/conquistas.js';
+import { MOD_LOCKS } from './content/desbloqueios.js';
+import * as CON from './meta/conquistas.js';
 import * as COL from './meta/colecao.js';
 import * as ARM from './meta/armazem.js';
 import * as NUM from './meta/numeros.js';
@@ -119,6 +122,8 @@ function newGame(seed = randomSeed(), opts) {
   const prev = loadSave(); // partida salva e não terminada, trocada por esta = abandonada
   if (prev && !isOver(prev) && !prev.dev) endRun(prev, 'abandon', run && run.seed === prev.seed ? Date.now() - t0 : 0);
   run = createRun(seed, opts);
+  toasted.clear();
+  lastEnd = null;
   setNum(NUM.start(num, run));
   t0 = Date.now();
   undos = 0;
@@ -143,12 +148,33 @@ const cardId = c => (c.a || (c.x ? '' : c.c));
 const endRun = (r, outcome, ms) => { setNum(NUM.coin(NUM.record(num, r, outcome, { ms, day: ARM.utcDay(), undos }), 'run', outcome === 'abandon' || !COL.banks(r) ? 0 : r.coins)); undos = 0; }; // abandonada: os T$ não vão para o Banco
 let armTab = 'deck', mesaBack = 'deck', cfm = null, caosNew = false; // aba do Armazém, volta da mesa, ação a confirmar, Caos recém-liberado
 const curLad = () => Math.min(ladSel ?? 99, COL.ladMax(col, col.sel)); // degrau da Ladeira da próxima partida (só os abertos)
-const endlessOpts = () => ({ ...COL.deckOpts(col), map: true, endless: true });
-const gameOpts = () => ({ ...normalOpts(), ...COL.deckOpts(col), lad: curLad() }); // partida normal: mapa (2ª em diante) + baralho escolhido e seus espaços
-const beaten = () => { try { return JSON.parse(localStorage.getItem(BOSS_KEY)) || []; } catch { return []; } };
+const endlessOpts = () => ({ ...COL.deckOpts(col), ...CON.poolOpts(col), map: true, endless: true });
+const gameOpts = () => ({ ...normalOpts(), ...COL.deckOpts(col), ...CON.poolOpts(col), lad: curLad() }); // partida normal: mapa (2ª em diante) + baralho escolhido e seus espaços
+const beaten = () => { try { const a = JSON.parse(localStorage.getItem(BOSS_KEY)); return Array.isArray(a) ? a.filter((id, i) => BOSSES.some(b => b.id === id) && a.indexOf(id) === i) : []; } catch { return []; } }; // só ids de Velha conhecidos
+// Conquistas e Trapaças liberadas ao fim da partida (chamar logo depois de atualizar as Velhas vencidas); abandono nunca passa por aqui
+let lastEnd = null; // { ach, unl, coins, of: partida }: o resumo que a tela de fim mostra
+const toasted = new Set(); // conquistas já avisadas na partida em curso
+function grantEnd(outcome) {
+  const g = CON.finish(col, run, outcome, beaten().length);
+  lastEnd = { ...g, of: run };
+  if (g.st !== col) { setCol(g.st); setBank(bank() + g.coins); }
+}
+// aviso no canto por 2 s: não pausa nem bloqueia (aria-live polite). É só um aviso: a conquista sai ao fim da partida
+function toast(msg) {
+  const p = document.createElement('p');
+  p.className = 'toast';
+  p.textContent = msg;
+  $('toasts').append(p);
+  setTimeout(() => p.remove(), 2000);
+}
+function heads() {
+  if (!run || run.tutorial || run.dev) return;
+  for (const id of CON.earned(run, run.phase === 'victory', beaten().length, col)) if (!toasted.has(id)) { toasted.add(id); toast(t('toast.ach', { name: t(`ach.${id}.n`) })); }
+}
 function save() {
   if (!run || run.tutorial) return;
-  if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); if (COL.banks(run)) localStorage.setItem(BANK_KEY, bank() + run.coins); endRun(run, run.phase === 'victory' ? 'win' : 'loss', Date.now() - t0); if (run.phase === 'victory') setCol(COL.recordWin(col, run)); }
+  let outcome = null;
+  if (isOver(run) && !run.dev && !banked.has(run)) { banked.add(run); outcome = run.phase === 'victory' ? 'win' : 'loss'; if (COL.banks(run)) localStorage.setItem(BANK_KEY, bank() + run.coins); endRun(run, run.phase === 'victory' ? 'win' : 'loss', Date.now() - t0); if (run.phase === 'victory') setCol(COL.recordWin(col, run)); }
   if (run.phase === 'victory' && run.boss && !run.endless && !run.dev && !beaten().includes(run.boss)) { // 1ª vitória sobre a Velha: recompensa pendente (salva, não dá para rerrolar) e Caos
     const nb = [...beaten(), run.boss];
     localStorage.setItem(BOSS_KEY, JSON.stringify(nb));
@@ -156,6 +182,7 @@ function save() {
     const u = COL.unlockDecks(col, nb.length);
     if (u !== col) { caosNew = true; setCol(u); }
   }
+  if (outcome) grantEnd(outcome);
   if (isOver(run) && !run.boss && !run.dev) localStorage.setItem(PLAYED_KEY, '1');
   if (isOver(run)) localStorage.removeItem(SAVE_KEY);
   else localStorage.setItem(SAVE_KEY, JSON.stringify(run));
@@ -209,6 +236,7 @@ async function act(action, onOk) {
     live(res.frames.flatMap(f => f.shapes || []).map(x => `${shapeName(x.k)}: O ${x.chips} × X ${x.mult} = ${x.pts}`).join('. ') || t('msg.none'));
   }
   save();
+  heads();
   render();
   music.near = near();
   if (run.phase !== before) showEnd();
@@ -425,6 +453,13 @@ function box(cls, html) {
   $('ov').hidden = false;
   $('ob').querySelector('button:not(:disabled)')?.focus();
 }
+// resumo do fim da partida: conquistas ganhas (com T$ e verso) e Trapaças liberadas
+function endSum() {
+  const g = lastEnd && lastEnd.of === run ? lastEnd : null;
+  if (!g || (!g.ach.length && !g.unl.length)) return '';
+  const row = id => { const a = CON.achById(id), n = TIERS[a.tier], name = t(`ach.${id}.n`); return `<li>${dig(a.verso ? t('end.ach.v', { name, n, v: t('arm.t.' + a.verso) }) : t('end.ach.row', { name, n }))}</li>`; };
+  return `<div class="sum">${g.ach.length ? `<b>${t('end.ach')}</b><ul>${g.ach.map(row).join('')}</ul>` : ''}${g.unl.length ? `<ul>${g.unl.map(id => `<li>${esc(t('end.unl', { name: modById(id).name }))}</li>`).join('')}</ul>` : ''}</div>`;
+}
 function showEnd() {
   if (run.phase === 'play') return;
   const { miss, tip } = defeatTip(run), lost = run.phase === 'lost', last = run.phase === 'victory', rwd = last && run.boss && col.pend?.boss === run.boss;
@@ -433,8 +468,8 @@ function showEnd() {
   live(lost ? t('live.lost', { score: run.score, target: run.target }) : last ? t('live.win') : t('live.phase'));
   const rw = `<div class="rw"><div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}</b></div><div>${ICO('pontos', 'ic s')}<small>${t('st.score')}</small><b>${run.score}</b></div></div>`;
   box('box', lost
-    ? `${ICO('a-velha', 'ic vel')}<p class="tt">${t('end.lost')}</p><p>${t('end.lost.s', { score: run.score, target: run.target, n: run.blind + 1 })}</p>${run.endless ? `<p>${t('end.inf', { n: run.blind + 1 })}</p>` : ''}<p class="why"><b>${miss === 1 ? t('end.miss1') : t('end.miss', { n: miss })}.</b><br>${tip}</p>${rw}<button class="p pri" data-act="new">${t('end.retry')}</button><button class="p" data-act="menu">${ICO('menu', 'ic s')}${t('end.menu')}</button>`
-    : `<p class="tt ok${last ? ' tx' : ''}">${last ? t('end.vic') : t('end.ph')}</p><p>${t('end.total', { score: run.score, target: run.target })} ${last ? t('end.won', { n: R.TARGETS.length }) : t('end.reward', { gain: gainText() })}</p>${rwd && caosNew ? `<p class="why"><b>${t('rw.caos')}</b></p>` : ''}<button class="p pri" data-act="${rwd ? 'reward' : last ? 'new' : run.map ? 'map' : 'shop'}">${rwd ? t('rw.go') : last ? t('end.new') : run.map ? `${ICO('fase', 'ic s')}${t('end.map')}` : `${ICO('mascate', 'ic s')}${t('end.shop')}`}</button>`);
+    ? `${ICO('a-velha', 'ic vel')}<p class="tt">${t('end.lost')}</p><p>${t('end.lost.s', { score: run.score, target: run.target, n: run.blind + 1 })}</p>${run.endless ? `<p>${t('end.inf', { n: run.blind + 1 })}</p>` : ''}<p class="why"><b>${miss === 1 ? t('end.miss1') : t('end.miss', { n: miss })}.</b><br>${tip}</p>${rw}${endSum()}<button class="p pri" data-act="new">${t('end.retry')}</button><button class="p" data-act="menu">${ICO('menu', 'ic s')}${t('end.menu')}</button>`
+    : `<p class="tt ok${last ? ' tx' : ''}">${last ? t('end.vic') : t('end.ph')}</p><p>${t('end.total', { score: run.score, target: run.target })} ${last ? t('end.won', { n: R.TARGETS.length }) : t('end.reward', { gain: gainText() })}</p>${rwd && caosNew ? `<p class="why"><b>${t('rw.caos')}</b></p>` : ''}${endSum()}<button class="p pri" data-act="${rwd ? 'reward' : last ? 'new' : run.map ? 'map' : 'shop'}">${rwd ? t('rw.go') : last ? t('end.new') : run.map ? `${ICO('fase', 'ic s')}${t('end.map')}` : `${ICO('mascate', 'ic s')}${t('end.shop')}`}</button>`);
 }
 // confirmação própria (nunca window.confirm); a ação roda no SIM
 function confirmBox(msg, fn) {
@@ -558,6 +593,7 @@ function doGo(no) {
   if (ui.busy || !apply(run, { t: 'go', no })) return snd('bad');
   snd('sel');
   save();
+  heads();
   if (run.phase !== 'play') return flow();
   $('ov').hidden = true;
   render();
@@ -617,6 +653,16 @@ function numPanel() {
   const eco = nbStat('coinrun', 'T$' + n.coins.run) + nbStat('armin', 'T$' + n.coins.armIn) + nbStat('armout', 'T$' + n.coins.armOut);
   return nbGroup('g', geral) + nbGroup('rec', rec) + nbGroup('play', jogo) + nbGroup('ch', esco) + nbGroup('eco', eco) + `<p class="nbn">${t('nb.note')}</p><button class="p big" data-nberase="1">${t('nb.erase')}</button>`;
 }
+// Conquistas: as 20, com estado, degrau, prêmio e (Velhas) progresso
+function achPanel() {
+  const got = id => col.ach.includes(id), bosses = beaten().length;
+  const row = a => {
+    const n = TIERS[a.tier], done = got(a.id), pr = a.prog ? ` · ${t('ach.prog', { n: Math.min(bosses, a.prog), max: a.prog })}` : '';
+    const rw = a.verso ? t('ach.reward.v', { n, name: t('arm.t.' + a.verso) }) : t('ach.reward', { n });
+    return `<li class="cpr ${done ? 'aok' : 'ano'}"><span class="cpv" aria-hidden="true"><b class="cpg">${n}</b><small>T$</small></span><div class="bx"><b>${dig(t(`ach.${a.id}.n`))}</b><small>${dig(t(`ach.${a.id}.d`))}</small><small class="ast">${dig(`${t(done ? 'ach.done' : 'ach.todo')} · ${t('ach.tier.' + a.tier)}${done ? '' : pr}`)}</small><small>${dig(rw)}</small></div></li>`;
+  };
+  return `<p class="nbn">${dig(t('ach.count', { n: ACH.filter(a => got(a.id)).length, max: ACH.length }))}</p><ul class="cpl">${ACH.map(row).join('')}</ul><p class="nbn">${t('ach.note')}</p>`;
+}
 // Compêndio: visto = descrição; não visto = "?" com dica
 const SHAPE_G = { 'Linha de 3': 'L3', 'Linha de 4': 'L4', 'Linha de 5': 'L5', T: 'T', Quadrado: '2×2', Z: 'Z', Contraste: '≠' };
 const ACT_SAMPLE = { skip: { c: 'R', a: 'skip' }, p2: { c: 'R', a: 'p2' }, wild: { c: 'W', a: 'wild' }, clear: { c: 'W', a: 'clear' } };
@@ -638,15 +684,15 @@ function cpPanel() {
   if (cpTab === 'shape') return list('shape', NUM.SHAPES, k => row('shape', k, 'cp.h.shape', `<b class="cpg">${SHAPE_G[k]}</b>`, shapeName(k), k.startsWith('Linha') ? t('cp.d.line', { n: k.slice(9) }) : t('cp.d.' + k)));
   if (cpTab === 'mod') { // por arquétipo; a Trapaça não vista mostra só arquétipo e raridade
     const archs = [...new Set(MODS.map(m => m.arch))];
-    return count('mod', MODS.map(m => m.id)) + archs.map(a => `<h4>${t('arch.' + a)}</h4><ul class="cpl">${MODS.filter(m => m.arch === a).map(m => row('mod', m.id, 'cp.h.mod', `<b class="cpg">${esc(m.icon)}</b>`, `${m.name} · ${cap(RARITY[m.rarity].name)}`, m.desc, '', `${t('arch.' + a)} · ${cap(RARITY[m.rarity].name)}`)).join('')}</ul>`).join('');
+    return count('mod', MODS.map(m => m.id)) + archs.map(a => `<h4>${t('arch.' + a)}</h4><ul class="cpl">${MODS.filter(m => m.arch === a).map(m => CON.locked(col, m.id) ? `<li class="cpr un" aria-label="${esc(t('cp.locked'))}. ${esc(t('unl.' + m.id))}"><span class="cpv" aria-hidden="true"><b class="cpg">?</b></span><div class="bx"><b aria-hidden="true">${esc(t('cp.locked'))} · ${esc(cap(RARITY[m.rarity].name))}</b><small>${dig(t('unl.' + m.id))}</small></div></li>` : row('mod', m.id, 'cp.h.mod', `<b class="cpg">${esc(m.icon)}</b>`, `${m.name} · ${cap(RARITY[m.rarity].name)}`, m.desc, '', `${t('arch.' + a)} · ${cap(RARITY[m.rarity].name)}`)).join('')}</ul>`).join('');
   }
   if (cpTab === 'boss') return list('boss', BOSSES.map(b => b.id), id => { const b = bossById(id); return row('boss', id, 'cp.h.boss', `<b class="cpg">${esc(b.icon)}</b>`, b.name, b.rule); });
   return list('deck', DECK_IDS, id => row('deck', id, 'cp.h.deck', cardEl(DECKS[id].sample), t('dk.name.' + id), strip(t(`deck.${id}.rule`)), 'ac d-' + id));
 }
 function nbScr() {
   const tab = (id, label, attr, cur, cls = '') => `<button class="tb${cls}" role="tab" id="${attr}-${id}" data-${attr}="${id}" aria-selected="${cur === id}" aria-controls="${attr}-p"><span>${label}</span></button>`;
-  const inner = nbTab === 'cmp' ? `<div class="tabs sub" role="tablist" aria-label="${t('cp.tabs')}">${['card', 'shape', 'mod', 'boss', 'deck'].map(k => tab(k, t('cp.tab.' + k), 'cptab', cpTab, ' sm')).join('')}</div><div id="cptab-p" role="tabpanel" aria-labelledby="cptab-${cpTab}">${cpPanel()}</div>` : numPanel();
-  return `<div class="pg nb"><h2 class="lg sm">${t('m.nb')}</h2><div class="tabs" role="tablist" aria-label="${t('nb.tabs')}">${tab('num', t('nb.tab.num'), 'nbtab', nbTab)}${tab('cmp', t('nb.tab.cmp'), 'nbtab', nbTab)}</div>` +
+  const inner = nbTab === 'cmp' ? `<div class="tabs sub" role="tablist" aria-label="${t('cp.tabs')}">${['card', 'shape', 'mod', 'boss', 'deck'].map(k => tab(k, t('cp.tab.' + k), 'cptab', cpTab, ' sm')).join('')}</div><div id="cptab-p" role="tabpanel" aria-labelledby="cptab-${cpTab}">${cpPanel()}</div>` : nbTab === 'ach' ? achPanel() : numPanel();
+  return `<div class="pg nb"><h2 class="lg sm">${t('m.nb')}</h2><div class="tabs" role="tablist" aria-label="${t('nb.tabs')}">${tab('num', t('nb.tab.num'), 'nbtab', nbTab)}${tab('ach', t('nb.tab.ach'), 'nbtab', nbTab)}${tab('cmp', t('nb.tab.cmp'), 'nbtab', nbTab)}</div>` +
     `<div class="tp" id="nbtab-p" role="tabpanel" aria-labelledby="nbtab-${nbTab}">${inner}</div><button class="p big" data-s="menu">${t('back')}</button></div>`;
 }
 // mesa de montagem: toque numa carta do espaço para tirar, numa livre para colocar; cada troca custa SWAP_FEE e some do Banco
@@ -690,7 +736,8 @@ function armScr() {
   } else if (armTab === 'type') {
     const eq = col.backs.eq, bk = id => `<span class="vbp">${verso(col.sel, id)}</span>`, tg = (id, on) => `<button class="p" data-eq="${id}" aria-pressed="${on}">${t(on ? 'arm.equipped' : 'arm.equip')}</button>`;
     h = `<small>${t('arm.t.intro')}</small>` + row(`<span class="vbp d-${col.sel}">${verso(col.sel, '')}</span>`, t('arm.t.def'), '', tg('', !eq)) +
-      Object.keys(ECO.BACK_PRICE).map(id => { const own = col.backs.own.includes(id), p = ECO.BACK_PRICE[id]; return row(bk(id), t('arm.t.' + id), own ? '' : `<span class="pr">T$${p}</span>${need(p)}`, own ? tg(id, eq === id) : buy('bb="' + id + '"', p)); }).join('');
+      Object.keys(ECO.BACK_PRICE).map(id => { const own = col.backs.own.includes(id), p = ECO.BACK_PRICE[id]; return row(bk(id), t('arm.t.' + id), own ? '' : `<span class="pr">T$${p}</span>${need(p)}`, own ? tg(id, eq === id) : buy('bb="' + id + '"', p)); }).join('') +
+      Object.keys(EXCL).filter(id => col.backs.own.includes(id)).map(id => row(bk(id), t('arm.t.' + id), `<small>${t('arm.t.excl')}</small>`, tg(id, eq === id))).join(''); // exclusivos: só aparecem depois de ganhos, sem preço
   } else {
     const have = SPECIALS.filter(id => col.cards[id] > 0);
     h = `<small>${t('arm.b.intro', { pct: Math.round(ECO.BRECHO_PCT * 100) })}</small>` + (have.length ? have.map(id => {
@@ -804,7 +851,7 @@ $('scr').onclick = e => {
   if (e.target.closest('input')) return; // slider de volume: tratado no oninput
   snd('sel');
   if (k === 'title') return showScr('menu');
-  if (a === 'cont') { run = loadSave(); t0 = Date.now(); undos = 0; ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); if (run.phase === 'play') return showScr('intro'); $('scr').hidden = true; return flow(); }
+  if (a === 'cont') { run = loadSave(); toasted.clear(); lastEnd = null; t0 = Date.now(); undos = 0; ui = { sel: null, wc: 'R', busy: false, tut: null, frame: null, log: [t('msg.resumed')] }; render(); if (run.phase === 'play') return showScr('intro'); $('scr').hidden = true; return flow(); }
   if (a === 'play' || a === 'inf') {
     if (a === 'inf' && !COL.ladOpen(col)) return snd('bad'); // trancada: o motivo já está escrito embaixo do botão
     mode = a === 'inf' ? 'inf' : 'normal';
@@ -825,7 +872,11 @@ $('scr').onclick = e => {
   if (x.md) { setCol(COL.pickDeck(col, x.md)); mesaBack = 'arm'; return showScr('mesa'); }
   if (x.bd) return confirmBox(t('arm.cf.deck', { name: t('dk.name.' + x.bd), n: ECO.DECK_PRICE[x.bd] }), () => armDo(ARM.buyDeck(col, x.bd, bank(), beaten().length), `[data-md="${x.bd}"]`, 'buy'));
   if (x.bg) return armDo(ARM.buyCard(col, x.bg, bank(), ARM.utcDay()), `[data-bg="${x.bg}"]`, 'buy');
-  if (x.fu) return confirmBox(t('arm.cf.fuse', { n: ECO.FUSE_N, name: nm(x.fu), to: nm(ECO.FUSE[x.fu]) }), () => armDo(ARM.fuse(col, x.fu), `[data-fu="${x.fu}"]`, 'buy'));
+  if (x.fu) return confirmBox(t('arm.cf.fuse', { n: ECO.FUSE_N, name: nm(x.fu), to: nm(ECO.FUSE[x.fu]) }), () => {
+    const r = ARM.fuse(col, x.fu), g = r.st ? CON.grant(r.st, 'fundir') : null; // Fundir uma carta: a conquista sai na hora
+    if (g && g.coins) { setBank(bank() + g.coins); r.st = g.st; toast(t('toast.got', { name: t('ach.fundir.n'), n: g.coins })); }
+    armDo(r, `[data-fu="${x.fu}"]`, 'buy');
+  });
   if (x.bb) return armDo(ARM.buyBack(col, x.bb, bank()), `[data-eq="${x.bb}"]`, 'buy');
   if (x.eq !== undefined) { setCol(ARM.equipBack(col, x.eq || col.backs.eq)); snd('sel'); return rescr('arm', `[data-eq="${x.eq}"]`); }
   if (x.sl) return confirmBox(t('arm.cf.sell', { name: nm(x.sl), n: ARM.sellPrice(x.sl) }), () => armDo(ARM.sell(col, x.sl), '[data-tab="thrift"]', 'coin'));
@@ -857,6 +908,7 @@ $('scr').onclick = e => {
   }
 };
 
+{ const c = document.createElement('div'); c.id = 'toasts'; c.setAttribute('aria-live', 'polite'); document.body.append(c); } // avisos no canto (não bloqueiam toque)
 document.addEventListener('visibilitychange', () => syncMusic(run.phase));
 document.body.classList.toggle('cb', cb());
 // PWA: só em produção. Aviso aparece quando há worker novo esperando (atualização, não 1ª instalação)

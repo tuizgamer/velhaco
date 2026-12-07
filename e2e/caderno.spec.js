@@ -83,3 +83,84 @@ test('compendio: cartas que apareceram na mao ficam vistas e a partida conta com
   await page.getByRole('tab', { name: 'Compêndio' }).click();
   await expect(page.locator('.cpl .cpr:not(.un)').first()).toBeVisible();
 });
+
+// ---- E4 3/3: Conquistas e desbloqueio de Trapaças ----
+const seedCol = (page, col) => page.evaluate(c => localStorage.setItem('velhaco.col', JSON.stringify(c)), col);
+
+test('caderno: aba Conquistas lista as 20, todas por conquistar', async ({ page }, testInfo) => {
+  await toCaderno(page);
+  const tabs = page.getByRole('tab');
+  await expect(tabs.nth(0)).toHaveText('Números');
+  await expect(tabs.nth(1)).toHaveText('Conquistas');
+  await expect(tabs.nth(2)).toHaveText('Compêndio');
+  await page.getByRole('tab', { name: 'Conquistas' }).click();
+  await expect(page.getByRole('tab', { name: 'Conquistas' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#nbtab-p .cpl .cpr')).toHaveCount(20);
+  await expect(page.locator('#nbtab-p .cpr.aok')).toHaveCount(0);
+  await expect(page.locator('.nbn').first()).toContainText('0 de 20 conquistas');
+  await expect(page.locator('.cpr', { hasText: 'Cascata 3' })).toContainText('Prêmio: T$5');
+  await expect(page.locator('.cpr', { hasText: 'Degrau 8' })).toContainText('verso Cume');
+  await shot(page, testInfo, 'conquistas');
+});
+
+test('caderno: estado salvo mostra conquistas ganhas e progresso das Velhas (lixo e ignorado)', async ({ page }, testInfo) => {
+  await seedCol(page, { v: 1, ach: ['win8', 'casc3', 'lad8', 'xx-lixo'], unl: ['mono', 'zzz'], backs: { own: ['cume', 'luto'], eq: '' } });
+  await page.evaluate(() => localStorage.setItem('velhaco.bosses', JSON.stringify(['gelo', 'reta', 'eclipse', 'lixo'])));
+  await page.reload();
+  await toCaderno(page);
+  await page.getByRole('tab', { name: 'Conquistas' }).click();
+  await expect(page.locator('.nbn').first()).toContainText('3 de 20 conquistas');
+  await expect(page.locator('#nbtab-p .cpr.aok')).toHaveCount(3);
+  await expect(page.locator('.cpr', { hasText: '3 Velhas' })).toContainText('3 de 3');
+  await expect(page.locator('.cpr', { hasText: 'As 6 Velhas' })).toContainText('3 de 6');
+  await expect(page.locator('.cpr.aok', { hasText: 'Degrau 8' })).toContainText('Conquistada');
+  await shot(page, testInfo, 'conquistas-ganhas');
+});
+
+test('compendio: Trapacas trancadas mostram "?" e a dica; a liberada some da lista de trancadas', async ({ page }, testInfo) => {
+  await seedCol(page, { v: 1, unl: ['mono'] });
+  await page.reload();
+  await toCaderno(page);
+  await page.getByRole('tab', { name: 'Compêndio' }).click();
+  await page.getByRole('tab', { name: 'Trapaças', exact: true }).click();
+  const locked = page.locator('.cpl .cpr.un', { hasText: 'Trancada' });
+  await expect(locked).toHaveCount(8); // 9 trancadas - mono liberada
+  await expect(locked.first().locator('.cpg')).toHaveText('?');
+  await expect(page.locator('.cpr', { hasText: 'Faça um Contraste.' })).toBeVisible();
+  await expect(page.locator('.cpr', { hasText: 'Faça uma forma Mono' })).toHaveCount(0);
+  await page.getByRole('heading', { name: 'Família' }).first().evaluate(e => e.scrollIntoView({ block: 'start' }));
+  await shot(page, testInfo, 'compendio-trapacas-trancadas');
+});
+
+test('Tipografo: verso exclusivo ganho aparece, sem preco, e pode ser equipado', async ({ page }, testInfo) => {
+  await seedCol(page, { v: 1, ach: ['lad8'], backs: { own: ['cume'], eq: '' } });
+  await page.reload();
+  await page.locator('#scr').click();
+  await page.getByRole('button', { name: 'ARMAZÉM' }).click();
+  await page.getByRole('tab', { name: 'Tipógrafo' }).click();
+  const row = page.locator('.bs', { hasText: 'Cume' });
+  await expect(row).toContainText('Verso exclusivo de conquista.');
+  await expect(row).not.toContainText('T$');
+  await expect(page.locator('.bs', { hasText: 'Luto' })).toHaveCount(0); // ainda nao ganho
+  await row.getByRole('button', { name: 'EQUIPAR' }).click();
+  await expect(page.locator('.bs', { hasText: 'Cume' }).getByRole('button')).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, testInfo, 'tipografo-exclusivo');
+});
+
+test('aviso de conquista no canto: aparece sem bloquear e some em 2 s', async ({ page }) => {
+  await seedCol(page, { v: 1 });
+  await page.evaluate(() => localStorage.setItem('velhaco.bosses', JSON.stringify(['gelo', 'reta', 'eclipse']))); // 3 Velhas ja vencidas: a conquista "3 Velhas" fica a vista
+  await page.reload();
+  await page.locator('#scr').click();
+  await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
+  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
+  await page.locator('#hd button').filter({ hasNotText: /Pular|Comprar|Coringa|Limpar|Pedra/ }).filter({ has: page.locator('.nm') }).first().click();
+  await page.locator('#bd .cell:not(.f)').first().click();
+  const toast = page.locator('#toasts .toast');
+  await expect(toast).toContainText('Conquista à vista: 3 Velhas');
+  await expect(page.locator('#toasts')).toHaveAttribute('aria-live', 'polite');
+  await expect(page.locator('#bd .cell.f')).toHaveCount(1); // o jogo continua jogavel com o aviso na tela
+  await expect(toast).toHaveCount(0, { timeout: 4000 });
+  expect(await page.evaluate(() => (JSON.parse(localStorage.getItem('velhaco.col')).ach || []).length)).toBe(0); // so ao fim da partida
+});

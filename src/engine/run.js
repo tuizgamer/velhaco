@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.9.0';
+export const ENGINE_VERSION = '1.10.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 
@@ -92,8 +92,9 @@ function startBlind(run, node) {
 
 // Contadores para os Números (meta/numeros.js). Só contam; não mudam regra nem pontuação. Vivem no estado, então replay/undo os refazem.
 // sh = formas por nome interno; cards = cartas jogadas; disc = descartes; big = maior pontuação numa jogada; casc = maior cascata (nº de rodadas);
-// gold = T$ da Dourada; glass = Vidros quebrados; moldes/rr/trades = compras de Molde, rerrolagens, compras+vendas de Trapaça; stops/evs = paradas do mapa e opções de evento; mb = Trapaças compradas por id
-const mkStats = () => ({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, glass: 0, moldes: 0, rr: 0, trades: 0, stops: 0, evs: 0, mb: {} });
+// gold = T$ da Dourada; glass = Vidros quebrados; moldes/rr/trades = compras de Molde, rerrolagens, compras+vendas de Trapaça; stops/evs = paradas do mapa e opções de evento; mb = Trapaças compradas por id;
+// mono/rb = formas de 1 Família / de 4 Famílias; zc = Z feitos em cascata; maxc = mais T$ que o jogador segurou (Conquistas e Trapaças, E4 3/3)
+const mkStats = () => ({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, glass: 0, moldes: 0, rr: 0, trades: 0, stops: 0, evs: 0, mb: {}, mono: 0, rb: 0, zc: 0, maxc: 0 });
 
 export function createRun(seed, opts = {}) {
   const run = {
@@ -101,11 +102,13 @@ export function createRun(seed, opts = {}) {
     lad: opts.boss || opts.endless ? 0 : clampLad(opts.lad), endless: !!opts.endless && !opts.boss, // lad = degrau da Ladeira; endless = Feira sem fim (Desafios não usam nenhum)
     deckId: DECKS[opts.deck] ? opts.deck : 'inicial', specials: (opts.specials ?? ECO.GIFT.slots).filter(e => SPECIALS.includes(e)).slice(0, ECO.SLOTS), // baralho e especiais dos espaços (sem opts = presente inicial)
     size: 3, blind: 0, coins: 0, mods: [], lv: { Linha: 0, T: 0, Quadrado: 0, Z: 0 }, score: 0,
+    pool: Array.isArray(opts.pool) ? [...new Set(opts.pool.filter(id => MODS.some(m => m.id === id)))].sort() : null, // Mascate só oferece estas Trapaças (null = todas); a UI passa as liberadas (E4 3/3)
     deck: [], hand: [], board: Array(9).fill(null),
     offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
     moves: 0, placed: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
     st: mkStats(),
   };
+  if (run.pool && !run.pool.length) run.pool = null;
   run.deck = mkDeck(run);
   if ((opts.map || run.endless) && !opts.boss) run.map = mkMap(run); // a Feira sem fim sempre tem mapa (as Velhas vêm dele)
   startBlind(run, run.map && run.map.phases[0][0]);
@@ -170,6 +173,10 @@ function resolve(run) {
       run.coins += r.coins;
       run.st.sh[sh.k] = (run.st.sh[sh.k] | 0) + 1;
       run.st.glass += broken.size;
+      const kc = new Set(cellsOf(sh).map(i => run.board[i].c)).size;
+      if (kc === 1) run.st.mono++;
+      if (kc === 4) run.st.rb++;
+      if (sh.k === 'Z' && lvl > 0) run.st.zc++;
       run.st.gold += cellsOf(sh).reduce((a, i) => a + (run.board[i].e === 'ouro' ? 1 : run.board[i].e === 'ouro+' ? 2 : 0), 0);
       log.push(r.text);
       pops[sh.idx[0]] = '+' + r.pts;
@@ -205,7 +212,7 @@ function endTurn(run) {
 // (pesos em R.RARITY_W) e com o preço da fase. Só usa o RNG da partida, então o replay reproduz a vitrine.
 function stock(run, first) {
   const w = R.RARITY_W[run.blind >= 3 ? 'late' : 'early'], n = R.SHOP_OFFERS - ladFx(run.lad).shop; // Ladeira 6: 1 oferta a menos
-  const pool = MODS.filter(m => !has(run, m.id)), pick = [];
+  const pool = MODS.filter(m => !has(run, m.id) && (!run.pool || run.pool.includes(m.id))), pick = [];
   while (pick.length < n && pool.length) {
     const rars = R.RARITIES.filter(r => pool.some(m => m.rarity === r)); // só raridades que ainda têm Trapaça
     let x = int(run, rars.reduce((a, r) => a + w[r], 0));
@@ -380,7 +387,10 @@ const HANDLERS = {
 export function apply(run, action) {
   const fn = HANDLERS[action && action.t];
   const res = fn ? fn(run, action) : null;
-  if (res) run.actions.push(action);
+  if (res) {
+    run.actions.push(action);
+    if (run.st) run.st.maxc = Math.max(run.st.maxc | 0, run.coins);
+  }
   return res;
 }
 
@@ -398,7 +408,7 @@ export function replay(seed, actions, opts) {
 export function undo(run) {
   const last = run.actions[run.actions.length - 1];
   if (run.tutorial || run.dev || run.phase !== 'play' || !last || last.t !== 'place') return null;
-  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss, map: !!run.map, deck: run.deckId, specials: run.specials, lad: run.lad, endless: run.endless });
+  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss, map: !!run.map, deck: run.deckId, specials: run.specials, lad: run.lad, endless: run.endless, pool: run.pool || undefined });
   return r.moves === run.moves ? r : null; // moves menor = a carta fechou a jogada e pontuou
 }
 
