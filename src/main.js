@@ -588,7 +588,7 @@ function deckScr() {
 // ---------- Caderno: Números e Compêndio ----------
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmtMs = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
-const dig = x => esc(x).replace(/\d+/g, '<span class="dg">$&</span>'); // números na fonte de display (o 5 da fonte de texto parece S)
+const dig = x => esc(x).replace(/\d+|Z/g, '<span class="dg">$&</span>'); // números na fonte de display (o 5 da fonte de texto parece S)
 const nbRow = (label, v) => `<div class="nbr"><span>${dig(label)}</span><b>${dig(v)}</b></div>`;
 const nbStat = (k, v) => nbRow(t('s.' + k), v);
 const nbGroup = (k, h) => `<section class="nbg" aria-labelledby="ng-${k}"><h3 id="ng-${k}">${t('nb.g.' + k)}</h3>${h}</section>`;

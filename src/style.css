@@ -504,8 +504,8 @@ button.p[aria-pressed=true]{border-color:var(--ouro);color:var(--ouro)}
 /* ---------- Caderno (E4): Números e Compêndio ---------- */
 .pg.nb{max-width:960px;margin:0}
 .tabs.sub{display:flex;flex-wrap:wrap}
-button.tb.sm{padding:calc(var(--u0)*1.5);flex:1 1 calc(var(--u0)*28);min-width:0;overflow-wrap:anywhere}
-.dg{font-family:var(--display);font-size:.85em;letter-spacing:-.05em}
+button.tb.sm{padding:calc(var(--u0)*1.5);flex:1 1 calc(var(--u0)*28);min-width:0;white-space:nowrap}
+.dg{font-family:var(--display);font-size:.7em;line-height:1;letter-spacing:-.05em;vertical-align:baseline}
 .nbg{border:var(--u0) solid var(--linha);background:linear-gradient(var(--tinta-p1),var(--tinta));padding:calc(var(--u0)*3);display:flex;flex-direction:column;gap:calc(var(--u0)*1.5)}
 .nbg h3,.nb h4{margin:0;color:var(--ouro);font:600 var(--fs)/1.2 var(--texto)}
 .nb h4{margin-top:calc(var(--u0)*2);color:var(--creme)}
