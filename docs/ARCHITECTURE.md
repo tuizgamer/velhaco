@@ -102,6 +102,13 @@ Fases: `play` → `shop` (venceu a fase) → `play` … → `victory` | `lost`.
 - **Velha da fase**: `run.pboss` (definida em `startBlind` pelo nó escolhido, limpa nas outras fases) e `bossOf(run) = run.boss || run.pboss`, usado por `rulesOf`, `cardsPerTurn`, `startBlind` (gelo, cor da Desbotada) e pelo descarte da Ladra. Fase `dificil`: meta = `hardTarget(b)` (+30 % do degrau), `run.hard`, +T$5 na vitória (`gains.extra`).
 - localStorage: `velhaco.played = '1'` (uma partida normal, sem tutorial e sem desafio, terminou) liga o mapa nas partidas normais seguintes (a 1ª fica linear); `velhaco.mapintro` marca que a explicação do mapa já apareceu. O botão MAPA no HUD abre o mapa só para ver.
 
+### Ladeira e Feira sem fim (engine 1.9.0)
+
+- `src/content/ladeira.js`: tabela dos 8 degraus (`DEGREES`, cumulativos), `ladFx(lad)`, `clampLad`, e a Feira sem fim (`ENDLESS`: ×1,5 arredondado a 10, Velha a cada 4 fases, `baseTarget`).
+- Opções do `createRun`/`replay`/`undo`: `lad` (0 a 8, validado; vira `run.lad`) e `endless` (`run.endless`; sempre com mapa, ignora `lad`). Desafios da Velha e tutorial ignoram os dois. O servidor do E5 precisa receber `lad` e `endless` no `replay`.
+- Ganchos: metas (`targetOf`/`hardTarget`/`phaseTarget`), juros (`win`), Velha da fase 8 e fase difícil a mais (`mkMap`), descartes e jogadas (`startBlind`), ofertas (`stock`). Infinito: `win` não dá vitória e `extendMap` cria a próxima parada/fase.
+- Progresso na coleção (`velhaco.col`): `nw` (vitórias normais; abre Ladeira e Feira sem fim) e `lad[baralho]` (degrau mais alto vencido), com `ladOpen`, `ladMax`, `recordWin` e `banks` (a Feira sem fim não manda T$ ao Banco). Os Números guardam `decks[id].lad` e `inf[id]` (fase mais longe), mas apagar os números não tranca nada.
+
 **Mudou alguma regra que altera a pontuação?** Suba `ENGINE_VERSION` em `src/engine/run.js`. O servidor grava a versão em cada partida, e o ranking pode ser separado por versão (temporada).
 
 ## Servidor (SpacetimeDB)

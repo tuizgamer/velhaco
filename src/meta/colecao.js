@@ -5,12 +5,13 @@
 import { ECO } from '../content/economy.js';
 import { DECKS } from '../content/decks.js';
 import { SPECIALS } from '../engine/run.js';
+import { LAD_MAX } from '../content/ladeira.js';
 
 export const COL_KEY = 'velhaco.col';
 const nat = x => (Number.isInteger(x) && x >= 0 ? x : 0);
 
 // presente inicial: o baralho Inicial com as 5 especiais de hoje (também para quem já jogava)
-export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: null, pq: [] });
+export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: null, pq: [], nw: 0, lad: {} }); // nw = vitórias em partidas normais (abre a Ladeira e a Feira sem fim); lad[baralho] = degrau mais alto vencido (E4 2/3). Não vive nos Números: apagar os números não tranca nada
 
 // valida/limpa um estado vindo do disco (ou de fora): ids desconhecidos saem, números viram inteiros >= 0,
 // espaços respeitam SLOTS, MAX_COPIES e o que o jogador realmente tem
@@ -38,6 +39,8 @@ export function clamp(raw) {
   const pd = raw.pend; // recompensa pendente da 1ª vitória sobre uma Velha (não dá para rerrolar recarregando)
   const okP = p => p && typeof p.boss === 'string' && typeof p.seed === 'string' ? { boss: p.boss.slice(0, 20), seed: p.seed.slice(0, 40) } : null;
   o.pend = okP(pd);
+  o.nw = Math.min(nat(raw.nw), 1e9);
+  for (const id of Object.keys(DECKS)) if (nat(raw.lad?.[id])) o.lad[id] = Math.min(nat(raw.lad[id]), LAD_MAX);
   o.pq = Array.isArray(raw.pq) ? raw.pq.map(okP).filter(Boolean).slice(0, 10) : []; // fila de recompensas ainda não escolhidas
   return o;
 }
@@ -56,6 +59,15 @@ export const unlockedDeck = (st, id, bosses) => ownsDeck(st, id) || id !== 'caos
 export const deckOpts = st => ({ deck: st.sel, specials: [...st.decks[st.sel].slots] });
 // ranking e desafio diário: todos jogam o baralho do dia, sem os espaços (ainda não usado)
 export const fairOpts = () => ({ deck: 'inicial', specials: [] });
+
+// ---- Ladeira e Feira sem fim ----
+export const ladOpen = st => st.nw >= 1; // 1ª vitória normal abre os dois
+// degrau mais alto que o baralho pode começar: o mais alto vencido nele + 1 (máx. LAD_MAX); 0 enquanto trancado
+export const ladMax = (st, id) => (ladOpen(st) ? Math.min(LAD_MAX, (st.lad[id] | 0) + 1) : 0);
+// vitória normal (nada de Desafio, tutorial, DEV nem Feira sem fim): conta e sobe o degrau do baralho
+export const recordWin = (st, run) => (!run || run.boss || run.tutorial || run.dev || run.endless || !DECKS[run.deckId] ? st : edit(st, o => { o.nw = Math.min(o.nw + 1, 1e9); o.lad[run.deckId] = Math.max(o.lad[run.deckId] | 0, Math.min(LAD_MAX, nat(run.lad))); }));
+// o T$ que sobra vai para o Banco? A Feira sem fim não dá Tostões (partida DEV também não)
+export const banks = run => !run.dev && !run.endless;
 
 // ---- montagem (cada troca custa SWAP_FEE) ----
 // motivo de recusa ('' = pode): deck | full | none (sem cópia livre) | max (cópias no baralho) | coins

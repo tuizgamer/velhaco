@@ -6,12 +6,13 @@ import { DECKS } from '../content/decks.js';
 import { ECO } from '../content/economy.js';
 import { MODS, TEACHING, FINISHES, priceOf } from '../content/mods.js';
 import { BOSSES } from '../content/bosses.js';
+import { ladFx, clampLad, baseTarget, isEndlessVelha } from '../content/ladeira.js';
 import { STOPS, EVENTS, EV as EVN, DIFICIL } from '../content/events.js';
 import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.8.0';
+export const ENGINE_VERSION = '1.9.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 
@@ -21,10 +22,17 @@ export const bossOf = run => run.boss || run.pboss;
 const deckRules = run => DECKS[run.deckId || 'inicial'].rules;
 export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq });
 // meta de uma fase no baralho da partida (Caos: +15 %)
-export const targetOf = (run, b) => Math.round(R.TARGETS[b] * deckRules(run).tgt);
+// Ladeira: metas +x % (só quando há degrau, para lad 0 não mudar nem um número)
+const sc = (v, pct) => (pct ? (v * (100 + pct)) / 100 : v);
+export const targetOf = (run, b) => Math.round(sc(baseTarget(b, run.endless) * deckRules(run).tgt, ladFx(run.lad).tgt));
 export const cardsPerTurn = run => (bossOf(run) === 'pressa' ? 1 : R.CARDS_PER_TURN);
 // meta da fase difícil: +30 % do degrau entre esta meta e a anterior
-export const hardTarget = (b, m = 1) => Math.round(m * (R.TARGETS[b] + Math.round(DIFICIL.up * (R.TARGETS[b] - (R.TARGETS[b - 1] ?? R.TARGETS[0])))));
+export const hardTarget = (b, m = 1, endless = false, pct = 0) => {
+  const T = x => baseTarget(x, endless);
+  return Math.round(sc(m * (T(b) + Math.round(DIFICIL.up * (T(b) - (b ? T(b - 1) : T(0))))), pct));
+};
+// meta da fase b do mapa (difícil ou não), igual à que startBlind usa: a UI mostra no mapa
+export const phaseTarget = (run, b, hard) => (hard ? hardTarget(b, deckRules(run).tgt, run.endless, ladFx(run.lad).tgt) : targetOf(run, b));
 
 // ids de carta especial válidos nos espaços do baralho: 'x+' = versão fundida (3 iguais)
 export const SPECIALS = ['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+'];
@@ -60,7 +68,7 @@ function startBlind(run, node) {
   run.hard = !!node && node.k === 'dificil';
   const bs = bossOf(run), nd = run.map ? run.map.nd : 0;
   if (run.map) run.map.nd = 0;
-  const m = has(run, 'big') ? 4 : 3;
+  const fx = ladFx(run.lad), m = has(run, 'big') ? 4 : 3;
   if (m !== run.size) { run.board = growBoard(run.board, run.size, m); run.size = m; }
   if (bs === 'gelo' || run.board.some(c => isFixed(c) && !c.a)) { // some o gelo anterior (também ao sair da fase do Gelo no mapa)
     run.board = run.board.map(c => (isFixed(c) && !c.a ? null : c)); // só o gelo some; a Pedra fica
@@ -72,11 +80,11 @@ function startBlind(run, node) {
   }
   run.dull = bs === 'desbotada' ? R.COLORS[int(run, R.COLORS.length)] : null;
   Object.assign(run, {
-    moves: R.MOVES + (has(run, 'mv') ? 2 : 0),
+    moves: Math.max(1, R.MOVES + (has(run, 'mv') ? 2 : 0) - fx.moves),
     placed: 0,
-    disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd),
+    disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd - fx.disc),
     grav: false,
-    target: run.hard ? hardTarget(run.blind, deckRules(run).tgt) : targetOf(run, run.blind),
+    target: phaseTarget(run, run.blind, run.hard),
     phase: 'play',
   });
   fill(run);
@@ -90,6 +98,7 @@ const mkStats = () => ({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, gl
 export function createRun(seed, opts = {}) {
   const run = {
     v: ENGINE_VERSION, seed, rng: hashSeed(seed), actions: [], boss: opts.boss || null, dull: null, // boss = id da Velha do desafio
+    lad: opts.boss || opts.endless ? 0 : clampLad(opts.lad), endless: !!opts.endless && !opts.boss, // lad = degrau da Ladeira; endless = Feira sem fim (Desafios não usam nenhum)
     deckId: DECKS[opts.deck] ? opts.deck : 'inicial', specials: (opts.specials ?? ECO.GIFT.slots).filter(e => SPECIALS.includes(e)).slice(0, ECO.SLOTS), // baralho e especiais dos espaços (sem opts = presente inicial)
     size: 3, blind: 0, coins: 0, mods: [], lv: { Linha: 0, T: 0, Quadrado: 0, Z: 0 }, score: 0,
     deck: [], hand: [], board: Array(9).fill(null),
@@ -98,29 +107,47 @@ export function createRun(seed, opts = {}) {
     st: mkStats(),
   };
   run.deck = mkDeck(run);
-  if (opts.map && !opts.boss) run.map = mkMap(run);
+  if ((opts.map || run.endless) && !opts.boss) run.map = mkMap(run); // a Feira sem fim sempre tem mapa (as Velhas vêm dele)
   startBlind(run, run.map && run.map.phases[0][0]);
   return run;
 }
 
 // Mapa (opts.map): 8 andares de fase + 7 intervalos com 2 paradas. Tudo sorteado no RNG da partida (replay reproduz).
 const bossId = run => BOSSES[int(run, BOSSES.length)].id;
+// andar do mapa: normal ou, do 3º em diante, 1 em 2 com uma opção difícil
+const mkFloor = (run, f) => (f >= 2 && int(run, 2) ? [{ k: 'normal' }, { k: 'dificil', boss: bossId(run) }] : [{ k: 'normal' }]);
+// as 2 paradas de um intervalo, sorteadas por peso
+function mkStops(run) {
+  const pool = Object.keys(STOPS), pick = [];
+  for (let k = 0; k < 2; k++) {
+    let x = int(run, pool.reduce((a, id) => a + STOPS[id], 0));
+    const id = pool.find(q => (x -= STOPS[q]) < 0);
+    pick.push(id);
+    pool.splice(pool.indexOf(id), 1);
+  }
+  return pick;
+}
 function mkMap(run) {
-  const last = R.TARGETS.length - 1, phases = [[{ k: 'normal' }]], stops = [];
-  for (let f = 1; f < last; f++) phases.push(f >= 2 && int(run, 2) ? [{ k: 'normal' }, { k: 'dificil', boss: bossId(run) }] : [{ k: 'normal' }]);
-  phases.push([{ k: 'velha', boss: bossId(run) }]);
-  for (let f = 0; f < last; f++) {
-    const pool = Object.keys(STOPS), pick = [];
-    for (let k = 0; k < 2; k++) {
-      let x = int(run, pool.reduce((a, id) => a + STOPS[id], 0));
-      const id = pool.find(q => (x -= STOPS[q]) < 0);
-      pick.push(id);
-      pool.splice(pool.indexOf(id), 1);
-    }
-    stops.push(pick);
+  const last = R.TARGETS.length - 1, fx = ladFx(run.lad), phases = [[{ k: 'normal' }]], stops = [];
+  for (let f = 1; f < last; f++) phases.push(mkFloor(run, f));
+  const fb = fx.finalBoss; // Ladeira 3: a Velha da fase 8 sai só das difíceis
+  phases.push([{ k: 'velha', boss: fb ? fb[int(run, fb.length)] : bossId(run) }]);
+  for (let f = 0; f < last; f++) stops.push(mkStops(run));
+  for (let k = 0; k < fx.hard; k++) { // Ladeira 7: mais um andar com opção difícil (depois de tudo, para não mudar o resto do sorteio)
+    const c = phases.flatMap((p, f) => (f >= 2 && f < last && p.length === 1 ? [f] : []));
+    if (c.length) phases[c[int(run, c.length)]].push({ k: 'dificil', boss: bossId(run) });
   }
   // at = andar atual; step = 'stop' (escolhe a parada) | 'phase' (escolhe a próxima fase); pick/stop = escolhas feitas; nd = descartes da próxima fase; res = o que a parada deu
   return { phases, stops, at: 0, step: 'stop', pick: [0], stop: [], nd: 0, res: [] };
+}
+// Feira sem fim: ao vencer a fase b, o mapa ganha a parada seguinte e a fase b+1 (Velha a cada ENDLESS.velhaEvery)
+function extendMap(run) {
+  const M = run.map;
+  while (M.stops.length <= run.blind) M.stops.push(mkStops(run));
+  while (M.phases.length <= run.blind + 1) {
+    const f = M.phases.length;
+    M.phases.push(isEndlessVelha(f) ? [{ k: 'velha', boss: bossId(run) }] : mkFloor(run, f));
+  }
 }
 
 // Forma, pontua, some, gravidade, repete (cascata). Cada passo vira um frame para a UI.
@@ -177,9 +204,9 @@ function endTurn(run) {
 // Vitrine do Mascate: R.SHOP_OFFERS Trapaças (+ 1 Molde no fim) que o jogador ainda não tem, sorteadas por raridade
 // (pesos em R.RARITY_W) e com o preço da fase. Só usa o RNG da partida, então o replay reproduz a vitrine.
 function stock(run, first) {
-  const w = R.RARITY_W[run.blind >= 3 ? 'late' : 'early'];
+  const w = R.RARITY_W[run.blind >= 3 ? 'late' : 'early'], n = R.SHOP_OFFERS - ladFx(run.lad).shop; // Ladeira 6: 1 oferta a menos
   const pool = MODS.filter(m => !has(run, m.id)), pick = [];
-  while (pick.length < R.SHOP_OFFERS && pool.length) {
+  while (pick.length < n && pool.length) {
     const rars = R.RARITIES.filter(r => pool.some(m => m.rarity === r)); // só raridades que ainda têm Trapaça
     let x = int(run, rars.reduce((a, r) => a + w[r], 0));
     const r = rars.find(q => (x -= w[q]) < 0), c = pool.filter(m => m.rarity === r), m = c[int(run, c.length)];
@@ -189,7 +216,7 @@ function stock(run, first) {
   // 1ª loja da partida: garante um mod comum que ensina uma interação (PRD L4)
   if (first && run.blind === 0 && !pick.some(m => TEACHING.includes(m.arch))) {
     const t = pool.filter(m => m.rarity === 'comum' && TEACHING.includes(m.arch));
-    if (t.length) pick[R.SHOP_OFFERS - 1] = t[int(run, t.length)];
+    if (t.length) pick[n - 1] = t[int(run, t.length)];
   }
   const offers = pick.map(m => {
     let x = int(run, 100), fin = 'base'; // sempre 1 sorteio por oferta, para a vitrine não depender do acabamento
@@ -209,15 +236,18 @@ export function openShop(run) {
 }
 
 function win(run) {
-  if (run.blind === R.TARGETS.length - 1) { run.phase = 'victory'; return; }
+  if (run.blind === R.TARGETS.length - 1 && !run.endless) { run.phase = 'victory'; return; }
   // juros sobre o que o jogador guardou ANTES desta recompensa
-  const interest = Math.min(has(run, 'agio') ? R.INTEREST_CAP_AGIO : R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY));
+  const interest = Math.floor(Math.min(has(run, 'agio') ? R.INTEREST_CAP_AGIO : R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY)) * ladFx(run.lad).interest); // Ladeira 2: metade dos juros
   const moves = run.moves * (has(run, 'bolso') ? 2 : 1);
   const extra = run.hard ? DIFICIL.reward : 0;
   run.gains = { base: R.BLIND_REWARD, moves, interest, ...(extra ? { extra } : {}) };
   run.gain = R.BLIND_REWARD + moves + interest + extra;
   run.coins += run.gain;
-  if (run.map) { Object.assign(run, { phase: 'map', offer: [] }); Object.assign(run.map, { step: 'stop', res: [] }); }
+  if (run.map) {
+    if (run.endless) extendMap(run);
+    Object.assign(run, { phase: 'map', offer: [] }); Object.assign(run.map, { step: 'stop', res: [] });
+  }
   else openShop(run);
 }
 
@@ -368,7 +398,7 @@ export function replay(seed, actions, opts) {
 export function undo(run) {
   const last = run.actions[run.actions.length - 1];
   if (run.tutorial || run.dev || run.phase !== 'play' || !last || last.t !== 'place') return null;
-  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss, map: !!run.map, deck: run.deckId, specials: run.specials });
+  const r = replay(run.seed, run.actions.slice(0, -1), { boss: run.boss, map: !!run.map, deck: run.deckId, specials: run.specials, lad: run.lad, endless: run.endless });
   return r.moves === run.moves ? r : null; // moves menor = a carta fechou a jogada e pontuou
 }
 
