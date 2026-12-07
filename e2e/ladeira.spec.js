@@ -34,7 +34,7 @@ test('sem vitória: Feira sem fim trancada com o motivo e sem seletor de degrau'
   await expect(b).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByText('Vença uma partida para abrir.')).toBeVisible();
   await shot(page, testInfo, 'feira-menu-trancada');
-  await b.click();
+  await b.click({ force: true }); // aria-disabled: o Playwright esperaria habilitar
   await expect(page.getByRole('button', { name: 'NOVA PARTIDA' })).toBeVisible(); // continua no menu
   await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
   await expect(page.getByText('ESCOLHA O BARALHO')).toBeVisible();
