@@ -28,4 +28,4 @@ self.addEventListener('fetch', e => {
   },
 });
 
-export default { plugins: [sw()] };
+export default { plugins: [sw()], test: { exclude: ['e2e/**', '**/node_modules/**'] } }; // e2e/ roda no Playwright, não no vitest
