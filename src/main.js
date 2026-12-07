@@ -588,7 +588,8 @@ function deckScr() {
 // ---------- Caderno: Números e Compêndio ----------
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const fmtMs = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
-const nbRow = (label, v) => `<div class="nbr"><span>${esc(label)}</span><b>${esc(v)}</b></div>`;
+const dig = x => esc(x).replace(/\d+/g, '<span class="dg">$&</span>'); // números na fonte de display (o 5 da fonte de texto parece S)
+const nbRow = (label, v) => `<div class="nbr"><span>${dig(label)}</span><b>${dig(v)}</b></div>`;
 const nbStat = (k, v) => nbRow(t('s.' + k), v);
 const nbGroup = (k, h) => `<section class="nbg" aria-labelledby="ng-${k}"><h3 id="ng-${k}">${t('nb.g.' + k)}</h3>${h}</section>`;
 const nbSub = (k, rows) => `<h4>${t('s.' + k)}</h4>` + (rows.length ? rows.join('') : `<p class="nbe">${t('s.none')}</p>`);
@@ -599,7 +600,7 @@ function numPanel() {
   const rec = nbStat('rscore', n.rec.score) + nbStat('rplay', n.rec.play) + nbStat('rform', n.rec.form) + nbStat('rcasc', n.rec.casc);
   const mx = Math.max(1, ...n.lossAt);
   const jogo = `<h4>${t('s.shapes')}</h4>` + NUM.SHAPES.map(k => nbRow(shapeName(k), n.sh[k])).join('') + nbStat('cards', n.cards) + nbStat('disc', n.disc) + nbStat('undo', n.undo) + nbStat('gold', n.gold) + nbStat('glass', n.glass) +
-    `<h4>${t('s.lossat')}</h4>` + n.lossAt.map((v, i) => `<div class="nbr"><span>${t('s.ph', { n: i + 1 })}</span><meter class="nbm" min="0" max="${mx}" value="${v}" aria-label="${t('s.ph', { n: i + 1 })}: ${v}"></meter><b>${v}</b></div>`).join('');
+    `<h4>${t('s.lossat')}</h4>` + n.lossAt.map((v, i) => `<div class="nbr"><span>${dig(t('s.ph', { n: i + 1 }))}</span><meter class="nbm" min="0" max="${mx}" value="${v}" aria-label="${t('s.ph', { n: i + 1 })}: ${v}"></meter><b>${dig(v)}</b></div>`).join('');
   const esco = nbSub('decks', DECK_IDS.filter(id => n.decks[id].p).map(id => nbRow(t('dk.name.' + id), t('s.deck', n.decks[id])))) +
     nbSub('bosses', BOSSES.filter(b => n.bosses[b.id].a).map(b => nbRow(b.name, t('s.boss', n.bosses[b.id])))) +
     nbSub('mods', MODS.filter(m => n.mods[m.id].b).map(m => nbRow(m.name, t('s.mod', n.mods[m.id])))) +
@@ -612,20 +613,24 @@ const SHAPE_G = { 'Linha de 3': 'L3', 'Linha de 4': 'L4', 'Linha de 5': 'L5', T:
 const ACT_SAMPLE = { skip: { c: 'R', a: 'skip' }, p2: { c: 'R', a: 'p2' }, wild: { c: 'W', a: 'wild' }, clear: { c: 'W', a: 'clear' } };
 function cpPanel() {
   const seen = (kind, id) => num.seen[kind].includes(id);
-  const row = (kind, id, hint, vis, name, desc, cls = '') => seen(kind, id)
-    ? `<li class="cpr"><span class="cpv ${cls}" aria-hidden="true">${vis}</span><div class="bx"><b>${esc(name)}</b><small>${esc(desc)}</small></div></li>`
-    : `<li class="cpr un" aria-label="${t('cp.unseen')}. ${t(hint)}"><span class="cpv" aria-hidden="true"><b class="cpg">?</b></span><div class="bx"><b aria-hidden="true">?</b><small>${t(hint)}</small></div></li>`;
-  const list = (kind, ids, f) => `<p class="nbn">${t('cp.count', { n: ids.filter(id => seen(kind, id)).length, max: ids.length })}</p><ul class="cpl">${ids.map(f).join('')}</ul>`;
+  const row = (kind, id, hint, vis, name, desc, cls = '', un = '?') => seen(kind, id)
+    ? `<li class="cpr"><span class="cpv ${cls}" aria-hidden="true">${vis}</span><div class="bx"><b>${dig(name)}</b><small>${dig(desc)}</small></div></li>`
+    : `<li class="cpr un" aria-label="${esc(un)}. ${t('cp.unseen')}. ${t(hint)}"><span class="cpv" aria-hidden="true"><b class="cpg">?</b></span><div class="bx"><b aria-hidden="true">${esc(un)}</b><small>${t(hint)}</small></div></li>`;
+  const count = (kind, ids) => `<p class="nbn">${dig(t('cp.count', { n: ids.filter(id => seen(kind, id)).length, max: ids.length }))}</p>`;
+  const list = (kind, ids, f) => count(kind, ids) + `<ul class="cpl">${ids.map(f).join('')}</ul>`;
   if (cpTab === 'card') {
     const sub = (k, ids, f) => `<h4>${t('cp.sub.' + k)}</h4><ul class="cpl">${ids.map(f).join('')}</ul>`;
     const all = NUM.CARDS;
-    return `<p class="nbn">${t('cp.count', { n: all.filter(id => seen('card', id)).length, max: all.length })}</p>` +
+    return count('card', all) +
       sub('common', R.COLORS, id => row('card', id, 'cp.h.card', cardEl({ c: id, s: 'a', n: 7 }), t('color.' + id), t('cp.d.fam'), 'ac')) +
       sub('action', Object.keys(ACT_SAMPLE), id => row('card', id, 'cp.h.action', cardEl(ACT_SAMPLE[id]), t('act.' + id), t('cp.d.' + id), 'ac')) +
       sub('special', SPECIALS, id => row('card', id, 'cp.h.special', cardEl(spCard(id)), t('card.' + id), strip(t('hint.' + id)), 'ac'));
   }
   if (cpTab === 'shape') return list('shape', NUM.SHAPES, k => row('shape', k, 'cp.h.shape', `<b class="cpg">${SHAPE_G[k]}</b>`, shapeName(k), k.startsWith('Linha') ? t('cp.d.line', { n: k.slice(9) }) : t('cp.d.' + k)));
-  if (cpTab === 'mod') return list('mod', MODS.map(m => m.id), id => { const m = modById(id); return row('mod', id, 'cp.h.mod', `<b class="cpg">${esc(m.icon)}</b>`, `${m.name} · ${cap(RARITY[m.rarity].name)}`, m.desc); });
+  if (cpTab === 'mod') { // por arquétipo; a Trapaça não vista mostra só arquétipo e raridade
+    const archs = [...new Set(MODS.map(m => m.arch))];
+    return count('mod', MODS.map(m => m.id)) + archs.map(a => `<h4>${t('arch.' + a)}</h4><ul class="cpl">${MODS.filter(m => m.arch === a).map(m => row('mod', m.id, 'cp.h.mod', `<b class="cpg">${esc(m.icon)}</b>`, `${m.name} · ${cap(RARITY[m.rarity].name)}`, m.desc, '', `${t('arch.' + a)} · ${cap(RARITY[m.rarity].name)}`)).join('')}</ul>`).join('');
+  }
   if (cpTab === 'boss') return list('boss', BOSSES.map(b => b.id), id => { const b = bossById(id); return row('boss', id, 'cp.h.boss', `<b class="cpg">${esc(b.icon)}</b>`, b.name, b.rule); });
   return list('deck', DECK_IDS, id => row('deck', id, 'cp.h.deck', cardEl(DECKS[id].sample), t('dk.name.' + id), strip(t(`deck.${id}.rule`)), 'ac d-' + id));
 }
