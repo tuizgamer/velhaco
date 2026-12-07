@@ -505,7 +505,7 @@ button.p[aria-pressed=true]{border-color:var(--ouro);color:var(--ouro)}
 .pg.nb{max-width:960px;margin:0}
 .tabs.sub{display:flex;flex-wrap:wrap}
 button.tb.sm{padding:calc(var(--u0)*1.5) calc(var(--u0)*2);font-size:.85em;flex:1 1 auto;min-width:0;white-space:nowrap}
-.dg{font-family:var(--display);font-size:.6em;line-height:1;letter-spacing:0;vertical-align:baseline;position:relative;top:-.02em;margin:0 .08em}
+.dg{font-family:var(--display);font-size:.68em;line-height:1;letter-spacing:0;vertical-align:baseline;position:relative;top:.04em;margin:0 .08em}
 .nbg{border:var(--u0) solid var(--linha);background:linear-gradient(var(--tinta-p1),var(--tinta));padding:calc(var(--u0)*3);display:flex;flex-direction:column;gap:calc(var(--u0)*1.5)}
 .nbg h3,.nb h4{margin:0;color:var(--ouro);font:600 var(--fs)/1.2 var(--texto)}
 .nb h4{margin-top:calc(var(--u0)*2);color:var(--creme)}

@@ -37,7 +37,7 @@ test('caderno: abas Numeros e Compendio, grupos e abas internas', async ({ page 
   await shot(page, testInfo, 'numeros');
 
   await page.getByRole('tab', { name: 'Compêndio' }).click();
-  await page.getByRole('heading', { name: 'Especiais' }).scrollIntoViewIfNeeded();
+  await page.getByRole('heading', { name: 'Especiais' }).evaluate(e => e.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-compendio-especiais.png` });
   await page.evaluate(() => document.getElementById('scr').scrollTo(0, 0));
   await expect(page.getByRole('tab', { name: 'Compêndio' })).toHaveAttribute('aria-selected', 'true');
