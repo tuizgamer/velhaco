@@ -48,7 +48,7 @@ test('depois da 1a vitória: seletor de degrau com a lista de regras e partida n
   await expect(page.getByRole('button', { name: 'Degrau 5', exact: true })).toHaveAttribute('aria-pressed', 'true'); // padrão = o mais alto aberto
   await expect(page.getByRole('button', { name: 'Degrau 6', exact: true })).toHaveCount(0);
   await expect(page.getByText('Metas +30% (no lugar dos +15%)')).toBeVisible();
-  await expect(page.getByText('O Banco da praça rende metade dos juros')).toBeVisible();
+  await expect(page.getByText('Juros do fim da fase pela metade')).toBeVisible();
   await shot(page, testInfo, 'ladeira-baralho');
   await page.getByRole('button', { name: 'Degrau 2', exact: true }).click();
   await expect(page.getByText('Metas +15%')).toBeVisible();
