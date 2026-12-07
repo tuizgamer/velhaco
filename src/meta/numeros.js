@@ -66,7 +66,7 @@ export const clear = () => localStorage.removeItem(NUM_KEY);
 const edit = (st, f) => { const o = structuredClone(st); f(o); return o; };
 
 // partida começada (normal ou Desafio: a de Desafio só conta nos Números da Velha, ao terminar)
-export const start = (st, run) => (run && (run.boss || run.tutorial || run.dev) ? st : edit(st, o => { o.g.started++; }));
+export const start = (st, run) => (run && (run.boss || run.tutorial || run.dev || run.endless) ? st : edit(st, o => { o.g.started++; }));
 
 // visto no Compêndio. Devolve o MESMO objeto se nada mudou (quem chama só salva quando muda)
 export const see = (st, kind, id) => (Object.hasOwn(SEEN, kind) && SEEN[kind].includes(id) && !st.seen[kind].includes(id) ? edit(st, o => { o.seen[kind].push(id); }) : st);
@@ -93,6 +93,10 @@ export function record(st, run, outcome, { ms = 0, day = '', undos = 0 } = {}) {
       o.mods[id].b = nat(o.mods[id].b + nat(s.mb?.[id]));
       if (win && run.mods?.some(m => m.id === id)) o.mods[id].w = nat(o.mods[id].w + 1);
     }
+    if (run.endless) { // Feira sem fim: só o recorde (fase mais longe) e os contadores de jogo; não é vitória, derrota nem sequência
+      if (Object.hasOwn(o.inf, run.deckId)) o.inf[run.deckId] = Math.max(o.inf[run.deckId], nat(run.blind + 1, MAX_INF));
+      return;
+    }
     if (!normal) {
       const b = Object.hasOwn(o.bosses, run.boss) && o.bosses[run.boss];
       if (b) { b.a = nat(b.a + 1); if (win) b.w = nat(b.w + 1); }
@@ -100,7 +104,7 @@ export function record(st, run, outcome, { ms = 0, day = '', undos = 0 } = {}) {
     }
     o.rec.score = Math.max(o.rec.score, nat(run.score));
     const d = Object.hasOwn(o.decks, run.deckId) && o.decks[run.deckId];
-    if (d) { d.p = nat(d.p + 1); if (win) d.w = nat(d.w + 1); }
+    if (d) { d.p = nat(d.p + 1); if (win) { d.w = nat(d.w + 1); d.lad = Math.max(d.lad, nat(run.lad, MAX_LAD)); } }
     if (win) { g.won++; g.streak++; g.best = Math.max(g.best, g.streak); }
     else {
       g.streak = 0;
