@@ -7,8 +7,8 @@
 | Campo | Valor |
 |---|---|
 | Nome | **VELHACO** (provisório até checar registro de marca e domínio, ver §13) |
-| Versão do doc | 0.3 — 05/12/2026 |
-| Estado do jogo | v0.4: projeto modular (engine + UI + servidor SpacetimeDB). O protótipo original está em `prototype/` |
+| Versão do doc | 0.4 — 06/12/2026 |
+| Estado do jogo | v0.11: E0, E1, E2 e E3 entregues (menos o backlog do [E3.md](E3.md)). Próximo: E4. O protótipo original está em `prototype/` |
 | Plataforma alvo | Web mobile primeiro (PWA), desktop em seguida |
 | Idioma | pt-BR, en, es (v0.9) |
 
@@ -242,19 +242,22 @@ Estudo detalhado de loja, raridade, edições, chefes e baralhos temáticos: [ME
 | **Balatro** | Jokers com sinergias, "blinds" com chefes que mudam regras | ✅ v0.10 · **Chefes** como Desafios da Velha escolhidos no menu (6 Velhas; ver [E3.md](E3.md)) | P1 |
 | **Balatro** | Cartas Tarô/Planeta que melhoram mãos | ✅ v0.10 · **Melhorar formas** (Moldes): o nível da Linha/T/Z sobe e cada nível soma fichas e Mult | P1 |
 | **Balatro** | Edições (foil, holo, polychrome) | ✅ v0.10 · **Cartas especiais**: Dourada (+$ ao pontuar), Vidro (×2, quebra 1 em 4 vezes), Pedra (bloqueia e não cai) | P1 |
-| **Slay the Spire** | Mapa com caminhos e escolhas | **Mapa da partida**: escolher entre fase normal, loja, evento ou elite | P2 |
-| **Slay the Spire** | Montar e enxugar o baralho | **Editar o baralho** na loja: remover cartas, duplicar, mudar o símbolo | P1 |
+| **Slay the Spire** | Mapa com caminhos e escolhas | ✅ v0.11 · **Caminho da Feira**: paradas entre as fases (Mascate, Evento, Banco da praça, Tesouro) e fases difíceis. O mapa completo com caminhos ficou no backlog | P2 |
+| **Slay the Spire** | Montar e enxugar o baralho | ✅ v0.11 · **Coleção**: 6 espaços de especiais por baralho (mesa de montagem, T$1 por troca) e o Armazém com 4 vendedores (Baralheiro, Ourives, Tipógrafo, Brechó) | P1 |
 | **Luck be a Landlord** | Itens que interagem pela posição | ✅ v0.10 · Modificadores **posicionais** (Cantos, Chão, Torre): "o centro vale ×2", "os cantos dão $1" | P1 |
 | **Triple Triad (FFVIII)** | Cartas com números nas bordas viram as vizinhas | **Modo Captura** para PvP: a carta maior captura a vizinha | P3 |
 | **UNO** | Ações que interferem no outro | Base das **cartas de ataque** no PvP (3d) | P3 |
-| **SET** | Atributos combinatórios | Nova ligação **"tudo diferente"** (cor, símbolo e número distintos = bônus) | P2 |
+| **SET** | Atributos combinatórios | ✅ v0.11 · Forma **Contraste**: 3 cartas numeradas em linha com Família, Tipo e Valor todos diferentes (sem Coringa), com sinal de "dá para completar" | P2 |
 | **Tetris / Puyo** | Cascata, formas, "lixo" para o oponente | Formas L, I e S; no PvP, cascatas mandam cartas de Pedra para o outro | P2 |
-| **Dicey Dungeons / Slice & Dice** | Personagens com regras próprias | **Baralhos iniciais** desbloqueáveis: Monocromo (só 2 cores), Numerólogo (sem ações), Caos (mais coringas) | P1 |
+| **Dicey Dungeons / Slice & Dice** | Personagens com regras próprias | ✅ v0.11 · **Baralhos iniciais**: Inicial, Monocromo, Numerólogo e Caos, cada um com visual próprio. Caos libera após vencer 3 Velhas; os outros se compram no Baralheiro. Sem personagens | P1 |
 | **Marvel Snap** | Partidas de 3 min, ranking por temporada | Temporadas curtas de ranking; modo **Blitz** de 3 fases | P2 |
 | **Wordle** | Um desafio diário igual para todos + compartilhar | **Desafio diário** com grade de emojis para o WhatsApp | P0 |
 | **Paciência / Mahjong** | Partida relaxante sem perder | **Modo Zen** sem meta, só pontuação | P2 |
 
 ### E4 — Meta-progressão e retenção
+
+Em definição: perguntas e propostas em `docs/E4-decisoes.md` (local). Ao fechar, viram o `E4.md`, como no E3.
+
 | P | Item |
 |---|---|
 | P1 | Desbloqueios: novos modificadores e baralhos aparecem conforme você joga |
