@@ -392,7 +392,7 @@ export default {
   "lad.hud": "LADERA {n}",
   "lad.hud.aria": "Escalón {n} de la Ladera",
   "lad.r.1": "Metas +{p}%",
-  "lad.r.2": "El Banco rinde la mitad de los intereses",
+  "lad.r.2": "Intereses de fin de fase a la mitad",
   "lad.r.3": "La Velha de la fase 8 se sortea entre las difíciles: Eclipse, Apurada, Ladrona y Desteñida",
   "lad.r.4": "−1 descarte por fase",
   "lad.r.5": "Metas +{p}% (en lugar del +15%)",

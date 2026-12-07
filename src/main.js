@@ -359,7 +359,7 @@ function render() {
   }
 
   $('st').innerHTML =
-    `<div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}${run.endless ? '' : '/' + R.TARGETS.length}</b>${run.endless ? '<small class="ldh" aria-hidden="true">∞</small>' : ''}${run.lad ? `<small class="ldh" aria-label="${t('lad.hud.aria', { n: run.lad })}">${t('lad.hud', { n: run.lad })}</small>` : ''}${run.dev ? ' <small>DEV</small>' : ''}${run.map ? `<button class="p mpt" data-mp="1" aria-label="${t('mp.hud.aria')}">${t('mp.hud')}</button>` : ''}</div>` +
+    `<div>${ICO('fase', 'ic s')}<small>${t('st.phase')}</small><b>${run.blind + 1}${run.endless ? '' : '/' + R.TARGETS.length}</b>${run.endless ? '<small class="ldh" aria-hidden="true">∞</small>' : ''}${run.lad ? `<small class="ldh" aria-label="${t('lad.hud.aria', { n: run.lad })}">${dig(t('lad.hud', { n: run.lad }))}</small>` : ''}${run.dev ? ' <small>DEV</small>' : ''}${run.map ? `<button class="p mpt" data-mp="1" aria-label="${t('mp.hud.aria')}">${t('mp.hud')}</button>` : ''}</div>` +
     `<div>${ICO('pontos', 'ic s')}<small>${t('st.score')}</small><b id="sc">${score}/${run.target}</b><i class="bar${near(score) ? ' near' : ''}"><i></i></i></div>` +
     `<div>${ICO('tostao', 'ic s')}<b>${run.coins}</b></div>` +
     (bossOf(run) ? `<div class="bt" title="${bossById(bossOf(run)).rule}" aria-label="${bossLine(run, 1, 1)}"><span aria-hidden="true">${bossLine(run)}</span></div>` : '');
@@ -590,7 +590,7 @@ function deckScr() {
   const lad = lm ? `<div class="dkp ladp"><b>${t('lad.title')}</b><div class="ldb" role="group" aria-label="${t('lad.title')}">${Array.from({ length: lm + 1 }, (_, i) => `<button class="p ld" data-lad="${i}" aria-pressed="${i === lv}" aria-label="${t('lad.btn.aria', { n: i })}">${i}</button>`).join('')}</div>` +
     (lv ? `<p>${dig(t('lad.cur', { n: lv }))}</p><ul class="lrl">${ladRules(lv).map(i => `<li>${dig(t('lad.r.' + i, { p: DEGREES[i - 1].tgt }))}</li>`).join('')}</ul>` : `<p>${t('lad.0')}</p>`) + '</div>' : '';
   return `<div class="pg wide"><h2 class="lg sm">${t(inf ? 'dk.title.inf' : 'dk.title')}</h2><div class="dks">${DECK_IDS.map(tile).join('')}</div>` +
-    `<div class="dkp d-${sel}"><p>${rule}</p><p>${t('dk.slots', { n: d.slots.length, max: ECO.SLOTS })}</p><div class="sls">${Array.from({ length: ECO.SLOTS }, (_, k) => d.slots[k] ? `<span role="img" aria-label="${cardName(spCard(d.slots[k]))}">${cardEl(spCard(d.slots[k]))}</span>` : `<span class="em">${t('dk.empty')}</span>`).join('')}</div></div>` + (inf ? `<div class="dkp"><p>${dig(t('dk.inf'))}</p></div>` : lad) +
+    `<div class="dkp d-${sel}"><p>${rule}</p><p>${dig(t('dk.slots', { n: d.slots.length, max: ECO.SLOTS }))}</p><div class="sls">${Array.from({ length: ECO.SLOTS }, (_, k) => d.slots[k] ? `<span role="img" aria-label="${cardName(spCard(d.slots[k]))}">${cardEl(spCard(d.slots[k]))}</span>` : `<span class="em">${t('dk.empty')}</span>`).join('')}</div></div>` + (inf ? `<div class="dkp"><p>${dig(t('dk.inf'))}</p></div>` : lad) +
     `<button class="p big pri" data-s="start">${t('dk.play')}</button><button class="p big" data-s="mesa">${t('dk.build')}</button><button class="p big" data-s="menu">${t('back')}</button></div>`;
 }
 // ---------- Caderno: Números e Compêndio ----------

@@ -392,7 +392,7 @@ export default {
   "lad.hud": "LADEIRA {n}",
   "lad.hud.aria": "Ladeira step {n}",
   "lad.r.1": "Targets +{p}%",
-  "lad.r.2": "The Square Bank pays half the interest",
+  "lad.r.2": "End-of-phase interest is halved",
   "lad.r.3": "The phase 8 Velha is drawn from the hard ones: Eclipse, Hasty, Thief and Faded Old Ladies",
   "lad.r.4": "−1 discard per phase",
   "lad.r.5": "Targets +{p}% (instead of +15%)",

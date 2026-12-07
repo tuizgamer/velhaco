@@ -402,7 +402,7 @@ export default {
   "lad.hud": "LADEIRA {n}",
   "lad.hud.aria": "Degrau {n} da Ladeira",
   "lad.r.1": "Metas +{p}%",
-  "lad.r.2": "O Banco da praça rende metade dos juros",
+  "lad.r.2": "Juros do fim da fase pela metade",
   "lad.r.3": "A Velha da fase 8 é sorteada entre as difíceis: Eclipse, Pressa, Ladra e Desbotada",
   "lad.r.4": "−1 descarte por fase",
   "lad.r.5": "Metas +{p}% (no lugar dos +15%)",
