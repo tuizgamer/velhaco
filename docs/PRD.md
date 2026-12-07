@@ -8,7 +8,7 @@
 |---|---|
 | Nome | **VELHACO** (provisório até checar registro de marca e domínio, ver §13) |
 | Versão do doc | 0.4 — 06/12/2026 |
-| Estado do jogo | v0.11: E0, E1, E2 e E3 entregues (menos o backlog do [E3.md](E3.md)). Próximo: E4. O protótipo original está em `prototype/` |
+| Estado do jogo | v0.14: E0 a E4 entregues (menos o backlog do [E3.md](E3.md) e os prêmios em aberto do [E4.md](E4.md) §A). Próximo: E5. O protótipo original está em `prototype/` |
 | Plataforma alvo | Web mobile primeiro (PWA), desktop em seguida |
 | Idioma | pt-BR, en, es (v0.9) |
 
@@ -260,11 +260,11 @@ Especificação completa: [E4.md](E4.md). Entrega em 3 PRs: Caderno (Números + 
 
 | P | Item |
 |---|---|
-| P1 | Desbloqueios: 16 das 25 Trapaças começam liberadas, as outras 9 abrem por marcos; chave de admin `MODS_LOCK` libera todas |
-| P1 | Conquistas: 20 na 1ª leva; selo + T$ uma única vez, e um verso exclusivo nas difíceis |
-| P1 | **Ladeira** 1–8 após a 1ª vitória, por baralho, com degraus cumulativos |
-| P2 | **Feira sem fim**: modo separado no menu, metas ×1,5 por fase após a 8, sem Tostões |
-| P2 | **Caderno** no menu: Números (estatísticas locais, fecha o R9), Conquistas e Compêndio (o que ainda não foi visto aparece como "?") |
+| P1 | ✅ v0.14 · Desbloqueios: 16 das 25 Trapaças começam liberadas, as outras 9 abrem por marcos; chave de admin `MODS_LOCK` libera todas |
+| P1 | ✅ v0.14 · Conquistas: 20 na 1ª leva; selo + T$ uma única vez, e um verso exclusivo nas difíceis |
+| P1 | ✅ v0.13 · **Ladeira** 1–8 após a 1ª vitória, por baralho, com degraus cumulativos |
+| P2 | ✅ v0.13 · **Feira sem fim**: modo separado no menu, metas ×1,5 por fase após a 8, sem Tostões |
+| P2 | ✅ v0.12 · **Caderno** no menu: Números (estatísticas locais, fecha o R9), Conquistas e Compêndio (o que ainda não foi visto aparece como "?") |
 
 ### E5 — Social, ranking e PvP
 | P | Item |
