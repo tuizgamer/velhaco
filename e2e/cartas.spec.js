@@ -23,3 +23,24 @@ test('cartas px: cores, simbolos e numeros', async ({ page }, testInfo) => {
   await expect(page.locator('.card')).toHaveCount(32);
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-cartas-px.png`, fullPage: true });
 });
+
+test('cartas px no jogo: mao e tabuleiro', async ({ page }, testInfo) => {
+  // jogador que volta: tutorial feito, ficha do baralho vista, animacao pulada, idioma pt
+  await page.addInitScript(() => {
+    const seed = { 'velhaco.tutdone': '1', 'velhaco.deckseen': '1', 'velhaco.anim': '0', 'velhaco.lang': 'pt', 'velhaco.played': '1', 'velhaco.contraste': '1', 'velhaco.mapintro': '1' };
+    for (const [k, v] of Object.entries(seed)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v);
+  });
+  await page.goto('/');
+  await page.locator('#scr').click();
+  await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
+  await page.getByRole('button', { name: /^Baralho Inicial/ }).click();
+  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
+  await expect(page.locator('#scr')).toBeHidden();
+  expect(await page.locator('#hd .card.px').count()).toBeGreaterThan(0);
+  await page.locator('#hd button').filter({ hasNotText: /Pular|Comprar|Coringa|Limpar|Pedra/ }).filter({ has: page.locator('.nm') }).first().click();
+  await page.locator('#bd .cell:not(.f)').first().click();
+  await expect(page.locator('#bd .cell.f')).toHaveCount(1);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-cartas-px-jogo.png`, fullPage: true });
+});

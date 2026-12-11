@@ -317,6 +317,12 @@ function startTut() {
 const ACT_MN = { skip: 'skip', wild: 'wild', clear: 'clear' }, ACT_ART = { skip: '<i class="art px-chev"></i>', wild: '<i class="pa pa-star"></i>', clear: '<i class="pa pa-broom"></i>' };
 function cardEl(c, cell) {
   if (c.a === 'pedra') return `<div class="pc"><div class="card kA a-pedra${cell ? ' cn' : ''}"><span class="wn"><i class="rock"></i></span>${cell ? '' : `<span class="fm">${t('lbl.pedra')}</span>`}</div></div>`;
+  // visual novo das numeradas (arte em pixel art pintada pelo CSS); daltonico mantem o antigo
+  if (R.CARD_ART_PX && !c.a && !c.x && !document.body.classList.contains('cb')) {
+    const sy = { a: 'circulo', b: 'triangulo', c: 'quadrado', d: 'losango' }[c.s], n = c.n;
+    const co = `<i class="pxc"><i class="pxn">${n}</i><i class="pxs tint p-${sy}"></i></i>`;
+    return `<div class="pc"><div class="card px k${c.c} a-n${cell ? ' cn' : ''}${c.e ? ' se e-' + c.e.replace('+', '') + (c.e.endsWith('+') ? ' pl' : '') : ''}"><i class="pxb tint ${cell ? 'f-qua' : 'f-ret'}"></i>${co}<i class="pxm${sy === 'triangulo' ? ' tri' : ''}"><i class="pxg tint g-${sy}"></i><b class="nm" data-n="${n}">${n}</b></i>${co.replace('pxc', 'pxc br')}${c.e ? `<i class="sl" aria-hidden="true">${c.e[0] === 'o' ? '✦' : '◇'}${c.e.endsWith('+') ? '+' : ''}</i>` : ''}</div></div>`;
+  }
   const a = c.a, k = a ? ACT_MN[a] : c.s, name = t(a ? 'act.' + a : 'color.' + c.c), big = a === 'p2' ? '+2' : String(c.n);
   const ty = a === 'p2' ? '<i class="ty t2">+2</i>' : `<i class="ty"><i class="mn mn-${k}"></i></i>`;
   const win = `<span class="wn">${a && a !== 'p2' ? ACT_ART[a] : `<b class="nm" data-n="${big}">${big}</b>`}</span>`;
