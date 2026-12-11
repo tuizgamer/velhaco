@@ -550,3 +550,28 @@ button.p.ld[aria-pressed=true]{background:linear-gradient(var(--ouro-p1),var(--o
 .box .sum ul{margin:calc(var(--u0)*1) 0;padding-left:calc(var(--u0)*6);line-height:1.35}
 #toasts{position:fixed;z-index:60;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;max-width:min(70vw,320px);pointer-events:none}
 .toast{margin:0;padding:8px 10px;background:var(--creme);color:var(--tinta);border:3px solid var(--tinta);font:700 13px/1.35 var(--texto);overflow-wrap:break-word}
+
+/* ---------- cartas em pixel art (CARD_ART_PX) ---------- */
+.card.px,.d-mono .card.px,.d-num .card.px,.d-caos .card.px{background:none;border:0;box-shadow:none;clip-path:none}
+.card.px .tint{background-color:var(--c);background-blend-mode:hard-light;background-size:100% 100%;background-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;image-rendering:pixelated}
+.card.px .f-ret{background-image:url(/cartas/px/fundo-retrato.png);-webkit-mask-image:url(/cartas/px/fundo-retrato.png);mask-image:url(/cartas/px/fundo-retrato.png)}
+.card.px .f-qua{background-image:url(/cartas/px/fundo-quadrado.png);-webkit-mask-image:url(/cartas/px/fundo-quadrado.png);mask-image:url(/cartas/px/fundo-quadrado.png)}
+.card.px .g-circulo{background-image:url(/cartas/px/sym-circulo-g.png);-webkit-mask-image:url(/cartas/px/sym-circulo-g.png);mask-image:url(/cartas/px/sym-circulo-g.png)}
+.card.px .g-triangulo{background-image:url(/cartas/px/sym-triangulo-g.png);-webkit-mask-image:url(/cartas/px/sym-triangulo-g.png);mask-image:url(/cartas/px/sym-triangulo-g.png)}
+.card.px .g-quadrado{background-image:url(/cartas/px/sym-quadrado-g.png);-webkit-mask-image:url(/cartas/px/sym-quadrado-g.png);mask-image:url(/cartas/px/sym-quadrado-g.png)}
+.card.px .g-losango{background-image:url(/cartas/px/sym-losango-g.png);-webkit-mask-image:url(/cartas/px/sym-losango-g.png);mask-image:url(/cartas/px/sym-losango-g.png)}
+.card.px .p-circulo{background-image:url(/cartas/px/sym-circulo-p.png);-webkit-mask-image:url(/cartas/px/sym-circulo-p.png);mask-image:url(/cartas/px/sym-circulo-p.png)}
+.card.px .p-triangulo{background-image:url(/cartas/px/sym-triangulo-p.png);-webkit-mask-image:url(/cartas/px/sym-triangulo-p.png);mask-image:url(/cartas/px/sym-triangulo-p.png)}
+.card.px .p-quadrado{background-image:url(/cartas/px/sym-quadrado-p.png);-webkit-mask-image:url(/cartas/px/sym-quadrado-p.png);mask-image:url(/cartas/px/sym-quadrado-p.png)}
+.card.px .p-losango{background-image:url(/cartas/px/sym-losango-p.png);-webkit-mask-image:url(/cartas/px/sym-losango-p.png);mask-image:url(/cartas/px/sym-losango-p.png)}
+.card.px .pxb{inset:0}
+.card.px .pxc{left:calc(2*var(--u));top:calc(2*var(--u));width:calc(9*var(--u));display:flex;flex-direction:column;align-items:center;gap:var(--u)}
+.card.px .pxc.br{left:auto;top:auto;right:calc(2*var(--u));bottom:calc(2*var(--u));transform:rotate(180deg)}
+.card.px .pxn{font-style:normal;font:400 calc(7*var(--u))/1 var(--display);color:var(--creme-p2);text-shadow:calc(-1*var(--u)) 0 0 var(--tinta),var(--u) 0 0 var(--tinta),0 calc(-1*var(--u)) 0 var(--tinta),0 var(--u) 0 var(--tinta),calc(-1*var(--u)) calc(-1*var(--u)) 0 var(--tinta),var(--u) calc(-1*var(--u)) 0 var(--tinta),calc(-1*var(--u)) var(--u) 0 var(--tinta),var(--u) var(--u) 0 var(--tinta)}
+.card.px .pxs{display:block;width:calc(7*var(--u));height:calc(7*var(--u))}
+.card.px .pxm{left:50%;top:50%;transform:translate(-50%,-50%);width:calc(26*var(--u));height:calc(26*var(--u));display:flex;align-items:center;justify-content:center}
+.card.cn.px .pxm{width:calc(24*var(--u));height:calc(24*var(--u))}
+.card.px .pxg{position:absolute;inset:0}
+.card.px .nm{position:relative;font:400 calc(12*var(--u))/1 var(--display);color:var(--creme-p2);text-shadow:calc(-1*var(--u)) 0 0 var(--tinta),var(--u) 0 0 var(--tinta),0 calc(-1*var(--u)) 0 var(--tinta),0 var(--u) 0 var(--tinta),calc(-1*var(--u)) calc(-1*var(--u)) 0 var(--tinta),var(--u) calc(-1*var(--u)) 0 var(--tinta),calc(-1*var(--u)) var(--u) 0 var(--tinta),var(--u) var(--u) 0 var(--tinta)}
+.card.px .nm::after{content:none}
+.card.px .pxm.tri .nm{top:calc(3*var(--u))}

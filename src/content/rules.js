@@ -1,4 +1,5 @@
 // Regras e números do jogo. Balancear = editar este arquivo (o servidor usa o mesmo).
+export const CARD_ART_PX = true; // cartas numeradas com arte em pixel art pintada pelo CSS (false = visual antigo)
 export const COLORS = ['R', 'Y', 'G', 'B'];
 export const SYMBOLS = ['a', 'b', 'c', 'd'];
 export const SYMBOL_GLYPH = { a: '●', b: '▲', c: '■', d: '◆' };
