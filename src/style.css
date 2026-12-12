@@ -582,7 +582,7 @@ button.p.ld[aria-pressed=true]{background:linear-gradient(var(--ouro-p1),var(--o
 :root{--px:1px;--n:8;--bt:200;--ti:#2b2218;--ti2:#5a4636;--vd:#2f6b2a;--vm:#8a3a1c;--az:#23396b}
 #scr.livro{display:block;padding:0;overflow:hidden;background:#12101c;text-align:left;color:var(--ti);font:400 calc(24*var(--px))/calc(24*var(--px)) Fusion,var(--texto);--creme:var(--ti);--apagado:var(--ti2);--ouro:var(--vm)}
 #scr.livro,#scr.livro *{image-rendering:pixelated}
-#scr.livro i,#scr.livro img{display:block}
+:where(#scr.livro) i,:where(#scr.livro) img{display:block}
 #scr.livro .card,#scr.livro .tc,#scr.livro .pc,#scr.livro button.dkt{--creme:#ead4aa;--apagado:#8b9bb4;--ouro:#feae34}
 /* sprites */
 .s{position:absolute;background:var(--i) 0 0/100% 100% no-repeat;width:calc(var(--w)*var(--px));height:calc(var(--h)*var(--px))}
