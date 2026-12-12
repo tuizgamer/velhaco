@@ -143,6 +143,7 @@ export default {
   'mod.torre.name': 'Watchtower', 'mod.torre.desc': 'Shape touching the top row: +3 Xs',
   'm.boss': 'OLD LADY CHALLENGES',
   'm.cfg': 'SETTINGS',
+  'm.play': 'PLAY', 'm.opt': 'OPTIONS', 'm.go': 'GO TO {n}',
   'back': 'BACK',
   'cfg.snd': 'Sound',
   'cfg.sfx': 'Effects',

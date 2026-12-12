@@ -8,7 +8,8 @@ Leia `docs/`: PRD.md (visão, backlog E0–E6, decisões no §14), ARCHITECTURE.
 ## PRÓXIMO PASSO
 O usuário vai trazer **as respostas das perguntas de `docs/E5-decisoes.md`** no próximo chat. Comece por elas.
 
-## Estado atual (07/12/2026)
+## Estado atual (12/12/2026)
+- **Em andamento: menu "baú e caderno"** (só computador), branch `menu-caderno`. Spec e decisões em `docs/MENU.md`; arte em `docs/ARTE-UI.md`. O celular fica para depois.
 - v0.14.1: E0 a E4 entregues.
 - **Próximo: E5.** As perguntas estão em `docs/E5-decisoes.md`, à espera das respostas do usuário. Quando estiverem respondidas, o conteúdo vira `docs/E5.md`, o PRD é atualizado (E5 e §14), `E5-decisoes.md` é apagado e a implementação começa na ordem decidida.
 - E6: P0 (nome, logo, ícone) e P1 (site no Pages) estão prontos; falta o domínio próprio. Já marcado no PRD.
@@ -26,6 +27,6 @@ O usuário vai trazer **as respostas das perguntas de `docs/E5-decisoes.md`** no
 - **Segurança:** nunca peça nem aceite tokens (Cloudflare, SpacetimeDB, API). A CSP é rígida: nada de `style="..."` nem de script inline no HTML gerado, e todo valor inserido no HTML é escapado. Valide tudo o que vem do localStorage (cada módulo de meta tem um `clamp`). O `build:test` inclui o menu DEV e **nunca** vai para produção.
 - **Público 13+ (LGPD art. 14, ECA Digital):** nada de recompensa aleatória ou paga, chat, dados pessoais ou notificação insistente. As estatísticas ficam no aparelho; o que for para o servidor vai agregado e anônimo.
 - **Marca:** nomes de outros jogos só aparecem nos docs, como referência de mecânica. Nunca no jogo, no código ou na arte.
-- **Arte:** pixel art com contorno de 1px, cor 32-bit, nítida em Full HD (escala inteira, vizinho mais próximo). Logo A; o verso padrão é o VERSO-1. Arte nova no código só em low-fi (CSS). O material de marca fica em `referencias-design/` (fora do git, nunca commitar).
+- **Arte:** pixel art com contorno de 1px, cor 32-bit, nítida em Full HD (escala inteira, vizinho mais próximo). Logo: o "VELHACO" manuscrito em tinta azul com rabiscos (`F1_logo`, ver `docs/ARTE-UI.md`), que substituiu o Logo A em 12/12/2026; o verso padrão é o VERSO-1. Arte nova no código só em low-fi (CSS). O material de marca fica em `referencias-design/` (fora do git, nunca commitar).
 - **Fonte:** a fonte de texto desenha "5" parecido com "S" e "Z" parecido com "2". Números na UI usam o helper `dig()` (fonte de display).
 - Números de equilíbrio ficam em arquivos de conteúdo (`src/content/`), para serem ajustados depois pelo servidor (config remota do E5).

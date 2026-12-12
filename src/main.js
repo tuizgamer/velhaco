@@ -619,6 +619,8 @@ const bossLine = (r, rule, plain) => { const b = bossById(bossOf(r)); return `${
 const vrow = (k, v) => `<div class="vr"><label for="v-${k}">${t('cfg.' + k)}</label><b id="vp-${k}">${v * 10}%</b><input id="v-${k}" type="range" min="0" max="10" step="1" value="${v}"></div>`;
 const grp = (k, h) => `<div class="cg" role="group" aria-labelledby="g-${k}"><h3 id="g-${k}">${t('cfg.' + k)}</h3>${h}</div>`;
 const mb = (s, ico, t) => `<button class="p big" data-s="${s}">${ICO(ico, 'ic')}${t}</button>`;
+// Continuar / Nova partida / Feira sem fim (trancada mostra o motivo): no menu do celular e na página JOGAR do livro
+const jb = saved => `${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${COL.ladOpen(col) ? mb('inf', 'fase', t('m.inf')) : `<button class="p big lkd" data-s="inf" aria-disabled="true" aria-describedby="inf-why">${ICO('fase', 'ic')}${t('m.inf')}</button><small class="lkn" id="inf-why">${t('inf.lock')}</small>`}`;
 // escolha do baralho: tiles com uma carta de exemplo no estilo de cada um; os bloqueados ficam cinza com a condição
 const strip = h => h.replace(/<[^>]+>/g, '');
 function deckScr() {
@@ -764,29 +766,76 @@ function armDo(r, q, s) {
   rescr('arm', q);
 }
 const rescr = (k, q) => { showScr(k); $('scr').querySelector(q)?.focus(); };
+// ---------- livro: baú e caderno (desktop deitado; no celular o menu continua como era) ----------
+const LIVRO = matchMedia('(min-width:900px) and (min-aspect-ratio:4/3)');
+const SEEN_KEY = 'velhaco.seen.secoes', SECS = [['jogar', 'm.play'], ['arm', 'm.arm'], ['cfg', 'm.opt'], ['nb', 'm.nb']];
+const SEC_OF = { jogar: 'jogar', deck: 'jogar', boss: 'jogar', arm: 'arm', mesa: 'arm', cfg: 'cfg', nb: 'nb' };
+const seenSecs = () => { try { const a = JSON.parse(localStorage.getItem(SEEN_KEY)); return Array.isArray(a) ? SECS.map(x => x[0]).filter(id => a.includes(id)) : []; } catch { return []; } }; // só ids conhecidos
+// escala: 1 px de arte = k/dpr px de CSS (k inteiro, pelo menos 1); n = blocos de 72 da página; bt = topo do livro
+function escala() {
+  const dpr = devicePixelRatio || 1, px = Math.max(1, Math.floor(innerHeight * dpr / 1080)) / dpr, W = innerWidth / px, H = innerHeight / px;
+  const n = Math.max(6, Math.min(8, Math.floor((H - 266) / 72))), r = document.documentElement;
+  r.style.setProperty('--px', px + 'px');
+  r.style.setProperty('--n', n);
+  r.style.setProperty('--bt', 108 + Math.max(0, Math.floor((H - 178 - 88 - 72 * n) / 2)));
+  r.classList.toggle('folga', W >= 1700); // sem espaço nas laterais: some lamparina, saco, moedas e giz
+}
+const sp = c => `<i class="s ${c}"></i>`;
+const BAU = '<div class="bau"><i class="m"></i><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c1 ca"></i><i class="c1 cb"></i><i class="c1 cc"></i><i class="c1 cd"></i><i class="fc fa"></i><i class="fc fb"></i></div>';
+const mesaHtml = () => `<div class="mz" aria-hidden="true">${sp('j3')}${sp('j2')}${sp('j1')}<p class="giz">${esc(t('m.bank', { n: bank() }))}</p>${sp('k1')}${sp('k2')}${sp('k3')}</div><div class="lm" aria-hidden="true">${sp('ha')}${sp('lp')}<i class="ch"></i>${sp('lf')}</div>`;
+// livro aberto: capa, 2 páginas, dobra, fita, abinhas e corvo; ct = conteúdo (colunas .ct1/.ct2 ou .cont nas duas páginas)
+function livro(k, ct) {
+  const cur = SEC_OF[k], v = seenSecs();
+  if (cur && !v.includes(cur)) { v.push(cur); localStorage.setItem(SEEN_KEY, JSON.stringify(v)); }
+  const ab = SECS.map(([id, key]) => `<button class="tab" data-s="${id}" aria-label="${esc(t('m.go', { n: t(key) }))}"${cur === id ? ' aria-current="page"' : ''}><span aria-hidden="true">${v.includes(id) ? esc([...t(key)][0]) : '?'}</span></button>`).join('');
+  return `${BAU}${mesaHtml()}<div class="lv"><i class="cv"></i><div class="pgs"><i class="pa"></i><i class="pb"></i><i class="db"></i>${ct}</div><i class="fita"></i><i class="fl"></i><i class="fl2"></i><nav class="ab">${ab}</nav>${sp('gc')}</div>`;
+}
+const titulo = () => `${BAU}${mesaHtml()}<div class="lv fe"><i class="cv"></i><div class="eg"><img src="/ui/F1_logo.png" alt="VELHACO"></div><p class="giz bl">${t('title.tap')}</p></div>`;
+const menuLivro = () => {
+  const it = (c, s, x) => `<button class="it ${c}" data-s="${s}">${x}</button>`, et = (id, ico) => `<div class="er">${sp(ico)}<button class="eb" data-nbtab="${id}"><span>${t('nb.tab.' + id)}</span></button></div>`;
+  return livro('menu', `<div class="ct1"><img class="lgo" src="/ui/F1_logo.png" alt="VELHACO"><p class="bk bkp">${esc(t('m.bank', { n: bank() }))}</p><div class="mn">${it('ig', 'jogar', t('m.play'))}${it('iv', 'arm', t('m.arm'))}${it('ia', 'cfg', t('m.opt'))}${col.pend ? it('ir', 'rw', t('rw.pend')) : ''}</div>${sp('k4')}${sp('k5')}</div>` +
+    `<div class="ct2">${et('num', 'l1')}${et('ach', 'k6')}${et('cmp', 'l4')}${sp('j6')}${sp('j4')}${sp('j5')}</div>`);
+};
+// troca de tela: no livro, a página vira (encolhe em 6 passos, mostra o verso e abre do outro lado)
 function showScr(k) {
+  const e = $('scr'), L = LIVRO.matches && k !== 'intro', old = e.querySelector('.lv');
+  if (L && old && !e.hidden && e.dataset.k !== k && anim() !== '0' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const d = 300 / speed();
+    e.style.setProperty('--d', d / 2 + 'ms');
+    old.classList.add('v1');
+    snd('page');
+    return void setTimeout(() => { desenha(k, L); const n = e.querySelector('.lv'); n.classList.add('v2'); setTimeout(() => n.classList.remove('v2'), d / 2); }, d / 2);
+  }
+  desenha(k, L);
+}
+function desenha(k, L) {
   const e = $('scr');
+  document.body.classList.toggle('anim0', anim() === '0'); // chama da lamparina parada no quadro 1
   e.hidden = false;
   e.dataset.k = k;
-  e.className = k;
+  e.className = k + (L ? ' livro' : '');
   const mini = `<img src="/brand/VERSO-1.png" alt="">${cardEl({ c: 'R', s: 'a', n: 7 })}${cardEl({ c: 'W', a: 'wild' })}`;
   const logo = '<img class="lgi" src="/brand/LOGO-A-vertical-transparente.png" alt="VELHACO">';
   const saved = loadSave();
   if (k === 'boss') seeAll('boss', BOSSES.map(b => b.id));
   if (k === 'deck') seeAll('deck', DECK_IDS.filter(id => COL.ownsDeck(col, id)));
-  e.innerHTML = { deck: deckScr, mesa: mesaScr, arm: armScr, nb: nbScr }[k]?.() ?? {
+  let h = { deck: deckScr, mesa: mesaScr, arm: armScr, nb: nbScr }[k]?.() ?? {
     title: `${logo}<div class="dm">${mini}</div><p class="bl">${t('title.tap')}</p>`,
-    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${saved ? mb('cont', 'fase', t('m.cont')) : ''}${mb('play', 'encerrar', t('m.new'))}${COL.ladOpen(col) ? mb('inf', 'fase', t('m.inf')) : `<button class="p big lkd" data-s="inf" aria-disabled="true" aria-describedby="inf-why">${ICO('fase', 'ic')}${t('m.inf')}</button><small class="lkn" id="inf-why">${t('inf.lock')}</small>`}${col.pend ? mb('rw', 'fase', t('rw.pend')) : ''}${mb('boss', 'a-velha', t('m.boss'))}${mb('arm', 'mascate', t('m.arm'))}${mb('nb', 'menu', t('m.nb'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('cfg', 'config', t('m.cfg'))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
+    menu: `<div class="sp">${logo}<p class="bk">${t('m.bank', { n: bank() })}</p>${jb(saved)}${col.pend ? mb('rw', 'fase', t('rw.pend')) : ''}${mb('boss', 'a-velha', t('m.boss'))}${mb('arm', 'mascate', t('m.arm'))}${mb('nb', 'menu', t('m.nb'))}${mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut'))}${mb('cfg', 'config', t('m.cfg'))}</div><div class="sc"><div class="dm">${mini}</div><p class="sub">${t('m.sub')}</p></div>`,
+    jogar: `<div class="pg"><h2 class="lg sm">${t('m.play')}</h2>${jb(saved)}${mb('boss', 'a-velha', t('m.boss'))}<button class="p big" data-s="menu">${t('back')}</button></div>`,
     cfg: `<div class="pg"><h2 class="lg sm">${t('m.cfg')}</h2>` +
       grp('snd', vrow('sfx', vol.sfx) + vrow('mus', music.vol)) +
       grp('lang', mb('lang', 'config', t('m.lang', { v: getLang().toUpperCase() }))) +
       grp('acc', mb('cb', 'config', t('m.cb', { v: cb() ? 'ON' : 'OFF' })) + mb('anm', 'config', t('m.anm', { v: { 1: '1×', 2: '2×', 0: t('m.skip') }[anim()] })) + ('vibrate' in navigator ? mb('vib', 'config', t('m.vib', { v: localStorage.getItem(VIB_KEY) === '0' ? 'OFF' : 'ON' })) : '')) +
+      (L ? mb('tut', 'ajuda', localStorage.getItem(TUT_KEY) ? t('m.tutdone') : t('m.tut')) : '') +
       `<button class="p big" data-s="menu">${t('back')}</button></div>`,
     boss: `<div class="pg"><h2 class="lg sm">${t('m.boss')}</h2>` +
       BOSSES.map(b => `<div class="bs"><span class="bi" aria-hidden="true">${b.icon}</span><div class="bx"><b>${b.name}${beaten().includes(b.id) ? ` <span class="ok" aria-label="${t('boss.done')}">✓</span>` : ''}</b><small>${b.rule}</small></div><button class="p" data-b="${b.id}">${t('boss.play')}</button></div>`).join('') +
       `<button class="p big" data-s="menu">${t('back')}</button></div>`,
     intro: `<div class="lg sm">${(run.endless ? t('in.phase.inf', { n: run.blind + 1 }) : t('in.phase', { n: run.blind + 1, max: R.TARGETS.length }))}</div><div class="pn">${t('in.goal')}<b>${run.target}</b></div><div class="pn">${t('in.moves')}<b>${run.moves}</b></div><div class="pn">${t('in.disc')}<b>${run.disc}</b></div><div class="pn">${t('in.board')}<b>${run.size}×${run.size}</b></div><div class="pn">${t('in.seed')}<b>${run.seed}</b></div>${bossOf(run) ? `<div class="bn">${run.hard ? `<b>${t('in.hard', { n: DIFICIL.reward })}</b><br>` : run.map ? `<b>${t('in.final')}</b><br>` : ''}${bossLine(run, 1)}</div>` : ''}<button class="p big pri" data-s="go">${t('in.go')}</button>`,
   }[k];
+  if (L) h = k === 'title' ? titulo() : k === 'menu' ? menuLivro() : livro(k, `<div class="cont">${h}</div>`);
+  e.innerHTML = h;
   e.querySelector('button')?.focus();
 }
 
@@ -865,6 +914,7 @@ $('scr').onclick = e => {
     ladSel = null;
     return showScr('deck');
   }
+  if (a === 'jogar') return showScr('jogar');
   if (a === 'deck') return showScr('deck');
   if (a === 'start') { newGame(undefined, mode === 'inf' ? endlessOpts() : gameOpts()); return showScr('intro'); }
   if (a === 'mesa') { mesaBack = 'deck'; return showScr('mesa'); }
@@ -950,6 +1000,9 @@ function applyLang(l) {
 const nav = (navigator.language || '').slice(0, 2), sl = localStorage.getItem(LANG_KEY);
 applyLang(HTML_LANG[sl] ? sl : nav === 'pt' ? 'pt' : nav === 'es' ? 'es' : 'en');
 
+escala();
+addEventListener('resize', escala);
+LIVRO.onchange = () => { if (!$('scr').hidden) showScr($('scr').dataset.k); };
 // fundo da tela inicial; não salva, para não apagar uma partida guardada
 run = createRun(randomSeed());
 render();

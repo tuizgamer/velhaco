@@ -32,9 +32,10 @@ test('cartas px no jogo: mao e tabuleiro', async ({ page }, testInfo) => {
   });
   await page.goto('/');
   await page.locator('#scr').click();
+  if (page.viewportSize().width > 900) await page.getByRole('button', { name: 'JOGAR', exact: true }).click(); // desktop: NOVA PARTIDA fica na página JOGAR do livro
   await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
   await page.getByRole('button', { name: /^Baralho Inicial/ }).click();
-  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'JOGAR', exact: true }).click();
   await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
   await expect(page.locator('#scr')).toBeHidden();
   expect(await page.locator('#hd .card.px').count()).toBeGreaterThan(0);

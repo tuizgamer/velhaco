@@ -153,6 +153,7 @@ export default {
   'mod.torre.name': 'Torre de vigia', 'mod.torre.desc': 'Forma que toca a fileira de cima: +3 Xis',
   'm.boss': 'DESAFIOS DA VELHA',
   'm.cfg': 'CONFIGURAÇÕES',
+  'm.play': 'JOGAR', 'm.opt': 'OPÇÕES', 'm.go': 'IR PARA {n}',
   'back': 'VOLTAR',
   'cfg.snd': 'Som',
   'cfg.sfx': 'Efeitos',

@@ -23,19 +23,33 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(({ page }) => { expect(page.errors).toEqual([]); });
 
-const toMenu = async page => { await page.locator('#scr').click(); await expect(page.getByRole('button', { name: 'NOVA PARTIDA' })).toBeVisible(); };
-const toCfg = async page => { await toMenu(page); await page.getByRole('button', { name: 'CONFIGURAÇÕES' }).click(); };
+// desktop (tela deitada) usa o livro: o menu tem JOGAR/ARMAZÉM/OPÇÕES e NOVA PARTIDA fica na página JOGAR; o celular mantém o menu de antes
+const desk = page => page.viewportSize().width > 900;
+const jogar = async page => { if (desk(page)) await page.getByRole('button', { name: 'JOGAR', exact: true }).click(); };
+const toMenu = async page => { await page.locator('#scr').click(); await expect(page.getByRole('button', { name: desk(page) ? 'JOGAR' : 'NOVA PARTIDA', exact: true })).toBeVisible(); };
+const toCfg = async page => { await toMenu(page); await page.getByRole('button', { name: desk(page) ? 'OPÇÕES' : 'CONFIGURAÇÕES', exact: true }).click(); };
+const shot = (page, testInfo, name) => page.screenshot({ path: `test-results/screens/${testInfo.project.name}-${name}.png`, fullPage: true });
 
-test('carrega a tela de titulo sem erros nem violacao de CSP', async ({ page }) => {
+test('carrega a tela de titulo sem erros nem violacao de CSP', async ({ page }, testInfo) => {
   await expect(page.getByText('TOQUE PARA COMEÇAR')).toBeVisible();
+  await shot(page, testInfo, 'titulo');
+});
+
+test('menu e Armazem em capturas', async ({ page }, testInfo) => {
+  await toMenu(page);
+  await shot(page, testInfo, 'menu');
+  await page.getByRole('button', { name: 'ARMAZÉM', exact: true }).click();
+  await expect(page.getByRole('tablist')).toBeVisible();
+  await shot(page, testInfo, 'armazem');
 });
 
 test('nova partida: baralho Inicial, jogar uma carta numa casa', async ({ page }) => {
   await toMenu(page);
+  await jogar(page);
   await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
   await expect(page.getByText('ESCOLHA O BARALHO')).toBeVisible();
   await page.getByRole('button', { name: /^Baralho Inicial/ }).click();
-  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'JOGAR', exact: true }).click();
   await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
   await expect(page.locator('#scr')).toBeHidden();
   const filled = page.locator('#bd .cell.f');
@@ -60,14 +74,15 @@ test('configuracoes: volumes separados de musica e efeitos', async ({ page }) =>
 
 test('Desafios da Velha lista as 6 Velhas', async ({ page }) => {
   await toMenu(page);
+  await jogar(page);
   await page.getByRole('button', { name: 'DESAFIOS DA VELHA' }).click();
   await expect(page.locator('.bs')).toHaveCount(6);
-  await expect(page.getByRole('button', { name: 'JOGAR' })).toHaveCount(6);
+  await expect(page.getByRole('button', { name: 'JOGAR', exact: true })).toHaveCount(6);
 });
 
 test('Armazem abre e troca entre as 4 abas', async ({ page }) => {
   await toMenu(page);
-  await page.getByRole('button', { name: 'ARMAZÉM' }).click();
+  await page.getByRole('button', { name: 'ARMAZÉM', exact: true }).click();
   await expect(page.getByRole('tablist')).toBeVisible();
   for (const name of ['Ourives', 'Tipógrafo', 'Brechó', 'Baralheiro']) {
     const tab = page.getByRole('tab', { name });
@@ -78,19 +93,22 @@ test('Armazem abre e troca entre as 4 abas', async ({ page }) => {
 });
 
 test('idioma: en e es mudam o menu, depois volta para pt', async ({ page }) => {
+  // nome do botao que marca o menu em cada idioma (desktop: JOGAR/PLAY/JUGAR; celular: NOVA PARTIDA...)
+  const D = desk(page), home = D ? { en: 'PLAY', es: 'JUGAR', pt: 'JOGAR' } : { en: 'NEW GAME', es: 'NUEVA PARTIDA', pt: 'NOVA PARTIDA' };
+  const cfg = D ? { en: 'OPTIONS', es: 'OPCIONES' } : { en: 'SETTINGS', es: 'AJUSTES' };
   await toCfg(page);
   const lang = page.getByRole('button', { name: /^(IDIOMA|LANGUAGE|IDIOMA): / });
   await lang.click(); // pt -> en
   await page.getByRole('button', { name: 'BACK' }).click();
-  await expect(page.getByRole('button', { name: 'NEW GAME' })).toBeVisible();
-  await page.getByRole('button', { name: 'SETTINGS' }).click();
+  await expect(page.getByRole('button', { name: home.en, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: cfg.en, exact: true }).click();
   await page.getByRole('button', { name: /^LANGUAGE: / }).click(); // en -> es
   await page.getByRole('button', { name: 'VOLVER' }).click();
-  await expect(page.getByRole('button', { name: 'NUEVA PARTIDA' })).toBeVisible();
-  await page.getByRole('button', { name: 'AJUSTES' }).click();
+  await expect(page.getByRole('button', { name: home.es, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: cfg.es, exact: true }).click();
   await page.getByRole('button', { name: /^IDIOMA: / }).click(); // es -> pt
   await page.getByRole('button', { name: 'VOLTAR' }).click();
-  await expect(page.getByRole('button', { name: 'NOVA PARTIDA' })).toBeVisible();
+  await expect(page.getByRole('button', { name: home.pt, exact: true })).toBeVisible();
 });
 
 test('daltonico: liga o modo e a partida ainda renderiza', async ({ page }) => {
@@ -99,8 +117,9 @@ test('daltonico: liga o modo e a partida ainda renderiza', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'DALTÔNICO: ON' })).toBeVisible();
   await expect(page.locator('body')).toHaveClass(/\bcb\b/);
   await page.getByRole('button', { name: 'VOLTAR' }).click();
+  await jogar(page);
   await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
-  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'JOGAR', exact: true }).click();
   await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
   await expect(page.locator('#bd .cell').first()).toBeVisible();
   await expect(page.locator('#hd button').first()).toBeVisible();

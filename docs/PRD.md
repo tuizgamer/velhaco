@@ -282,6 +282,7 @@ Especificação completa: [E4.md](E4.md). Entrega em 3 PRs: Caderno (Números + 
 | P | Item |
 |---|---|
 | P0 | ✅ v0.8 · Nome, logo e ícone próprios (D7): logo A, favicons, ícones e manifest do PWA |
+| P0 | Menu "baú e caderno" com a arte nova (computador), ver [MENU.md](MENU.md). Celular depois |
 | P1 | ✅ v0.8 · Site no Cloudflare Pages (velhaco.pages.dev), jogo grátis no navegador. **Falta o domínio próprio** (compra do usuário) |
 | P2 | Pacote Android (Capacitor ou TWA) na Play Store |
 | P3 | iOS (Capacitor) |
@@ -351,6 +352,7 @@ Especificação completa: [E4.md](E4.md). Entrega em 3 PRs: Caderno (Números + 
 | Baralhos iniciais (06/12) | Inicial, Monocromo, Numerólogo, Caos, com as regras do MECANICAS §1.7/PRD E3, para testar. **Cada baralho tem visual próprio** (moldura, janela, número e verso), mantendo Família, Tipo e Valor no mesmo lugar | Conceito visual aprovado: [E3.md](E3.md) e `prototipos/` |
 | Meta-progressão (06/12) | **Ladeira** 1–8 por baralho; **Feira sem fim** como modo separado, sem Tostões; 20 conquistas (selo + T$ uma única vez); 16 de 25 Trapaças liberadas no começo, com chave de admin; menu **Caderno** | Ver [E4.md](E4.md). Prêmios além de Tostões ficam em aberto (E4.md §A) |
 | Estatísticas (06/12) | Coletar tudo o que for possível **sem ferir a LGPD nem o GDPR**: tudo no aparelho, sem identificador, só o dia nas datas, botão para apagar | No E5, só agregado e anônimo, com base legal revisada (público 13+) |
+| Menu "baú e caderno" (12/12) | Menu principal num livro aberto sobre o baú: JOGAR, ARMAZÉM, OPÇÕES à esquerda; Números, Conquistas, Compêndio à direita; abinhas de navegação; título = livro fechado; telas de dentro abrem no livro com estilo de papel. **Só computador nesta entrega; celular fica para depois** | Ver [MENU.md](MENU.md) e [ARTE-UI.md](ARTE-UI.md) |
 
 ## 15. Fontes da pesquisa
 
