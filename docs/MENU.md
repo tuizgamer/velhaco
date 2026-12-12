@@ -22,7 +22,25 @@ Todas com a opção recomendada, menos o celular, que fica para depois. **Esta e
 9. **Itens:** JOGAR verde, ARMAZÉM vermelho-tijolo, OPÇÕES azul. O sublinhado da mesma cor (F2 a F4) é revelado da esquerda para a direita no hover e no foco do teclado.
 10. **Lamparina:** a chama anima a 8 quadros por segundo, e com "Animação: 0×" para no quadro 1. Halo em pontilhado (`H_halo.png`, feito por script).
 
-## Montagem (pixels de arte, palco de referência 1920 × 1080)
+## Versão 2 (12/12/2026): cena pintada com o código por cima
+
+A montagem com peças soltas (v1, abaixo) ficou abaixo do mock: objetos pequenos demais, sem luz, livro plano e peças que não combinam. Decidido:
+- **Uma cena única sem texto** (`public/ui/cena-menu.webp`, feita de `Downloads\VELHACO\menu\M1_cena_limpa_desktop.jpg`, 2688 × 1512) é o fundo de um palco 16:9 que cabe na tela. O que sobra fica escuro.
+- **Escala livre só para a cena** (exceção à regra de escala inteira, registrada no CLAUDE.md). Os textos do código usam a fonte pixel em múltiplos inteiros.
+- **O código escreve tudo por cima, nas posições da cena** (em pixels da imagem de 2688 × 1512):
+  - página esquerda, área útil x 740–1290, y 440–1220 (pauta a cada ~43 px);
+  - página direita, área útil x 1340–1900, y 400–1230;
+  - etiquetas: 1 x 1650–1993, y 455–663 · 2 x 1650–1993, y 690–795 · 3 x 1650–1993, y 820–1025;
+  - abinhas: x 2010–2090; 1 y 482–668 (alta, só enfeite) · 2 y 695–795 · 3 y 820–915 · 4 y 935–1030 · 5 y 1055–1145;
+  - saldo a giz: abaixo do saco, a partir de x 250, y 870;
+  - brilho da lamparina: centro em (2296, 438).
+- **Telas de dentro:** a página esquerda mostra o nome da seção e o saldo; o conteúdo de hoje (que já é feito para a largura de celular) fica na página direita, com rolagem.
+- **Virada de página:** feita com um recorte da página direita da própria cena.
+- **Título:** a mesma cena, com o logo e "toque para começar" na página esquerda. O livro fechado precisa de outra cena (fica para depois).
+- **Lamparina:** a chama já vem pintada; o código só faz o brilho tremer (parado com Animação 0×).
+- **Celular:** cena em pé à parte (prompt em `docs/MENU-v2-decisoes.md`, que vira histórico quando a cena chegar).
+
+## Montagem v1 (substituída pela versão 2)
 
 - **Escala:** k = max(1, ⌊altura física da tela ÷ 1080⌋). Um pixel de arte mede k ÷ devicePixelRatio px de CSS. Tudo é medido em pixels de arte, e as imagens usam vizinho mais próximo.
 - **Fora do baú:** cor chapada escura (a folha B não foi gerada).
@@ -38,16 +56,15 @@ Todas com a opção recomendada, menos o celular, que fica para depois. **Esta e
 - **Mesa:** moedas `J2`/`J3` e o saco `J1` à esquerda com o saldo a giz; giz `K1` (jogo da velha), `K2` (X) e `K3` (O) espalhados. Os enfeites saem quando não há espaço, nunca cobrem o livro.
 - **Virada de página:** a página encolhe na horizontal em 6 passos até virar uma linha, aparece o verso (`E3_verso`) com a sombra (`E2_sombra`) e abre do outro lado. Cerca de 300 ms. O texto some na virada. Som de papel. Com "Animação: 0×", a troca é instantânea.
 
-## Notas de implementação (12/12/2026)
+## Notas de implementação (versão 2, 12/12/2026)
 
 Ainda não vistas no navegador (só `pnpm build`); conferir nas capturas do CI.
 
-- **Escala:** `escala()` em `src/main.js` define `--px` (= k ÷ dpr), `--n` (blocos de 72 da página, de 6 a 8, pela altura) e `--bt` (topo do livro) em `:root`, e a classe `folga` quando o palco tem 1700 pixels de arte ou mais (só então aparecem lamparina, saco, moedas, giz e o saldo a giz; sem ela o saldo fica numa linha da página esquerda). Em 1366 × 768, n = 6 (página 472 × 472).
-- **Quando vale:** `LIVRO = matchMedia('(min-width:900px) and (min-aspect-ratio:4/3)')`, checado a cada `showScr`. Em tela em pé o HTML antigo continua; o CSS novo é escopado em `#scr.livro`. A tela `intro` (antes da partida) nunca usa o livro.
-- **Abinhas:** o nome acessível é `IR PARA {n}` (chave `m.go`), para não colidir com os botões JOGAR/ARMAZÉM/OPÇÕES do conteúdo; a inicial fica `aria-hidden`. Deck e Desafios contam como seção Jogar; Mesa como Armazém.
-- **Etiqueta do título:** a E4 só tem 64 de altura e o logo tem 91; a etiqueta do título usa as 3 fatias a 2× (128 de altura). Capa fechada = 529 de largura (página + as bordas da capa).
-- **Etiquetas do menu:** o ícone (até 103 de largura) fica à esquerda da etiqueta, fora dela.
-- **Virada:** duas folhas (`.fl` na página direita encolhe até a dobra; `.fl2` com o verso E3 e a faixa E2 abre sobre a esquerda), cada uma em `steps(3)`; `transform` volta a `none` no fim. No título, a capa inteira encolhe. Sem virada com "Animação: 0×" ou `prefers-reduced-motion`.
-- **Telas de dentro:** o conteúdo ocupa as duas páginas em `.cont` (rolagem interna), então o texto passa por cima da dobra. O papel é feito por CSS: `--creme`, `--apagado` e `--ouro` são redefinidos em `#scr.livro` (e restaurados em cartas e `button.dkt`). Não foi feita a conferência de pauta por tela.
-- **Sublinhado F2–F4:** a imagem é cortada ao centro na largura da palavra (sem escalar).
+- **Palco:** `#scr.livro` contém um só `.stg` 16:9 centralizado, com a cena de fundo (sem `image-rendering: pixelated`). `escala()` em `src/main.js` define `--s` (px de CSS por px da cena), `--fu` e `--fb` (fontes em pixel físico inteiro; títulos 12 × `--fu`, texto 12 × `--fb`). Todas as posições são classes em `src/style.css`, em `calc(N*var(--s))`.
+- **Quando vale:** `LIVRO = matchMedia('(min-width:900px) and (min-aspect-ratio:4/3)')`, checado a cada `showScr`. Em tela em pé o HTML antigo continua; o CSS é escopado em `#scr.livro`. A tela `intro` nunca usa o livro.
+- **Abinhas:** botões transparentes sobre as abinhas 2 a 5 da cena (a 1 é enfeite). Nome acessível `IR PARA {n}` (chave `m.go`); a inicial (ou "?") é `aria-hidden`. Deck e Desafios contam como Jogar; Mesa como Armazém.
+- **Telas de dentro:** o nome (tirado do `h2.lg` da tela, que fica escondido) e o saldo vão na página esquerda; o HTML da tela vai em `.cont`, na página direita, com rolagem. O papel é feito por CSS (`--creme`, `--apagado`, `--ouro` redefinidos; restaurados em cartas e `button.dkt`).
+- **Virada:** `.fl` é um recorte da página direita da cena e encolhe em `scaleX` com `steps(6)` (~300 ms / velocidade) enquanto o resto do palco fica invisível; depois a tela nova é desenhada. Sem virada com "Animação: 0×" ou `prefers-reduced-motion`. Como o recorte é igual ao fundo, o efeito é o texto sumir e a borda sombreada recolher.
+- **Brilho da lamparina:** `.glw`, gradiente radial com `mix-blend-mode: screen`, tremor em `steps`; parado com `body.anim0` e `prefers-reduced-motion`.
+- **Sublinhado F2 a F4:** a imagem é centralizada e cortada na largura da palavra (sem escalar).
 - **Testes e2e:** `getByRole(..., { name: 'JOGAR', exact: true })`, por causa das abinhas; o fluxo do desktop passa por JOGAR antes de NOVA PARTIDA.

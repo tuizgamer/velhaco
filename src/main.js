@@ -771,46 +771,44 @@ const LIVRO = matchMedia('(min-width:900px) and (min-aspect-ratio:4/3)');
 const SEEN_KEY = 'velhaco.seen.secoes', SECS = [['jogar', 'm.play'], ['arm', 'm.arm'], ['cfg', 'm.opt'], ['nb', 'm.nb']];
 const SEC_OF = { jogar: 'jogar', deck: 'jogar', boss: 'jogar', arm: 'arm', mesa: 'arm', cfg: 'cfg', nb: 'nb' };
 const seenSecs = () => { try { const a = JSON.parse(localStorage.getItem(SEEN_KEY)); return Array.isArray(a) ? SECS.map(x => x[0]).filter(id => a.includes(id)) : []; } catch { return []; } }; // só ids conhecidos
-// escala: 1 px de arte = k/dpr px de CSS (k inteiro, pelo menos 1); n = blocos de 72 da página; bt = topo do livro
+// escala: --s = px de CSS por px da cena (2688 de largura); --fu/--fb = unidades de fonte em px físicos inteiros (12 px de arte × unidade)
 function escala() {
-  const dpr = devicePixelRatio || 1, px = Math.max(1, Math.floor(innerHeight * dpr / 1080)) / dpr, W = innerWidth / px, H = innerHeight / px;
-  const n = Math.max(6, Math.min(8, Math.floor((H - 266) / 72))), r = document.documentElement;
-  r.style.setProperty('--px', px + 'px');
-  r.style.setProperty('--n', n);
-  r.style.setProperty('--bt', 108 + Math.max(0, Math.floor((H - 178 - 88 - 72 * n) / 2)));
-  r.classList.toggle('folga', W >= 1700); // sem espaço nas laterais: some lamparina, saco, moedas e giz
+  const dpr = devicePixelRatio || 1, w = Math.min(innerWidth, innerHeight * 16 / 9), r = document.documentElement.style;
+  r.setProperty('--s', w / 2688);
+  r.setProperty('--fu', Math.max(1, Math.round(w * 9 / 16 * dpr / 270)) / dpr + 'px');
+  r.setProperty('--fb', Math.max(1, Math.round(w * 9 / 16 * dpr / 540)) / dpr + 'px');
 }
-const sp = c => `<i class="s ${c}"></i>`;
-const BAU = '<div class="bau"><i class="m"></i><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c1 ca"></i><i class="c1 cb"></i><i class="c1 cc"></i><i class="c1 cd"></i><i class="fc fa"></i><i class="fc fb"></i></div>';
-const mesaHtml = () => `<div class="mz" aria-hidden="true">${sp('j3')}${sp('j2')}${sp('j1')}<p class="giz">${esc(t('m.bank', { n: bank() }))}</p>${sp('k1')}${sp('k2')}${sp('k3')}</div><div class="lm" aria-hidden="true">${sp('ha')}${sp('lp')}<i class="ch"></i>${sp('lf')}</div>`;
-// livro aberto: capa, 2 páginas, dobra, fita, abinhas e corvo; ct = conteúdo (colunas .ct1/.ct2 ou .cont nas duas páginas)
+const giz = () => `<p class="giz">${esc(t('m.bank', { n: bank() }))}</p>`;
+// palco com a cena pintada; ct = conteúdo (menu, tela de dentro ou título). Abinhas 2 a 5 = seções; a 1 é só enfeite
 function livro(k, ct) {
   const cur = SEC_OF[k], v = seenSecs();
   if (cur && !v.includes(cur)) { v.push(cur); localStorage.setItem(SEEN_KEY, JSON.stringify(v)); }
-  const ab = SECS.map(([id, key]) => `<button class="tab" data-s="${id}" aria-label="${esc(t('m.go', { n: t(key) }))}"${cur === id ? ' aria-current="page"' : ''}><span aria-hidden="true">${v.includes(id) ? esc([...t(key)][0]) : '?'}</span></button>`).join('');
-  return `${BAU}${mesaHtml()}<div class="lv"><i class="cv"></i><div class="pgs"><i class="pa"></i><i class="pb"></i><i class="db"></i>${ct}</div><i class="fita"></i><i class="fl"></i><i class="fl2"></i><nav class="ab">${ab}</nav>${sp('gc')}</div>`;
+  const ab = SECS.map(([id, key], i) => `<button class="tab t${i + 2}" data-s="${id}" aria-label="${esc(t('m.go', { n: t(key) }))}"${cur === id ? ' aria-current="page"' : ''}><span aria-hidden="true">${v.includes(id) ? esc([...t(key)][0]) : '?'}</span></button>`).join('');
+  return `<div class="stg"><i class="glw"></i>${giz()}${ct}${ab}<i class="fl"></i></div>`;
 }
-const titulo = () => `${BAU}${mesaHtml()}<div class="lv fe"><i class="cv"></i><div class="eg"><img src="/ui/F1_logo.png" alt="VELHACO"></div><p class="giz bl">${t('title.tap')}</p></div>`;
+const titulo = () => livro('title', `<div class="tit"><img src="/ui/F1_logo.png" alt="VELHACO"><p class="bl">${t('title.tap')}</p></div>`);
 const menuLivro = () => {
-  const it = (c, s, x) => `<button class="itm ${c}" data-s="${s}">${x}</button>`, et = (id, ico) => `<div class="er">${sp(ico)}<button class="eb" data-nbtab="${id}"><span>${t('nb.tab.' + id)}</span></button></div>`;
-  return livro('menu', `<div class="ct1"><img class="lgo" src="/ui/F1_logo.png" alt="VELHACO"><p class="bk bkp">${esc(t('m.bank', { n: bank() }))}</p><div class="mnl">${it('ig', 'jogar', t('m.play'))}${it('iv', 'arm', t('m.arm'))}${it('ia', 'cfg', t('m.opt'))}${col.pend ? it('ir', 'rw', t('rw.pend')) : ''}</div>${sp('k4')}${sp('k5')}</div>` +
-    `<div class="ct2">${et('num', 'l1')}${et('ach', 'k6')}${et('cmp', 'l4')}${sp('j6')}${sp('j4')}${sp('j5')}</div>`);
+  const it = (c, s, x) => `<button class="itm ${c}" data-s="${s}">${x}</button>`, et = (id, n, ico) => `<button class="et e${n}" data-nbtab="${id}"><span>${t('nb.tab.' + id)}</span>${ico ? `<img src="/ui/${ico}.png" alt="">` : ''}</button>`;
+  return livro('menu', `<img class="lgo" src="/ui/F1_logo.png" alt="VELHACO"><div class="mnl">${it('ig', 'jogar', t('m.play'))}${it('iv', 'arm', t('m.arm'))}${it('ia', 'cfg', t('m.opt'))}${col.pend ? it('ir', 'rw', t('rw.pend')) : ''}</div>` +
+    et('num', 1, 'L1_dados') + et('ach', 2) + et('cmp', 3, 'L4_livro'));
 };
-// troca de tela: no livro, a página vira (encolhe em 6 passos, mostra o verso e abre do outro lado)
+// tela de dentro: nome da seção e saldo na página esquerda, o HTML da tela (sem o h2) na direita
+const dentro = (k, h) => livro(k, `<div class="nm1"><b>${/<h2 class="lg[^>]*>(.*?)<\/h2>/.exec(h)?.[1] ?? ''}</b><p class="bk">${esc(t('m.bank', { n: bank() }))}</p></div><div class="cont">${h}</div>`);
+// troca de tela no livro: a página direita (recorte da cena) encolhe até a dobra e o texto some
 function showScr(k) {
-  const e = $('scr'), L = LIVRO.matches && k !== 'intro', old = e.querySelector('.lv');
+  const e = $('scr'), L = LIVRO.matches && k !== 'intro', old = e.querySelector('.stg');
   if (L && old && !e.hidden && e.dataset.k !== k && anim() !== '0' && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const d = 300 / speed();
-    e.style.setProperty('--d', d / 2 + 'ms');
+    e.style.setProperty('--d', d + 'ms');
     old.classList.add('v1');
     snd('page');
-    return void setTimeout(() => { desenha(k, L); const n = e.querySelector('.lv'); n.classList.add('v2'); setTimeout(() => n.classList.remove('v2'), d / 2); }, d / 2);
+    return void setTimeout(() => desenha(k, L), d);
   }
   desenha(k, L);
 }
 function desenha(k, L) {
   const e = $('scr');
-  document.body.classList.toggle('anim0', anim() === '0'); // chama da lamparina parada no quadro 1
+  document.body.classList.toggle('anim0', anim() === '0'); // brilho da lamparina parado
   e.hidden = false;
   e.dataset.k = k;
   e.className = k + (L ? ' livro' : '');
@@ -834,7 +832,7 @@ function desenha(k, L) {
       `<button class="p big" data-s="menu">${t('back')}</button></div>`,
     intro: `<div class="lg sm">${(run.endless ? t('in.phase.inf', { n: run.blind + 1 }) : t('in.phase', { n: run.blind + 1, max: R.TARGETS.length }))}</div><div class="pn">${t('in.goal')}<b>${run.target}</b></div><div class="pn">${t('in.moves')}<b>${run.moves}</b></div><div class="pn">${t('in.disc')}<b>${run.disc}</b></div><div class="pn">${t('in.board')}<b>${run.size}×${run.size}</b></div><div class="pn">${t('in.seed')}<b>${run.seed}</b></div>${bossOf(run) ? `<div class="bn">${run.hard ? `<b>${t('in.hard', { n: DIFICIL.reward })}</b><br>` : run.map ? `<b>${t('in.final')}</b><br>` : ''}${bossLine(run, 1)}</div>` : ''}<button class="p big pri" data-s="go">${t('in.go')}</button>`,
   }[k];
-  if (L) h = k === 'title' ? titulo() : k === 'menu' ? menuLivro() : livro(k, `<div class="cont">${h}</div>`);
+  if (L) h = k === 'title' ? titulo() : k === 'menu' ? menuLivro() : dentro(k, h);
   e.innerHTML = h;
   e.querySelector('button')?.focus();
 }
