@@ -792,7 +792,7 @@ function livro(k, ct) {
 }
 const titulo = () => `${BAU}${mesaHtml()}<div class="lv fe"><i class="cv"></i><div class="eg"><img src="/ui/F1_logo.png" alt="VELHACO"></div><p class="giz bl">${t('title.tap')}</p></div>`;
 const menuLivro = () => {
-  const it = (c, s, x) => `<button class="it ${c}" data-s="${s}">${x}</button>`, et = (id, ico) => `<div class="er">${sp(ico)}<button class="eb" data-nbtab="${id}"><span>${t('nb.tab.' + id)}</span></button></div>`;
+  const it = (c, s, x) => `<button class="itm ${c}" data-s="${s}">${x}</button>`, et = (id, ico) => `<div class="er">${sp(ico)}<button class="eb" data-nbtab="${id}"><span>${t('nb.tab.' + id)}</span></button></div>`;
   return livro('menu', `<div class="ct1"><img class="lgo" src="/ui/F1_logo.png" alt="VELHACO"><p class="bk bkp">${esc(t('m.bank', { n: bank() }))}</p><div class="mnl">${it('ig', 'jogar', t('m.play'))}${it('iv', 'arm', t('m.arm'))}${it('ia', 'cfg', t('m.opt'))}${col.pend ? it('ir', 'rw', t('rw.pend')) : ''}</div>${sp('k4')}${sp('k5')}</div>` +
     `<div class="ct2">${et('num', 'l1')}${et('ach', 'k6')}${et('cmp', 'l4')}${sp('j6')}${sp('j4')}${sp('j5')}</div>`);
 };
