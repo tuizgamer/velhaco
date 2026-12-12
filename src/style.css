@@ -579,7 +579,7 @@ button.p.ld[aria-pressed=true]{background:linear-gradient(var(--ouro-p1),var(--o
 /* ---------- livro: cena pintada (desktop deitado). --s = px de CSS por px da cena 2688×1512; fontes em --fu (títulos) e --fb (texto), px físicos inteiros (JS) ---------- */
 @font-face{font-family:"Fusion";src:url(/fonts/fusion-pixel-12.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Fusion";src:url(/fonts/fusion-bold-pixel-12.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--s:.5;--fu:2px;--fb:1px;--ti:#2b2218;--ti2:#5a4636;--vd:#2f6b2a;--vm:#8a3a1c;--az:#23396b}
+:root{--s:.5px;--fu:2px;--fb:1px;--ti:#2b2218;--ti2:#5a4636;--vd:#2f6b2a;--vm:#8a3a1c;--az:#23396b}
 #scr.livro{display:block;padding:0;overflow:hidden;background:#15141f;text-align:left;color:var(--ti);font:400 calc(12*var(--fb))/calc(16*var(--fb)) Fusion,var(--texto);--creme:var(--ti);--apagado:var(--ti2);--ouro:var(--vm)}
 #scr.livro .stg img,#scr.livro .cont *{image-rendering:pixelated}
 :where(#scr.livro) i,:where(#scr.livro) img{display:block}

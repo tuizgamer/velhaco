@@ -774,7 +774,7 @@ const seenSecs = () => { try { const a = JSON.parse(localStorage.getItem(SEEN_KE
 // escala: --s = px de CSS por px da cena (2688 de largura); --fu/--fb = unidades de fonte em px físicos inteiros (12 px de arte × unidade)
 function escala() {
   const dpr = devicePixelRatio || 1, w = Math.min(innerWidth, innerHeight * 16 / 9), r = document.documentElement.style;
-  r.setProperty('--s', w / 2688);
+  r.setProperty('--s', w / 2688 + 'px');
   r.setProperty('--fu', Math.max(1, Math.round(w * 9 / 16 * dpr / 270)) / dpr + 'px');
   r.setProperty('--fb', Math.max(1, Math.round(w * 9 / 16 * dpr / 540)) / dpr + 'px');
 }
