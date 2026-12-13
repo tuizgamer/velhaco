@@ -777,6 +777,7 @@ function escala() {
   r.setProperty('--s', w / 2688 + 'px');
   r.setProperty('--fu', Math.max(1, Math.round(w * 9 / 16 * dpr / 270)) / dpr + 'px');
   r.setProperty('--fb', Math.max(1, Math.round(w * 9 / 16 * dpr / 540)) / dpr + 'px');
+  r.setProperty('--fc', Math.max(1, Math.round(w * 9 / 16 * dpr / 900)) / dpr + 'px'); // texto das telas de dentro: 1× em 1080p
 }
 const giz = () => `<p class="giz">${esc(t('m.bank', { n: bank() }))}</p>`;
 // palco com a cena pintada; ct = conteúdo (menu, tela de dentro ou título). Abinhas 2 a 5 = seções; a 1 é só enfeite

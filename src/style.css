@@ -644,3 +644,6 @@ body.anim0 .itm::after{transition:none}
 #scr.livro .bs .ok,#scr.livro .ok{color:var(--vd)}
 #scr.livro .vr label{font-weight:700}
 #scr.livro :is(.nbg,.cpr,.it,.dkp,.pn,.bn,.mi span,.stats div){background:none;border-color:var(--ti2);box-shadow:none}
+/* telas de dentro cabem numa página: medidas de celular, uma coluna */
+#scr.livro .cont{--fb:var(--fc);--u0:2px;--u:2px;font-size:calc(12*var(--fc))}
+#scr.livro .cont .cpl,#scr.livro .cont .dks{grid-template-columns:1fr}
