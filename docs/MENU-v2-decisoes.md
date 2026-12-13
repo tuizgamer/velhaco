@@ -82,7 +82,9 @@ Edit the attached image. Keep EVERYTHING exactly the same — the chest frame, t
 Same 16:9 size, same pixel art style.
 ```
 
-Cena limpa recebida: `Downloads\VELHACO\menu\M2_cena_jogo_limpa.jpeg`.
+Cena limpa recebida: `Downloads\VELHACO\menu\M2_cena_jogo_limpa.jpeg` (a versão com a grade a giz inteira; a de grade cortada ficou como `M2_cena_jogo_limpav0.jpeg`).
+
+Peças prontas (recortadas, sem magenta, reduzidas a 52% para a escala da cena): `N1_carimbo.png` (317 × 353), `N2_carimbo_apertado.png`, `N3_saco.png`, `N4_saco_aberto.png`. Prévia: `M2_previa_pecas.jpg` (carimbo em x 2250, y 740; saco em x 1880, y 1110, entre a grade e o baralho).
 
 ### Peças separadas: carimbo e saco (folha 16:9; anexar `M2_ref_jogo.jpg` e `M2_cena_jogo_limpa.jpeg`)
 Gerar 16:9. Converter só para remover o fundo magenta (o `recorte.py` limpa a franja rosada). Elas vão por cima da cena, então precisam da mesma escala da referência.
