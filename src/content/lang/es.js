@@ -143,6 +143,7 @@ export default {
   'mod.torre.name': 'Atalaya', 'mod.torre.desc': 'Figura que toca la fila de arriba: +3 Equis',
   'm.boss': 'RETOS DE LA VIEJA',
   'm.cfg': 'AJUSTES',
+  'm.play': 'JUGAR', 'm.opt': 'OPCIONES', 'm.go': 'IR A {n}',
   'back': 'VOLVER',
   'cfg.snd': 'Sonido',
   'cfg.sfx': 'Efectos',

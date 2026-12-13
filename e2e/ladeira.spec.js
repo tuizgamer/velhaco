@@ -22,8 +22,12 @@ const open = async (page, col) => {
   }, col);
   await page.goto('/');
   await page.locator('#scr').click();
+  await jogar(page);
   await expect(page.getByRole('button', { name: 'NOVA PARTIDA' })).toBeVisible();
 };
+// desktop (tela deitada) usa o livro: o menu tem JOGAR/ARMAZÉM/OPÇÕES e NOVA PARTIDA fica na página JOGAR; o celular mantém o menu de antes
+const desk = page => page.viewportSize().width > 900;
+const jogar = async page => { if (desk(page)) await page.getByRole('button', { name: 'JOGAR', exact: true }).click(); };
 test.afterEach(({ page }) => { expect(page.errors).toEqual([]); });
 const shot = (page, testInfo, name) => page.screenshot({ path: `test-results/screens/${testInfo.project.name}-${name}.png`, fullPage: true });
 const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.run')));
@@ -35,7 +39,7 @@ test('sem vitória: Feira sem fim trancada com o motivo e sem seletor de degrau'
   await expect(page.getByText('Vença uma partida para abrir.')).toBeVisible();
   await shot(page, testInfo, 'feira-menu-trancada');
   await b.click({ force: true }); // aria-disabled: o Playwright esperaria habilitar
-  await expect(page.getByRole('button', { name: 'NOVA PARTIDA' })).toBeVisible(); // continua no menu
+  await expect(page.getByRole('button', { name: 'NOVA PARTIDA' })).toBeVisible(); // continua na página JOGAR (no celular, o menu)
   await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
   await expect(page.getByText('ESCOLHA O BARALHO')).toBeVisible();
   await expect(page.getByText('LADEIRA', { exact: true })).toHaveCount(0);
@@ -54,7 +58,7 @@ test('depois da 1a vitória: seletor de degrau com a lista de regras e partida n
   await expect(page.getByText('Metas +15%')).toBeVisible();
   await expect(page.getByText('−1 descarte por fase')).toHaveCount(0);
   await page.getByRole('button', { name: 'Degrau 5', exact: true }).click();
-  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'JOGAR', exact: true }).click();
   await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
   await expect(page.locator('#scr')).toBeHidden();
   await expect(page.locator('#st .ldh')).toHaveText('LADEIRA 5');
@@ -69,7 +73,7 @@ test('Feira sem fim: abre depois da vitória, mesma escolha de baralho, sem degr
   await expect(page.getByRole('heading', { name: 'FEIRA SEM FIM: ESCOLHA O BARALHO' })).toBeVisible();
   await expect(page.getByText('LADEIRA', { exact: true })).toHaveCount(0);
   await shot(page, testInfo, 'feira-baralho');
-  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'JOGAR', exact: true }).click();
   await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
   await expect(page.locator('#scr')).toBeHidden();
   await expect(page.locator('#st')).toContainText('∞');

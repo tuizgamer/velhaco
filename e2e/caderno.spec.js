@@ -22,9 +22,14 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(({ page }) => { expect(page.errors).toEqual([]); });
 
+// desktop (tela deitada) usa o livro: o menu tem JOGAR/ARMAZÉM/OPÇÕES e NOVA PARTIDA fica na página JOGAR; o celular mantém o menu de antes
+const desk = page => page.viewportSize().width > 900;
+const jogar = async page => { if (desk(page)) await page.getByRole('button', { name: 'JOGAR', exact: true }).click(); };
+// Caderno: no livro, pela etiqueta Números da página direita; no celular, pelo botão CADERNO
+const abreCaderno = page => page.getByRole('button', { name: desk(page) ? 'Números' : 'CADERNO', exact: true }).click();
 const toCaderno = async page => {
   await page.locator('#scr').click();
-  await page.getByRole('button', { name: 'CADERNO' }).click();
+  await abreCaderno(page);
   await expect(page.getByRole('heading', { name: 'CADERNO' })).toBeVisible();
 };
 const shot = (page, testInfo, name) => page.screenshot({ path: `test-results/screens/${testInfo.project.name}-${name}.png`, fullPage: true });
@@ -53,7 +58,7 @@ test('caderno: abas Numeros e Compendio, grupos e abas internas', async ({ page 
   await page.getByRole('tab', { name: 'Trapaças' }).click();
   await shot(page, testInfo, 'compendio-trapacas');
   await page.getByRole('button', { name: 'VOLTAR' }).click();
-  await expect(page.getByRole('button', { name: 'NOVA PARTIDA' })).toBeVisible();
+  await expect(page.getByRole('button', { name: desk(page) ? 'JOGAR' : 'NOVA PARTIDA', exact: true })).toBeVisible();
 });
 
 test('caderno: apagar meus numeros pede confirmacao', async ({ page }) => {
@@ -73,12 +78,13 @@ test('caderno: apagar meus numeros pede confirmacao', async ({ page }) => {
 
 test('compendio: cartas que apareceram na mao ficam vistas e a partida conta como comecada', async ({ page }) => {
   await page.locator('#scr').click();
+  await jogar(page);
   await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
-  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'JOGAR', exact: true }).click();
   await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
   await expect(page.locator('#scr')).toBeHidden();
   await page.locator('#mn').click();
-  await page.getByRole('button', { name: 'CADERNO' }).click();
+  await abreCaderno(page);
   await expect(page.locator('.nbr', { hasText: 'Partidas começadas' })).toContainText('1');
   await page.getByRole('tab', { name: 'Compêndio' }).click();
   await expect(page.locator('.cpl .cpr:not(.un)').first()).toBeVisible();
@@ -136,7 +142,7 @@ test('Tipografo: verso exclusivo ganho aparece, sem preco, e pode ser equipado',
   await seedCol(page, { v: 1, ach: ['lad8'], backs: { own: ['cume'], eq: '' } });
   await page.reload();
   await page.locator('#scr').click();
-  await page.getByRole('button', { name: 'ARMAZÉM' }).click();
+  await page.getByRole('button', { name: 'ARMAZÉM', exact: true }).click();
   await page.getByRole('tab', { name: 'Tipógrafo' }).click();
   const row = page.locator('.bs', { hasText: 'Cume' });
   await expect(row).toContainText('Verso exclusivo de conquista.');
@@ -152,8 +158,9 @@ test('aviso de conquista no canto: aparece sem bloquear e some em 2 s', async ({
   await page.evaluate(() => localStorage.setItem('velhaco.bosses', JSON.stringify(['gelo', 'reta', 'eclipse']))); // 3 Velhas ja vencidas: a conquista "3 Velhas" fica a vista
   await page.reload();
   await page.locator('#scr').click();
+  await jogar(page);
   await page.getByRole('button', { name: 'NOVA PARTIDA' }).click();
-  await page.getByRole('button', { name: 'JOGAR' }).click();
+  await page.getByRole('button', { name: 'JOGAR', exact: true }).click();
   await page.getByRole('button', { name: 'ENTRAR NA PARTIDA' }).click();
   await page.locator('#hd button').filter({ hasNotText: /Pular|Comprar|Coringa|Limpar|Pedra/ }).filter({ has: page.locator('.nm') }).first().click();
   await page.locator('#bd .cell:not(.f)').first().click();
