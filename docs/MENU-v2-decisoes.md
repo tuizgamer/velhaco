@@ -63,7 +63,7 @@ COMPOSITION, from top to bottom:
 ```
 
 ## Tela da partida (recebida em 12/12/2026, ainda não implementada)
-Referência: `Downloads\VELHACO\menu\M2_ref_jogo.jpg`. Cena limpa v1: `M2_cena_jogo_v1.jpg`.
+Referência: `Downloads\VELHACO\menu\M2_ref_jogo.jpg`. Cena limpa v1: `M2_cena_jogo_v1.jpg` (descartada).
 
 Problemas da cena limpa v1:
 - Ainda tem texto em português pintado: VELHACO, BOLAS, XIS, JOGADAS, DESCARTES, TOSTÕES e os símbolos ○ × ★ $. Em inglês e espanhol ficaria errado, e o código não alinha números a palavras pintadas.
@@ -82,4 +82,20 @@ Edit the attached image. Keep EVERYTHING exactly the same — the chest frame, t
 Same 16:9 size, same pixel art style.
 ```
 
-Peças separadas (folha com fundo #ff00ff, sem texto): o carimbo de madeira (de frente e apertado) e o saco de pano (fechado e aberto).
+Cena limpa recebida: `Downloads\VELHACO\menu\M2_cena_jogo_limpa.jpeg`.
+
+### Peças separadas: carimbo e saco (folha 16:9; anexar `M2_ref_jogo.jpg` e `M2_cena_jogo_limpa.jpeg`)
+Gerar 16:9. Converter só para remover o fundo magenta (o `recorte.py` limpa a franja rosada). Elas vão por cima da cena, então precisam da mesma escala da referência.
+
+```text
+Using the two attached images as the style reference (same painted pixel art, same outline, same warm lantern light coming from the upper left, same scale as the objects in the first image), draw a SPRITE SHEET of 4 separate game pieces on a flat solid #ff00ff magenta background. No text, no letters, no numbers, no symbols anywhere. No shadows on the background, no checkerboard, nothing touching the edges.
+
+Image 16:9 (2688 x 1512), split into 4 equal quarters; one piece centered in each quarter, each piece about 300 x 330 px (the same size as the stamp and the sack in the first image):
+1. TOP-LEFT — WOODEN STAMP, resting: the same rubber stamp as in the first image (rounded wooden handle with two brass studs, rectangular wooden block), seen from the same angle, standing upright. The side of the block that faced the viewer is PLAIN WOOD, completely blank (no engraving, no letters).
+2. TOP-RIGHT — WOODEN STAMP, pressed: the same stamp pushed down: the handle lower and slightly squashed toward the block, the block wider at the bottom as if pressing on the table, with a small dark ink edge at the base. Same blank front.
+3. BOTTOM-LEFT — CLOTH SACK, closed: the same burlap sack as in the first image, tied at the top with a rope, standing. The front of the sack is PLAIN burlap, completely blank (no painted word, no stencil).
+4. BOTTOM-RIGHT — CLOTH SACK, open: the same sack with the rope loose and the mouth open wide, slightly slumped, the dark inside visible. Same blank front.
+
+Each piece has a 1px dark outline and its own small contact shadow drawn as part of the piece (a thin dark ellipse right under it, solid pixels, no soft blur).
+```
+
