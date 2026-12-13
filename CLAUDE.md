@@ -9,11 +9,12 @@ Leia `docs/`: PRD.md (visão, backlog E0–E6, decisões no §14), ARCHITECTURE.
 O usuário vai trazer **as respostas das perguntas de `docs/E5-decisoes.md`** no próximo chat. Comece por elas.
 
 ## Estado atual (12/12/2026)
-- **Em andamento: menu "baú e caderno"** (só computador), branch `menu-caderno`. Spec e decisões em `docs/MENU.md`; arte em `docs/ARTE-UI.md`. O celular fica para depois.
+- v0.15.0: menu "baú e caderno" no computador (PR #25): cena pintada com o código por cima. Spec em `docs/MENU.md`. O celular fica para depois (prompt da cena em pé em `docs/MENU-v2-decisoes.md`).
+- **Próximo: tela da partida** sobre a cena `M2_cena_jogo_limpa.jpeg`, com o carimbo e o saco como peças (ver `docs/MENU-v2-decisoes.md`). Começa pelas perguntas de design.
 - v0.14.1: E0 a E4 entregues.
 - **Próximo: E5.** As perguntas estão em `docs/E5-decisoes.md`, à espera das respostas do usuário. Quando estiverem respondidas, o conteúdo vira `docs/E5.md`, o PRD é atualizado (E5 e §14), `E5-decisoes.md` é apagado e a implementação começa na ordem decidida.
 - E6: P0 (nome, logo, ícone) e P1 (site no Pages) estão prontos; falta o domínio próprio. Já marcado no PRD.
-- E3 e E4 conferidos com o código em 07/12: diferenças confirmadas e 3 bugs corrigidos (ver o fim de cada um). As correções passaram no CI (PR #22). Depois do merge dele, falta a tag `v0.14.1` na `main`.
+- E3 e E4 conferidos com o código em 07/12: diferenças confirmadas e 3 bugs corrigidos (ver o fim de cada um). As correções passaram no CI (PR #22), com a tag `v0.14.1`.
 - Pendência do E5: o servidor (`server/src/index.ts`) chama `replay(seed, list)` sem as opções da partida (boss, map, deck, specials, lad, endless, pool). Ele precisa recebê-las.
 
 ## Como trabalhar (regras do usuário)
