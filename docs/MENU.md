@@ -34,7 +34,7 @@ A montagem com peças soltas (v1, abaixo) ficou abaixo do mock: objetos pequenos
   - abinhas: x 2010–2090; 1 y 482–668 (alta, só enfeite) · 2 y 695–795 · 3 y 820–915 · 4 y 935–1030 · 5 y 1055–1145;
   - saldo a giz: abaixo do saco, a partir de x 250, y 870;
   - brilho da lamparina: centro em (2296, 438).
-- **Telas de dentro:** a página esquerda mostra o nome da seção e o saldo; o conteúdo de hoje (que já é feito para a largura de celular) fica na página direita, com rolagem.
+- **Telas de dentro:** a página esquerda (em branco na cena) recebe o nome da seção e o conteúdo de hoje, com as medidas de celular e rolagem. A página direita mantém as etiquetas do Caderno (a cena tem rabiscos ali, que não podem ficar sob o texto).
 - **Virada de página:** feita com um recorte da página direita da própria cena.
 - **Título:** a mesma cena, com o logo e "toque para começar" na página esquerda. O livro fechado precisa de outra cena (fica para depois).
 - **Lamparina:** a chama já vem pintada; o código só faz o brilho tremer (parado com Animação 0×).
