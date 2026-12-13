@@ -787,13 +787,14 @@ function livro(k, ct) {
   return `<div class="stg"><i class="glw"></i>${giz()}${ct}${ab}<i class="fl"></i></div>`;
 }
 const titulo = () => livro('title', `<div class="tit"><img src="/ui/F1_logo.png" alt="VELHACO"><p class="bl">${t('title.tap')}</p></div>`);
+// etiquetas da página direita (abrem o Caderno na aba): no menu e nas telas de dentro
+const ets = () => [['num', 1, 'L1_dados'], ['ach', 2], ['cmp', 3, 'L4_livro']].map(([id, n, ico]) => `<button class="et e${n}" data-nbtab="${id}"><span>${t('nb.tab.' + id)}</span>${ico ? `<img src="/ui/${ico}.png" alt="">` : ''}</button>`).join('');
 const menuLivro = () => {
-  const it = (c, s, x) => `<button class="itm ${c}" data-s="${s}">${x}</button>`, et = (id, n, ico) => `<button class="et e${n}" data-nbtab="${id}"><span>${t('nb.tab.' + id)}</span>${ico ? `<img src="/ui/${ico}.png" alt="">` : ''}</button>`;
-  return livro('menu', `<img class="lgo" src="/ui/F1_logo.png" alt="VELHACO"><div class="mnl">${it('ig', 'jogar', t('m.play'))}${it('iv', 'arm', t('m.arm'))}${it('ia', 'cfg', t('m.opt'))}${col.pend ? it('ir', 'rw', t('rw.pend')) : ''}</div>` +
-    et('num', 1, 'L1_dados') + et('ach', 2) + et('cmp', 3, 'L4_livro'));
+  const it = (c, s, x) => `<button class="itm ${c}" data-s="${s}">${x}</button>`;
+  return livro('menu', `<img class="lgo" src="/ui/F1_logo.png" alt="VELHACO"><div class="mnl">${it('ig', 'jogar', t('m.play'))}${it('iv', 'arm', t('m.arm'))}${it('ia', 'cfg', t('m.opt'))}${col.pend ? it('ir', 'rw', t('rw.pend')) : ''}</div>` + ets());
 };
-// tela de dentro: nome da seção e saldo na página esquerda, o HTML da tela (sem o h2) na direita
-const dentro = (k, h) => { const H = /<h2 class="lg[^>]*>(.*?)<\/h2>/; return livro(k, `<div class="nm1"><h2>${H.exec(h)?.[1] ?? ''}</h2><p class="bk">${esc(t('m.bank', { n: bank() }))}</p></div><div class="cont">${h.replace(H, '')}</div>`); };
+// tela de dentro: a página esquerda (em branco na cena) recebe o nome da seção e o HTML da tela (sem o h2); a direita mantém as etiquetas
+const dentro = (k, h) => { const H = /<h2 class="lg[^>]*>(.*?)<\/h2>/; return livro(k, `<h2 class="nm1">${H.exec(h)?.[1] ?? ''}</h2><div class="cont">${h.replace(H, '')}</div>${ets()}`); };
 // troca de tela no livro: a página direita (recorte da cena) encolhe até a dobra e o texto some
 function showScr(k) {
   const e = $('scr'), L = LIVRO.matches && k !== 'intro', old = e.querySelector('.stg');

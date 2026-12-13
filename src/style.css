@@ -615,16 +615,14 @@ body.anim0 .itm::after{transition:none}
 .tit{left:calc(740*var(--s));top:calc(440*var(--s));width:calc(550*var(--s));height:calc(780*var(--s));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(40*var(--s))}
 .tit img{width:calc(520*var(--s))}
 #scr.livro .tit .bl{margin:0;color:var(--ti);font:700 calc(12*var(--fb))/1 Fusion,var(--texto)}
-.nm1{left:calc(740*var(--s));top:calc(440*var(--s));width:calc(550*var(--s))}
-.nm1 h2{display:block;margin:0;font:700 calc(12*var(--fu))/1.3 Fusion,var(--texto)}
-.nm1 .bk{margin:calc(8*var(--fb)) 0 0}
+.nm1{left:calc(740*var(--s));top:calc(420*var(--s));width:calc(550*var(--s));display:block;margin:0;font:700 calc(12*var(--fu))/1.3 Fusion,var(--texto)}
 /* etiquetas do menu (abrem o Caderno na aba) */
 .et{left:calc(1650*var(--s));width:calc(343*var(--s));padding:calc(24*var(--s)) 0 0;border:0;background:none;color:var(--ti);display:flex;flex-direction:column;align-items:center;font:700 calc(12*var(--fu))/1 Fusion,var(--texto);cursor:pointer}
 .et img{height:calc(80*var(--s));margin-top:calc(8*var(--s))}
 .e1{top:calc(455*var(--s));height:calc(208*var(--s))}.e2{top:calc(690*var(--s));height:calc(105*var(--s));padding-top:calc(40*var(--s));color:var(--vm)}.e3{top:calc(820*var(--s));height:calc(205*var(--s))}
 .et:hover span,.et:focus-visible span{text-decoration:underline;text-decoration-thickness:var(--fb)}
 /* telas de dentro: o HTML da tela na página direita, com rolagem; papel e tinta, botões como texto sublinhado */
-.cont{left:calc(1340*var(--s));top:calc(400*var(--s));width:calc(650*var(--s));height:calc(830*var(--s));overflow-y:auto;padding-right:calc(24*var(--s));scrollbar-width:thin;scrollbar-color:var(--ti2) transparent}
+.cont{left:calc(740*var(--s));top:calc(510*var(--s));width:calc(560*var(--s));height:calc(710*var(--s));overflow-y:auto;padding-right:calc(24*var(--s));scrollbar-width:thin;scrollbar-color:var(--ti2) transparent}
 #scr.livro :focus-visible{outline:var(--fb) solid var(--az);outline-offset:var(--fb);box-shadow:none!important}
 #scr.livro .pg,#scr.livro .pg.wide{max-width:none;width:100%;margin:0;gap:calc(6*var(--fb))}
 #scr.livro .bk{color:var(--vm);font-weight:700}
@@ -645,3 +643,4 @@ body.anim0 .itm::after{transition:none}
 #scr.livro .bs{background:none;border:0;border-bottom:var(--fb) dotted var(--ti2);padding:calc(4*var(--fb)) 0}
 #scr.livro .bs .ok,#scr.livro .ok{color:var(--vd)}
 #scr.livro .vr label{font-weight:700}
+#scr.livro :is(.nbg,.cpr,.it,.dkp,.pn,.bn,.mi span,.stats div){background:none;border-color:var(--ti2);box-shadow:none}
