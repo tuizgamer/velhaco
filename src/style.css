@@ -625,7 +625,6 @@ body.anim0 .itm::after{transition:none}
 .et:hover span,.et:focus-visible span{text-decoration:underline;text-decoration-thickness:var(--fb)}
 /* telas de dentro: o HTML da tela na página direita, com rolagem; papel e tinta, botões como texto sublinhado */
 .cont{left:calc(1340*var(--s));top:calc(400*var(--s));width:calc(650*var(--s));height:calc(830*var(--s));overflow-y:auto;padding-right:calc(24*var(--s));scrollbar-width:thin;scrollbar-color:var(--ti2) transparent}
-.cont .lg{display:none}
 #scr.livro :focus-visible{outline:var(--fb) solid var(--az);outline-offset:var(--fb);box-shadow:none!important}
 #scr.livro .pg,#scr.livro .pg.wide{max-width:none;width:100%;margin:0;gap:calc(6*var(--fb))}
 #scr.livro .bk{color:var(--vm);font-weight:700}

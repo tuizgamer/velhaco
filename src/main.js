@@ -793,7 +793,7 @@ const menuLivro = () => {
     et('num', 1, 'L1_dados') + et('ach', 2) + et('cmp', 3, 'L4_livro'));
 };
 // tela de dentro: nome da seção e saldo na página esquerda, o HTML da tela (sem o h2) na direita
-const dentro = (k, h) => livro(k, `<div class="nm1"><h2>${/<h2 class="lg[^>]*>(.*?)<\/h2>/.exec(h)?.[1] ?? ''}</h2><p class="bk">${esc(t('m.bank', { n: bank() }))}</p></div><div class="cont">${h}</div>`);
+const dentro = (k, h) => { const H = /<h2 class="lg[^>]*>(.*?)<\/h2>/; return livro(k, `<div class="nm1"><h2>${H.exec(h)?.[1] ?? ''}</h2><p class="bk">${esc(t('m.bank', { n: bank() }))}</p></div><div class="cont">${h.replace(H, '')}</div>`); };
 // troca de tela no livro: a página direita (recorte da cena) encolhe até a dobra e o texto some
 function showScr(k) {
   const e = $('scr'), L = LIVRO.matches && k !== 'intro', old = e.querySelector('.stg');
