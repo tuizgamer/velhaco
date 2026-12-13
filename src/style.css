@@ -616,7 +616,7 @@ body.anim0 .itm::after{transition:none}
 .tit img{width:calc(520*var(--s))}
 #scr.livro .tit .bl{margin:0;color:var(--ti);font:700 calc(12*var(--fb))/1 Fusion,var(--texto)}
 .nm1{left:calc(740*var(--s));top:calc(440*var(--s));width:calc(550*var(--s))}
-.nm1 b{display:block;font:700 calc(12*var(--fu))/1.3 Fusion,var(--texto)}
+.nm1 h2{display:block;margin:0;font:700 calc(12*var(--fu))/1.3 Fusion,var(--texto)}
 .nm1 .bk{margin:calc(8*var(--fb)) 0 0}
 /* etiquetas do menu (abrem o Caderno na aba) */
 .et{left:calc(1650*var(--s));width:calc(343*var(--s));padding:calc(24*var(--s)) 0 0;border:0;background:none;color:var(--ti);display:flex;flex-direction:column;align-items:center;font:700 calc(12*var(--fu))/1 Fusion,var(--texto);cursor:pointer}
