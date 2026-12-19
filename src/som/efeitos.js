@@ -1,22 +1,30 @@
 // Sons sintetizados com WebAudio (0 KB de arquivos).
+import { gravar, ler } from '../meta/perfil.js';
+
 let AC = null;
-export const sound = { muted: localStorage.getItem('velhaco.mute') === '1' };
+export const sound = { muted: ler('velhaco.mute') === '1' };
 
 // volume 0–10 (efeitos e música), salvo em localStorage
-export const getVol = (k, def) => { const v = localStorage.getItem('velhaco.vol.' + k); return v === null ? def : Math.max(0, Math.min(10, +v || 0)); };
+export const getVol = (k, def) => { const v = ler('velhaco.vol.' + k); return v === null ? def : Math.max(0, Math.min(10, +v || 0)); };
 export const vol = { sfx: getVol('sfx', 10) };
 export function setSfxVol(v) {
   vol.sfx = v;
-  localStorage.setItem('velhaco.vol.sfx', v);
+  gravar('velhaco.vol.sfx', v);
 }
 
 export function toggleMute() {
   sound.muted = !sound.muted;
-  localStorage.setItem('velhaco.mute', sound.muted ? '1' : '0');
+  gravar('velhaco.mute', sound.muted ? '1' : '0');
 }
 
-// contexto compartilhado; null até o primeiro som (que acontece num gesto do usuário)
+// contexto compartilhado; null até o primeiro toque, porque o navegador só libera áudio num gesto
 export const audioCtx = () => AC;
+export function acordar() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state !== 'running') AC.resume().catch(() => { /* ainda bloqueado: o próximo toque tenta de novo */ });
+  } catch { /* áudio indisponível: segue sem som */ }
+}
 
 function tone(f, d, ty, at) {
   const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
@@ -47,10 +55,8 @@ const SFX = {
 
 // lvl sobe o tom (cascata ou passo da conta)
 export function snd(k, lvl = 0) {
-  if (sound.muted || !vol.sfx) return;
+  if (sound.muted || !vol.sfx || !AC) return;
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
     (SFX[k] || []).forEach((n, i) => tone(n[0] * (k === 'score' || k === 'tick' ? 1 + 0.12 * lvl : 1), n[1], n[2], i * 0.08));
   } catch (e) { /* áudio indisponível: segue sem som */ }
 }

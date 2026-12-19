@@ -9,6 +9,8 @@ import './estilo/caderno.css';
 import './estilo/mesa.css';
 import { setLang } from './i18n.js';
 import { ler } from './meta/perfil.js';
+import { acordar } from './som/efeitos.js';
+import { syncMusic } from './som/musica.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
 import { montar as mascate } from './telas/mascate.js';
@@ -38,7 +40,15 @@ function idioma() {
 const lang = idioma();
 setLang(lang);
 document.documentElement.lang = lang;
-const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura }, document.getElementById('tela'));
+// música: a da partida, silêncio no fim e a calma, do Mascate, no resto
+let tela;
+const tocar = () => syncMusic(tela === 'partida' ? 'play' : tela === 'fim' ? null : 'shop');
+for (const ev of ['click', 'keydown']) {
+  addEventListener(ev, acordar, true); // antes da tela, para o primeiro toque já ter som
+  addEventListener(ev, tocar);
+}
+document.addEventListener('visibilitychange', tocar);
+const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
 const q = Object.fromEntries(new URLSearchParams(location.search));
 if (q.semente || q.velha || q.baralho) ir('partida', q); // partida de teste, que não conta no progresso
 else ir(ler('velhaco.abertura') === '1' ? 'menu' : 'abertura');

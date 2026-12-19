@@ -9,6 +9,7 @@ import { tampinha } from '../pecas/tampinha.js';
 import { gralha } from '../pecas/mesa.js';
 import { guardarPartida, ver } from '../meta/perfil.js';
 import { ondeVai } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 // run: a partida em curso, na fase 'shop'
 export function montar(el, { run }, ir) {
@@ -51,7 +52,8 @@ export function montar(el, { run }, ir) {
     const b = e.target.closest('button'), d = b?.dataset;
     if (!d || !el.contains(b)) return; // idem base.js: o toque pode ser da tela anterior
     if (d.m != null) sel = sel === +d.m ? null : +d.m;
-    else if (!(d.o != null ? apply(run, { t: 'buy', o: +d.o }) : ACOES[d.a]?.())) return; // o motivo está escrito no botão
+    else if (!(d.o != null ? apply(run, { t: 'buy', o: +d.o }) : ACOES[d.a]?.())) return snd('bad'); // o motivo está escrito no botão
+    snd(d.o != null ? 'buy' : d.a === 'vender' ? 'coin' : 'sel');
     guardarPartida(run);
     if (run.phase !== 'shop') return ir(ondeVai(run), { run });
     desenhar();

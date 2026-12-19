@@ -12,6 +12,7 @@ import { esc, rico } from '../pecas/esc.js';
 import { botao, quadro, abas } from '../pecas/quadro.js';
 import { carta, nomeCor } from '../pecas/carta.js';
 import { ligar, dizer } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 // as 7 letras de VELHACO e a Velha que devolve cada uma (a 7ª ainda não existe no jogo)
 const LETRAS = [['V', 'gelo'], ['E', 'reta'], ['L', 'eclipse'], ['H', 'pressa'], ['A', 'ladra'], ['C', 'desbotada'], ['O', 'risca']];
@@ -106,6 +107,7 @@ export function montar(el, params, ir) {
   });
   const { soltar } = ligar(el, html, d => {
     if (d.a === 'voltar') return ir('menu');
+    if (d.aba || d.sub) snd('page');
     if (d.aba) { aba = d.aba; conf = false; } else if (d.sub) sub = d.sub;
     else if (d.a === 'apagar') conf = true;
     else if (d.a === 'nao') conf = false;

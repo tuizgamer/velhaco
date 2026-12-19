@@ -52,6 +52,40 @@ test('joga, volta ao menu e continua a mesma partida depois de recarregar', asyn
   expect(await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join())).toBe(mao);
 });
 
+test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.addInitScript(() => {
+    window.notas = 0;
+    const criar = BaseAudioContext.prototype.createOscillator;
+    BaseAudioContext.prototype.createOscillator = function () { window.notas++; return criar.call(this); };
+  });
+  await voltar(page);
+  await page.goto('/');
+  expect(await page.evaluate(() => window.notas)).toBe(0);
+  await a(page, 'opcoes').click();
+  expect(await page.evaluate(() => window.notas)).toBeGreaterThan(0);
+  await page.locator('[data-vol="sfx"]').fill('0'); // sem efeitos, o que toca é a música
+  const antes = await page.evaluate(() => window.notas);
+  await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(antes + 3);
+  await page.locator('[data-vol="sfx"]').fill('3');
+  await a(page, 'som').click();
+  await expect(a(page, 'som')).toHaveText('Som: desligado');
+  const calado = await page.evaluate(() => window.notas);
+  await a(page, 'voltar').click();
+  await a(page, 'baralhos').click();
+  await a(page, 'jogar').click();
+  await page.locator('.mao button.carta').first().click();
+  expect(await page.evaluate(() => window.notas)).toBe(calado);
+  await a(page, 'ajuda').click();
+  await a(page, 'som').click(); // liga de novo, no menu da partida
+  await expect(a(page, 'som')).toHaveText('Som: ligado');
+  expect(await page.evaluate(() => window.notas)).toBeGreaterThan(calado);
+  await page.reload();
+  await a(page, 'opcoes').click();
+  await expect(page.locator('[data-vol="sfx"]')).toHaveValue('3');
+  expect(erros).toEqual([]);
+});
+
 for (const deck of ['mono', 'fauna'])
   test(`a partida veste o baralho ${deck}`, async ({ page }, info) => {
     const erros = vigiar(page);

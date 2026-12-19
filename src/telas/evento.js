@@ -7,6 +7,7 @@ import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { quadro, botao } from '../pecas/quadro.js';
 import { ligar, ondeVai } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 export function montar(el, { run }, ir) {
   const opcoes = () => (run.ev === 'banco'
@@ -19,6 +20,7 @@ export function montar(el, { run }, ir) {
   });
   return ligar(el, html, d => {
     if (d.o == null || !apply(run, { t: 'ev', o: +d.o })) return false;
+    if (+d.o >= 0) snd('buy');
     guardarPartida(run);
     ir(ondeVai(run), { run });
   }).soltar;

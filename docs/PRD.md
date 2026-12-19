@@ -948,7 +948,7 @@ Em 1920 × 1080: tabuleiro com 60% da altura, casas de cerca de 220 px e cartas 
 | **Opções** | Contracapa do Caderno | Som, música, idioma, animação, vibração, contraste, tutorial |
 | **Ajuda** | Folha solta | Regras com desenho, não só texto |
 
-**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). Faltam a arte das Velhas, Dona Risca e o final. O som ainda não está ligado às telas.
+**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). Faltam a arte das Velhas, Dona Risca e o final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
 **Tutorial:** 10 passos curtos com a gralha, em `src/content/tutorial.js`. Começa sozinho depois da abertura, na primeira vez.
 
@@ -1450,6 +1450,48 @@ LANDSCAPE 16:9, highest resolution. Three items in ONE row, same scale, centered
 3. OFF: exactly the same as number 1, but clean, with no chalk dust, all colors slightly duller.
 
 No text, no letters, no numbers, no labels.
+```
+
+**12. Madeira da mesa (fundo).** O fundo de hoje foi montado por código com duas tábuas do campo e tem defeitos: nós espelhados, pó de giz repetido e veio esticado. Agora são duas imagens pintadas inteiras, uma por formato. A luz da lamparina e a noite já vêm pintadas, e o código deixa de somar a sua.
+
+**12a. Computador, 2K (2560 × 1440).** Anexe `v2_campo_pc.jpg`.
+
+```text
+The attached image is an approved game illustration. Paint ONLY its wooden table, completely EMPTY, as a finished background. Remove every object and every drawing: no lantern, no bird, no cards, no flags, no rope, no slate, no bottle caps, no stamp, no sack, no box, no chalk lines, no chalk dust, no doodles. Where an object was, paint the wood that would be under it, with no shadow or outline left behind.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. No border, no frame, no table edge visible. Seen from directly above, perfectly flat, no perspective.
+
+STYLE: exactly the same as the attached image: hand-inked illustration, loose ink lines of varying thickness for the grain, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain. NOT photorealistic, NOT 3D, NOT pixel art, no blur, no plastic shine.
+
+WOOD: four wide horizontal planks of slightly different heights, running the full width. Thin dark uneven seams between them. Long flowing grain lines, every plank different. Only four small knots in the whole image, each one unique, all of them near the left and right edges, never in the center. A few short cracks and worn scratches near the edges. Nothing mirrored, nothing repeated, no tiling.
+
+CENTER: the middle 50% of the width and the middle 70% of the height is the calmest area: low contrast, few thin grain lines, even dark brown around #5A3A2A. White chalk lines and white text will be placed there and must be easy to read.
+
+LIGHT: one warm oil-lamp glow coming from outside the top-left corner, amber brown #8A5A34, fading softly before it reaches the center. The right side and the bottom fall into deep indigo night, dark brown-violet #2A1E2C in the corners. Soft transitions, no visible lamp, no hard light beam, no hard shadows.
+
+COLORS: only browns, amber and indigo. No red, yellow, green or bright blue.
+
+No text, no letters, no numbers, no symbols, no watermark.
+```
+
+**12b. Celular, Full HD em pé (1080 × 1920).** Só depois de escolher a 12a. Anexe a 12a escolhida e depois `v2_campo_celular.jpg`.
+
+```text
+The FIRST attached image is the approved wooden table. The SECOND is only a reference for the framing and the light of the phone version. Paint the SAME table as the first image, in PORTRAIT, completely EMPTY: same wood, same ink line, same colors, same hatching. Do not crop, rotate, stretch or mirror the first image: repaint it for this format.
+
+Ignore every object and drawing of the second image: no lantern, no bird, no cards, no flags, no rope, no slate, no bottle caps, no stamp, no sack, no box, no chalk lines, no chalk dust, no doodles, and no shadow left behind by them.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. No border, no frame, no table edge visible. Seen from directly above, perfectly flat, no perspective.
+
+WOOD: seven wide HORIZONTAL planks of slightly different heights, running the full width. Thin dark uneven seams. Grain at the same scale as the first image, every plank different. Only three small knots, each one unique: one near the top right, two in the bottom quarter, close to the side edges. Nothing mirrored, nothing repeated, no tiling.
+
+CENTER: from 20% to 80% of the height is the calmest area: low contrast, few thin grain lines, even dark brown around #5A3A2A. White chalk lines and white text will be placed there and must be easy to read. Keep the outer 10% of the left and right sides free of important details: tall phones crop them.
+
+LIGHT: one warm oil-lamp glow from outside the top-left corner, amber brown #8A5A34, covering only the top quarter and fading softly. The bottom and the right side fall into deep indigo night, dark brown-violet #2A1E2C in the corners. Soft transitions, no visible lamp, no hard light beam, no hard shadows.
+
+COLORS: only browns, amber and indigo. No red, yellow, green or bright blue.
+
+No text, no letters, no numbers, no symbols, no watermark.
 ```
 
 ### 16.10 Como manter tudo combinando

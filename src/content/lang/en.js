@@ -526,6 +526,7 @@ export default {
   'bk.troca': 'Starting another game abandons the one in progress.',
   'bk.normal': 'NORMAL GAME',
   'ds.letra': 'Keeps a letter of your name',
+  'op.som.on': 'Sound: on', 'op.som.off': 'Sound: off',
   'op.anim': 'Animation',
   'op.historia': 'WATCH THE OPENING',
   'mp.leg.normal': 'NORMAL',

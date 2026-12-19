@@ -24,7 +24,7 @@ Roguelike de cartas sobre um tabuleiro de jogo da velha. Esta é a **reconstruç
 
 ## Pastas
 - `src/engine/`, `src/content/`, `src/meta/`, `src/i18n.js`: regras, números, progresso e textos. Não dependem da tela.
-- `src/som/`: efeitos e música sintetizados, vindos da v0.15.0. Ainda não estão ligados à tela.
+- `src/som/`: efeitos e música sintetizados, vindos da v0.15.0. A tela toca com `snd`; a música segue a tela, em `main.js`.
 - `src/telas/`: um arquivo por tela, mais o roteador (`rota.js`). Uma tela nunca importa outra: pede por `ir`.
 - `src/meta/perfil.js`: único lugar que junta e grava o progresso. `src/telas/base.js`: o que toda tela usa.
 - `ferramentas/`: recorte das folhas de arte aprovadas para `src/arte/`.

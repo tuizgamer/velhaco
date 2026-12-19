@@ -1,4 +1,5 @@
 // O que toda tela usa: desenhar sem perder o foco nem a rolagem, ouvir os cliques e soltar tudo ao sair.
+import { snd } from '../som/efeitos.js';
 export const ondeVai = run => ({ play: 'partida', shop: 'mascate', map: 'mapa', event: 'evento', lost: 'fim', victory: 'fim' })[run.phase];
 export const dizer = s => { document.getElementById('aviso').textContent = s; };
 
@@ -15,7 +16,9 @@ export function ligar(el, html, agir) {
   const clique = e => {
     const b = e.target.closest('button');
     if (!el.contains(b)) return; // o toque que trouxe até aqui ainda está subindo da tela anterior
-    if (b.getAttribute('aria-disabled') !== 'true' && agir(b.dataset) !== false && vivo) desenhar(); // `ir` já soltou esta tela
+    if (b.getAttribute('aria-disabled') === 'true') return snd('bad');
+    snd('sel');
+    if (agir(b.dataset) !== false && vivo) desenhar(); // `ir` já soltou esta tela
   };
   el.addEventListener('click', clique);
   desenhar();
