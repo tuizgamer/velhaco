@@ -1452,7 +1452,7 @@ LANDSCAPE 16:9, highest resolution. Three items in ONE row, same scale, centered
 No text, no letters, no numbers, no labels.
 ```
 
-**12. Madeira da mesa (fundo).** O fundo de hoje foi montado por código com duas tábuas do campo e tem defeitos: nós espelhados, pó de giz repetido e veio esticado. Agora são duas imagens pintadas inteiras, uma por formato. A luz da lamparina e a noite já vêm pintadas, e o código deixa de somar a sua.
+**12. Madeira da mesa (fundo).** O fundo de hoje foi montado por código com duas tábuas do campo e tem defeitos: nós espelhados, pó de giz repetido e veio esticado. Agora são duas imagens pintadas inteiras, uma por formato. A luz da lamparina e a noite já vêm pintadas, e o código deixa de somar a sua. **Recebidas em 19/12/2026** (`v2_madeira_pc.jpg` e `v2_madeira_celular.jpg`) e já no jogo.
 
 **12a. Computador, 2K (2560 × 1440).** Anexe `v2_campo_pc.jpg`.
 

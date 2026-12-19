@@ -60,23 +60,13 @@ for folha, tol, nomes, lado in (
     for im, nome in zip(achadas, nomes):
         salvar(im, nome, lado)
 
-# madeira: duas tábuas limpas do campo aprovado, esticadas no sentido do veio e espelhadas
+# madeira: as duas pinturas do fundo, com a luz já pintada
+for nome, larg, alt in (('madeira-pc', 2560, 1440), ('madeira-celular', 1080, 1920)):
+    im = Image.open(REF / f"v2_{nome.replace('-', '_')}.jpg").convert('RGB')
+    im.resize((larg, alt), Image.LANCZOS).save(SAI / f'{nome}.webp', quality=78, method=6)
+
 campo, k = ler('v2_campo_pc.jpg'), 2688 / 2576
 corte = lambda x0, y0, x1, y1: Image.fromarray(campo[round(y0 * k):round(y1 * k), round(x0 * k):round(x1 * k)])
-linhas = []
-for i in range(8):
-    t = corte(*[(1458, 296, 1735, 540), (1458, 566, 1735, 842)][i % 2]).resize((1000, 250), Image.LANCZOS)
-    t = t if i // 2 % 2 == 0 else t.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    par = Image.new('RGB', (2000, 250))
-    par.paste(t, (0, 0))
-    par.paste(t.transpose(Image.Transpose.FLIP_LEFT_RIGHT), (1000, 0))
-    a = np.asarray(par, float)
-    a *= (190 / a.mean()) * .52 * [1, .93, 1.05, .97][i % 4]  # mesma luz em todas as tábuas
-    a[:3] *= .35
-    a[3:6] *= .75
-    linhas.append(np.clip(a, 0, 255))
-Image.fromarray(np.vstack(linhas).astype('uint8')).save(SAI / 'madeira.webp', quality=62, method=6)
-
 # lamparina: some aos poucos na madeira
 l = corte(60, 0, 470, 330).convert('RGBA')
 w, h = l.size
