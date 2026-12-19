@@ -898,6 +898,8 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 - **Tabuleiro 4×4:** casas de 84 na mesma largura.
 - **Mão com 8 cartas:** em leque, com pelo menos 44 px visíveis de cada carta.
 
+**Arte do celular,** pela imagem `v2_campo2_celular.jpg` (19/12/2026): tabuleiro em giz, chapas de ardósia nos botões, marcas em giz e mão em leque leve. O tabuleiro segue com 88% da largura, e não 74%. A lamparina e a gralha pousada na plaquinha só entram em telas com 800 px de altura ou mais; nas outras, o espaço é do jogo. O varal ficou de fora: as jogadas já estão contadas em cima da mão.
+
 ### 15.3 Computador (16:9)
 
 ```

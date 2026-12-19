@@ -1,6 +1,18 @@
 /* Partida no computador: cada peça no lugar e no tamanho dela na imagem de campo aprovada (PRD §15.3).
    Posição em % da tela (vw, dvh). Tamanho em --u, que é 1% da largura da imagem 16:9 que cabe na tela: a peça nunca deforma.
-   --i (ordem) e --t (total) das bandeirinhas vêm de partida.js. Depois de mesa.css. */
+   --i (ordem) e --t (total) das bandeirinhas e da mão vêm de partida.js. Depois de mesa.css. */
+/* o # de giz, nos dois formatos: a carta é um pouco menor que a casa, e a linha passa no vão */
+.partida .tabuleiro { --vao: 0px; --e: 10px; --h: url(../arte/mesa/risco-h.webp); --v: url(../arte/mesa/risco-v.webp); background-repeat: no-repeat; }
+.partida .tabuleiro.n3 {
+  background-image: var(--v), var(--v), var(--h), var(--h); background-size: var(--e) 100%, var(--e) 100%, 100% var(--e), 100% var(--e);
+  background-position: calc(100% / 3 - var(--e) / 6) 0, calc(200% / 3 + var(--e) / 6) 0, 0 calc(100% / 3 - var(--e) / 6), 0 calc(200% / 3 + var(--e) / 6);
+}
+.partida .tabuleiro.n4 {
+  background-image: var(--v), var(--v), var(--v), var(--h), var(--h), var(--h); background-size: var(--e) 100%, var(--e) 100%, var(--e) 100%, 100% var(--e), 100% var(--e), 100% var(--e);
+  background-position: calc(25% - var(--e) / 4) 0, 50% 0, calc(75% + var(--e) / 4) 0, 0 calc(25% - var(--e) / 4), 0 50%, 0 calc(75% + var(--e) / 4);
+}
+.partida .casa::before, .partida .casa:not(.dica)::after { content: none; }
+
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .partida {
     --u: min(1vw, 1.7778dvh); --larg: min(63dvh, 42vw); --txt: max(14px, 1.05 * var(--u));
@@ -50,16 +62,7 @@
 
   /* no meio: o # de giz, com a carta menor que a casa */
   .partida > .area { left: calc(50% - var(--larg) / 2); top: calc(48.4dvh - var(--larg) / 2); display: block; }
-  .partida .tabuleiro { --vao: 0px; --e: calc(1 * var(--u)); --h: url(../arte/mesa/risco-h.webp); --v: url(../arte/mesa/risco-v.webp); background-repeat: no-repeat; }
-  .partida .tabuleiro.n3 {
-    background-image: var(--v), var(--v), var(--h), var(--h); background-size: var(--e) 100%, var(--e) 100%, 100% var(--e), 100% var(--e);
-    background-position: calc(100% / 3 - var(--e) / 6) 0, calc(200% / 3 + var(--e) / 6) 0, 0 calc(100% / 3 - var(--e) / 6), 0 calc(200% / 3 + var(--e) / 6);
-  }
-  .partida .tabuleiro.n4 {
-    background-image: var(--v), var(--v), var(--v), var(--h), var(--h), var(--h); background-size: var(--e) 100%, var(--e) 100%, var(--e) 100%, 100% var(--e), 100% var(--e), 100% var(--e);
-    background-position: calc(25% - var(--e) / 4) 0, 50% 0, calc(75% + var(--e) / 4) 0, 0 calc(25% - var(--e) / 4), 0 50%, 0 calc(75% + var(--e) / 4);
-  }
-  .partida .casa::before, .partida .casa:not(.dica)::after { content: none; }
+  .partida .tabuleiro { --e: calc(1 * var(--u)); }
   .partida .casa .carta, .partida .gelo-b { width: 86%; }
   .partida .caiu1 .carta { --de: -116%; } .partida .caiu2 .carta { --de: -233%; } .partida .caiu3 .carta { --de: -349%; }
   .partida .casa.alvo { background: none; }
@@ -97,4 +100,44 @@
   .partida .mao .carta:hover { transform: translateY(calc(-.6 * var(--u))); }
   .partida .mao .carta.sel { z-index: 3; transform: translateY(calc(-1.4 * var(--u))); }
   .dev { top: auto; right: auto; bottom: 0; left: 0; }
+}
+
+/* celular: a mesma mesa em pé, pela imagem v2_campo2_celular.jpg. O tabuleiro continua com 88% da largura (PRD §15.1) */
+@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .partida { position: relative; overflow: clip; color: var(--giz); }
+  .partida .casa .carta, .partida .gelo-b { width: 92%; }
+  .partida .caiu1 .carta { --de: -109%; } .partida .caiu2 .carta { --de: -217%; } .partida .caiu3 .carta { --de: -326%; }
+  .partida .casa.alvo { outline-color: var(--giz); outline-offset: -9px; background: none; border-radius: 12px; }
+  .partida .tamp.vazia { border-style: solid; opacity: .8; }
+  .partida .m { width: 3px; border: 0; border-radius: 2px; background: rgba(239, 230, 214, .25); }
+  .partida .desc .m { width: 4px; }
+  .partida .marcas { gap: 3px; }
+  .partida .m.cheia { background: var(--giz); }
+  .partida .aj, .partida .baralho, .partida .acoes .bt.desc, .partida .carimbo, .partida .carimbo.bate { border: 0 solid transparent; border-image: url(../arte/mesa/chapa.webp) 40 fill / 14px stretch; }
+  .partida .aj { background: none; }
+  .partida .acoes .bt.desc { background: none; }
+  .partida .acoes .bt.desc, .partida .baralho { position: relative; }
+  /* a chapa (border-image) fica por cima do fundo: a peça vai num ::before */
+  .partida .baralho { background: none; padding: 0 6px 0 34px; }
+  .partida .acoes .bt.desc::before, .partida .baralho::before, .partida .carimbo::before { content: ""; position: absolute; background: url(../arte/mesa/saco-fitas.webp) center / contain no-repeat; }
+  .partida .acoes .bt.desc::before { left: 8px; top: 6px; bottom: 6px; width: 34px; }
+  .partida .baralho::before { left: 5px; top: 6px; bottom: 6px; width: 30px; background-image: url(../arte/mesa/caixote.webp); }
+  .partida .carimbo, .partida .carimbo.bate { position: relative; background: none; }
+  .partida .carimbo::before { right: 6px; top: -4px; width: 50px; height: 54px; background-image: url(../arte/mesa/carimbo.webp); }
+  .partida .carimbo.bate::before { top: 2px; background-image: url(../arte/mesa/carimbo-bate.webp); }
+  .partida .carimbo span, .partida .carimbo.bate span { z-index: 1; margin-bottom: 4px; background: rgba(30, 30, 36, .7); color: var(--giz); }
+  /* mão em leque leve: 5 cartas de 44 px ou mais, sem sair da tela */
+  .partida .mao .carta { --o: calc(var(--i, 0) - (var(--t, 1) - 1) / 2); transform: translateY(calc(var(--o) * var(--o) * .8px - 2px)) rotate(calc(var(--o) * 1.3deg)); }
+  .partida .mao .carta.sel { transform: translateY(-12px) rotate(calc(var(--o) * 1.3deg)); }
+}
+/* celular alto: sobra lugar para a lamparina e para a gralha, pousada na plaquinha */
+@media (max-width: 899px) and (min-height: 800px) {
+  :root { --h-barra: 84px; }
+  .partida:not(.tut)::before { content: ""; position: absolute; left: -14px; top: 0; width: 100px; height: 82px; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; }
+  .partida:not(.tut) .barra { padding-left: 92px; }
+  .partida .barra { align-items: flex-start; padding-top: 12px; }
+  .partida .barra span, .partida .barra b { line-height: 28px; }
+  .partida:not(.tut) > .gralha { display: block; height: 0; }
+  .partida:not(.tut) .fala { display: none; }
+  .partida:not(.tut) .ave { position: absolute; z-index: 1; right: 60px; top: 18px; width: 90px; height: 72px; background-position: center bottom; transform: none; }
 }
