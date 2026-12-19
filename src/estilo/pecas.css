@@ -18,7 +18,8 @@
 .grande { position: absolute; right: 4px; bottom: 2px; font-size: 40cqw; line-height: 1; }
 .acao .grande { inset: 0 0 14px; display: grid; place-items: center; font-size: 36cqw; }
 .rot { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 12px; font-weight: 700; white-space: nowrap; }
-@container (max-width: 52px) { .rot { display: none; } .acao .grande { inset: 0; } }
+/* carta estreita: só o símbolo; o nome aparece na prévia quando ela é escolhida */
+@container (max-width: 64px) { .rot { display: none; } .acao .grande { inset: 0; } }
 .selo-esp { position: absolute; top: 2px; right: 3px; font-size: 12px; font-weight: 800; line-height: 1; }
 .esp.ouro .miolo { outline: 3px double var(--tinta); }
 .esp.vidro .miolo { outline: 2px dashed var(--tinta); }

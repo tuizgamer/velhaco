@@ -86,6 +86,7 @@ export function montar(el, params, ir) {
     }).join('');
 
     let txt = previa;
+    if (!txt && c?.a) txt = nomeCarta(c);
     if (!txt && formas.length) {
       const rs = formas.map(sh => ({ sh, r: scoreShape(B, n, sh, 0, run.mods, rules) }));
       txt = rs.length > 1 ? t('pt.formas', { n: rs.length, pts: rs.reduce((a, x) => a + x.r.pts, 0) })
@@ -101,7 +102,7 @@ export function montar(el, params, ir) {
     const est = apagado() || anim ? 'apag' : formas.length ? 'forma' : 'pronto';
     const acoes = !anim && run.phase === 'shop'
       ? `<div class="fasefim"><b>${esc(t('pt.fase.ok', { n: run.gain }))}</b><button class="bt" data-a="prox" data-k="prox" aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}">${esc(t('shop.next'))}</button></div>`
-      : `<div class="acoes"><button class="bt" data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button><button class="bt" data-a="undo" data-k="undo" aria-disabled="${!(ativa && podeDesfazer())}">${esc(t('aria.undo'))}</button><button class="carimbo ${est}" data-a="carimbo" data-k="carimbo" aria-disabled="${est === 'apag'}">${esc(t('pt.carimbar'))}</button></div>`;
+      : `<div class="acoes"><button class="bt" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button><button class="bt" data-cabe data-a="undo" data-k="undo" aria-disabled="${!(ativa && podeDesfazer())}">${esc(t('aria.undo'))}</button><button class="carimbo ${est}" data-cabe data-a="carimbo" data-k="carimbo" aria-disabled="${est === 'apag'}">${esc(t('pt.carimbar'))}</button></div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('anim', !!anim);
     return `<header class="barra"><span data-cabe>${esc(t('in.phase', { n: run.blind + 1, max: TARGETS.length }))}</span><b data-cabe>T$${esc(run.coins)}</b><button class="aj" data-a="ajuda" data-k="ajuda" aria-label="${esc(t('aria.rules'))}">?</button></header>`

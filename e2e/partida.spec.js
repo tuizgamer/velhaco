@@ -122,3 +122,12 @@ test('joga uma carta só com o teclado', async ({ page }) => {
   await page.keyboard.press('z');
   await expect(mao(page)).toHaveCount(5);
 });
+
+for (const lang of ['pt', 'en', 'es'])
+  test(`nenhum texto da partida estoura em 360 (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+    await abrir(page, '?semente=TESTE1&velha=gelo');
+    const r = await page.evaluate(() => [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 4).map(e => e.textContent));
+    expect(r).toEqual([]);
+  });

@@ -31,7 +31,7 @@
 
 .acoes, .fasefim { display: grid; align-items: center; gap: 8px; height: var(--h-acoes); padding: 0 8px; }
 .acoes { grid-template-columns: 1fr 1fr 1.6fr; }
-.acoes .bt { height: min(56px, calc(var(--h-acoes) - 8px)); }
+.acoes .bt { height: min(56px, calc(var(--h-acoes) - 8px)); padding: 0 2px; font-size: 14px; }
 .fasefim { grid-template-columns: 1fr auto; font-size: 16px; }
 .carimbo { height: calc(var(--h-acoes) - 4px); border: 2px solid var(--texto); border-radius: 8px; background: var(--carimbo); color: #fff; font-size: 18px; font-weight: 800; }
 .carimbo:active, .carimbo.ativo { transform: translateY(2px) scale(.97); }
