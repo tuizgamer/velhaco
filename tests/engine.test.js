@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, isOver, findShapes, scoreShape } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, isOver, findShapes, scoreShape } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 import { TEACHING, modById } from '../src/content/mods.js';
 
@@ -18,7 +18,7 @@ function botGame(seed, maxSteps = 500) {
     for (let h = 0; h < run.hand.length && !done; h++)
       for (let i = 0; i < run.board.length && !done; i++)
         done = !!apply(run, { t: 'place', h, i, wc: 'R' });
-    if (!done && !apply(run, { t: 'end' })) apply(run, { t: 'discard', h: 0 });
+    if (!done) apply(run, { t: 'discard', h: 0 });
   }
   return run;
 }
@@ -113,8 +113,8 @@ describe('engine', () => {
     const run = createRun('SAVE');
     apply(run, { t: 'place', h: 0, i: 6, wc: 'R' });
     const loaded = JSON.parse(JSON.stringify(run));
-    apply(run, { t: 'end' });
-    apply(loaded, { t: 'end' });
+    apply(run, { t: 'discard', h: 0 });
+    apply(loaded, { t: 'discard', h: 0 });
     expect(loaded).toEqual(run);
   });
 
@@ -142,8 +142,7 @@ describe('1ª loja didática', () => {
     for (let k = 0; k < 40; k++) {
       const run = createRun('T' + k);
       run.score = run.target; // meta batida: o fim da jogada abre a loja
-      run.placed = 1;
-      apply(run, { t: 'end' });
+      endTurn(run);
       expect(run.phase).toBe('shop');
       expect(run.offer.length).toBe(R.SHOP_OFFERS + 1); // + o Molde
       expect(run.offer.some(o => o.id && TEACHING.includes(modById(o.id).arch))).toBe(true);
@@ -151,103 +150,29 @@ describe('1ª loja didática', () => {
   });
 });
 
-describe('undo', () => {
-  const withCard = pred => { for (let k = 0; ; k++) { const s = createRun('U' + k); const h = s.hand.findIndex(pred); if (h >= 0) return [s, h]; } };
-  it('restaura tabuleiro, mão e sorteios (inclusive +2)', () => {
-    for (const pred of [c => c.a === 'p2', c => !c.a, c => c.a === 'skip']) {
-      const [s, h] = withCard(pred), snap = JSON.stringify(s);
-      apply(s, { t: 'place', h, i: 4 });
-      expect(JSON.stringify(s)).not.toBe(snap);
-      expect(JSON.stringify(undo(s))).toBe(snap);
-    }
+describe('cada carta é uma jogada', () => {
+  it('gasta 1 jogada e completa a mão; Pular é de graça, mas pontua', () => {
+    const s = createRun('CAR');
+    expect(s.moves).toBe(12);
+    s.hand = [C('R', 'a', 5), { c: 'R', a: 'skip' }, C('R', 'c', 4), C('G', 'b', 2), C('B', 'd', 3)];
+    expect(apply(s, { t: 'place', h: 0, i: 6 }).resolved).toBe(true);
+    expect([s.moves, s.hand.length]).toEqual([11, 5]);
+    apply(s, { t: 'place', h: 1, i: 8 });
+    expect([s.moves, s.hand.length]).toEqual([10, 5]);
+    expect(apply(s, { t: 'place', h: 0, i: 7 }).frames.length).toBeGreaterThan(0);
+    expect([s.moves, s.hand.length, s.score]).toEqual([10, 5, 27]); // caso de ouro 16
   });
-  it('recusa depois que a jogada terminou', () => {
-    const s = createRun('END1');
-    apply(s, { t: 'place', h: 0, i: 0 });
-    apply(s, { t: 'end' });
-    expect(undo(s)).toBeNull();
-    const [t, h] = withCard(c => !c.a);
-    apply(t, { t: 'place', h, i: 0 });
-    apply(t, { t: 'place', h: t.hand.findIndex(c => !c.a), i: 1 }); // a 2ª carta não fecha a jogada
-    expect(undo(t).placed).toBe(1);
-    apply(t, { t: 'end' });
-    expect(undo(t)).toBeNull();
-  });
-  it('só o carimbo termina a jogada, e a 3ª carta não entra', () => {
-    const s = createRun('CAR'), moves = s.moves;
-    s.hand = [C('R', 'a', 1), C('R', 'b', 2), C('R', 'c', 3), { c: 'R', a: 'skip' }];
+  it('Limpar só limpa a casa: nada desce', () => {
+    const s = createRun('LIM');
+    s.hand[0] = { c: 'W', a: 'clear' };
+    s.board = [null, null, null, C('R', 'a', 1), null, null, C('G', 'b', 2), null, null];
     apply(s, { t: 'place', h: 0, i: 6 });
-    expect(apply(s, { t: 'place', h: 0, i: 7 }).resolved).toBeUndefined();
-    expect([s.moves, s.placed, s.turn]).toEqual([moves, 2, [6, 7]]);
-    expect(apply(s, { t: 'place', h: 0, i: 8 })).toBeNull();
-    expect(apply(s, { t: 'place', h: 1, i: 0 })).toBeTruthy(); // Pular não conta
-    expect(apply(s, { t: 'end' }).resolved).toBe(true);
-    expect([s.moves, s.placed, s.turn]).toEqual([moves - 1, 0, []]);
+    expect([s.board[3], s.board[6], s.moves]).toEqual([C('R', 'a', 1), null, 11]);
   });
-  it('sem carta da jogada para tirar do campo (só Limpar), passa sozinha', () => {
-    const X = { c: 'W', a: 'clear' }, s = createRun('LIM'), moves = s.moves;
-    s.hand = [X, X];
-    s.board[0] = C('R', 'a', 1);
-    s.board[1] = C('G', 'b', 2);
-    expect(apply(s, { t: 'place', h: 0, i: 0 }).resolved).toBeUndefined();
-    expect(apply(s, { t: 'place', h: 0, i: 1 }).resolved).toBe(true);
-    expect(s.moves).toBe(moves - 1);
-    const p = createRun('LIM2'); // Limpar em cima da própria carta da jogada
-    p.hand = [C('R', 'a', 1), X];
-    apply(p, { t: 'place', h: 0, i: 0 });
-    expect(apply(p, { t: 'place', h: 0, i: 0 }).resolved).toBe(true);
-  });
-  it('descartar com a jogada aberta e o tabuleiro cheio não faz perder: ainda dá para carimbar', () => {
-    const s = createRun('CHEIO');
-    s.hand = [C('R', 'a', 1), C('G', 'b', 2), C('B', 'c', 3)];
-    s.board = [...Array(8).fill({ x: 1 }), null];
-    s.disc = 1;
-    s.deck.push(C('Y', 'd', 4));
-    apply(s, { t: 'place', h: 0, i: 8 });
-    apply(s, { t: 'discard', h: 0 });
-    expect(s.phase).toBe('play');
-  });
-  it('devolve à mão qualquer carta da jogada, com o resto igual', () => {
-    const num = c => !c.a;
-    const [a] = (() => { for (let k = 0; ; k++) { const s = createRun('T' + k); if (s.hand.filter(num).length >= 4) return [s]; } })();
-    const hs = a.hand.flatMap((c, h) => (num(c) ? [h] : []));
-    // x antes de y na mão, e y antes de x: os dois jeitos de o índice andar; com um descarte depois
-    for (const [x, y] of [[hs[0], hs[2]], [hs[2], hs[0]]]) {
-      const s = createRun(a.seed), b = createRun(a.seed);
-      apply(s, { t: 'place', h: x, i: 4 });
-      apply(s, { t: 'place', h: y > x ? y - 1 : y, i: 5 });
-      apply(s, { t: 'discard', h: 2 });
-      apply(b, { t: 'place', h: y, i: 5 });
-      const u = undo(s, 4);
-      expect(u.board).toEqual(b.board);
-      expect(u.placed).toBe(1);
-      const ord = cs => cs.map(c => JSON.stringify(c)).sort();
-      expect(ord(u.hand)).toEqual(ord([...s.hand, a.hand[x]]));
-      expect(replay(u.seed, u.actions)).toEqual(u);
-      expect(undo(s, 0)).toBeNull(); // casa sem carta desta jogada
-    }
-  });
-  it('Comprar só volta se nada veio depois dele', () => {
-    const [s, h] = withCard(c => c.a === 'p2');
-    apply(s, { t: 'place', h, i: 4 });
-    expect(undo(s, 4).board[4]).toBeNull();
-    apply(s, { t: 'place', h: s.hand.findIndex(c => !c.a), i: 5 });
-    expect(undo(s, 4)).toBeNull();
-    expect(undo(s, 5).board[5]).toBeNull();
-  });
-  it('recusa Pular logo após encerrar, descarte, run.dev e fase fora de play', () => {
-    const [s, h] = withCard(c => c.a === 'skip');
-    apply(s, { t: 'place', h: 0, i: 0 });
-    apply(s, { t: 'end' });
-    const h2 = s.hand.findIndex(c => c.a === 'skip');
-    if (h2 >= 0) { apply(s, { t: 'place', h: h2, i: 1 }); expect(undo(s)).not.toBeNull(); }
-    const d = createRun('DEV1');
-    apply(d, { t: 'place', h: 0, i: 0 });
-    apply(d, { t: 'discard', h: 0 });
-    expect(undo(d)).toBeNull();
-    const e = createRun('DEV2');
-    apply(e, { t: 'place', h: 0, i: 0 });
-    e.dev = true;
-    expect(undo(e)).toBeNull();
+  it('não existe mais encerrar nem desfazer', () => {
+    const s = createRun('FIM');
+    apply(s, { t: 'place', h: 0, i: 0, wc: 'R' });
+    expect(apply(s, { t: 'end' })).toBeNull();
+    expect(apply(s, { t: 'undo' })).toBeNull();
   });
 });

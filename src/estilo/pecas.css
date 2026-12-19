@@ -5,24 +5,61 @@
 .fY { --cor: var(--Y); --hach: radial-gradient(circle, rgba(0,0,0,.6) 0 1.5px, transparent 2px) 0 0 / 6px 6px; }
 .fG { --cor: var(--G); --hach: repeating-linear-gradient(45deg, rgba(0,0,0,.5) 0 2px, transparent 2px 6px), repeating-linear-gradient(-45deg, rgba(0,0,0,.5) 0 2px, transparent 2px 6px); }
 .fB { --cor: var(--B); --hach: repeating-linear-gradient(0deg, rgba(0,0,0,.5) 0 2px, transparent 2px 6px); }
-.carta, .fam { background: var(--hach, none), var(--cor, var(--borda)); }
+.fam { background: var(--hach, none), var(--cor, var(--borda)); }
 
+/* carta: moldura da Família (border-image), janela de papel, desenho embaixo à direita, Valor e Tipo no alto à esquerda */
 .carta {
-  position: relative; display: block; aspect-ratio: 3 / 4; padding: 4px; border: 0; border-radius: 6px;
+  position: relative; display: block; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 6%; background: none;
   container-type: inline-size; color: var(--tinta);
 }
-.miolo { position: absolute; inset: 4px; background: var(--miolo); border-radius: 3px; overflow: hidden; }
-.canto { position: absolute; top: 2px; left: 4px; display: grid; justify-items: center; line-height: 1; }
-.canto b { font-size: max(14px, 28cqw); font-weight: 800; }
-.canto i { font-style: normal; font-size: max(12px, 20cqw); }
-.grande { position: absolute; right: 4px; bottom: 2px; font-size: 40cqw; line-height: 1; }
-.acao .grande { inset: 0 0 14px; display: grid; place-items: center; font-size: 36cqw; }
-.rot { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 12px; font-weight: 700; white-space: nowrap; }
-/* carta estreita: só o símbolo; o nome aparece na prévia quando ela é escolhida */
-@container (max-width: 64px) { .rot { display: none; } .acao .grande { inset: 0; } }
-.selo-esp { position: absolute; top: 2px; right: 3px; font-size: 12px; font-weight: 800; line-height: 1; }
-.esp.ouro .miolo { outline: 3px double var(--tinta); }
-.esp.vidro .miolo { outline: 2px dashed var(--tinta); }
+.miolo { position: absolute; inset: 0; border: 11cqw solid transparent; border-radius: 6cqw; background: linear-gradient(var(--janela, var(--miolo)), var(--janela, var(--miolo))) padding-box, var(--cor, var(--miolo)) border-box; border-image: var(--moldura) 52 round; }
+.fR { --moldura: url(../arte/cartas/moldura-R.webp); }
+.fY { --moldura: url(../arte/cartas/moldura-Y.webp); }
+.fG { --moldura: url(../arte/cartas/moldura-G.webp); }
+.fB { --moldura: url(../arte/cartas/moldura-B.webp); }
+.desenho { position: absolute; right: 1cqw; bottom: 2cqw; width: 60cqw; height: 66cqw; background: center bottom / contain no-repeat; }
+.fR.sa .desenho { background-image: url(../arte/cartas/a-R.webp); }
+.fR.sb .desenho { background-image: url(../arte/cartas/b-R.webp); }
+.fR.sc .desenho { background-image: url(../arte/cartas/c-R.webp); }
+.fR.sd .desenho { background-image: url(../arte/cartas/d-R.webp); }
+.fY.sa .desenho { background-image: url(../arte/cartas/a-Y.webp); }
+.fY.sb .desenho { background-image: url(../arte/cartas/b-Y.webp); }
+.fY.sc .desenho { background-image: url(../arte/cartas/c-Y.webp); }
+.fY.sd .desenho { background-image: url(../arte/cartas/d-Y.webp); }
+.fG.sa .desenho { background-image: url(../arte/cartas/a-G.webp); }
+.fG.sb .desenho { background-image: url(../arte/cartas/b-G.webp); }
+.fG.sc .desenho { background-image: url(../arte/cartas/c-G.webp); }
+.fG.sd .desenho { background-image: url(../arte/cartas/d-G.webp); }
+.fB.sa .desenho { background-image: url(../arte/cartas/a-B.webp); }
+.fB.sb .desenho { background-image: url(../arte/cartas/b-B.webp); }
+.fB.sc .desenho { background-image: url(../arte/cartas/c-B.webp); }
+.fB.sd .desenho { background-image: url(../arte/cartas/d-B.webp); }
+.canto { position: absolute; top: 1cqw; left: 2cqw; display: grid; justify-items: center; line-height: 1; }
+.canto b { font-size: max(14px, 30cqw); font-weight: 800; line-height: .95; }
+.canto i { font-style: normal; font-size: max(12px, 20cqw); line-height: .9; }
+
+/* ações: um desenho grande. Pular e Comprar ficam na cor da Família; no sapo, a pele é a própria cor da carta */
+.acao .desenho { inset: 2cqw; width: auto; height: auto; background-position: center; }
+.a-skip, .a-p2 { --janela: var(--cor); }
+.a-skip .desenho { background-image: url(../arte/cartas/skip.webp); }
+.a-p2 .desenho { background-image: url(../arte/cartas/p2.webp); top: 12cqw; left: 14cqw; background-position: right bottom; }
+.a-clear { --moldura: url(../arte/cartas/moldura-clear.webp); }
+.a-clear .desenho { background-image: url(../arte/cartas/clear.webp); }
+.a-pedra { --moldura: url(../arte/cartas/moldura-pedra.webp); }
+.a-pedra .desenho { background-image: url(../arte/cartas/pedra.webp); }
+.a-wild.fW { --moldura: url(../arte/cartas/moldura-wild.webp); }
+.a-wild.fW .miolo { border-image-repeat: stretch; } /* na mesa, a moldura é a da Família escolhida */
+.a-wild .desenho { inset: 0; background-image: url(../arte/cartas/wild.webp); background-size: cover; background-position: center 40%; }
+.rot { position: absolute; left: 50%; bottom: 1cqw; transform: translateX(-50%); padding: 0 4px; background: var(--miolo); border-radius: 3px; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+/* carta estreita: só o desenho; o nome aparece na fala quando ela é escolhida */
+@container (max-width: 80px) { .rot { display: none; } }
+
+/* especiais: aro de latão na Dourada; janela pálida e reflexo, atrás do número, no Vidro */
+.selo-esp { position: absolute; top: 1cqw; right: 2cqw; font-size: max(12px, 14cqw); font-weight: 800; line-height: 1; }
+.ouro .selo-esp { color: #8a5a00; }
+.ouro .miolo::after { content: ""; position: absolute; inset: -11cqw; border: 5cqw solid transparent; border-image: url(../arte/cartas/moldura-ouro.webp) 22 stretch; }
+.vidro { --janela: #d5e6e8; }
+.vidro .miolo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 31% 42%, transparent 43% 50%, rgba(255,255,255,.75) 51% 55%, transparent 56%); }
 button.carta { cursor: pointer; transition: transform .1s; }
 .carta.sel { transform: translateY(-12px); outline: 3px solid #fff; outline-offset: 2px; }
 .carta.sem { opacity: .45; }
@@ -52,21 +89,23 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .casa:not(.fl)::before { top: calc(100% + (var(--vao) - 2px) / 2); left: 0; height: 2px; right: calc(var(--vao) * -1); }
 .casa:not(.fl).fc::before { right: 0; }
 .casa .carta { width: 100%; aspect-ratio: 1; } /* no tabuleiro a carta é quadrada (PRD §16.5) */
-.casa .miolo { inset: 8%; }
+.casa .num .desenho { width: 50cqw; height: 58cqw; } /* não encosta no número */
 .casa.alvo { background: #3a3a3a; outline: 2px dashed var(--texto); outline-offset: -5px; }
 .casa.pronta { outline: 4px double var(--texto); outline-offset: -4px; }
+/* queda: a carta já está na casa nova e vem de 1, 2 ou 3 linhas acima */
+.caiu1 .carta { --de: -100%; } .caiu2 .carta { --de: -200%; } .caiu3 .carta { --de: -300%; }
+[class*="caiu"] .carta { z-index: 2; animation: cair .25s ease-in; }
+@keyframes cair { from { transform: translateY(var(--de)); } }
 .casa.clr { background: var(--texto); }
 .casa.clr .carta { opacity: .5; }
 .casa:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .bloco { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 2px solid var(--borda); background: #5a5a5a; font-size: 28px; }
-.pedra .bloco { background: #333; border: 4px double var(--borda); }
 .fantbox { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 2px; pointer-events: none; }
 .fant, .fpts { max-width: 100%; overflow: hidden; }
 .fant { padding: 1px 5px; background: var(--fundo); border: 1px solid var(--texto); border-radius: 4px; font-size: 16px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
 .fpts { padding: 0 4px; background: var(--texto); color: var(--tinta); font-size: 14px; font-weight: 800; white-space: nowrap; }
 .selo { position: absolute; top: 2px; right: 2px; z-index: 3; min-width: 18px; height: 18px; display: grid; place-items: center; background: var(--texto); color: var(--tinta); border-radius: 9px; font-size: 13px; font-weight: 800; }
-.volta { position: absolute; left: 2px; bottom: 2px; z-index: 3; width: 20px; height: 20px; display: grid; place-items: center; background: var(--fundo); color: var(--texto); border: 1px solid var(--texto); border-radius: 4px; font-size: 14px; line-height: 1; } /* carta desta jogada: toque devolve à mão */
-.pop { position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); padding: 1px 6px; background: var(--texto); color: var(--tinta); font-size: 16px; font-weight: 800; white-space: nowrap; }
+.pop { border: 1px solid var(--texto); position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); padding: 1px 6px; background: var(--carimbo); color: #fff; font-size: 16px; font-weight: 800; white-space: nowrap; }
 /* sinais das ligações, em cima da divisa entre duas cartas */
 .lig { position: absolute; z-index: 3; padding: 0 4px; background: var(--fundo); border: 1px solid var(--borda); font-size: 12px; font-weight: 800; line-height: 14px; white-space: nowrap; pointer-events: none; }
 .lig.d { left: calc(100% + var(--vao) / 2); top: 50%; transform: translate(-50%, -50%); }
@@ -74,11 +113,27 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .lig.db { left: calc(100% + var(--vao) / 2); top: calc(100% + var(--vao) / 2); transform: translate(-50%, -105%); }
 .lig.be { left: calc(var(--vao) / -2); top: calc(100% + var(--vao) / 2); transform: translate(-50%, 5%); }
 
-.cont { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.cont { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
 .marcas { display: flex; gap: 2px; }
 .m { display: block; width: 8px; height: 12px; border: 2px solid var(--borda); }
 .m.cheia { background: var(--texto); border-color: var(--texto); }
+.jog .m { width: 4px; border-width: 1px; } /* até 16 jogadas */
+.jog .marcas { gap: 1px; }
+.desc .m { width: 6px; }
 .cont b { font-size: 16px; }
+
+/* carimbo: objeto, não botão. Só fica violeta quando bate */
+.carimbo { display: grid; place-items: center; height: 100%; border: 2px dashed var(--borda); border-radius: 8px; color: #bdbdbd; font-size: 14px; font-weight: 800; }
+.carimbo.bate { background: var(--carimbo); border: 2px solid var(--texto); color: #fff; animation: bate .18s ease-in; }
+@keyframes bate { from { transform: translateY(-14px) scale(1.15); } }
+html.sem-carimbo .carimbo { display: none; }
+html.sem-carimbo .pop { background: var(--texto); color: var(--tinta); }
+.baralho { display: grid; place-content: center; justify-items: center; height: 100%; background: var(--caixa); border: 4px double var(--borda); border-radius: 4px; font-size: 12px; font-weight: 700; }
+.baralho b { font-size: 18px; }
+.gralha { display: grid; gap: 8px; align-content: start; }
+.fala { position: relative; margin: 0; padding: 10px 12px; background: var(--texto); color: var(--tinta); border-radius: 10px; font-size: 16px; line-height: 1.3; }
+.fala::after { content: ""; position: absolute; left: 24px; top: 100%; border: 8px solid transparent; border-top-color: var(--texto); border-bottom: 0; }
+.corpo { display: grid; place-items: center; width: 60%; min-height: 44px; border: 2px dashed var(--borda); border-radius: 8px; color: #bdbdbd; font-size: 14px; font-weight: 700; }
 
 .placa { height: var(--h-placa); display: grid; align-content: center; gap: 4px; padding: 0 8px; background: var(--caixa); border: 2px solid var(--borda); }
 .placa .linha { display: flex; justify-content: space-between; align-items: baseline; }
@@ -107,8 +162,8 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .galeria .item .casa { width: 110px; }
 .galeria .col .tabuleiro { height: auto; }
 .galeria .col .casa { width: auto; }
-.galeria .carimbos { display: flex; gap: 8px; }
-.galeria .carimbo { width: 150px; height: 68px; }
+.galeria .item > .carimbo, .galeria .item > .baralho { width: 120px; height: 68px; }
+.galeria .item > .gralha { width: 260px; }
 .galeria .placa { width: min(92vw, 374px); }
 .galeria .conts { display: flex; justify-content: space-between; align-items: center; width: 344px; max-width: 100%; }
 .galeria .tamps-g { display: flex; flex-wrap: wrap; gap: 8px; }

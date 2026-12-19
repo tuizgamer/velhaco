@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, openShop, findShapes, scoreShape } from '../src/engine/index.js';
+import { createRun, apply, endTurn, openShop, findShapes, scoreShape } from '../src/engine/index.js';
 import { MODS, FINISHES, priceOf } from '../src/content/mods.js';
 import * as R from '../src/content/rules.js';
 
@@ -8,7 +8,7 @@ const E = null;
 // linha horizontal de 3 na última fileira do 3×3
 const row = (a, b, c) => [E, E, E, E, E, E, a, b, c];
 const score = (B, mods, lvl = 0) => { const [sh] = findShapes(B, 3); return scoreShape(B, 3, sh, lvl, mods); };
-const shopRun = seed => { const r = createRun(seed); r.phase = 'play'; r.score = r.target; r.placed = 1; r.moves = 1; apply(r, { t: 'end' }); return r; };
+const shopRun = seed => { const r = createRun(seed); r.phase = 'play'; r.score = r.target; r.moves = 1; endTurn(r); return r; };
 
 describe('catálogo', () => {
   it('tem ~20 Trapaças com id único e campos completos', () => {
@@ -112,10 +112,9 @@ describe('efeitos das Trapaças novas', () => {
       const run = createRun('COFRE');
       run.mods = mods.map(id => ({ id, paid: 6 }));
       run.target = 1e6;
-      // a fileira de baixo (azul) some e as 3 vermelhas caem juntas, formando uma linha: cascata de nível 1
-      run.board = [C('R', 'a', 1), E, C('R', 'c', 2), E, C('R', 'b', 3), E, C('B', 'a', 4), C('B', 'b', 5), C('B', 'c', 6)];
-      run.placed = 1;
-      const c0 = run.coins, res = apply(run, { t: 'end' });
+      // a diagonal azul some; as 2 vermelhas do alto descem 1 e formam linha com a da direita: cascata de nível 1
+      run.board = [C('R', 'a', 1), C('R', 'b', 3), C('B', 'c', 6), E, C('B', 'b', 5), C('R', 'c', 2), C('B', 'a', 4), E, E];
+      const c0 = run.coins, res = endTurn(run);
       expect(res.frames.filter(f => f.shapes).length).toBe(2);
       return run.coins - c0;
     };
@@ -123,7 +122,7 @@ describe('efeitos das Trapaças novas', () => {
     expect(play(['cofre'])).toBe(1);
   });
   it('bolso e agiota: jogadas que sobraram e teto de juros', () => {
-    const mk = mods => { const r = createRun('ECO'); r.mods = mods.map(id => ({ id, paid: 4 })); r.coins = 40; r.score = r.target; r.moves = 4; r.placed = 1; apply(r, { t: 'end' }); return r.gains; };
+    const mk = mods => { const r = createRun('ECO'); r.mods = mods.map(id => ({ id, paid: 4 })); r.coins = 40; r.score = r.target; r.moves = 7; endTurn(r); return r.gains; };
     expect(mk([])).toEqual({ base: 4, moves: 3, interest: 3 });
     expect(mk(['bolso'])).toEqual({ base: 4, moves: 6, interest: 3 });
     expect(mk(['agio'])).toEqual({ base: 4, moves: 3, interest: 5 });

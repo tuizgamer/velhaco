@@ -22,6 +22,9 @@
 
 .previa { display: flex; align-items: center; justify-content: center; height: var(--h-previa); padding: 0 8px; text-align: center; font-size: 14px; line-height: 16px; }
 .previa p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* celular: a conta enquanto pontua, a fala no resto do tempo */
+.previa .tit, .partida > .gralha, .previa:not(.agora) .conta, .previa.agora .msg { display: none; }
+.agora .conta { font-size: 18px; font-weight: 800; }
 .fams { display: flex; align-items: center; gap: 8px; }
 .pk { font-size: 14px; font-weight: 800; }
 .fam { position: relative; width: 44px; height: 44px; padding: 0; border: 3px solid var(--texto); border-radius: 4px; }
@@ -30,52 +33,70 @@
 .conts { display: flex; justify-content: space-between; align-items: center; height: var(--h-cont); padding: 0 8px; }
 
 .acoes, .fasefim { display: grid; align-items: center; gap: 8px; height: var(--h-acoes); padding: 0 8px; }
-.acoes { grid-template-columns: 1fr 1fr 1.6fr; }
-.acoes .bt { height: min(56px, calc(var(--h-acoes) - 8px)); padding: 0 2px; font-size: 14px; }
+.acoes { grid-template-columns: 1.6fr 1fr 1fr; }
+html.sem-carimbo .acoes { grid-template-columns: 1.6fr 1fr; }
+.acoes > * { height: min(56px, calc(var(--h-acoes) - 8px)); }
+.acoes .bt { padding: 0 2px; font-size: 16px; }
 .fasefim { grid-template-columns: 1fr auto; font-size: 16px; }
-.carimbo { height: calc(var(--h-acoes) - 4px); border: 2px solid var(--texto); border-radius: 8px; background: var(--carimbo); color: #fff; font-size: 18px; font-weight: 800; }
-.carimbo:active, .carimbo.ativo { transform: translateY(2px) scale(.97); }
-.carimbo.apag { background: #3a3a3a; color: #bdbdbd; border-color: var(--borda); border-style: dashed; }
-.carimbo.apag:active { transform: none; }
-.carimbo[aria-disabled="true"] { opacity: 1; }
-.carimbo.forma { animation: pulso 1s ease-in-out infinite; }
-.carimbo.forma::before { content: "★ "; }
-@keyframes pulso { 50% { transform: scale(1.05); } }
 
 .ajuda { max-width: min(400px, 92vw); padding: 16px; background: var(--caixa); color: var(--texto); border: 2px solid var(--borda); font-size: 15px; line-height: 1.35; }
 .ajuda::backdrop { background: rgba(0, 0, 0, .7); }
 .ajuda p { margin: 0 0 10px; }
 
-/* Computador (PRD §15.3): tabuleiro no centro com 60% da altura, pontos à esquerda, conta e carimbo à direita, mão embaixo */
+/* Computador (PRD §15.3): cada peça no lugar dela na imagem de campo aprovada. O tabuleiro tem 60% da altura */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .partida {
-    --larg: 60dvh; --h-barra: max(48px, 6dvh); --h-mao: calc(18.6dvh + 14px); --h-acoes: max(60px, 10dvh);
-    --txt: max(14px, 1.9dvh);
-    display: grid; max-width: none; padding-inline: 16px; column-gap: 24px;
-    grid-template: "barra barra barra" var(--h-barra) "placa area conts" auto "velha area previa" auto "tamps area acoes" 1fr "mao mao mao" var(--h-mao) / minmax(0, 25vw) var(--larg) minmax(0, 25vw); justify-content: center;
-    padding-bottom: 12px; row-gap: 12px;
+    --larg: 60dvh; --h-mao: calc(18.6dvh + 14px); --txt: max(14px, 1.9dvh); --vg: 12px; --cg: 16px;
+    --meia: minmax(0, calc(12.5vw - var(--cg) / 2));
+    display: grid; max-width: none; padding: 0 16px 12px; gap: var(--vg) var(--cg); justify-content: center;
+    grid-template:
+      "velha jog aj aj" minmax(0, 1fr)
+      "placa tab conta conta" calc(var(--larg) * .33)
+      "tamps tab carimbo carimbo" calc(var(--larg) * .25)
+      "gralha tab saco baralho" calc(var(--larg) * .42 - 2 * var(--vg))
+      "mao mao mao mao" var(--h-mao) / minmax(0, 25vw) var(--larg) var(--meia) var(--meia);
   }
-  .barra { grid-area: barra; font-size: max(16px, 2.2dvh); }
-  .placa { grid-area: placa; height: auto; padding: 12px; }
-  .placa .num { font-size: max(22px, 3.6dvh); }
-  .placa .tag { font-size: 14px; }
-  .velha-l { grid-area: velha; height: auto; padding: 8px; font-size: var(--txt); line-height: 1.3; }
-  .velha-l span + span { -webkit-line-clamp: 4; }
-  .tamps { grid-area: tamps; align-self: start; height: auto; gap: min(8px, .4vw); }
-  .partida > .area { grid-area: area; }
-  .conts { grid-area: conts; height: auto; padding: 0; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .cont { font-size: var(--txt); }
-  .cont b { font-size: 1.3em; }
-  .m { width: 12px; height: 18px; }
-  .previa { grid-area: previa; height: auto; min-height: 88px; font-size: max(16px, 2.4dvh); line-height: 1.3; }
-  .previa p { -webkit-line-clamp: 4; }
-  .fams { flex-wrap: wrap; justify-content: center; }
-  .acoes, .fasefim { grid-area: acoes; align-self: start; height: auto; padding: 0; }
-  .acoes { grid-template-columns: 1fr 1fr; }
-  .acoes .bt { height: 56px; }
-  .acoes .carimbo { order: -1; grid-column: 1 / -1; height: var(--h-acoes); font-size: max(20px, 3dvh); }
-  .mao { grid-area: mao; justify-self: center; width: 50vw; }
+  .partida .barra, .partida .conts, .partida .acoes { display: contents; }
+  /* fase e Tostões ficam dentro da plaquinha */
+  .partida .barra span, .partida .barra b { grid-area: placa; align-self: start; z-index: 1; padding: 10px 14px; font-size: var(--txt); }
+  .partida .barra b { justify-self: end; }
+  .partida .aj { grid-area: aj; justify-self: end; margin-top: 12px; }
+  .partida .placa { grid-area: placa; height: auto; padding: calc(var(--txt) + 14px) 14px 8px; }
+  .partida .placa .num { font-size: max(22px, 3.8dvh); }
+  .partida .placa .tag { font-size: 14px; }
+  .partida .velha-l { grid-area: velha; align-self: center; height: auto; max-height: 100%; padding: 4px 8px; font-size: 14px; line-height: 1.2; }
+  .partida .velha-l span + span { -webkit-line-clamp: 4; }
+  .partida .tamps { grid-area: tamps; justify-content: flex-start; height: auto; gap: min(8px, .4vw); }
+  .partida > .area { grid-area: tab; }
+  .partida > .gralha { grid-area: gralha; display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 12px; min-height: 0; }
+  .partida .fala { font-size: var(--txt); }
+  .partida .cont { font-size: var(--txt); }
+  .partida .cont b { font-size: 1.3em; }
+  /* jogadas: varal de bandeirinhas em cima do tabuleiro */
+  .partida .cont.jog { grid-area: jog; align-self: center; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
+  .partida .jog .marcas { order: -1; width: 100%; justify-content: center; gap: .6dvh; border-top: 2px solid var(--borda); }
+  .partida .jog .m { width: 2.6dvh; height: 4dvh; border: 0; background: #4a4a4a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+  .partida .jog .m.cheia { background: var(--texto); }
+  /* descartes: as fitinhas em cima do saco, que é o botão */
+  .partida .cont.desc { grid-area: saco; align-self: start; justify-self: center; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+  .partida .desc .tit { width: 100%; text-align: center; }
+  .partida .desc .m { width: 10px; height: 16px; }
+  .partida .acoes > * { height: auto; }
+  .partida .acoes .bt { font-size: max(16px, 1.9dvh); grid-area: saco; margin-top: calc(var(--txt) * 2.6 + 14px); }
+  .partida .baralho { grid-area: baralho; font-size: var(--txt); }
+  .partida .baralho b { font-size: 1.8em; }
+  .partida .carimbo { grid-area: carimbo; font-size: max(20px, 3dvh); }
+  .partida .fasefim { grid-area: carimbo; height: auto; padding: 0; }
+  .partida .previa { grid-area: conta; flex-direction: column; gap: 8px; height: auto; border: 2px dashed var(--borda); border-radius: 8px; line-height: 1.25; }
+  .partida .previa .tit { display: block; font-size: 14px; font-weight: 700; color: #bdbdbd; }
+  .partida .previa .conta, .partida .previa:not(.agora) .conta { display: block; font-size: max(17px, 2.5dvh); font-weight: 800; }
+  .partida .previa .msg { display: none; }
+  .partida .fams { flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .partida .pk { width: 100%; }
+  .partida .mao { grid-area: mao; justify-self: center; width: 50vw; }
 }
+
+.dev { position: fixed; top: 0; right: 56px; z-index: 9; height: 44px; max-width: 88px; padding: 0 4px; background: #000; color: #fff; border: 1px dotted #fff; font-size: 11px; line-height: 1.2; }
 
 /* fim da partida */
 .fim { height: 100dvh; max-width: 430px; margin: 0 auto; padding: 24px; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }

@@ -28,6 +28,9 @@ self.addEventListener('fetch', e => {
   },
 });
 
+// prévias do Cloudflare (toda branch menos a main) também trazem o menu DEV; o Vite lê VITE_* daqui
+if (process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main') process.env.VITE_DEV_MENU = '1';
+
 // galeria.html só entra no build de teste (nunca no público); sem `input`, o Vite usa só o index.html
 export default ({ mode }) => ({
   plugins: [sw()],

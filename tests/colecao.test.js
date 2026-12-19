@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, findShapes, scoreShape, rulesOf, targetOf, hardTarget, SPECIALS } from '../src/engine/index.js';
+import { createRun, apply, replay, findShapes, scoreShape, rulesOf, targetOf, hardTarget, SPECIALS } from '../src/engine/index.js';
 import { DECKS, DECK_IDS } from '../src/content/decks.js';
 import { ECO } from '../src/content/economy.js';
 import * as R from '../src/content/rules.js';
@@ -96,8 +96,7 @@ describe('especiais nos espaços', () => {
         const r = createRun('G' + k);
         r.board = bottom(C('R', 'a', 5, e), C('R', 'b', 2), E);
         r.hand[0] = C('R', 'c', 4);
-        apply(r, { t: 'place', h: 0, i: 8 });
-        const res = apply(r, { t: 'end' });
+        const res = apply(r, { t: 'place', h: 0, i: 8 });
         if (res.log.join(' ').includes(t('step.vidro.q'))) broke++;
       }
       return broke / 800;
@@ -108,8 +107,8 @@ describe('especiais nos espaços', () => {
   });
 });
 
-describe('replay e undo com baralho', () => {
-  it('replay reproduz a partida com deck/specials; undo repassa as opts', () => {
+describe('replay com baralho', () => {
+  it('replay reproduz a partida com deck/specials', () => {
     const opts = { deck: 'caos', specials: ['ouro+', 'pedra', 'vidro'] };
     const r = createRun('RPL', opts);
     apply(r, { t: 'place', h: r.hand.findIndex(c => c.s), i: 0 });
@@ -119,10 +118,6 @@ describe('replay e undo com baralho', () => {
     expect(x.deckId).toBe('caos');
     expect(x.specials).toEqual(opts.specials);
     expect(replay('RPL', r.actions).deck).not.toEqual(r.deck); // sem as opts a partida é outra
-    const u = undo(r);
-    expect(u.deckId).toBe('caos');
-    expect(u.specials).toEqual(opts.specials);
-    expect(u.hand).toEqual(createRun('RPL', opts).hand);
   });
 });
 

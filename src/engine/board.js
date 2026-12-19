@@ -39,20 +39,20 @@ export function contrasteGaps(B, n, noDiag) {
 export const cellsOf = sh => (sh.top != null ? [...sh.idx, sh.top] : sh.idx);
 export const isFull = board => board.every(Boolean);
 
-// blocos fixos não caem: cada trecho da coluna entre eles compacta sozinho
-export function gravity(board, n) {
-  for (let c = 0; c < n; c++) {
-    let col = [], top = n - 1;
-    const flush = end => {
-      for (let r = top, k = 0; r > end; r--, k++) board[r * n + c] = col[k] || null;
-      col = [];
-    };
-    for (let r = n - 1; r >= 0; r--) {
-      const x = board[r * n + c];
-      if (isFixed(x)) { flush(r); top = r - 1; } else if (x) col.push(x);
-    }
-    flush(-1);
+// Queda: cada carta desce 1 linha para cada casa que sumiu embaixo dela, na coluna dela. As outras ficam paradas, mesmo soltas.
+// Bloco fixo não cai e segura quem está acima. Muda o tabuleiro e devolve { casa de chegada: linhas que desceu }.
+export function descer(board, n, sumiu) {
+  const caiu = {};
+  for (let i = board.length - n - 1; i >= 0; i--) { // de baixo para cima
+    if (!board[i] || isFixed(board[i])) continue;
+    let k = 0;
+    for (let j = i + n; j < board.length && !isFixed(board[j]); j += n) if (sumiu.includes(j)) k++;
+    if (!k) continue;
+    board[i + k * n] = board[i];
+    board[i] = null;
+    caiu[i + k * n] = k;
   }
+  return caiu;
 }
 
 // copia o tabuleiro n×n para o canto de baixo-esquerda de um m×m

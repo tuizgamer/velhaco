@@ -26,7 +26,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 1 | **Estilo:** tinta e cordel (Rota B) |
 | 2 | **Código:** copiar as regras, os textos e os testes; refazer só a interface, em projeto novo |
 | 3 | **História:** a Feira do Risco, as 7 letras e a Dona Risca como chefe final |
-| 4 | **Fim da jogada:** só termina no carimbo, **desde que o jogador possa tirar do campo as cartas daquela jogada**. Se isso não for possível, passa sozinha |
+| 4 | **Cada carta na mesa é uma jogada** e pontua na hora, sem desfazer. São 12 jogadas por fase. O carimbo bate sozinho ao pontuar, e Pular não gasta jogada. (Decidido em 19/12/2026, depois de testar a versão em que o carimbo fechava a jogada) |
 | 5 | **Trapaças:** o jogador reordena no Mascate |
 | 6 | **Cascata:** testar a reposição da §13.1 nos blocos cinza, começando pelo celular |
 | 7 | **Primeira tela:** a partida. O celular vem primeiro |
@@ -205,7 +205,7 @@ Seis comadres e a dona da rua. Cada uma guarda um tipo de coisa sem fim, uma let
 | **V** | Velha do Gelo | **Dona Geada** | Pedidos de desculpa que ninguém disse | 2 blocos de gelo travam casas a cada fase | Educadíssima e gelada. Serve chá que nunca esquenta |
 | **E** | Velha Reta | **Dona Régua** | Discussões em que os dois tinham razão | Diagonais não valem | Marceneira. Mede tudo, inclusive você |
 | **L** | Velha do Eclipse | **Dona Penumbra** | Perguntas sem resposta | Ligação de Tipo (×) não multiplica | Vende velas e lunetas. Responde com outra pergunta |
-| **H** | Velha Apressada | **Dona Ligeira** | Coisas começadas e largadas | Só 1 carta por jogada | Relojoeira. Todos os relógios dela estão adiantados |
+| **H** | Velha Apressada | **Dona Ligeira** | Coisas começadas e largadas | Só metade das jogadas | Relojoeira. Todos os relógios dela estão adiantados |
 | **A** | Velha Ladra | **Dona Mão-Leve** | Coisas emprestadas que não voltaram | Cada descarte custa T$1 | Barraca de achados e perdidos. Simpática até demais |
 | **C** | Velha Desbotada | **Dona Anil** | Lembranças que perderam a cor | A cada fase, uma Família sorteada não liga | Lavadeira, com varais de pano sem cor. A mais doce e a mais triste |
 | **O** | A Velha 🆕 | **Dona Risca** | Os empates | A cada fase, a regra de uma das seis (ver §9.3) | Calma. Já viu essa partida antes |
@@ -313,7 +313,7 @@ Toda carta numerada tem **3 atributos**. Os nomes são fixos em todos os baralho
 
 **Cartas de ação**
 
-| Carta | Efeito | Ocupa casa? | Conta como carta da jogada? |
+| Carta | Efeito | Ocupa casa? | Gasta jogada? |
 |---|---|---|---|
 | **Pular** | Nenhum. Entra no tabuleiro com a Família dela, sem Tipo nem Valor | Sim | **Não** |
 | **Comprar (+2)** | Compra 2 cartas na hora (mão até 8). Também fica no tabuleiro com a Família dela | Sim | Sim |
@@ -326,22 +326,19 @@ Cartas sem Valor contam como 0 na soma. Elas ajudam a fechar formas por Família
 
 - Grade **3×3**. A Trapaça Mapa 4×4 a aumenta para **4×4** a partir da fase seguinte. O 4×4 é o maior que existe.
 - A carta pode ir em **qualquer casa vazia**, mesmo no alto. Ela fica "flutuando" até algo mexer no tabuleiro.
-- **A gravidade só age** depois que uma forma some, ou no fim de uma jogada em que se usou Limpar. Aí tudo cai.
+- ✅ **Queda** (decidida em 19/12/2026): só acontece quando uma forma se completa e some. Cada carta desce **1 linha para cada casa que sumiu embaixo dela**, na mesma coluna. Quem não está acima da forma fica parado, mesmo solto. **Limpar só limpa a casa:** nada desce. O gelo que derrete também não faz nada descer.
 - **Bloco fixo** (gelo ou Pedra): não liga, não forma e não cai. As cartas acima param nele. Só o Limpar o remove. O gelo some ao fim da fase; a Pedra fica.
 - O tabuleiro, a mão e a pontuação **continuam** de uma fase para a outra.
 
 ### 6.3 O turno
 
-1. O jogador escolhe uma carta da mão e toca numa casa.
-2. Pode jogar até **2 cartas por jogada**. Pular não conta.
-3. ✅ A jogada só termina no **carimbo**. Até lá, o jogador pode tocar numa carta daquela jogada e devolvê-la à mão. Se não há carta da jogada no campo para tirar (só usou Limpar), ela passa sozinha.
-4. A mão volta a **5 cartas**.
-5. O tabuleiro procura formas, pontua e derruba as cartas. Se surgirem novas formas, repete.
+1. O jogador escolhe uma carta da mão e toca numa casa. As casas mostram antes as ligações e os pontos que a carta faria.
+2. **Cada carta na mesa é uma jogada** e não volta para a mão. Pular não gasta jogada.
+3. A mão volta a **5 cartas**.
+4. O tabuleiro procura formas, pontua na hora e derruba as cartas. Se surgirem novas formas, repete.
 
-**Outras ações no turno**
-- **Descartar:** troca 1 carta da mão por outra. São 3 por fase. Não gasta jogada.
-- **Desfazer:** volta a última carta jogada, enquanto a jogada não terminou. Tocar numa carta da jogada devolve só aquela; a exceção é o Comprar, quando já se jogou ou descartou algo depois dele.
-- **Encerrar sem jogar carta:** só se o tabuleiro estiver cheio.
+**Outra ação**
+- **Descartar:** troca 1 carta da mão por outra. São 3 por fase. Não gasta jogada. Com o tabuleiro cheio e sem Limpar na mão, é a única saída.
 
 ### 6.4 Ligações
 
@@ -436,7 +433,7 @@ Saíram do código atual. Se o projeto novo reescrever as regras, estes casos t�
 
 ### 7.1 As 8 fases ✅
 
-Cada fase tem **6 jogadas e 3 descartes**. As metas são **acumuladas**: os pontos não zeram.
+Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pontos não zeram.
 
 | Fase | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
@@ -462,7 +459,9 @@ Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca d
 
 ### 7.3 Dinheiro: Tostões (T$) ✅
 
-**Ganho ao vencer uma fase** = T$4 + T$1 por jogada que sobrou + juros + T$5 se a fase era difícil.
+**Ganho ao vencer uma fase** = T$4 + T$1 a cada 2 jogadas que sobraram + juros + T$5 se a fase era difícil.
+
+**Passou várias fases de uma vez** (decidido em 19/12/2026): se os pontos já batem a meta das fases seguintes, todas passam na hora. Cada fase pulada paga o prêmio dela (T$4) **+ T$5**, e o Mascate seguinte tem **1 rodada de seleção por fase vencida**: compra 1, vê ofertas novas, compra mais 1. No mapa, o Mascate é garantido nesse caso.
 
 **Juros:** T$1 para cada T$5 guardados *antes* do prêmio, até T$3.
 
@@ -525,10 +524,10 @@ A coluna **Objeto** é 🆕: é o que a arte desenha na tampinha. Cada Trapaça 
 | Efeito dominó (`casc`) | Cascata | Comum | +1 Xis a mais por nível de cascata | Dominó |
 | Cofrinho (`cofre`) 🔒 | Cascata | Incomum | Cada cascata rende T$1 | Porquinho de barro |
 | Reprise (`repete`) 🔒 | Cascata | Rara | Da cascata 3 em diante, a forma pontua duas vezes | Vitrola de manivela |
-| Bolso fundo (`bolso`) | Economia | Comum | Cada jogada que sobrou rende T$1 a mais | Bolso remendado |
+| Bolso fundo (`bolso`) | Economia | Comum | As jogadas que sobram rendem o dobro de T$ | Bolso remendado |
 | Agiota (`agio`) | Economia | Incomum | Juros até T$5, em vez de T$3 | Caderneta de fiado |
 | Troca de mãos (`reembolso`) 🔒 | Economia | Rara | Vender Trapaça devolve o preço cheio | Par de luvas |
-| Fôlego (`mv`) | Regra | Comum | +2 jogadas por fase | Fole de sanfona |
+| Fôlego (`mv`) | Regra | Comum | +4 jogadas por fase | Fole de sanfona |
 | Reserva (`dc`) | Regra | Incomum | +2 descartes por fase | Cantil |
 | Mapa 4×4 (`big`) 🔒 | Regra | Rara | Tabuleiro 4×4 a partir da próxima fase. Não se vende | Toalha de mesa dobrada |
 | Impulso (`mult`) | Geral | Incomum | +1 Xis em toda forma | Estilingue |
@@ -599,7 +598,7 @@ O Contraste não tem Molde.
 | do Gelo | `gelo` | No começo da fase, 2 casas vazias sorteadas viram gelo |
 | Reta | `reta` | Formas na diagonal não contam |
 | do Eclipse | `eclipse` | A ligação de Tipo não multiplica. Ainda serve para fechar a forma |
-| Apressada | `pressa` | 1 carta por jogada |
+| Apressada | `pressa` | Metade das jogadas (6 em vez de 12) |
 | Ladra | `ladra` | Cada descarte tira T$1 (nunca abaixo de zero) |
 | Desbotada | `desbotada` | A cada fase, uma Família sorteada não liga nem forma por Família |
 
@@ -697,7 +696,7 @@ Os degraus se somam. Vencer um abre o próximo **naquele baralho**.
 | 5 | Metas +30%, no lugar dos 15% |
 | 6 | Mascate com 1 oferta a menos |
 | 7 | Mais 1 fase difícil no mapa |
-| 8 | −1 jogada por fase |
+| 8 | −2 jogadas por fase |
 
 ### 11.3 Feira sem fim ✅
 
@@ -770,13 +769,13 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 | # | Problema | Evidência | Proposta |
 |---|---|---|---|
 | 1 | **A cascata quase não existe.** É um dos pilares do jogo, e 3 Trapaças, 3 conquistas e 2 marcos dependem dela | 0,3% das jogadas têm uma 2ª rodada. Em 1.000 partidas, nenhuma chegou à Cascata 3 | Ver §13.1 |
-| 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Feito** (regras 1.11.0). Só o **carimbo** termina a jogada. Até lá, o jogador tira do campo as cartas daquela jogada |
+| 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Resolvido de outro jeito** (regras 1.12.0). Cada carta é uma jogada e pontua na hora. A casa mostra os pontos antes de jogar |
 | 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo |
 | 4 | **Os baralhos pagos são bem mais fáceis** que o Inicial, e o Caos é bem mais difícil | Vitórias do bot: Numerólogo 67%, Monocromo 58%, Inicial 24,5%, Caos 9,5% | Ajustar as metas por baralho, para ficarem diferentes, e não melhores. Ver §14 |
 | 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
 | 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" |
 | 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo |
-| 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, carimbar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer |
+| 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer |
 | 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
 
 **Ordem segura:** primeiro a interface nova com as regras atuais, depois um ajuste por vez, cada um com teste e nova versão das regras. A exceção é o item 1: decida nos blocos cinza, porque ele muda o que aparece na tela.
@@ -846,8 +845,8 @@ A arte só começa depois que esta ordem estiver resolvida em blocos cinza, jog�
 | 2 | Mão | Cartas na beira da mesa | Ao alcance do polegar |
 | 3 | Pontos / meta | **Plaquinha de preço**, escrita a giz | Número grande e barra. Muda de cara perto da meta |
 | 4 | Prévia da conta | Giz direto na madeira | `Linha · O 60 × X 2 = 120`. Sempre no mesmo lugar |
-| 5 | Jogar | **Carimbo** | O único objeto com a cor de ação. Apagado quando não dá |
-| 6 | Jogadas que sobram | **Varal de bandeirinhas** + chama da lamparina | Cai uma por jogada, e a chama diminui. O número continua escrito. Precisa funcionar com **5 a 8** bandeirinhas (Ladeira e Fôlego) |
+| 5 | Pontuou | **Carimbo** | Bate sozinho quando uma forma fecha, e só aí fica violeta. Não é botão. O menu DEV pode tirá-lo |
+| 6 | Jogadas que sobram | **Varal de bandeirinhas** + chama da lamparina | Cai uma por jogada, e a chama diminui. O número continua escrito. Precisa funcionar com **5 a 16** bandeirinhas (Pressa, Ladeira e Fôlego) |
 | 7 | Descartes | **Saco com fitinhas** | Solta uma por descarte. Precisa funcionar com **1 a 6** fitinhas (Ladeira, Reserva, Banco e Faísca). Toque com uma carta escolhida |
 | 8 | Trapaças | 5 **tampinhas** | Tremem quando atuam. Toque mostra o efeito |
 | 9 | Tostões, fase, mapa, ajuda | Fase e Tostões numa linha pequena da plaquinha; mapa e ajuda num **caderninho** no canto | Pequeno |
@@ -890,7 +889,7 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 │ Linha · O 60 × X 2 = 120     │  44  prévia
 │ jogadas ●●●●○○   descartes ●●○│  36
 │ [ 5 ][ 2 ][ 4 ][ 7 ][ 0 ]    │ 112  mão
-│ (saco)    (desfazer) (CARIMBO)│ 72  ações
+│ (saco)   (baralho) (carimbo) │ 72  ações
 └──────────────────────────────┘
   Soma 794. Sobram 50 para a área segura do aparelho.
 ```
@@ -916,13 +915,15 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 └───────────────────────────────────────────────────────────┘
 ```
 
+**Lugares confirmados em 19/12/2026, pela imagem de campo aprovada:** bandeirinhas (jogadas) em cima do tabuleiro; plaquinha com fase e Tostões, tampinhas e gralha à esquerda; conta, carimbo, saco e caixote à direita; mão embaixo. A gralha fala as mensagens do jogo, e a conta fica sozinha no lugar dela. A regra da Velha entra no canto da lamparina.
+
 Em 1920 × 1080: tabuleiro com 60% da altura, casas de cerca de 220 px e cartas da mão de 150 × 200. Colunas laterais com até 25% da largura cada.
 
 ### 15.4 Os estados que toda tela precisa ter
 
 - **Carta da mão:** normal, escolhida (sobe e brilha), sem uso agora, especial.
 - **Casa:** vazia, alvo possível, **fantasma da ligação** (mostra `+ × =` antes de jogar), forma pronta, completa um Contraste (`≠` aceso), gelo, pedra.
-- **Carimbo:** apagado (nenhuma carta jogada), pronto, **pronto com forma** (pulsa), apertado.
+- **Carimbo:** parado, batendo.
 - **Pontos:** normal, perto da meta (faltam menos de 10%), meta batida.
 
 ### 15.5 Lista de telas
@@ -953,7 +954,7 @@ Em 1920 × 1080: tabuleiro com 60% da altura, casas de cerca de 220 px e cartas 
 - Texto de pelo menos **14 px** no celular (12 só em legenda). Contraste de 4,5:1 em texto e 3:1 em ícone.
 - Nenhuma informação só pela cor.
 - **Caixas de texto medidas com a frase mais longa dos 3 idiomas, mais 20%.** Foi isso que faltou nas etiquetas do menu.
-- Jogável só com teclado: setas, Enter, `E` carimba, `D` descarta, `Z` desfaz, `Esc` solta. Leitor de tela anuncia jogada e pontos.
+- Jogável só com teclado: setas, Enter, `D` descarta, `Esc` solta. Leitor de tela anuncia jogada e pontos.
 - Respeitar "reduzir movimento" do sistema.
 
 ### 15.7 Menos toques entre as fases 🔧
@@ -1098,6 +1099,8 @@ As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 **Versos, todos aprovados:** Clássico (padrão), Noite, Cordel, Azulejo, Roda-gigante e Cume. Faltam desenhar Luto e Risco.
 
 **Guardado para o futuro:** o Vidro B, um vitral (§20.3).
+
+**No jogo desde 19/12/2026.** `ferramentas/recortar-cartas.py` recorta moldura e desenho das folhas aprovadas; o número e o símbolo são texto do jogo, porque as combinações ainda são sorteadas (VEL-30). Os ajustes 1 a 4 abaixo já valem. Falta a moldura trabalhada da Dourada+ e as cantoneiras do Vidro+: por enquanto, elas usam a arte da versão simples, com a marca dobrada.
 
 Ajustes para a arte final:
 1. **Número e símbolo maiores**, para ler no celular. O objeto desce e vai para a direita.
@@ -1316,7 +1319,7 @@ The only characters allowed are 7 and 4 on cards 4, 5 and 6. No other text.
 
 **11. Peças do campo, uma por imagem.** A folha única com 18 peças foi recusada em 19/12/2026, porque redesenhou os objetos. Agora cada imagem é **uma peça e suas variações**, com um recorte do campo aprovado como anexo. Os recortes estão em `referencias-design\ref_pecas\`. O fundo é marrom liso, da cor da mesa: se sobrar um fio na borda do recorte, ele some na madeira.
 
-Faltam o caderninho e o **apagador de giz**, aprovado para o botão Desfazer em 19/12/2026. Eles não existem no campo aprovado, então usam as peças prontas como referência de estilo.
+Faltam o caderninho e o **apagador de giz**, aprovado para o botão Desfazer em 19/12/2026. O botão saiu do jogo no mesmo dia, então o apagador não é mais necessário. Eles não existem no campo aprovado, então usam as peças prontas como referência de estilo.
 
 **Recebidas em 19/12/2026** (`v2_peca_*.jpg`): carimbo, saco e fitinhas, bandeirinhas e pregador, plaquinha, caixote e tampinhas. Todas fiéis ao campo. Observações para a montagem:
 - **Plaquinha baixa:** veio com 3,8 de largura para 1 de altura, e a barra do celular pede perto de 7 para 1. O código estica só o meio e mantém os cantos.
@@ -1488,12 +1491,11 @@ Duas regras evitam outro `main.js` gigante:
 
 ### 17.3 O contrato das regras ✅
 
-**Partida = semente + opções + lista de ações.** Disso saem salvar, desfazer, replay, desafio do dia, ranking e duelo.
+**Partida = semente + opções + lista de ações.** Disso saem salvar, replay, desafio do dia, ranking e duelo.
 
 | Ação | Campos | Quando vale |
 |---|---|---|
-| `place` | `h` carta da mão, `i` casa, `wc` Família do Coringa | Casa vazia. No Limpar, casa ocupada. Até 2 por jogada, sem contar Pular |
-| `end` | – | Já jogou carta, ou o tabuleiro está cheio |
+| `place` | `h` carta da mão, `i` casa, `wc` Família do Coringa | Casa vazia. No Limpar, casa ocupada. Cada `place` é uma jogada; só Pular é de graça |
 | `discard` | `h` | Tem descarte |
 | `buy`, `reroll`, `sell`, `next` | `o` oferta, `m` Trapaça | No Mascate |
 | `go` | `no` | No mapa: parada, depois fase |
