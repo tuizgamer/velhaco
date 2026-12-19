@@ -20,7 +20,7 @@ export const nomeCarta = c => {
   return c.e ? `${base}, ${t('card.' + c.e)}` : base;
 };
 
-export function carta(c, { h, sel, sem } = {}) {
+export function carta(c, { h, sel, sem, dica } = {}) {
   // desenho e moldura vêm do CSS, por classe: Família (fR), Tipo (sa) e ação (a-skip)
   const cls = ['carta', 'f' + (c.c && c.c !== 'W' ? c.c : 'W'), c.a ? 'acao a-' + c.a : `num s${c.s} v${c.n}`, c.e ? 'esp ' + c.e.replace('+', '') : ''];
   const miolo = '<span class="desenho"></span>' + (c.a
@@ -30,5 +30,6 @@ export function carta(c, { h, sel, sem } = {}) {
   if (h === undefined) return `<span class="${cls.join(' ')}">${inner}</span>`;
   if (sel) cls.push('sel');
   if (sem) cls.push('sem');
+  if (dica) cls.push('dica');
   return `<button class="${cls.join(' ')}" data-h="${h}" data-k="h${h}" aria-pressed="${!!sel}" aria-disabled="${!!sem}" aria-label="${esc(nomeCarta(c))}">${inner}</button>`;
 }

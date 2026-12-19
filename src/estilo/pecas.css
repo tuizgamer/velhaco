@@ -164,6 +164,7 @@ html.sem-carimbo .pop { background: var(--texto); color: var(--tinta); }
 .galeria .col .casa { width: auto; }
 .galeria .item > .carimbo, .galeria .item > .baralho { width: 120px; height: 68px; }
 .galeria .item > .gralha { width: 260px; }
+.galeria .ave { height: 120px; }
 .galeria .placa { width: min(92vw, 374px); }
 .galeria .conts { display: flex; justify-content: space-between; align-items: center; width: 344px; max-width: 100%; }
 .galeria .tamps-g { display: flex; flex-wrap: wrap; gap: 8px; }

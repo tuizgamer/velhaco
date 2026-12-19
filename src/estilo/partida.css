@@ -96,7 +96,9 @@ html.sem-carimbo .acoes { grid-template-columns: 1.6fr 1fr; }
   .partida .mao { grid-area: mao; justify-self: center; width: 50vw; }
 }
 
-.dev { position: fixed; top: 0; right: 56px; z-index: 9; height: 44px; max-width: 88px; padding: 0 4px; background: #000; color: #fff; border: 1px dotted #fff; font-size: 11px; line-height: 1.2; }
+.dev { position: fixed; top: 0; right: 56px; z-index: 9; background: #000; color: #fff; border: 1px dotted #fff; font-size: 12px; }
+.dev summary { display: grid; place-items: center; min-width: 48px; height: 44px; cursor: pointer; }
+.dev button { display: block; width: 100%; min-height: 44px; padding: 0 10px; background: #000; color: #fff; border: 0; border-top: 1px dotted #fff; }
 
 /* fim da partida */
 .fim { height: 100dvh; max-width: 430px; margin: 0 auto; padding: 24px; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }

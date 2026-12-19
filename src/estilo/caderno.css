@@ -1,0 +1,27 @@
+/* Caderno, Regras e Abertura: só o que falta além de tela.css */
+.abas { flex-wrap: wrap; }
+.caderno .corpo > h2 { margin-top: 8px; }
+.caderno .bloco p, .regras .bloco p { margin: 2px 0 0; }
+.nota { font-size: 12px; color: #d8d8d8; }
+.folha { margin: 0; font-size: 32px; letter-spacing: .2em; text-align: center; }
+.folha b[role="img"] { opacity: .6; }
+.pagina h2 { margin: 0 0 4px; }
+.pagina.branca { border-style: dashed; }
+/* peça pequena da carta no Compêndio */
+.bloco.cp, .bloco.forma { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; }
+.mini { display: block; width: 56px; }
+.mini .carta { width: 100%; }
+.mini.vazio { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--borda); border-radius: 6px; font-size: 24px; font-weight: 700; }
+/* mini tabuleiro 3×3 das regras: cheia = quadrado sólido, vazia = só contorno */
+.formas { display: grid; gap: 8px; }
+.mt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 56px; aspect-ratio: 1; }
+.q { display: grid; place-items: center; border: 2px solid var(--borda); border-radius: 3px; font-size: 12px; font-style: normal; font-weight: 700; color: var(--tinta); }
+.q.on { background: var(--texto); border-color: var(--texto); }
+/* abertura: o quadro todo é o botão */
+.ab-toque { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; width: 100%; min-height: 60dvh; padding: 8px; text-align: left; font-weight: 400; }
+.ab-q { min-height: 200px; background: var(--fundo) center / cover no-repeat; border: 2px solid var(--borda); border-radius: 6px; }
+.ab-toque .bloco { font-size: 18px; border-color: transparent; }
+@media (min-width: 900px) {
+  .formas { grid-template-columns: repeat(2, 1fr); }
+  .caderno .corpo, .regras .corpo { max-width: 800px; width: 100%; margin: 0 auto; }
+}

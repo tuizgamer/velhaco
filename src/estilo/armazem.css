@@ -1,0 +1,10 @@
+/* Armazém, Mesa de montagem e Recompensa: só o que falta além de tela.css */
+.armazem .bloco b, .recompensa .opcao b { font-size: 15px; }
+.confirma { flex: 1; display: grid; gap: 8px; }
+.confirma .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.slot { display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 44px; padding: 6px 2px; font-size: 13px; text-align: center; }
+.slot small { font-size: 12px; }
+.slot.vazio { min-height: 100px; align-content: center; background: var(--caixa); border: 2px dashed var(--borda); border-radius: 6px; }
+.mini { display: block; width: 56px; }
+.recompensa .opcao { display: grid; gap: 4px; justify-items: start; min-height: 64px; padding: 10px; text-align: left; font-weight: 400; font-size: 14px; }

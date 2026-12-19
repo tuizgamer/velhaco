@@ -6,9 +6,12 @@ import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { oferta } from '../pecas/oferta.js';
 import { tampinha } from '../pecas/tampinha.js';
+import { gralha } from '../pecas/mesa.js';
+import { guardarPartida, ver } from '../meta/perfil.js';
+import { ondeVai } from './base.js';
 
-// p = { run, volta }: a partida em curso, na fase 'shop', e os parâmetros da tela da partida
-export function montar(el, { run, volta }, ir) {
+// run: a partida em curso, na fase 'shop'
+export function montar(el, { run }, ir) {
   let sel = null;
   const cheio = () => run.mods.length >= MAX_MODS;
   const fala = () => (run.bought ? t('ms.comprou') : cheio() ? t('shop.fullw', { n: run.mods.length, max: MAX_MODS }) : t('ms.regra'))
@@ -25,8 +28,9 @@ export function montar(el, { run, volta }, ir) {
   function desenhar() {
     const k = el.contains(document.activeElement) ? document.activeElement.dataset.k : null, rolou = el.querySelector('.ms-corpo')?.scrollTop;
     const custo = REROLL_BASE + run.rerolls, semRer = run.bought || run.coins < custo;
+    if (!run.dev) ver('mod', run.offer.flatMap(o => o.id || []));
     el.innerHTML = `<section class="mascate"><header><h1>${esc(t('shop.title'))}</h1><b data-cabe aria-label="${esc(t('shop.wallet', { n: run.coins }))}">T$${esc(run.coins)}</b></header>`
-      + `<div class="ms-corpo"><p class="fala">${esc(fala())}</p>`
+      + `<div class="ms-corpo">${gralha(fala(), 'loja')}`
       + `<div class="ofertas">${run.offer.map((o, i) => oferta(o, i, run)).join('')}</div>`
       + `<h2>${esc(t('shop.owned', { n: run.mods.length, max: MAX_MODS }))}</h2>`
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === sel)).join('')}</div>`
@@ -48,7 +52,8 @@ export function montar(el, { run, volta }, ir) {
     if (!d) return;
     if (d.m != null) sel = sel === +d.m ? null : +d.m;
     else if (!(d.o != null ? apply(run, { t: 'buy', o: +d.o }) : ACOES[d.a]?.())) return; // o motivo está escrito no botão
-    if (run.phase !== 'shop') return ir('partida', { ...volta, run });
+    guardarPartida(run);
+    if (run.phase !== 'shop') return ir(ondeVai(run), { run });
     desenhar();
     say(fala());
     if (d.a === 'seguir') el.querySelector('.ms-corpo').scrollTop = 0;

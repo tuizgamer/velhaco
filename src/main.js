@@ -4,11 +4,27 @@ import './estilo/baralhos.css';
 import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/mascate.css';
+import './estilo/armazem.css';
+import './estilo/caderno.css';
+import './estilo/mesa.css';
 import { setLang } from './i18n.js';
+import { ler } from './meta/perfil.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
 import { montar as mascate } from './telas/mascate.js';
 import { montar as fim } from './telas/fim.js';
+import { montar as menu } from './telas/menu.js';
+import { montar as baralhos } from './telas/baralhos.js';
+import { montar as desafios } from './telas/desafios.js';
+import { montar as opcoes } from './telas/opcoes.js';
+import { montar as mapa } from './telas/mapa.js';
+import { montar as evento } from './telas/evento.js';
+import { montar as armazem } from './telas/armazem.js';
+import { montar as mesa } from './telas/mesa.js';
+import { montar as recompensa } from './telas/recompensa.js';
+import { montar as caderno } from './telas/caderno.js';
+import { montar as ajuda } from './telas/ajuda.js';
+import { montar as abertura } from './telas/abertura.js';
 
 const IDIOMAS = ['pt', 'en', 'es'];
 function idioma() {
@@ -22,6 +38,8 @@ function idioma() {
 const lang = idioma();
 setLang(lang);
 document.documentElement.lang = lang;
-const ir = criarRota({ partida, mascate, fim }, document.getElementById('tela'));
-ir('partida', Object.fromEntries(new URLSearchParams(location.search)));
+const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura }, document.getElementById('tela'));
+const q = Object.fromEntries(new URLSearchParams(location.search));
+if (q.semente || q.velha || q.baralho) ir('partida', q); // partida de teste, que não conta no progresso
+else ir(ler('velhaco.abertura') === '1' ? 'menu' : 'abertura');
 if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js');
