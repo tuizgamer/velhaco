@@ -2,6 +2,7 @@
 import './estilo/base.css';
 import './estilo/pecas.css';
 import './estilo/partida.css';
+import './estilo/mascate.css';
 import { setLang, getLang, t } from './i18n.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
 import { MODS } from './content/mods.js';
@@ -10,6 +11,7 @@ import { carta } from './pecas/carta.js';
 import { casa } from './pecas/casa.js';
 import { contador } from './pecas/contador.js';
 import { carimbo, caixote, gralha } from './pecas/mesa.js';
+import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
 
@@ -45,6 +47,10 @@ const blocos = () => [
   bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
     + [1, 2, 3, 4, 5, 6].map(d => item(par([16, 16], [d, d]), `descartes ${d}`)).join('')
     + item(par([0, 12], [0, 3]), 'zero') + item(par([1, 12], [1, 3]), '1 sobrando')),
+  bloco('Oferta do Mascate', [
+    ['dá para comprar', { id: 'diag', fin: 'base', price: 4, ok: 0 }, {}], ['com acabamento', { id: 'mono', fin: 'prisma', price: 14, ok: 0 }, {}], ['comprada', { id: 'plus', fin: 'base', price: 4, ok: 1 }, { bought: 1 }],
+    ['travada', { id: 'zero', fin: 'holo', price: 9, ok: 0 }, { bought: 1 }], ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['falta dinheiro', { id: 'repete', fin: 'brilho', price: 120, ok: 0 }, {}], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }, {}],
+  ].map(([l, o, r]) => item(oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }), l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
 ].join('');

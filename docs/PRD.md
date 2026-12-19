@@ -469,7 +469,7 @@ Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca d
 
 ### 7.4 Mascate ✅
 
-- Mostra **3 Trapaças + 1 Molde**. O jogador faz **1 compra por visita**; as outras ofertas travam.
+- Mostra **3 Trapaças + 1 Molde**. O jogador faz **1 compra por rodada**; as outras ofertas travam. A visita tem 1 rodada, ou mais se várias fases passaram de uma vez (§7.3).
 - **Pular** não dá bônus, só os juros.
 - **Rerrolar:** T$1 na 1ª vez, +T$1 a cada nova vez na mesma visita. Não dá depois de comprar.
 - **Vender Trapaça:** devolve metade do que foi pago, arredondado para baixo.

@@ -499,5 +499,13 @@ export default {
   "pt.sodesc": "No hay casilla para esta carta. Puedes descartarla.",
   "pt.fase.pulo": "Fases {a} a {b} completas · +T${n}",
   "pt.pulo.msg": "¡Pasaste de largo! Bono de T${n} y 1 ronda más en el Buhonero por fase saltada.",
+  "ms.ir": "AL BUHONERO",
+  "ms.proxima": "OTRA RONDA",
+  "ms.regra": "Elige 1 compra por ronda, o sigue sin comprar.",
+  "ms.comprou": "¡Comprado! Las otras ofertas se bloquearon.",
+  "ms.mais": "Después de esta, quedan {n}.",
+  "ms.toque": "Toca una Trampa tuya para ver qué hace y venderla.",
+  "ms.vazio": "Todavía no tienes Trampas.",
+  "ms.fixa": "No se vende",
   "pt.casa.no": "Toca una casilla marcada.",
 };

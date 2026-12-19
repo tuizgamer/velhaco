@@ -499,5 +499,13 @@ export default {
   "pt.sodesc": "No cell for this card. You can discard it.",
   "pt.fase.pulo": "Rounds {a} to {b} complete · +T${n}",
   "pt.pulo.msg": "Straight through! T${n} bonus and 1 extra Peddler pick per round skipped.",
+  "ms.ir": "TO THE PEDDLER",
+  "ms.proxima": "NEXT PICK",
+  "ms.regra": "Pick 1 purchase per round, or move on without buying.",
+  "ms.comprou": "Bought! The other offers are locked.",
+  "ms.mais": "After this one, {n} more to go.",
+  "ms.toque": "Tap one of your Tricks to see what it does and sell it.",
+  "ms.vazio": "You have no Tricks yet.",
+  "ms.fixa": "Cannot be sold",
   "pt.casa.no": "Tap a marked cell.",
 };

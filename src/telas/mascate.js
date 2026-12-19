@@ -1,0 +1,62 @@
+// Mascate em blocos cinza. Nenhuma regra aqui: cada rodada tem 1 compra, e `next` abre a próxima rodada ou a próxima fase.
+import { apply, sellValue } from '../engine/index.js';
+import { modById, FINISHES } from '../content/mods.js';
+import { MAX_MODS, MOLDES, REROLL_BASE } from '../content/rules.js';
+import { t } from '../i18n.js';
+import { esc } from '../pecas/esc.js';
+import { oferta } from '../pecas/oferta.js';
+import { tampinha } from '../pecas/tampinha.js';
+
+// p = { run, volta }: a partida em curso, na fase 'shop', e os parâmetros da tela da partida
+export function montar(el, { run, volta }, ir) {
+  let sel = null;
+  const cheio = () => run.mods.length >= MAX_MODS;
+  const fala = () => (run.bought ? t('ms.comprou') : cheio() ? t('shop.fullw', { n: run.mods.length, max: MAX_MODS }) : t('ms.regra'))
+    + (run.rounds > 1 ? ' ' + t('ms.mais', { n: run.rounds - 1 }) : '');
+  const say = s => { document.getElementById('aviso').textContent = s; };
+
+  function minha() { // a Trapaça escolhida: o que faz e por quanto vende
+    const m = run.mods[sel];
+    if (!m) return `<p>${esc(t(run.mods.length ? 'ms.toque' : 'ms.vazio'))}</p>`;
+    const d = modById(m.id), fin = m.fin && m.fin !== 'base' ? ` ✦ ${FINISHES[m.fin].name}: ${FINISHES[m.fin].desc}` : '', fixa = m.id === 'big'; // o 4×4 não se vende
+    return `<p><b>${esc(d.name)}</b>: ${esc(d.desc + fin)}</p>`
+      + (fixa ? `<small>${esc(t('ms.fixa'))}</small>` : `<button class="bt" type="button" data-cabe data-a="vender" data-k="vender" aria-label="${esc(t('shop.sell.aria', { name: d.name }))}">${esc(t('shop.sell', { p: sellValue(run, m) }))}</button>`);
+  }
+  function desenhar() {
+    const k = el.contains(document.activeElement) ? document.activeElement.dataset.k : null, rolou = el.querySelector('.ms-corpo')?.scrollTop;
+    const custo = REROLL_BASE + run.rerolls, semRer = run.bought || run.coins < custo;
+    el.innerHTML = `<section class="mascate"><header><h1>${esc(t('shop.title'))}</h1><b data-cabe aria-label="${esc(t('shop.wallet', { n: run.coins }))}">T$${esc(run.coins)}</b></header>`
+      + `<div class="ms-corpo"><p class="fala">${esc(fala())}</p>`
+      + `<div class="ofertas">${run.offer.map((o, i) => oferta(o, i, run)).join('')}</div>`
+      + `<h2>${esc(t('shop.owned', { n: run.mods.length, max: MAX_MODS }))}</h2>`
+      + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === sel)).join('')}</div>`
+      + `<div class="minha">${minha()}</div>`
+      + `<p class="moldes" aria-label="${esc(t('shop.moldes.aria'))}"><b>${esc(t('shop.moldes'))}</b> ${MOLDES.map(m => `<span>${esc(t('molde.' + m) + t('shape.lv', { lv: run.lv[m] }))}</span>`).join(' ')}</p></div>`
+      + `<footer><button class="bt" type="button" data-cabe data-a="rer" data-k="rer" aria-disabled="${!!semRer}">${esc(t('shop.reroll', { p: custo }))}</button>`
+      + `<button class="bt seguir" type="button" data-cabe data-a="seguir" data-k="seguir"${run.rounds > 1 ? '' : ` aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}"`}>${esc(t(run.rounds > 1 ? 'ms.proxima' : 'shop.next'))}</button></footer></section>`;
+    if (rolou) el.querySelector('.ms-corpo').scrollTop = rolou;
+    if (k) (el.querySelector(`[data-k="${k}"]`) ?? el.querySelector('.seguir')).focus();
+  }
+
+  const ACOES = {
+    vender: () => apply(run, { t: 'sell', m: sel }) && ((sel = null), true),
+    rer: () => apply(run, { t: 'reroll' }),
+    seguir: () => apply(run, { t: 'next' }),
+  };
+  const clique = e => {
+    const d = e.target.closest('button')?.dataset;
+    if (!d) return;
+    if (d.m != null) sel = sel === +d.m ? null : +d.m;
+    else if (!(d.o != null ? apply(run, { t: 'buy', o: +d.o }) : ACOES[d.a]?.())) return; // o motivo está escrito no botão
+    if (run.phase !== 'shop') return ir('partida', { ...volta, run });
+    desenhar();
+    say(fala());
+    if (d.a === 'seguir') el.querySelector('.ms-corpo').scrollTop = 0;
+  };
+  el.addEventListener('click', clique); // #tela continua entre as telas: precisa soltar ao sair
+
+  desenhar();
+  el.querySelector('.seguir').focus({ preventScroll: true });
+  say(`${t('shop.title')}. ${fala()}`);
+  return () => el.removeEventListener('click', clique);
+}
