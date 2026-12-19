@@ -77,7 +77,7 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   const corpo = { deck: baralheiro, gold: ourives, type: tipografo, thrift: brecho };
 
   const html = () => quadro({
-    cls: 'armazem', titulo: t('arm.title'), saldo: banco(),
+    cls: 'balcao armazem', titulo: t('arm.title'), saldo: banco(),
     topo: abas(ABAS.map(a => [a, t('arm.tab.' + a)]), aba, t('arm.tabs')), corpo: corpo[aba](),
     pe: cf ? ficha() : '',
   });

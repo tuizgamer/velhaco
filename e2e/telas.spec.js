@@ -148,6 +148,29 @@ test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (
   expect(erros).toEqual([]);
 });
 
+test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o escolhido', async ({ page }, info) => {
+  const erros = vigiar(page), monte = id => page.locator(`.monte[data-id="${id}"]`);
+  await voltar(page, RICO);
+  await page.goto('/');
+  await a(page, 'baralhos').click();
+  await monte('mono').click();
+  await expect(page.locator('.previa-b .d-mono .carta')).toHaveCount(6);
+  await monte('num').click();
+  await expect(page.locator('.corpo h2')).toHaveText('Numerólogo');
+  await expect(a(page, 'jogar')).toHaveAttribute('aria-disabled', 'true');
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'baralho-trancado', info);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).sel)).toBe('mono');
+  await a(page, 'armazem').click();
+  await expect(page.locator('.armazem')).toBeVisible();
+  await a(page, 'voltar').click();
+  await a(page, 'baralhos').click();
+  await expect(monte('mono')).toHaveAttribute('aria-pressed', 'true');
+  await a(page, 'jogar').click();
+  await expect(page.locator('html')).toHaveClass(/d-mono/);
+  expect(erros).toEqual([]);
+});
+
 // toda tela, em cada idioma e tamanho: sem erro, sem rolagem lateral, alvos de 44 px e texto dentro da caixa
 const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'] };
 for (const lang of ['pt', 'en', 'es'])

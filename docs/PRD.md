@@ -1692,6 +1692,90 @@ Each object must be recognized at a glance even when shown very small, about 60 
 No people, no hands, no birds, no dice, no coins, no text, no letters, no numbers, no labels, no watermark.
 ```
 
+**16. Monte de Tostões com ardósia.** Hoje o saldo do Armazém usa um monte montado por código com as tampinhas aprovadas. Esta é a versão pintada. Anexe, nesta ordem: `v2_peca_tampinhas.jpg` e `v2_peca_plaquinha.jpg`.
+
+```text
+The FIRST attached image shows the approved bottle caps that are the money of a card game. The SECOND shows the approved black slate signs of the same game. Draw ONE new object that joins them: a generous pile of these bottle caps with a blank slate sign resting in the middle of it. Same thick loose black outline, same woodcut hatching, same flat two-tone cel shading, same warm light from the top-left.
+
+LANDSCAPE 16:9, highest resolution. Three versions of the object in ONE row, same scale, centered, wide empty space between them, nothing touches, nothing cut off. Background: one flat plain green #33CC33, perfectly uniform, no texture, no shadows, no glow around the objects.
+
+THE OBJECT: seen from directly above, almost flat. A wide blank slate sign, exactly 2.6 times wider than tall, perfectly straight, with notched corners and a thin cream chalk border. Brass bottle caps lie all around it and slightly under its edges, at different angles, some face up and some upside down. The slate is completely BLANK, calm and evenly dark: a number will be written on it later. No cap covers the slate.
+
+1. FEW: five caps around the slate.
+2. SOME: twelve caps around the slate.
+3. MANY: more than twenty caps, piled in two layers around the slate.
+
+The caps that are face up are plain, with no symbol. Avoid any green on the objects.
+No people, no hands, no real coins, no bank notes, no text, no letters, no numbers, no watermark.
+```
+
+**17. Escolha do baralho.** É a mesa onde o jogador pega o baralho antes de entrar na partida. A tela já está no jogo com as peças prontas; esta arte dá lugar próprio a cada coisa: 5 bandejas vazias, onde o código põe os montes de cartas, a folha da prévia e a tabuleta do JOGAR.
+
+**17a. Escolha do baralho no computador, 2K.** Anexe, nesta ordem: `v2_armazem_pc.jpg` e `v2_peca_caixote.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game: use it as the exact reference for the STYLE, the wood, the paper, the signboards, the oil lantern, the light and the colors. The SECOND shows the approved wooden crate of the same game: use it only for how small wooden boxes are drawn. Paint a new finished background for another screen: the table where the player picks a deck of cards before the game starts.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- BACKGROUND: the same dark wooden planks.
+- LANTERN: the same lit oil lantern, same size and same place, cut by the top-left corner.
+- TITLE AREA: from 24% to 94% of the width and from 2% to 15% of the height, only calm dark wood, nothing on it.
+- FIVE TRAYS: five identical shallow wooden trays in one row, perfectly straight and upright, each 13% of the width and 32% of the height, taller than wide. Their centers are at 13%, 32%, 50%, 69% and 87% of the width. All go from 18% to 50% of the height. Thin wooden rim with a thick dark ink outline, the inside lined with dark indigo cloth. All trays are completely EMPTY: a deck of cards will be placed in each one later.
+- NAME AREA: from 50% to 55% of the height, only calm dark wood below the trays.
+- SHEET: one large sheet of cream paper #F3E3C3, perfectly straight, from 6% to 71% of the width and from 57% to 94% of the height, held by four brass tacks in the corners, with slightly torn edges. No ruled lines. Completely BLANK, calm and evenly lit.
+- PLAY SIGN: one big wooden signboard, perfectly straight, from 75% to 95% of the width and from 66% to 84% of the height. Light brown wood, thick dark ink outline, a cream painted border, and a row of small round lit fairground bulbs all around the edge. Completely BLANK.
+
+LIGHT: one warm light from the lantern at the top-left, plus a soft warm glow around the play sign. Deep indigo night on the right and at the bottom corners. No dark shadow across the paper or the trays.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any playing card, any bird, any person, any hand, any dice, any coin, any closed box, any gift, any button, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**17b. Escolha do baralho no celular, Full HD em pé.** Só depois de escolher a 17a. Anexe, nesta ordem: a 17a escolhida e `v2_armazem_celular.jpg`.
+
+```text
+The FIRST attached image is the approved deck selection screen of the game. The SECOND is an approved phone screen of the same game: use it only for how the lantern and the light look in portrait. Paint the SAME deck table in PORTRAIT: same wood, same trays, same paper, same play sign, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+LAYOUT (percent of the image):
+- LANTERN: the same lit oil lantern, smaller, cut by the top-left corner, from 0% to 20% of the width and from 0% to 10% of the height.
+- TITLE AREA: from 24% to 95% of the width and from 1% to 10% of the height, only calm dark wood, nothing on it.
+- FIVE TRAYS: the same five EMPTY trays with dark indigo cloth in one single row, perfectly straight, from 4% to 96% of the width and from 12% to 26% of the height, with a small gap between them.
+- SHEET: the same single sheet of cream paper #F3E3C3, perfectly straight, from 5% to 95% of the width and from 28% to 86% of the height, held by four brass tacks in the corners. No ruled lines. Completely BLANK, calm and evenly lit.
+- PLAY SIGN: the same wooden signboard with small lit bulbs around the edge, from 8% to 92% of the width and from 88.5% to 97.5% of the height. Completely BLANK.
+- Nothing else. The phone version is cleaner.
+
+LIGHT: the warm lantern light covers only the top quarter and fades softly, plus a soft warm glow around the play sign. Deep indigo night on the right edge. No dark shadow across the paper.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any playing card, any bird, any person, any hand, any dice, any coin, any closed box, any gift, any button, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**17c. Cadeado e tabuleta do JOGAR.** O cadeado fica por cima do baralho que o jogador ainda não tem. A tabuleta apagada aparece quando não dá para jogar com ele. Anexe, nesta ordem: a 17a escolhida e `v2_peca_caixote.jpg`.
+
+```text
+The attached images show the approved look of a card game. They are the STYLE reference: same thick loose black outline, same woodcut hatching, same flat two-tone cel shading, same warm light from the top-left. Draw four objects that clearly belong to the same set.
+
+LANDSCAPE 16:9, highest resolution. A grid of 2 by 2, each item centered in its own space, wide empty space between them, nothing touches, nothing cut off. Background: one flat plain green #33CC33, perfectly uniform, no texture, no shadows, no glow around the objects. Everything seen straight from the front, perfectly straight, no perspective.
+
+TOP LEFT: one old brass padlock, closed, with a simple keyhole.
+TOP RIGHT: the same padlock, open, with its shackle raised to one side.
+BOTTOM LEFT: the same blank wooden play sign as in the first image, exactly 3 times wider than tall, with a cream painted border and small round bulbs all around the edge, all bulbs LIT in warm yellow.
+BOTTOM RIGHT: exactly the same sign, same size and same position of every bulb, but all bulbs are OFF, grey and dull, and the wood is darker.
+
+The padlock must be recognized at a glance even when shown very small, about 24 pixels: clear silhouette, few details. Avoid any green on the objects.
+No people, no hands, no birds, no cards, no coins, no text, no letters, no numbers, no watermark.
+```
+
 ### 16.10 Como manter tudo combinando
 
 - **Uma imagem-mãe.** A tela da partida aprovada vira a referência anexada em toda geração seguinte.

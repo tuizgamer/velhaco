@@ -1,0 +1,55 @@
+/* Escolha do baralho: cinco montes na mesa, a folha com a prévia e a tabuleta JOGAR. Medidas do PRD §16.9, item 17. Depois de armazem.css. */
+.montes { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 4px 4px 12px; }
+.monte { --cw: 100%; display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 8px; color: #efe6d6; text-shadow: 0 1px 3px #000; }
+.monte > b, .monte > small { display: none; }
+/* três cartas viradas embaixo da que mostra o baralho */
+.pilha { position: relative; display: block; width: var(--cw); transition: transform .12s; }
+.pilha .verso { position: absolute; left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.pilha .verso:nth-child(1) { transform: translate(5%, 5%) rotate(5deg); } .pilha .verso:nth-child(2) { transform: translate(2%, 3%) rotate(-3deg); }
+.pilha .uma { position: relative; width: 100%; }
+.monte.fora .pilha { filter: brightness(.55) saturate(.6); }
+.monte.fora::after { content: ""; grid-area: 1 / 1; z-index: 1; place-self: center; width: 22px; height: 26px; background: #efe6d6; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 26'%3E%3Cpath d='M3 11V8a8 8 0 0 1 16 0v3h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2zm4 0h8V8a4 4 0 0 0-8 0zm4 4a2.200 2.200 0 0 0-1 4.200V22h2v-2.800a2.200 2.200 0 0 0-1-4.200z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.monte .pilha { grid-area: 1 / 1; }
+.monte[aria-pressed="true"] .pilha { transform: translateY(-5px) scale(1.06); filter: drop-shadow(0 0 6px #ffc65c) drop-shadow(0 0 2px #ffc65c); }
+.monte[aria-pressed="true"].fora .pilha { filter: brightness(.8) drop-shadow(0 0 6px #ffc65c); }
+.monte:hover .pilha { transform: translateY(-5px); }
+/* a folha termina antes do botão */
+.baralhos::before { grid-area: 3 / 1 / 4 / 2; }
+.baralhos .previa-b { --cw: clamp(48px, min(15.5vw, 13dvh), 110px); }
+.baralhos .corpo h2 { margin: 6px 0 2px; font-size: 1.4em; }
+.baralhos .corpo p { margin: 0 0 4px; }
+.baralhos .bloco ul { margin: 6px 0 0; padding-left: 20px; }
+.baralhos .corpo > .bt { justify-self: start; margin: 10px 0; }
+.baralhos .degraus .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; }
+.baralhos > header { gap: 12px; }
+.baralhos > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(100%, 420px); padding: 8px 0 0; }
+.baralhos > footer .bt.bt { flex: 1; min-height: clamp(54px, 8dvh, 72px); background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; border: 0; border-radius: 6px; color: #fff3dc; font-size: 22px; letter-spacing: .06em; text-shadow: 0 2px 3px #000, 0 0 5px rgba(0, 0, 0, .7); }
+.baralhos > footer .bt.bt:hover { filter: brightness(1.12); }
+.baralhos > footer .bt.bt[aria-disabled="true"] { filter: brightness(.6); opacity: 1; color: #cbbfa9; }
+.baralhos > footer :focus-visible, .monte:focus-visible { outline-color: #fff; }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .baralhos { grid-template: 54px minmax(0, 1fr) / 36vw minmax(0, 1fr); column-gap: 14px; }
+  .baralhos::before { grid-area: 2 / 2; }
+  .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding-right: 220px; }
+  .baralhos .montes { grid-area: 2 / 1; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 10px 6px; }
+  .monte { --cw: 21dvh; }
+  .baralhos .corpo { grid-area: 2 / 2; }
+  .baralhos > footer { grid-area: 1 / 2; justify-self: end; width: 200px; padding: 2px 0; }
+  .baralhos > footer .bt.bt { min-height: 48px; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .baralhos { grid-template: 19dvh auto minmax(0, 1fr) / minmax(0, 1fr) 20vw; column-gap: 3vw; row-gap: 2dvh; }
+  .baralhos::before { grid-area: 3 / 1; border-image-width: calc(3.4 * var(--u)); }
+  .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding: 0 2vw 0 calc(23.8vw - 5.6vw + 3.8vw); }
+  .baralhos .montes { grid-area: 2 / 1 / 3 / 3; gap: 3vw; padding: 0; }
+  .monte { --cw: calc(10.6 * var(--u)); gap: calc(.2 * var(--u)); }
+  .monte > b { display: block; margin-top: calc(.9 * var(--u)); font-size: max(16px, 1.5 * var(--u)); }
+  .monte > small { display: block; min-height: 1.2em; font-size: max(13px, .95 * var(--u)); }
+  .monte[aria-pressed="true"] > b { text-decoration: underline .12em; text-underline-offset: .22em; }
+  .monte.fora::after { width: calc(2.6 * var(--u)); height: calc(3.1 * var(--u)); }
+  .baralhos .corpo { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(2.4 * var(--u)); margin: calc(1.3 * var(--u)) calc(3.4 * var(--u)) calc(1 * var(--u)); padding: 0 0 18px; font-size: max(15px, 1.05 * var(--u)); }
+  .baralhos .corpo > * { grid-column: 2; }
+  .baralhos .previa-b { --cw: calc(6.2 * var(--u)); grid-area: 1 / 1 / 12 / 2; position: sticky; top: 0; align-self: start; width: calc(27.5 * var(--u)); padding-top: calc(1.2 * var(--u)); }
+  .baralhos > footer { grid-area: 3 / 2; width: 100%; align-items: center; padding: 0; }
+  .baralhos > footer .bt.bt { min-height: calc(7.4 * var(--u)); font-size: calc(2.6 * var(--u)); }
+}
