@@ -157,9 +157,10 @@ export function montar(el, params, ir) {
     k ??= raiz.contains(a) ? a.dataset?.k : null;
     if (foco >= run.size ** 2) foco = 0;
     tela.innerHTML = html();
-    const varal = tela.querySelector('.jog .marcas'); // ordem e total: cada bandeirinha pende na curva da corda (campo.css)
-    varal.style.setProperty('--t', varal.children.length);
-    [...varal.children].forEach((x, i) => x.style.setProperty('--i', i));
+    for (const g of tela.querySelectorAll('.jog .marcas, .mao')) { // ordem e total: a curva do varal e o leque da mão (campo.css)
+      g.style.setProperty('--t', g.children.length);
+      [...g.children].forEach((x, i) => x.style.setProperty('--i', i));
+    }
     if (k) (tela.querySelector(`[data-k="${k}"]`) ?? tela.querySelector(`[data-k="i${foco}"]`))?.focus();
   }
 
