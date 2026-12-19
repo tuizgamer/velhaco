@@ -99,7 +99,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .casa.clr { background: var(--texto); }
 .casa.clr .carta { opacity: .5; }
 .casa:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-.bloco { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 2px solid var(--borda); background: #5a5a5a; font-size: 28px; }
+.gelo-b { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 2px solid var(--borda); background: #5a5a5a; font-size: 28px; }
 .fantbox { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 2px; pointer-events: none; }
 .fant, .fpts { max-width: 100%; overflow: hidden; }
 .fant { padding: 1px 5px; background: var(--fundo); border: 1px solid var(--texto); border-radius: 4px; font-size: 16px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }

@@ -1,6 +1,8 @@
 // Galeria: todas as peças em todos os estados, nos 3 idiomas. Só existe no build de teste (vite.config.js).
 import './estilo/base.css';
 import './estilo/pecas.css';
+import './estilo/baralhos.css';
+import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/mascate.css';
 import { setLang, getLang, t } from './i18n.js';

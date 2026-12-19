@@ -103,3 +103,56 @@ limpar.paste(limpar.getpixel((w // 2, h // 12)), (e, e, w - e, h - e))
 moldura(limpar, 'clear', 22, 13)
 moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13)
 moldura(folha2(204, 953, 532, 1346), 'ouro', 18, 5.5)
+
+# ---- Monocromo (folhas 4 e 5): Preto usa as classes da Família R, e Branco, as da B
+PRETO, BRANCO = np.array((0x1B, 0x17, 0x26), float), np.array((0xF6, 0xF0, 0xDF), float)
+folha4, folha5 = abrir('v2_folha4_monocromo.jpg'), abrir('v2_folha5_monocromo_especiais.jpg')
+
+
+def uma_tinta(im, fundo, tinta, nome, escala=2):
+    im = im.resize((im.width * escala, im.height * escala), Image.LANCZOS)
+    p = np.asarray(im, float)
+    x = np.clip(((p - fundo) @ (tinta - fundo)) / ((tinta - fundo) @ (tinta - fundo)), 0, 1)
+    x[x < .12] = 0
+    salvar(Image.fromarray(np.concatenate([np.broadcast_to(tinta, p.shape), x[..., None] * 255], -1).round().astype('uint8'), 'RGBA'), nome)
+
+
+def celula(col, lin):  # canto da carta na folha de 12 x 4
+    return 57 + col * 206.95, 47 + lin * 258.4
+
+
+DESENHO = {'a': (34, 72, 156, 196), 'b': (34, 74, 158, 190), 'c': (48, 88, 154, 190), 'd': (40, 46, 152, 206), 'skip': (16, 66, 166, 198), 'p2': (38, 66, 160, 226)}
+for fam, lin, fundo, tinta, cols in (('R', 0, PRETO, BRANCO, {'d': 0, 'b': 1, 'c': 2, 'a': 3, 'skip': 10, 'p2': 11}), ('B', 1, BRANCO, PRETO, {'b': 0, 'd': 1, 'a': 2, 'c': 3, 'skip': 10, 'p2': 11})):
+    for tipo, col in cols.items():
+        x, y = celula(col, lin)
+        a, b, c, d = DESENHO[tipo]
+        im = folha4(x + a, y + b, x + c, y + d)
+        if tipo in 'abd':  # apaga o símbolo da carta
+            ImageDraw.Draw(im).rectangle((0, 0, round(22 * im.width / (c - a)), round(16 * im.width / (c - a)) if tipo != 'd' else round(42 * im.width / (c - a))), fill=tuple(int(v) for v in fundo))
+        uma_tinta(im, fundo, tinta, f'mono-{tipo}-{fam}')
+    x, y = celula(10, lin)
+    im = folha4(x, y, x + 186, y + 238)
+    e = round(im.width * .085)
+    im.paste(tuple(int(v) for v in fundo), (e, e, im.width - e, im.height - e))
+    moldura(im, f'mono-{fam}', 14, 13)
+for nome, x in {'wild': 62, 'clear': 477, 'pedra': 891}.items():
+    im = folha5(x, 294.5, x + 378, 809.5)
+    w, h = im.size
+    salvar(im.crop((round(w * .075), round(h * .1), round(w * .925), round(h * .93))), f'mono-{nome}', 360)
+    e = round(w * .085)
+    if nome == 'wild':
+        im.paste(tuple(int(v) for v in PRETO), (e, e, w // 2, h - e))
+        im.paste(tuple(int(v) for v in BRANCO), (w // 2, e, w - e, h - e))
+    else:
+        im.paste(im.getpixel((w // 2, round(h * .07))), (e, e, w - e, h - e))
+    moldura(im, f'mono-{nome}', 26, 13)
+
+# ---- Fauna brasileira (folha 3): a janela inteira. O canto com número sai coberto pelo canto do jogo.
+# coluna da folha de cada número, de 0 a 9 (as outras colunas são repetidas ou sem animal)
+folha3 = abrir('v2_folha3_animais.jpg')
+FAUNA = {'G': (0, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'B': (1, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'Y': (2, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'R': (3, [0, 1, 2, 3, 5, 6, 7, 8, 9, 11])}
+for f, (lin, cols) in FAUNA.items():
+    for n, col in enumerate(cols):
+        x, y = celula(col, lin)
+        im = folha3(x + 27, y + 27, x + 160, y + 211)
+        salvar(im.resize((im.width * 3 // 2, im.height * 3 // 2), Image.LANCZOS), f'fauna-{f}{n}', 330)

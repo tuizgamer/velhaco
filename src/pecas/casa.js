@@ -5,7 +5,7 @@ import { carta, nomeCarta } from './carta.js';
 
 export function casa({ i, n, c, foco, alvo, fant, pronta, ctr, clr, caiu, pop, ligs = [] }) {
   const cls = ['casa', c ? '' : 'vazia', (i % n) + 1 === n ? 'fc' : '', ((i / n) | 0) + 1 === n ? 'fl' : '', alvo ? 'alvo' : '', pronta ? 'pronta' : '', clr ? 'clr' : '', caiu ? 'caiu' + Math.min(caiu, 3) : '', c && c.x ? (c.a === 'pedra' ? 'pedra' : 'gelo') : ''];
-  const dentro = !c ? '' : c.x && !c.a ? '<span class="bloco">❄</span>' : carta(c);
+  const dentro = !c ? '' : c.x && !c.a ? '<span class="gelo-b">❄</span>' : carta(c);
   const sinais = fant ? fant.s + (fant.ctr ? '≠' : '') : '';
   const prev = fant ? `<span class="fantbox">${sinais ? `<span class="fant" data-cabe>${esc(sinais)}</span>` : ''}${fant.pts ? `<span class="fpts" data-cabe>+${esc(fant.pts)}</span>` : ''}</span>` : '';
   const selo = pronta ? `<span class="selo" aria-hidden="true">${ctr ? '≠' : '✓'}</span>` : '';

@@ -1,5 +1,7 @@
 import './estilo/base.css';
 import './estilo/pecas.css';
+import './estilo/baralhos.css';
+import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/mascate.css';
 import { setLang } from './i18n.js';
