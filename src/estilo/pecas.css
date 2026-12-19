@@ -1,0 +1,112 @@
+/* Peças: carta, casa, contador, plaquinha, tampinha. Cada uma aparece na galeria em todos os estados. */
+
+/* Família: cor + hachura (distingue sem cor): R listras diagonais, Y bolinhas, G quadriculado diagonal, B listras horizontais */
+.fR { --cor: var(--R); --hach: repeating-linear-gradient(45deg, rgba(0,0,0,.5) 0 2px, transparent 2px 6px); }
+.fY { --cor: var(--Y); --hach: radial-gradient(circle, rgba(0,0,0,.6) 0 1.5px, transparent 2px) 0 0 / 6px 6px; }
+.fG { --cor: var(--G); --hach: repeating-linear-gradient(45deg, rgba(0,0,0,.5) 0 2px, transparent 2px 6px), repeating-linear-gradient(-45deg, rgba(0,0,0,.5) 0 2px, transparent 2px 6px); }
+.fB { --cor: var(--B); --hach: repeating-linear-gradient(0deg, rgba(0,0,0,.5) 0 2px, transparent 2px 6px); }
+.carta, .fam { background: var(--hach, none), var(--cor, var(--borda)); }
+
+.carta {
+  position: relative; display: block; aspect-ratio: 3 / 4; padding: 4px; border: 0; border-radius: 6px;
+  container-type: inline-size; color: var(--tinta);
+}
+.miolo { position: absolute; inset: 4px; background: var(--miolo); border-radius: 3px; overflow: hidden; }
+.canto { position: absolute; top: 2px; left: 4px; display: grid; justify-items: center; line-height: 1; }
+.canto b { font-size: max(14px, 28cqw); font-weight: 800; }
+.canto i { font-style: normal; font-size: max(12px, 20cqw); }
+.grande { position: absolute; right: 4px; bottom: 2px; font-size: 40cqw; line-height: 1; }
+.acao .grande { inset: 0 0 14px; display: grid; place-items: center; font-size: 36cqw; }
+.rot { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 12px; font-weight: 700; white-space: nowrap; }
+@container (max-width: 52px) { .rot { display: none; } .acao .grande { inset: 0; } }
+.selo-esp { position: absolute; top: 2px; right: 3px; font-size: 12px; font-weight: 800; line-height: 1; }
+.esp.ouro .miolo { outline: 3px double var(--tinta); outline-offset: -4px; }
+.esp.vidro .miolo { outline: 2px dashed var(--tinta); outline-offset: -4px; }
+button.carta { cursor: pointer; transition: transform .1s; }
+.carta.sel { transform: translateY(-12px); outline: 3px solid #fff; outline-offset: 2px; }
+.carta.sem { opacity: .45; }
+
+/* mão: de 1 a 5 cartas lado a lado; de 6 a 8, em leque com 44px visíveis de cada uma */
+.mao {
+  --n: 5; --ch: calc(var(--h-mao) - 14px);
+  --cw: min(calc(var(--ch) * .75), calc((100cqw - 16px) / 5)); --step: calc(var(--cw) + 4px);
+  height: var(--h-mao); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 2px;
+  container-type: inline-size;
+}
+.mao.leque {
+  --cw: max(44px, min(calc(var(--ch) * .75), calc(100cqw - (var(--n) - 1) * 44px)));
+  --step: calc((100cqw - var(--cw)) / (var(--n) - 1));
+}
+.mao.n6 { --n: 6; } .mao.n7 { --n: 7; } .mao.n8 { --n: 8; }
+.mao .carta { width: var(--cw); flex: none; }
+.mao .carta + .carta { margin-left: calc(var(--step) - var(--cw)); }
+
+/* tabuleiro: o # só tem as linhas de dentro, desenhadas nos vãos */
+.tabuleiro { --n: 3; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); gap: var(--vao); width: var(--larg); height: var(--larg); }
+.tabuleiro.n3 { --n: 3; } .tabuleiro.n4 { --n: 4; }
+.casa { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0; border: 0; border-radius: 2px; background: transparent; }
+.casa::before, .casa::after { content: ""; position: absolute; background: var(--borda); pointer-events: none; }
+.casa:not(.fc)::after { left: calc(100% + (var(--vao) - 2px) / 2); top: 0; width: 2px; bottom: calc(var(--vao) * -1); }
+.casa:not(.fc).fl::after { bottom: 0; }
+.casa:not(.fl)::before { top: calc(100% + (var(--vao) - 2px) / 2); left: 0; height: 2px; right: calc(var(--vao) * -1); }
+.casa:not(.fl).fc::before { right: 0; }
+.casa .carta { width: 100%; aspect-ratio: 1; } /* no tabuleiro a carta é quadrada (PRD §16.5) */
+.casa .miolo { inset: 8%; }
+.casa.alvo { background: #3a3a3a; outline: 2px dashed var(--texto); outline-offset: -5px; }
+.casa.pronta { outline: 4px double var(--texto); outline-offset: -4px; }
+.casa.clr { background: var(--texto); }
+.casa.clr .carta { opacity: .5; }
+.casa:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.bloco { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 2px solid var(--borda); background: #5a5a5a; font-size: 28px; }
+.pedra .bloco { background: #333; border: 4px double var(--borda); }
+.fantbox { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 2px; pointer-events: none; }
+.fant, .fpts { max-width: 100%; overflow: hidden; }
+.fant { padding: 1px 5px; background: var(--fundo); border: 1px solid var(--texto); border-radius: 4px; font-size: 16px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
+.fpts { padding: 0 4px; background: var(--texto); color: var(--tinta); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.selo { position: absolute; top: 2px; right: 2px; z-index: 3; min-width: 18px; height: 18px; display: grid; place-items: center; background: var(--texto); color: var(--tinta); border-radius: 9px; font-size: 13px; font-weight: 800; }
+.pop { position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); padding: 1px 6px; background: var(--texto); color: var(--tinta); font-size: 16px; font-weight: 800; white-space: nowrap; }
+/* sinais das ligações, em cima da divisa entre duas cartas */
+.lig { position: absolute; z-index: 3; padding: 0 4px; background: var(--fundo); border: 1px solid var(--borda); font-size: 12px; font-weight: 800; line-height: 14px; white-space: nowrap; pointer-events: none; }
+.lig.d { left: calc(100% + var(--vao) / 2); top: 50%; transform: translate(-50%, -50%); }
+.lig.b { left: 50%; top: calc(100% + var(--vao) / 2); transform: translate(-50%, -50%); }
+.lig.db { left: calc(100% + var(--vao) / 2); top: calc(100% + var(--vao) / 2); transform: translate(-50%, -105%); }
+.lig.be { left: calc(var(--vao) / -2); top: calc(100% + var(--vao) / 2); transform: translate(-50%, 5%); }
+
+.cont { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.marcas { display: flex; gap: 2px; }
+.m { display: block; width: 8px; height: 12px; border: 2px solid var(--borda); }
+.m.cheia { background: var(--texto); border-color: var(--texto); }
+.cont b { font-size: 16px; }
+
+.placa { height: var(--h-placa); display: grid; align-content: center; gap: 4px; padding: 0 8px; background: var(--caixa); border: 2px solid var(--borda); }
+.placa .linha { display: flex; justify-content: space-between; align-items: baseline; }
+.placa .num { font-size: 24px; line-height: 1.1; font-weight: 800; }
+.placa .tag { font-size: 12px; font-weight: 800; padding: 0 4px; border: 1px solid var(--texto); }
+.placa.perto { border-style: dashed; }
+.placa.batida { background: #5e5e5e; border-color: var(--texto); }
+.prog { appearance: none; -webkit-appearance: none; width: 100%; height: 8px; border: 1px solid var(--borda); background: var(--fundo); }
+.prog::-webkit-progress-bar { background: var(--fundo); }
+.prog::-webkit-progress-value { background: var(--texto); }
+.prog::-moz-progress-bar { background: var(--texto); }
+@media (max-height: 700px) { .placa .num { font-size: 20px; } .prog { height: 6px; } }
+
+.tamp { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: var(--caixa); border: 2px solid var(--borda); border-radius: 50%; font-size: 20px; font-weight: 700; }
+.tamp.vazia { background: transparent; border-style: dashed; }
+
+/* galeria (só no build de teste) */
+.galeria { max-width: 960px; margin: 0 auto; padding: 12px; }
+.galeria header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.galeria h1 { margin: 0 12px 0 0; font-size: 20px; }
+.galeria h2 { margin: 24px 0 8px; font-size: 16px; border-bottom: 1px solid var(--borda); }
+.galeria .bloco-g { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.galeria .col { width: min(100%, 382px); --larg: min(88vw, 342px); }
+.galeria .item { display: grid; gap: 4px; justify-items: start; font-size: 12px; }
+.galeria .item > .carta { width: 70px; }
+.galeria .item .casa { width: 110px; }
+.galeria .col .tabuleiro { height: auto; }
+.galeria .col .casa { width: auto; }
+.galeria .carimbos { display: flex; gap: 8px; }
+.galeria .carimbo { width: 150px; height: 68px; }
+.galeria .placa { width: min(100%, 374px); }
+.galeria .conts { display: flex; justify-content: space-between; align-items: center; width: 344px; max-width: 100%; }
+.galeria .tamps-g { display: flex; flex-wrap: wrap; gap: 8px; }

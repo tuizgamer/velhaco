@@ -1,10 +1,31 @@
-body {
-  margin: 0;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  background: #17131F;
-  color: #F3E3C3;
-  font-family: system-ui, sans-serif;
+/* Blocos cinza: variáveis, base e botão comum. Cor viva só na Família (cartas) e o violeta só no carimbo. */
+:root {
+  --fundo: #2b2b2b; --caixa: #4a4a4a; --borda: #8a8a8a; --texto: #f2f2f2;
+  --miolo: #F3E3C3; --tinta: #17131F; --carimbo: #6B3FA8;
+  --R: #D8343F; --Y: #F2A71B; --G: #3E9B4F; --B: #2477C9;
+  --vao: 6px;
+  /* alturas das linhas da partida (celular em pé, 390 x 844) */
+  --h-barra: 48px; --h-placa: 56px; --h-velha: 32px; --h-tamp: 52px; --h-previa: 44px; --h-cont: 36px; --h-mao: 112px; --h-acoes: 72px;
+}
+/* tela baixa (360 x 640): tudo encolhe, mas os alvos de toque seguem com 44px */
+@media (max-height: 700px) {
+  :root { --h-barra: 44px; --h-placa: 44px; --h-velha: 24px; --h-tamp: 44px; --h-previa: 44px; --h-cont: 32px; --h-mao: 96px; --h-acoes: 60px; }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--fundo); color: var(--texto);
+  font: 16px/1.2 system-ui, sans-serif; touch-action: manipulation; -webkit-text-size-adjust: 100%;
+}
+button { font: inherit; color: inherit; margin: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+html.rola, html.rola body { height: auto; overflow: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bt {
+  min-width: 44px; min-height: 44px; padding: 0 12px; background: var(--caixa); border: 2px solid var(--borda);
+  border-radius: 6px; font-size: 15px; font-weight: 700;
+}
+[aria-disabled="true"] { opacity: .5; }
+.bt[aria-disabled="true"] { border-style: dashed; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

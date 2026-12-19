@@ -28,4 +28,9 @@ self.addEventListener('fetch', e => {
   },
 });
 
-export default { plugins: [sw()], test: { exclude: ['e2e/**', '**/node_modules/**'] } }; // e2e/ roda no Playwright, não no vitest
+// galeria.html só entra no build de teste (nunca no público); sem `input`, o Vite usa só o index.html
+export default ({ mode }) => ({
+  plugins: [sw()],
+  build: mode === 'test' ? { rollupOptions: { input: { index: 'index.html', galeria: 'galeria.html' } } } : {},
+  test: { exclude: ['e2e/**', '**/node_modules/**'] }, // e2e/ roda no Playwright, não no vitest
+});
