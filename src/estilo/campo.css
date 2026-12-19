@@ -82,9 +82,9 @@
   .partida .acoes .bt.desc[aria-disabled="true"] { opacity: .75; }
   .partida .baralho { right: 3.6vw; top: 61.6dvh; width: calc(11.4 * var(--u)); height: calc(14.9 * var(--u)); padding: 0; border: 0; background: url(../arte/mesa/caixote.webp) center / contain no-repeat; font-size: var(--txt); }
   /* descartes contados em giz em cima do saco; o baralho, na chapinha do caixote */
-  .partida .cont.desc { left: calc(72.4vw + 5.45 * var(--u)); top: calc(66.6dvh - .3 * var(--u)); transform: translate(-50%, -100%); gap: 8px; white-space: nowrap; }
+  .partida .cont.desc { left: calc(72.4vw + 5.45 * var(--u)); top: calc(66.6dvh - .3 * var(--u)); transform: translate(-50%, -100%); gap: calc(.35 * var(--u)); white-space: nowrap; }
   .partida .desc .m { width: 4px; height: 1.2em; border: 0; border-radius: 2px; background: rgba(239, 230, 214, .25); transform: rotate(8deg); }
-  .partida .desc .marcas { gap: 5px; }
+  .partida .desc .marcas { gap: calc(.25 * var(--u)); }
   .partida .desc .m.cheia { background: var(--giz); }
   .partida .baralho .chapa { position: absolute; top: calc(12.6 * var(--u)); left: 50%; min-width: calc(7.6 * var(--u)); padding: 0; transform: translateX(-50%); white-space: nowrap; }
   .partida .baralho .chapa > span { font-size: 1em; }
