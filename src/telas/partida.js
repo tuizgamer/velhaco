@@ -15,6 +15,8 @@ import { plaquinha } from '../pecas/plaquinha.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
 import { ondeVai } from './base.js';
+import { snd, sound, toggleMute } from '../som/efeitos.js';
+import { music } from '../som/musica.js';
 
 const DIR = [[0, 1, 'd'], [1, 0, 'b'], [1, 1, 'db'], [1, -1, 'be']];
 const SETA = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
@@ -89,9 +91,11 @@ export function montar(el, params, ir) {
     guardarPartida(run);
     if (run.phase === 'lost' || run.phase === 'victory') encerrar(run); // já vale, mesmo que a página feche na animação
   };
+  const perto = () => (music.near = !treino && run.phase === 'play' && run.score >= run.target * 0.9); // quase na meta: a música acelera
+  const textoSom = () => t(sound.muted ? 'op.som.off' : 'op.som.on');
   const say = s => { document.getElementById('aviso').textContent = s; };
 
-  el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<div class="menu-g"><button class="bt" type="button" data-a="menu">${esc(t('aria.menu'))}</button>${run.map ? `<button class="bt" type="button" data-a="mapa">${esc(t('mp.hud'))}</button>` : ''}${treino ? `<button class="bt" type="button" data-a="formar">${esc(t('m.skip'))}</button>` : ''}<button class="bt forte" type="button" data-a="fechar">${esc(t('close'))}</button></div></dialog></div>`;
+  el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<div class="menu-g"><button class="bt" type="button" data-a="menu">${esc(t('aria.menu'))}</button>${run.map ? `<button class="bt" type="button" data-a="mapa">${esc(t('mp.hud'))}</button>` : ''}${treino ? `<button class="bt" type="button" data-a="formar">${esc(t('m.skip'))}</button>` : ''}<button class="bt" type="button" data-a="som">${esc(textoSom())}</button><button class="bt forte" type="button" data-a="fechar">${esc(t('close'))}</button></div></dialog></div>`;
   const raiz = el.firstChild, tela = raiz.firstChild, dlg = raiz.lastChild;
 
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
@@ -159,17 +163,21 @@ export function montar(el, params, ir) {
   const irFim = () => ir('fim', { run });
   function depois() {
     anim = null;
+    music.lvl = 0;
+    if (perto()) snd('beat');
     if (run.phase === 'lost' || run.phase === 'victory') return irFim();
     if (treino && !licao().ler) lecionar(passo + 1);
-    if (run.phase !== 'play') { if (run.gains.pulo) msg = t('pt.pulo.msg', { n: run.gains.bonus }); say(`${ganho()}. ${msg}`); }
+    if (run.phase !== 'play') { snd('win'); if (run.gains.pulo) msg = t('pt.pulo.msg', { n: run.gains.bonus }); say(`${ganho()}. ${msg}`); }
     desenhar();
   }
   // mostra cada quadro pelo seu tempo; um toque pula para o fim
   function tocar(frames) {
     let k = 0;
+    if (!veloz && frames.length) snd('score'); // sem animação: um som só
     const passo = () => {
       if (k >= frames.length || !veloz) return depois();
       anim = { f: frames[k++] };
+      if (anim.f.shapes) { music.lvl = anim.f.lvl; snd('score', anim.f.lvl); if (anim.f.ctr.length) snd('contraste'); }
       desenhar();
       timer = setTimeout(passo, anim.f.wait * veloz * (reduz ? 0.5 : 1));
     };
@@ -191,29 +199,33 @@ export function montar(el, params, ir) {
     const c = run.hand[h];
     if (!c || run.phase !== 'play' || licao()?.ler) return;
     previa = '';
-    if (licao()?.go && licao().go[0] !== h) { previa = t('msg.tuthint'); return desenhar(); }
+    if (licao()?.go && licao().go[0] !== h) { snd('bad'); previa = t('msg.tuthint'); return desenhar(); }
     if (sel === h) sel = null;
     else if (semUso(c) && !run.disc) previa = t('pt.semuso');
     else { sel = h; if (c.a === 'wild') wc = cores[0]; if (semUso(c)) previa = t('pt.sodesc'); }
+    snd(previa && sel !== h ? 'bad' : 'sel');
     say([sel === h ? nomeCarta(c) : '', previa].filter(Boolean).join('. '));
     desenhar();
   }
   function colocar(i) {
     foco = i;
     if (run.phase !== 'play') return desenhar();
-    if (sel == null) { previa = t(cheio() ? 'pt.cheio' : 'msg.start'); return desenhar(); }
-    if (treino && licao().go?.[1] !== i) { previa = t('msg.tuthint'); return desenhar(); }
+    if (sel == null) { snd('bad'); previa = t(cheio() ? 'pt.cheio' : 'msg.start'); return desenhar(); }
+    if (treino && licao().go?.[1] !== i) { snd('bad'); previa = t('msg.tuthint'); return desenhar(); }
     const c = run.hand[sel], antes = run.score, res = apply(run, { t: 'place', h: sel, i, wc: c.a === 'wild' ? wc : undefined });
-    if (!res) { previa = t('pt.casa.no'); return desenhar(); }
+    if (!res) { snd('bad'); previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
     previa = '';
+    snd('place');
     resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));
   }
   function descartar() {
-    if (run.phase !== 'play' || (treino && !licao().ds)) return;
+    if (run.phase !== 'play' || (treino && !licao().ds)) return snd('bad');
+    const tem = run.disc;
     if (sel == null) previa = t('pt.disc.sel');
     else if (!run.disc) previa = t('pt.disc.zero');
     else if (apply(run, { t: 'discard', h: sel })) { sel = null; previa = ''; msg = t(cheio() ? 'pt.cheio' : 'pt.descartou'); registrar([]); if (treino) lecionar(passo + 1); say(msg); }
+    snd(run.disc < tem ? 'page' : 'bad');
     if (run.phase === 'lost') return irFim();
     desenhar();
   }
@@ -229,8 +241,10 @@ export function montar(el, params, ir) {
     const b = e.target.closest('button[data-a],button[data-h],button[data-i],button[data-w],button[data-m]');
     if (!b) return;
     const d = b.dataset;
+    if (d.h == null && d.i == null && d.a !== 'desc' && d.a !== 'som') snd(d.a === 'prox' ? 'coin' : 'sel'); // carta, casa e descarte tocam o próprio som
     if (d.a === 'fechar') return dlg.close();
-    if (d.a === 'ajuda') dlg.showModal();
+    if (d.a === 'som') { toggleMute(); snd('sel'); b.textContent = textoSom(); }
+    else if (d.a === 'ajuda') dlg.showModal();
     else if (d.h != null) escolher(+d.h);
     else if (d.i != null) colocar(+d.i);
     else if (d.w) { wc = d.w; desenhar(); }
@@ -260,7 +274,8 @@ export function montar(el, params, ir) {
 
   if (treino) lecionar(0);
   else { registrar([]); if (!run.dev) { ver('deck', [run.deckId]); if (bossOf(run)) ver('boss', [bossOf(run)]); } }
+  perto();
   desenhar();
   say(treino ? msg : bossOf(run) ? bossById(bossOf(run)).rule : '');
-  return () => { vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
+  return () => { music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
 }

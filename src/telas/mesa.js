@@ -8,6 +8,7 @@ import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros }
 import * as NUM from '../meta/numeros.js';
 import { ownsDeck, freeCount, canSlot, addToSlot, removeFromSlot } from '../meta/colecao.js';
 import { dizer, ligar } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 const mini = id => `<span class="mini">${carta(id === 'pedra' ? { a: 'pedra' } : { c: 'R', s: 'b', n: 7, e: id })}</span>`;
 
@@ -16,7 +17,8 @@ export function montar(el, { deck, volta } = {}, ir) {
   if (volta !== 'armazem') volta = 'baralhos';
   const motivo = why => (why === 'max' ? t('mt.why.max', { n: ECO.MAX_COPIES }) : why === 'coins' ? t('mt.why.coins', { n: ECO.SWAP_FEE - banco() }) : t('mt.why.' + why));
   const troca = r => {
-    if (r.why) return dizer(motivo(r.why));
+    if (r.why) { snd('bad'); return dizer(motivo(r.why)); }
+    snd('coin');
     guardarColecao(r.st);
     guardarBanco(banco() - r.fee);
     guardarNumeros(NUM.coin(numeros(), 'armOut', r.fee));

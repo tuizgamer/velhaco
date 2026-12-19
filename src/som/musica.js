@@ -1,12 +1,13 @@
 // Música chiptune procedural (0 KB de arquivos): lead quadrada, baixo triangular, chimbal de ruído.
+import { gravar, ler } from '../meta/perfil.js';
 import { sound, audioCtx, getVol } from './efeitos.js';
 
 // volume 0–10; sem velhaco.vol.mus salvo, o antigo velhaco.music === '0' (desligada) vira 0
-export const music = { vol: getVol('mus', localStorage.getItem('velhaco.music') === '0' ? 0 : 5), lvl: 0, near: false };
+export const music = { vol: getVol('mus', ler('velhaco.music') === '0' ? 0 : 5), lvl: 0, near: false };
 const gain = () => 0.03 * music.vol / 10;
 export function setMusicVol(v) {
   music.vol = v;
-  localStorage.setItem('velhaco.vol.mus', v);
+  gravar('velhaco.vol.mus', v);
   if (master) master.gain.value = gain();
 }
 
@@ -76,9 +77,8 @@ function stop() {
   mode = null;
 }
 
-// Chamado a cada render: liga/desliga conforme gesto, mute, toggle, aba e fase. Só toca se o contexto já existe (criado num gesto).
+// Chamado a cada toque e troca de tela: liga/desliga conforme gesto, mudo, volume, aba e tema ('play', 'shop' ou nenhum).
 export function syncMusic(phase) {
-  if (phase === 'map' || phase === 'event') phase = 'shop'; // mapa e eventos tocam o tema do Mascate
   const ac = audioCtx();
   const want = ac && music.vol > 0 && !sound.muted && !document.hidden && (phase === 'play' || phase === 'shop') ? phase : null;
   if (!want) return stop();
@@ -91,7 +91,6 @@ export function syncMusic(phase) {
   }
   mode = want;
   if (!timer) {
-    if (ac.state === 'suspended') ac.resume();
     next = ac.currentTime + 0.05;
     timer = setInterval(tick, 25);
   }

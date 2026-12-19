@@ -6,6 +6,7 @@ import { bossById } from '../content/bosses.js';
 import { colecao, guardarColecao } from '../meta/perfil.js';
 import { rewardChoices, claim } from '../meta/armazem.js';
 import { dizer, ligar } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 export function montar(el, _params, ir) {
   if (!colecao().pend) { queueMicrotask(() => ir('menu')); return; }
@@ -19,6 +20,7 @@ export function montar(el, _params, ir) {
   };
   return ligar(el, html, d => {
     if (d.a !== 'levar') return false;
+    snd('buy');
     guardarColecao(claim(colecao(), d.id));
     dizer(t('rw.got', { name: t('card.' + d.id) }));
     if (!colecao().pend) { ir('menu'); return false; }

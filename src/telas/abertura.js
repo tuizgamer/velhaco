@@ -4,6 +4,7 @@ import { esc } from '../pecas/esc.js';
 import { botao, quadro } from '../pecas/quadro.js';
 import { ler, gravar } from '../meta/perfil.js';
 import { ligar } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 const MAX = 4;
 
@@ -15,6 +16,6 @@ export function montar(el, params, ir) {
     pe: botao(t('m.skip'), { a: 'pular' }),
   });
   const fim = () => { gravar('velhaco.abertura', '1'); ir(...(ler('velhaco.tutdone') !== '1' ? ['partida', { tutorial: true }] : ['menu'])); };
-  const { soltar } = ligar(el, html, d => (d.a === 'prox' && n < MAX ? void n++ : fim()));
+  const { soltar } = ligar(el, html, d => { snd('page'); if (d.a === 'prox' && n < MAX) n++; else fim(); });
   return soltar;
 }

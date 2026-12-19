@@ -526,6 +526,7 @@ export default {
   'bk.troca': 'Empezar otra partida abandona la que está en curso.',
   'bk.normal': 'PARTIDA NORMAL',
   'ds.letra': 'Guarda una letra de tu nombre',
+  'op.som.on': 'Sonido: activado', 'op.som.off': 'Sonido: apagado',
   'op.anim': 'Animación',
   'op.historia': 'VER LA APERTURA',
   'mp.leg.normal': 'NORMAL',

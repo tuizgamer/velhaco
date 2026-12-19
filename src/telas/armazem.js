@@ -11,6 +11,7 @@ import * as CON from '../meta/conquistas.js';
 import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack } from '../meta/armazem.js';
 import { ownsDeck, freeCount, inUse } from '../meta/colecao.js';
 import { dizer, ligar } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 const ABAS = ['deck', 'gold', 'type', 'thrift'];
 const limpa = s => s.replace(/<[^>]+>/g, ''); // o dicionário traz <b> confiável; aqui vira texto
@@ -21,7 +22,7 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   let cf = null; // confirmação pendente: { a, id, texto }
   const gasta = n => { guardarBanco(banco() - n); guardarNumeros(NUM.coin(numeros(), 'armOut', n)); };
   const ganha = n => { guardarBanco(banco() + n); guardarNumeros(NUM.coin(numeros(), 'armIn', n)); };
-  const feito = () => dizer(t('arm.done', { n: banco() }));
+  const feito = (som = 'buy') => { snd(som); dizer(t('arm.done', { n: banco() })); };
   const linha = (texto, acao) => `<div class="bloco linha"><div>${texto}</div>${acao}</div>`;
   const motivo = (why, n) => (why === 'coins' ? falta(n) : t('arm.why.' + why));
 
@@ -75,7 +76,7 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   });
 
   const pede = (a, id, texto) => { cf = { a, id, texto }; };
-  const falhou = (why, n) => { dizer(motivo(why, n)); };
+  const falhou = (why, n) => { snd('bad'); dizer(motivo(why, n)); };
   function executa({ a, id }) {
     const col = colecao();
     if (a === 'deck') {
@@ -93,7 +94,7 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
       if (r.why) return falhou(r.why);
       guardarColecao(r.st); ganha(r.gain);
     }
-    feito();
+    feito(a === 'vender' ? 'coin' : 'buy');
   }
 
   return ligar(el, html, d => {

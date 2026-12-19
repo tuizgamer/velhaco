@@ -8,6 +8,7 @@ import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { botao } from '../pecas/quadro.js';
 import { ligar, dizer } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 export function montar(el, { run }, ir) {
   const venceu = run.phase === 'victory', p = encerrar(run), d = defeatTip(run), n = run.blind + 1;
@@ -26,6 +27,7 @@ export function montar(el, { run }, ir) {
     else if (venceu) ir('baralhos', {});
     else ir('partida', { run: comecar(optsDe(run)) });
   });
+  snd(venceu ? 'win' : 'lose');
   el.querySelector('[data-a="de-novo"]').focus();
   dizer(venceu ? t('live.win') : t('live.lost', { score: run.score, target: run.target }));
   return soltar;
