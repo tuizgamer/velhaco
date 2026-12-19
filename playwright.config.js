@@ -5,7 +5,8 @@ export default defineConfig({
   testDir: 'e2e',
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
+  // sem movimento: o carimbo pulsa sem parar, e o Playwright só clica no que está imóvel
+  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure', actionTimeout: 10_000, contextOptions: { reducedMotion: 'reduce' } },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'], browserName: 'chromium' } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } } },
