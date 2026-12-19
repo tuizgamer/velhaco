@@ -66,6 +66,7 @@ test('o carimbo bate sozinho, e os pontos passam 2 fases de uma vez', async ({ p
   await shot(page, 'partida-carimbo', info);
   await expect(page.locator('.fasefim')).toContainText('Fases 1 a 2 completas');
   expect(await page.evaluate(() => window.bateu)).toMatch(/= \d+/);
+  expect(await page.locator('.placa .num').evaluate(e => e.getClientRects().length === 1 && e.offsetHeight < parseFloat(getComputedStyle(e).fontSize) * 1.6)).toBe(true); // numa linha só, com META BATIDA
   await shot(page, 'partida-duas-fases', info);
 });
 
