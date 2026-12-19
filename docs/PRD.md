@@ -1417,6 +1417,34 @@ All caps seen straight from above, same size, same crimped edge.
 No text, no letters, no numbers, no labels.
 ```
 
+**11g. Caderninho (mapa e ajuda).** Anexe `v2_peca_carimbo.jpg`.
+
+```text
+The attached image is only the STYLE reference: same thick loose black outline, same woodcut hatching, same flat two-tone cel shading, same warm light from the top-left, same viewing angle. Do NOT draw the stamp. Draw a new object that clearly belongs to the same set: a small, worn pocket notebook with a dark brown leather cover, slightly bent corners, cream pages and a cream cloth bookmark.
+
+LANDSCAPE 16:9, highest resolution. Three items in ONE row, same scale, centered, wide empty space between them, nothing cut off. Background: one flat plain green #33CC33, no texture, no shadows, no glow around the objects.
+
+1. CLOSED: the notebook lying on the table, plain cover, the bookmark hanging out at the bottom.
+2. CLOSED WITH NEWS: the same notebook, same position, with one loose cream page sticking out of it and the cover slightly lifted.
+3. OPEN: the same notebook, open flat, two completely blank cream pages with slightly worn edges.
+
+No text, no letters, no numbers, no labels.
+```
+
+**11h. Apagador de giz (Desfazer).** Anexe `v2_peca_carimbo.jpg`.
+
+```text
+The attached image is only the STYLE reference: same thick loose black outline, same woodcut hatching, same flat two-tone cel shading, same warm light from the top-left, same viewing angle. Do NOT draw the stamp. Draw a new object that clearly belongs to the same set: a chalkboard eraser, a block of light wood with a thick dark felt pad under it, dusty with white chalk.
+
+LANDSCAPE 16:9, highest resolution. Three items in ONE row, same scale, centered, wide empty space between them, nothing cut off. Background: one flat plain green #33CC33, no texture, no shadows, no glow around the objects.
+
+1. READY: the eraser resting on its felt, seen from the same angle as the stamp, a little chalk dust on the felt edge.
+2. IN USE: the same eraser, tilted, sweeping to the left, with a short smear of white chalk behind it and a few specks of dust.
+3. OFF: exactly the same as number 1, but clean, with no chalk dust, all colors slightly duller.
+
+No text, no letters, no numbers, no labels.
+```
+
 ### 16.10 Como manter tudo combinando
 
 - **Uma imagem-mãe.** A tela da partida aprovada vira a referência anexada em toda geração seguinte.
