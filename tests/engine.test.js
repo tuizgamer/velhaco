@@ -162,18 +162,12 @@ describe('cada carta é uma jogada', () => {
     expect(apply(s, { t: 'place', h: 0, i: 7 }).frames.length).toBeGreaterThan(0);
     expect([s.moves, s.hand.length, s.score]).toEqual([10, 5, 27]); // caso de ouro 16
   });
-  it('depois de Limpar, quem está acima desce 1 linha', () => {
+  it('Limpar só limpa a casa: nada desce', () => {
     const s = createRun('LIM');
     s.hand[0] = { c: 'W', a: 'clear' };
     s.board = [null, null, null, C('R', 'a', 1), null, null, C('G', 'b', 2), null, null];
     apply(s, { t: 'place', h: 0, i: 6 });
-    expect(s.board[6]).toEqual(C('R', 'a', 1));
-    expect(s.moves).toBe(11);
-    const a = createRun('LIM');
-    a.hand[0] = { c: 'W', a: 'clear' };
-    a.board = [C('R', 'a', 1), null, null, null, null, null, C('G', 'b', 2), null, null];
-    apply(a, { t: 'place', h: 0, i: 6 });
-    expect(a.board[3]).toEqual(C('R', 'a', 1)); // 1 linha, não até o chão
+    expect([s.board[3], s.board[6], s.moves]).toEqual([C('R', 'a', 1), null, 11]);
   });
   it('não existe mais encerrar nem desfazer', () => {
     const s = createRun('FIM');

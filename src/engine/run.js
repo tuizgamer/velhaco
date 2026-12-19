@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.13.0';
+export const ENGINE_VERSION = '1.14.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -72,9 +72,7 @@ function startBlind(run, node) {
   const fx = ladFx(run.lad), m = has(run, 'big') ? 4 : 3;
   if (m !== run.size) { run.board = growBoard(run.board, run.size, m); run.size = m; }
   if (bs === 'gelo' || run.board.some(c => isFixed(c) && !c.a)) { // some o gelo anterior (também ao sair da fase do Gelo no mapa)
-    const gelo = run.board.flatMap((c, i) => (isFixed(c) && !c.a ? [[i]] : [])); // só o gelo some; a Pedra fica
-    gelo.forEach(([i]) => (run.board[i] = null));
-    descer(run.board, run.size, gelo);
+    run.board = run.board.map(c => (isFixed(c) && !c.a ? null : c)); // só o gelo some; a Pedra fica
   }
   if (bs === 'gelo') { // põe 2 blocos fixos em casas vazias sorteadas
     const free = run.board.flatMap((c, i) => (c ? [] : [i]));
@@ -153,7 +151,7 @@ function extendMap(run) {
   }
 }
 
-// Forma, pontua, some, desce 1 linha, repete (cascata). Cada passo vira um frame para a UI.
+// Forma, pontua, some, desce, repete (cascata). Cada passo vira um frame para a UI.
 function resolve(run) {
   const frames = [], log = [];
   const rules = rulesOf(run);
@@ -185,7 +183,7 @@ function resolve(run) {
     }
     frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, lvl, score: run.score, wait: 600 });
     clr.forEach(i => (run.board[i] = null));
-    const caiu = descer(run.board, run.size, shapes.map(cellsOf));
+    const caiu = descer(run.board, run.size, [...clr]);
     frames.push({ board: run.board.slice(), caiu, score: run.score, wait: 300 });
   }
   return { frames, log };
@@ -296,7 +294,6 @@ const HANDLERS = {
     if (card.a === 'clear') {
       if (!run.board[i]) return null;
       run.board[i] = null;
-      descer(run.board, run.size, [[i]]);
     } else {
       if (run.board[i]) return null;
       if (card.a === 'wild' && !R.COLORS.includes(wc)) return null;

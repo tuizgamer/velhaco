@@ -326,7 +326,7 @@ Cartas sem Valor contam como 0 na soma. Elas ajudam a fechar formas por Família
 
 - Grade **3×3**. A Trapaça Mapa 4×4 a aumenta para **4×4** a partir da fase seguinte. O 4×4 é o maior que existe.
 - A carta pode ir em **qualquer casa vazia**, mesmo no alto. Ela fica "flutuando" até algo mexer no tabuleiro.
-- ✅ **Queda de 1 linha** (decidido em 19/12/2026): quando uma forma some, as cartas que estão acima dela descem **1 linha, e só 1**. Se outra forma some embaixo delas, descem mais 1. Quem não está acima da forma fica parado. Limpar faz o mesmo com a casa limpa.
+- ✅ **Queda** (decidida em 19/12/2026): só acontece quando uma forma se completa e some. Cada carta desce **1 linha para cada casa que sumiu embaixo dela**, na mesma coluna. Quem não está acima da forma fica parado, mesmo solto. **Limpar só limpa a casa:** nada desce. O gelo que derrete também não faz nada descer.
 - **Bloco fixo** (gelo ou Pedra): não liga, não forma e não cai. As cartas acima param nele. Só o Limpar o remove. O gelo some ao fim da fase; a Pedra fica.
 - O tabuleiro, a mão e a pontuação **continuam** de uma fase para a outra.
 

@@ -8,28 +8,26 @@ const X = { x: 1 };
 const boardOf = (cells, n = 3) => { const b = Array(n * n).fill(null); Object.entries(cells).forEach(([i, c]) => (b[i] = c)); return b; };
 
 describe('bloco fixo', () => {
-  it('queda: só desce quem está acima do que sumiu, 1 linha por forma', () => {
-    // coluna 0: sumiu a casa 6; coluna 1: nada sumiu embaixo, então a carta solta fica onde está
+  it('queda: 1 linha por casa que sumiu embaixo; quem não está acima fica parado', () => {
+    // coluna 0: sumiu 1 casa; coluna 1: nada sumiu, então a carta solta fica onde está
     const b = boardOf({ 0: K('R', 'a', 1), 1: K('G', 'b', 2) });
-    expect(descer(b, 3, [[6, 8]])).toEqual({ 3: 1 });
-    expect(b[3].c).toBe('R');
-    expect(b[1].c).toBe('G');
-    // uma forma de 2 casas na mesma coluna: desce 1, e não 2
-    const q = boardOf({ 0: K('R', 'a', 1) });
-    descer(q, 3, [[3, 4, 6, 7]]);
-    expect(q[3].c).toBe('R');
-    // duas formas embaixo: desce 2
-    const d = boardOf({ 0: K('R', 'a', 1) });
-    expect(descer(d, 3, [[3, 4, 5], [6, 7, 8]])).toEqual({ 6: 2 });
-    // pilha desce junta
-    const p = boardOf({ 0: K('R', 'a', 1), 3: K('G', 'b', 2) });
-    descer(p, 3, [[6, 7, 8]]);
-    expect([p[0], p[3].c, p[6].c]).toEqual([null, 'R', 'G']);
+    expect(descer(b, 3, [6, 8])).toEqual({ 3: 1 });
+    expect([b[3].c, b[1].c]).toEqual(['R', 'G']);
+    // 2 casas na mesma coluna: desce 2
+    const q = boardOf({ 0: K('R', 'a', 1), 2: K('B', 'a', 1) });
+    expect(descer(q, 3, [3, 4, 6, 7])).toEqual({ 6: 2 });
+    expect([q[6].c, q[2].c]).toEqual(['R', 'B']);
+    // a pilha desce junta, e cada carta conta só o que sumiu embaixo dela
+    const p = boardOf({ 0: K('R', 'a', 1), 4: K('G', 'b', 2), 8: K('B', 'c', 3) }, 4);
+    descer(p, 4, [12]);
+    expect([p[0], p[4].c, p[8].c, p[12].c]).toEqual([null, 'R', 'G', 'B']);
+    const m = boardOf({ 0: K('R', 'a', 1), 8: K('G', 'b', 2) }, 4);
+    expect(descer(m, 4, [4, 12])).toEqual({ 8: 2, 12: 1 });
   });
   it('queda: o bloco fixo não cai e segura quem está acima', () => {
-    const b = boardOf({ 0: K('R', 'a', 1), 3: X });
-    expect(descer(b, 3, [[6, 7, 8]])).toEqual({});
-    expect([b[0].c, b[3]]).toEqual(['R', X]);
+    const b = boardOf({ 0: K('R', 'a', 1), 8: X }, 4);
+    expect(descer(b, 4, [12])).toEqual({});
+    expect([b[0].c, b[8]]).toEqual(['R', X]);
   });
   it('não liga (undefined === undefined) e não forma formas', () => {
     expect(links(X, X)).toEqual({ c: false, s: false, n: false });
@@ -54,7 +52,7 @@ describe('Velhas', () => {
     expect(BOSSES.map(b => b.id)).toEqual(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']);
     BOSSES.forEach(b => { expect(b.name).not.toMatch(/^boss\./); expect(b.rule).not.toMatch(/^boss\./); });
   });
-  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.13.0'));
+  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.14.0'));
   it('gelo: 2 blocos em cada fase, o anterior some, determinístico', () => {
     const run = createRun('G1', { boss: 'gelo' });
     const ice = r => r.board.flatMap((c, i) => (c && c.x ? [i] : []));

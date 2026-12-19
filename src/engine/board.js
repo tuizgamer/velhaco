@@ -39,21 +39,19 @@ export function contrasteGaps(B, n, noDiag) {
 export const cellsOf = sh => (sh.top != null ? [...sh.idx, sh.top] : sh.idx);
 export const isFull = board => board.every(Boolean);
 
-// Queda: para cada grupo de casas que sumiu (uma forma, um Limpar), as cartas acima dele na coluna descem 1 linha, e só 1.
+// Queda: cada carta desce 1 linha para cada casa que sumiu embaixo dela, na coluna dela. As outras ficam paradas, mesmo soltas.
 // Bloco fixo não cai e segura quem está acima. Muda o tabuleiro e devolve { casa de chegada: linhas que desceu }.
-export function descer(board, n, grupos) {
+export function descer(board, n, sumiu) {
   const caiu = {};
-  for (let c = 0; c < n; c++)
-    for (let r = n - 2; r >= 0; r--) {
-      const x = board[r * n + c];
-      if (!x || isFixed(x)) continue;
-      let y = r;
-      for (let k = grupos.filter(g => g.some(i => i % n === c && i > r * n + c)).length; k > 0 && y + 1 < n && !board[(y + 1) * n + c]; k--) y++;
-      if (y === r) continue;
-      board[r * n + c] = null;
-      board[y * n + c] = x;
-      caiu[y * n + c] = y - r;
-    }
+  for (let i = board.length - n - 1; i >= 0; i--) { // de baixo para cima
+    if (!board[i] || isFixed(board[i])) continue;
+    let k = 0;
+    for (let j = i + n; j < board.length && !isFixed(board[j]); j += n) if (sumiu.includes(j)) k++;
+    if (!k) continue;
+    board[i + k * n] = board[i];
+    board[i] = null;
+    caiu[i + k * n] = k;
+  }
   return caiu;
 }
 
