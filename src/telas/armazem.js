@@ -30,9 +30,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
     return DECK_IDS.map(id => {
       const why = canBuyDeck(col, id, banco(), velhas().length), n = ECO.DECK_PRICE[id];
       const nome = `<b>${esc(t('dk.name.' + id))}</b><br>${esc(limpa(t(`deck.${id}.rule`)))}`;
-      if (why === 'owned') return linha(nome, `<b>${esc(t('arm.own'))}</b>`);
-      if (why === 'nosale') return linha(nome + `<small>${esc(t('dk.lock.' + id))}</small>`, '');
-      if (why === 'locked') return linha(nome + `<small>${esc(t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }))}</small>`, '');
+      if (ownsDeck(col, id)) return linha(nome, `<b>${esc(t('arm.own'))}</b>`);
+      if (why === 'nosale') return linha(nome + `<small>${esc(t('dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }))}</small>`, '');
       return linha(nome + (why ? `<small>${esc(falta(n - banco()))}</small>` : ''), botao(t('arm.buy', { n }), { a: 'deck', id, off: !!why }));
     }).join('') + `<div class="bloco">${mesa}</div>`;
   }

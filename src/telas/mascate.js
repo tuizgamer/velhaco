@@ -48,8 +48,8 @@ export function montar(el, { run }, ir) {
     seguir: () => apply(run, { t: 'next' }),
   };
   const clique = e => {
-    const d = e.target.closest('button')?.dataset;
-    if (!d) return;
+    const b = e.target.closest('button'), d = b?.dataset;
+    if (!d || !el.contains(b)) return; // idem base.js: o toque pode ser da tela anterior
     if (d.m != null) sel = sel === +d.m ? null : +d.m;
     else if (!(d.o != null ? apply(run, { t: 'buy', o: +d.o }) : ACOES[d.a]?.())) return; // o motivo está escrito no botão
     guardarPartida(run);

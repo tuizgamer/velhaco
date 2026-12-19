@@ -28,7 +28,7 @@ for (const l of ['pt', 'en', 'es'])
 
 test('o build público não traz a galeria', async ({ page }) => {
   await page.goto('/galeria.html');
-  await expect(page.locator('#tela .casa').first()).toBeVisible(); // o preview devolve o index
+  await expect(page.locator('#tela h1')).toBeVisible(); // o preview devolve o index
   await expect(page.locator('#galeria')).toHaveCount(0);
 });
 

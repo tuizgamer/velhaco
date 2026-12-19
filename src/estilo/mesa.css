@@ -31,7 +31,7 @@ html.rola { background: var(--fundo); }
 .carimbo span { padding: 0 4px; background: var(--chapa); color: #e8e4ee; border-radius: 3px; font-size: 12px; }
 .carimbo.bate { border: 0; background: url(../arte/mesa/carimbo-bate.webp) center / contain no-repeat, url(../arte/mesa/mancha.webp) center bottom / contain no-repeat; }
 .carimbo.bate span { background: var(--carimbo); color: #fff; }
-.acoes .bt.desc { background: url(../arte/mesa/saco-fitas.webp) 8px center / auto 92% no-repeat, var(--chapa); padding-left: 52px; }
+.acoes .bt.desc { background: url(../arte/mesa/saco-fitas.webp) 8px center / auto 92% no-repeat, var(--chapa); padding-left: 40px; font-size: 15px; }
 .fala { box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 
 /* treino: no celular, a gralha e a fala entram no lugar das tampinhas */
@@ -60,8 +60,8 @@ html.rola { background: var(--fundo); }
   .partida .tamp { width: min(64px, 4.4vw); height: min(64px, 4.4vw); min-width: 44px; min-height: 44px; }
   .partida > .gralha .ave { width: 100%; height: 100%; }
   .partida .jog .marcas { border-top: 3px solid #b08a55; }
-  .partida .jog .m { width: 3dvh; height: 5dvh; background: url(../arte/mesa/bandeira-creme.webp) center / 100% 100%; clip-path: none; border: 0; }
-  .partida .jog .m:nth-child(even) { background-image: url(../arte/mesa/bandeira-indigo.webp); }
+  .partida .jog .m, .partida .jog .m.cheia { width: 3dvh; height: 5dvh; background: url(../arte/mesa/bandeira-creme.webp) center / 100% 100%; clip-path: none; border: 0; }
+  .partida .jog .m:nth-child(even), .partida .jog .m.cheia:nth-child(even) { background-image: url(../arte/mesa/bandeira-indigo.webp); }
   .partida .jog .m:not(.cheia) { opacity: .28; filter: grayscale(1); }
   .partida .previa { background: var(--chapa); }
   .partida .baralho { background: url(../arte/mesa/caixote.webp) center / contain no-repeat; border: 0; padding: 0; place-content: end center; }
@@ -107,11 +107,11 @@ html.rola { background: var(--fundo); }
 .mascate .gralha { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; }
 .mascate .ave { order: -1; height: 60px; }
 /* abertura: cada quadro mostra uma peça já aprovada */
-.ab-q { width: 100%; height: 38dvh; background: center / contain no-repeat; }
-.ab-1 { background-image: url(../arte/mesa/campo-pc.webp); }
-.ab-2 { background-image: url(../arte/mesa/caixote-vazio.webp); }
-.ab-3 { background-image: url(../arte/mesa/caderno-aberto.webp); }
-.ab-4 { background-image: url(../arte/mesa/gralha-loja.webp); }
+.tela .ab-q { width: 100%; height: 44dvh; border: 0; background: center / contain no-repeat; }
+.tela .ab-1 { background-image: url(../arte/mesa/campo-pc.webp); }
+.tela .ab-2 { background-image: url(../arte/mesa/caixote-vazio.webp); }
+.tela .ab-3 { background-image: url(../arte/mesa/caderno-aberto.webp); }
+.tela .ab-4 { background-image: url(../arte/mesa/gralha-loja.webp); }
 @media (min-width: 900px) {
   .menu { background-image: linear-gradient(rgba(16, 10, 22, .3), rgba(16, 10, 22, .65)), url(../arte/mesa/campo-pc.webp); }
   .logo { font-size: 64px !important; }
@@ -120,6 +120,6 @@ html.rola { background: var(--fundo); }
   .trilha { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .fim { max-width: 560px; }
   .fim-g { width: 300px; height: 230px; }
-  .mascate .ave { height: 110px; }
+  .mascate .ave { height: clamp(44px, 14dvh, 130px); }
   .mascate .gralha { grid-template-columns: 130px minmax(0, 1fr); }
 }

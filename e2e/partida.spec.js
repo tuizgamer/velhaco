@@ -151,6 +151,7 @@ test('joga até o fim da fase ou da partida', async ({ page }, info) => {
     }
   }
   await expect(page.locator('.fim, [data-a="prox"]').first()).toBeVisible();
+  await shot(page, 'partida-fim', info);
   expect(tirou).toBe(true);
   expect(erros).toEqual([]);
 });
