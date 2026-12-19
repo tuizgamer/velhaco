@@ -14,9 +14,9 @@ const skip = r => { while (['map', 'event', 'shop'].includes(r.phase)) apply(r, 
 const bot = r => {
   while (r.phase === 'play') {
     let best = null;
-    r.hand.forEach((c, h) => { if (c.a && c.a !== 'pedra') return; r.board.forEach((b, i) => { if (b) return; const x = structuredClone(r); apply(x, { t: 'place', h, i }); const sc = x.score + (x.phase !== 'play' ? 1e6 : 0); if (!best || sc > best.sc) best = { sc, h, i }; }); });
+    r.hand.forEach((c, h) => { if (c.a && c.a !== 'pedra') return; r.board.forEach((b, i) => { if (b) return; const x = structuredClone(r); apply(x, { t: 'place', h, i }); apply(x, { t: 'end' }); const sc = x.score + (x.phase !== 'play' ? 1e6 : 0); if (!best || sc > best.sc) best = { sc, h, i }; }); });
     if (!best) return apply(r, { t: 'end' }) || apply(r, { t: 'discard', h: 0 });
-    apply(r, { t: 'place', h: best.h, i: best.i });
+    if (!apply(r, { t: 'place', h: best.h, i: best.i })) apply(r, { t: 'end' }); // jogada cheia: carimba
   }
 };
 // partida de mapa em que o robô vence a fase 1 de verdade

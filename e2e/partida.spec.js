@@ -51,6 +51,24 @@ test('carimba depois de 1 carta', async ({ page }) => {
   await expect(mao(page)).toHaveCount(5);
 });
 
+test('2 cartas não fecham a jogada: tira uma pelo toque e depois carimba', async ({ page }, info) => {
+  await abrir(page);
+  await numerada(page);
+  await page.locator('.casa[data-i="6"]').click();
+  await numerada(page);
+  await page.locator('.casa[data-i="8"]').click();
+  await expect(page.locator('.casa .carta')).toHaveCount(2);
+  await expect(page.locator('.casa.tira')).toHaveCount(2);
+  await expect(jogadas(page)).toHaveText('6');
+  await shot(page, 'partida-jogada-cheia', info);
+  await page.locator('.casa[data-i="6"]').click(); // a 1ª carta volta, a 2ª fica
+  await expect(page.locator('.casa[data-i="6"] .carta')).toHaveCount(0);
+  await expect(page.locator('.casa[data-i="8"] .carta')).toHaveCount(1);
+  await expect(mao(page)).toHaveCount(4);
+  await page.locator('[data-a="carimbo"]').click();
+  await expect(jogadas(page)).toHaveText('5');
+});
+
 test('joga até o fim da fase ou da partida', async ({ page }, info) => {
   test.setTimeout(180_000);
   const erros = vigiar(page);
@@ -59,7 +77,7 @@ test('joga até o fim da fase ou da partida', async ({ page }, info) => {
   for (let k = 0; k < 120; k++) {
     await expect(page.locator('.partida.anim')).toHaveCount(0, { timeout: 15_000 });
     if ((await page.locator('.fim').count()) || (await page.locator('[data-a="prox"]').count())) break;
-    if (!tirou && cartas >= 3) { // captura com uma carta escolhida e os fantasmas à vista
+    if (!tirou && cartas >= 3 && (await page.locator('.mao .num[aria-disabled="false"]').count())) { // captura com uma carta escolhida e os fantasmas à vista
       await numerada(page);
       await expect(page.locator('.fant').first()).toBeVisible();
       await shot(page, 'partida-meio', info);
@@ -77,7 +95,7 @@ test('joga até o fim da fase ou da partida', async ({ page }, info) => {
         cartas++;
       } else await mao(page).nth(h).click(); // sem casa para esta carta: solta
     }
-    if (!jogou) await page.locator('[data-a="carimbo"]').click(); // tabuleiro cheio
+    if (!jogou) await page.locator('[data-a="carimbo"]').click(); // jogada ou tabuleiro cheio
   }
   await expect(page.locator('.fim, [data-a="prox"]').first()).toBeVisible();
   expect(tirou).toBe(true);

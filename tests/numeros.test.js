@@ -31,6 +31,7 @@ describe('contadores do engine (run.st)', () => {
       const h = r.hand.findIndex(c => !c.a), i = r.board.findIndex(c => !c);
       if (h < 0 || i < 0) { if (!apply(r, { t: 'end' })) break; continue; }
       if (apply(r, { t: 'place', h, i })) places++;
+      else apply(r, { t: 'end' }); // jogada cheia: carimba
     }
     expect(r.st.cards).toBe(places);
     expect(r.st.disc).toBe(discards);

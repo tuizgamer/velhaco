@@ -508,6 +508,9 @@ export default {
   "pt.cont.aria": "{label}: {left} de {max}",
   "pt.ajuda.1": "Cartas vizinhas se ligam por tudo o que têm em comum: + mesma Família (soma o Valor), × mesmo Tipo (multiplica pelo Valor), = mesmo Valor (+10).",
   "pt.ajuda.2": "Três ou mais cartas iguais em uma coisa formam uma Linha, um T, um Quadrado ou um Z. Uma jogada tem até 2 cartas.",
-  "pt.ajuda.3": "O carimbo fecha a jogada e conta os pontos. Descartar troca uma carta; Desfazer devolve a última carta da jogada.",
+  "pt.ajuda.3": "O carimbo fecha a jogada e conta os pontos. Descartar troca uma carta; Desfazer devolve a última carta da jogada. Tocar numa carta com ↩ também a devolve.",
+  "pt.cheia": "Jogada cheia: carimbe ou toque numa carta com ↩.",
+  "pt.tirar": "toque para devolver à mão",
+  "pt.tirar.no": "Já vieram cartas depois desta. Use Desfazer.",
   "pt.casa.no": "Toque numa casa marcada.",
 };

@@ -51,7 +51,7 @@ describe('Velhas', () => {
     expect(BOSSES.map(b => b.id)).toEqual(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']);
     BOSSES.forEach(b => { expect(b.name).not.toMatch(/^boss\./); expect(b.rule).not.toMatch(/^boss\./); });
   });
-  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.10.0'));
+  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.11.0'));
   it('gelo: 2 blocos em cada fase, o anterior some, determinístico', () => {
     const run = createRun('G1', { boss: 'gelo' });
     const ice = r => r.board.flatMap((c, i) => (c && c.x ? [i] : []));
@@ -92,8 +92,10 @@ describe('Velhas', () => {
     expect(cardsPerTurn(run)).toBe(1);
     const moves = run.moves;
     run.hand[0] = K('R', 'a', 1);
-    const res = apply(run, { t: 'place', h: 0, i: 0 });
-    expect(res.resolved).toBe(true);
+    run.hand[1] = K('R', 'b', 2);
+    expect(apply(run, { t: 'place', h: 0, i: 0 }).resolved).toBeUndefined();
+    expect(apply(run, { t: 'place', h: 0, i: 1 })).toBeNull(); // a 2ª carta não entra
+    expect(apply(run, { t: 'end' }).resolved).toBe(true);
     expect(run.moves).toBe(moves - 1);
     expect(cardsPerTurn(createRun('P1'))).toBe(2);
   });

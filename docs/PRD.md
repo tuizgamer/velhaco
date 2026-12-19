@@ -334,13 +334,13 @@ Cartas sem Valor contam como 0 na soma. Elas ajudam a fechar formas por Família
 
 1. O jogador escolhe uma carta da mão e toca numa casa.
 2. Pode jogar até **2 cartas por jogada**. Pular não conta.
-3. **Decidido:** a jogada só termina no **carimbo**. Até lá, o jogador pode tocar numa carta daquela jogada e devolvê-la à mão. (Na v0.15.0, ela termina sozinha na 2ª carta.)
+3. ✅ A jogada só termina no **carimbo**. Até lá, o jogador pode tocar numa carta daquela jogada e devolvê-la à mão. Se não há carta da jogada no campo para tirar (só usou Limpar), ela passa sozinha.
 4. A mão volta a **5 cartas**.
 5. O tabuleiro procura formas, pontua e derruba as cartas. Se surgirem novas formas, repete.
 
 **Outras ações no turno**
 - **Descartar:** troca 1 carta da mão por outra. São 3 por fase. Não gasta jogada.
-- **Desfazer:** volta a última carta jogada, enquanto a jogada não terminou.
+- **Desfazer:** volta a última carta jogada, enquanto a jogada não terminou. Tocar numa carta da jogada devolve só aquela; a exceção é o Comprar, quando já se jogou ou descartou algo depois dele.
 - **Encerrar sem jogar carta:** só se o tabuleiro estiver cheio.
 
 ### 6.4 Ligações
@@ -770,7 +770,7 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 | # | Problema | Evidência | Proposta |
 |---|---|---|---|
 | 1 | **A cascata quase não existe.** É um dos pilares do jogo, e 3 Trapaças, 3 conquistas e 2 marcos dependem dela | 0,3% das jogadas têm uma 2ª rodada. Em 1.000 partidas, nenhuma chegou à Cascata 3 | Ver §13.1 |
-| 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Aprovado.** Só o **carimbo** termina a jogada. Até lá, o jogador tira do campo as cartas daquela jogada |
+| 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Feito** (regras 1.11.0). Só o **carimbo** termina a jogada. Até lá, o jogador tira do campo as cartas daquela jogada |
 | 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo |
 | 4 | **Os baralhos pagos são bem mais fáceis** que o Inicial, e o Caos é bem mais difícil | Vitórias do bot: Numerólogo 67%, Monocromo 58%, Inicial 24,5%, Caos 9,5% | Ajustar as metas por baralho, para ficarem diferentes, e não melhores. Ver §14 |
 | 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
@@ -1492,7 +1492,7 @@ Duas regras evitam outro `main.js` gigante:
 
 | Ação | Campos | Quando vale |
 |---|---|---|
-| `place` | `h` carta da mão, `i` casa, `wc` Família do Coringa | Casa vazia. No Limpar, casa ocupada |
+| `place` | `h` carta da mão, `i` casa, `wc` Família do Coringa | Casa vazia. No Limpar, casa ocupada. Até 2 por jogada, sem contar Pular |
 | `end` | – | Já jogou carta, ou o tabuleiro está cheio |
 | `discard` | `h` | Tem descarte |
 | `buy`, `reroll`, `sell`, `next` | `o` oferta, `m` Trapaça | No Mascate |
