@@ -28,7 +28,7 @@
   .ofertas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .oferta { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; justify-items: center; min-height: 260px; padding: 16px; text-align: center; }
   .oferta .tamp { width: 72px; height: 72px; font-size: 32px; }
-  .of-t { align-content: start; gap: 6px; font-size: 16px; }
+  .of-t { align-self: start; gap: 6px; font-size: 16px; }
   .oferta .bt { width: 100%; font-size: 15px; }
   .ms-corpo { gap: 14px; align-content: center; }
   .mascate .fala, .minha { font-size: 16px; }

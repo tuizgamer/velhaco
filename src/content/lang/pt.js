@@ -513,7 +513,7 @@ export default {
   "ms.proxima": "PRÓXIMA RODADA",
   "ms.regra": "Escolha 1 compra por rodada, ou siga sem comprar.",
   "ms.comprou": "Compra feita! As outras ofertas travaram.",
-  "ms.mais": "Depois desta, ainda faltam {n}.",
+  "ms.mais": "Rodadas que ainda faltam: {n}.",
   "ms.toque": "Toque numa Trapaça sua para ver o que faz e vender.",
   "ms.vazio": "Você ainda não tem Trapaças.",
   "ms.fixa": "Não se vende",

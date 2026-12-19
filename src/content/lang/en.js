@@ -503,7 +503,7 @@ export default {
   "ms.proxima": "NEXT PICK",
   "ms.regra": "Pick 1 purchase per round, or move on without buying.",
   "ms.comprou": "Bought! The other offers are locked.",
-  "ms.mais": "After this one, {n} more to go.",
+  "ms.mais": "Rounds left after this one: {n}.",
   "ms.toque": "Tap one of your Tricks to see what it does and sell it.",
   "ms.vazio": "You have no Tricks yet.",
   "ms.fixa": "Cannot be sold",

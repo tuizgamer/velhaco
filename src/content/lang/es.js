@@ -503,7 +503,7 @@ export default {
   "ms.proxima": "OTRA RONDA",
   "ms.regra": "Elige 1 compra por ronda, o sigue sin comprar.",
   "ms.comprou": "¡Comprado! Las otras ofertas se bloquearon.",
-  "ms.mais": "Después de esta, quedan {n}.",
+  "ms.mais": "Rondas que faltan después: {n}.",
   "ms.toque": "Toca una Trampa tuya para ver qué hace y venderla.",
   "ms.vazio": "Todavía no tienes Trampas.",
   "ms.fixa": "No se vende",
