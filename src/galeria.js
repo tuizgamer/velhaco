@@ -9,6 +9,7 @@ import { esc } from './pecas/esc.js';
 import { carta } from './pecas/carta.js';
 import { casa } from './pecas/casa.js';
 import { contador } from './pecas/contador.js';
+import { carimbo, baralho, gralha } from './pecas/mesa.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
 
@@ -37,13 +38,13 @@ const blocos = () => [
   bloco('Casa', [
     ['vazia', {}], ['alvo', { alvo: true }], ['fantasma sem pontos', { fant: { s: '+×', pts: 0 } }], ['fantasma com pontos', { fant: { s: '+=', pts: 120 } }],
     ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],
-    ['desta jogada', { c: NUM[2], tira: true }], ['desta jogada, pronta', { c: NUM[6], tira: true, pronta: true }], ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
+    ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
-  bloco('Carimbo', `<div class="carimbos">${[['apag', 'apagado'], ['pronto', 'pronto'], ['forma', 'pronto com forma'], ['pronto ativo', 'apertado']].map(([c, l]) => item(`<button class="carimbo ${c}" aria-disabled="${c === 'apag'}">${esc(t('pt.carimbar'))}</button>`, l)).join('')}</div>`),
+  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(baralho(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
-  bloco('Contadores', [[5, 8], [6, 6], [7, 8], [8, 8]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
-    + [1, 2, 3, 4, 5, 6].map(d => item(par([8, 8], [d, d]), `descartes ${d}`)).join('')
-    + item(par([0, 6], [0, 3]), 'zero') + item(par([1, 6], [1, 3]), '1 sobrando')),
+  bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
+    + [1, 2, 3, 4, 5, 6].map(d => item(par([16, 16], [d, d]), `descartes ${d}`)).join('')
+    + item(par([0, 12], [0, 3]), 'zero') + item(par([1, 12], [1, 3]), '1 sobrando')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
 ].join('');

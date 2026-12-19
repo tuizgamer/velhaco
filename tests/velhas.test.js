@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, findShapes, scoreShape, links, rulesOf, cardsPerTurn, ENGINE_VERSION } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, findShapes, scoreShape, links, rulesOf, ENGINE_VERSION } from '../src/engine/index.js';
 import { gravity } from '../src/engine/board.js';
 import { BOSSES } from '../src/content/bosses.js';
 
@@ -51,14 +51,14 @@ describe('Velhas', () => {
     expect(BOSSES.map(b => b.id)).toEqual(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']);
     BOSSES.forEach(b => { expect(b.name).not.toMatch(/^boss\./); expect(b.rule).not.toMatch(/^boss\./); });
   });
-  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.11.0'));
+  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.12.0'));
   it('gelo: 2 blocos em cada fase, o anterior some, determinístico', () => {
     const run = createRun('G1', { boss: 'gelo' });
     const ice = r => r.board.flatMap((c, i) => (c && c.x ? [i] : []));
     expect(ice(run)).toHaveLength(2);
     expect(ice(createRun('G1', { boss: 'gelo' }))).toEqual(ice(run));
-    run.score = run.target; run.placed = 1;
-    apply(run, { t: 'end' });
+    run.score = run.target;
+    endTurn(run);
     expect(run.phase).toBe('shop');
     apply(run, { t: 'next' });
     expect(ice(run)).toHaveLength(2);
@@ -66,8 +66,8 @@ describe('Velhas', () => {
   });
   it('gelo: menos blocos se não há espaço', () => {
     const run = createRun('G2', { boss: 'gelo' });
-    run.score = run.target; run.placed = 1;
-    apply(run, { t: 'end' });
+    run.score = run.target;
+    endTurn(run);
     run.board = run.board.map((c, i) => (i < 8 ? K('R', 'a', i) : null)); // 1 casa livre
     apply(run, { t: 'next' });
     expect(run.board.filter(c => c && c.x)).toHaveLength(1);
@@ -87,17 +87,8 @@ describe('Velhas', () => {
     expect(ecl.chips).toBe(2);
     expect(ecl.steps.some(s => s.startsWith('×'))).toBe(false);
   });
-  it('pressa: 1 carta por jogada', () => {
-    const run = createRun('P1', { boss: 'pressa' });
-    expect(cardsPerTurn(run)).toBe(1);
-    const moves = run.moves;
-    run.hand[0] = K('R', 'a', 1);
-    run.hand[1] = K('R', 'b', 2);
-    expect(apply(run, { t: 'place', h: 0, i: 0 }).resolved).toBeUndefined();
-    expect(apply(run, { t: 'place', h: 0, i: 1 })).toBeNull(); // a 2ª carta não entra
-    expect(apply(run, { t: 'end' }).resolved).toBe(true);
-    expect(run.moves).toBe(moves - 1);
-    expect(cardsPerTurn(createRun('P1'))).toBe(2);
+  it('pressa: metade das jogadas', () => {
+    expect(createRun('P1', { boss: 'pressa' }).moves).toBe(createRun('P1').moves / 2);
   });
   it('ladra: descarte custa T$1, nunca abaixo de 0', () => {
     const run = createRun('L1', { boss: 'ladra' });
@@ -123,16 +114,13 @@ describe('Velhas', () => {
     expect(links(K(d, 'a', 1), K(d, 'b', 2), d).c).toBe(false);
     expect(createRun('D1').dull).toBeNull();
   });
-  it('replay com opts e undo mantêm a Velha', () => {
+  it('replay com opts mantém a Velha', () => {
     const r0 = replay('R1', [], { boss: 'pressa' });
     expect(r0.boss).toBe('pressa');
     expect(replay('R1', []).boss).toBeNull();
     const g = createRun('R2', { boss: 'gelo' });
-    const empty = g.board.findIndex(c => !c);
-    expect(apply(g, { t: 'place', h: 0, i: empty })).toBeTruthy();
-    const u = undo(g);
-    expect(u).toBeTruthy();
-    expect(u.boss).toBe('gelo');
+    const u = replay('R2', [{ t: 'discard', h: 0 }], { boss: 'gelo' });
+    expect(u.boss).toBe(g.boss);
     expect(u.board.filter(c => c && c.x)).toHaveLength(2);
   });
 });

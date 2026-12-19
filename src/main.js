@@ -20,3 +20,4 @@ setLang(lang);
 document.documentElement.lang = lang;
 const ir = criarRota({ partida, fim }, document.getElementById('tela'));
 ir('partida', Object.fromEntries(new URLSearchParams(location.search)));
+if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js');

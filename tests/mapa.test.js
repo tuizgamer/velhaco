@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, rulesOf, cardsPerTurn, bossOf, hardTarget, evOk } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, rulesOf, bossOf, hardTarget, evOk } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 import { BOSSES } from '../src/content/bosses.js';
 import { STOPS } from '../src/content/events.js';
 
 const M = { map: true };
 // vence a fase atual pelo caminho normal (fim de jogada com a meta batida)
-const win = run => { run.score = run.target; run.placed ||= 1; return apply(run, { t: 'end' }); };
+const win = run => { run.score = run.target; return endTurn(run); };
 const stops = Object.keys(STOPS);
 // segue o mapa sempre pela 1ª opção (eventos: seguir; Mascate: sair) até a próxima fase de jogo
 const skip = r => { while (['map', 'event', 'shop'].includes(r.phase)) apply(r, r.phase === 'map' ? { t: 'go', no: 0 } : r.phase === 'event' ? { t: 'ev', o: -1 } : { t: 'next' }); };
@@ -14,9 +14,9 @@ const skip = r => { while (['map', 'event', 'shop'].includes(r.phase)) apply(r, 
 const bot = r => {
   while (r.phase === 'play') {
     let best = null;
-    r.hand.forEach((c, h) => { if (c.a && c.a !== 'pedra') return; r.board.forEach((b, i) => { if (b) return; const x = structuredClone(r); apply(x, { t: 'place', h, i }); apply(x, { t: 'end' }); const sc = x.score + (x.phase !== 'play' ? 1e6 : 0); if (!best || sc > best.sc) best = { sc, h, i }; }); });
-    if (!best) return apply(r, { t: 'end' }) || apply(r, { t: 'discard', h: 0 });
-    if (!apply(r, { t: 'place', h: best.h, i: best.i })) apply(r, { t: 'end' }); // jogada cheia: carimba
+    r.hand.forEach((c, h) => { if (c.a && c.a !== 'pedra') return; r.board.forEach((b, i) => { if (b) return; const x = structuredClone(r); apply(x, { t: 'place', h, i }); const sc = x.score + (x.phase !== 'play' ? 1e6 : 0); if (!best || sc > best.sc) best = { sc, h, i }; }); });
+    if (!best) { if (!apply(r, { t: 'discard', h: 0 })) return; continue; }
+    apply(r, { t: 'place', h: best.h, i: best.i });
   }
 };
 // partida de mapa em que o robô vence a fase 1 de verdade
@@ -153,7 +153,7 @@ describe('mapa: fase difícil e Velha final', () => {
     expect(bossOf(r)).toBe(boss);
     expect(r.pboss).toBe(boss);
     expect(r.boss).toBeNull();
-    if (boss === 'pressa') expect(cardsPerTurn(r)).toBe(1);
+    if (boss === 'pressa') expect(r.moves).toBe(R.MOVES / 2);
     if (boss === 'reta') expect(rulesOf(r).noDiag).toBe(true);
     const c = r.coins;
     win(r);
@@ -163,7 +163,7 @@ describe('mapa: fase difícil e Velha final', () => {
     skip(r); // próxima fase normal: a Velha some
     expect(bossOf(r)).toBeNull();
     expect(r.target).toBe(R.TARGETS[3]);
-    expect(cardsPerTurn(r)).toBe(R.CARDS_PER_TURN);
+    expect(r.moves).toBe(R.MOVES);
   });
   it('fase normal sem Velha; gelo de uma fase difícil some na seguinte', () => {
     const r = createRun('N1', M);
@@ -189,7 +189,7 @@ describe('mapa: fase difícil e Velha final', () => {
   });
 });
 
-describe('mapa: replay e desfazer', () => {
+describe('mapa: replay', () => {
   it('replay reproduz uma partida de mapa (go, ev, next, jogadas)', () => {
     const r = real();
     skip(r); // escolhe parada e fase com ações reais
@@ -197,16 +197,5 @@ describe('mapa: replay e desfazer', () => {
     expect(r.actions.some(a => a.t === 'go')).toBe(true);
     expect(replay(r.seed, r.actions, M)).toEqual(r);
     expect(() => replay(r.seed, r.actions)).toThrow(); // sem opts do mapa as ações go não valem
-  });
-  it('desfazer funciona numa partida de mapa', () => {
-    const r = real();
-    skip(r);
-    const h = r.hand.findIndex(c => !c.a), i = r.board.findIndex(c => !c);
-    apply(r, { t: 'place', h, i });
-    const u = undo(r);
-    expect(u).not.toBeNull();
-    expect(u.map).toEqual(r.map); expect(u.actions).toEqual(r.actions.slice(0, -1));
-    expect(u.board[i]).toBeNull();
-    expect(u.blind).toBe(1);
   });
 });

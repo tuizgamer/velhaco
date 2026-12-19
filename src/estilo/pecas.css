@@ -65,8 +65,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .fant { padding: 1px 5px; background: var(--fundo); border: 1px solid var(--texto); border-radius: 4px; font-size: 16px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
 .fpts { padding: 0 4px; background: var(--texto); color: var(--tinta); font-size: 14px; font-weight: 800; white-space: nowrap; }
 .selo { position: absolute; top: 2px; right: 2px; z-index: 3; min-width: 18px; height: 18px; display: grid; place-items: center; background: var(--texto); color: var(--tinta); border-radius: 9px; font-size: 13px; font-weight: 800; }
-.volta { position: absolute; left: 2px; bottom: 2px; z-index: 3; width: 20px; height: 20px; display: grid; place-items: center; background: var(--fundo); color: var(--texto); border: 1px solid var(--texto); border-radius: 4px; font-size: 14px; line-height: 1; } /* carta desta jogada: toque devolve à mão */
-.pop { position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); padding: 1px 6px; background: var(--texto); color: var(--tinta); font-size: 16px; font-weight: 800; white-space: nowrap; }
+.pop { border: 1px solid var(--texto); position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); padding: 1px 6px; background: var(--carimbo); color: #fff; font-size: 16px; font-weight: 800; white-space: nowrap; }
 /* sinais das ligações, em cima da divisa entre duas cartas */
 .lig { position: absolute; z-index: 3; padding: 0 4px; background: var(--fundo); border: 1px solid var(--borda); font-size: 12px; font-weight: 800; line-height: 14px; white-space: nowrap; pointer-events: none; }
 .lig.d { left: calc(100% + var(--vao) / 2); top: 50%; transform: translate(-50%, -50%); }
@@ -78,7 +77,23 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .marcas { display: flex; gap: 2px; }
 .m { display: block; width: 8px; height: 12px; border: 2px solid var(--borda); }
 .m.cheia { background: var(--texto); border-color: var(--texto); }
+.jog .m { width: 5px; border-width: 1px; } /* até 16 jogadas */
+.jog .marcas { gap: 1px; }
+.desc .m { width: 6px; }
 .cont b { font-size: 16px; }
+
+/* carimbo: objeto, não botão. Só fica violeta quando bate */
+.carimbo { display: grid; place-items: center; height: 100%; border: 2px dashed var(--borda); border-radius: 8px; color: #bdbdbd; font-size: 14px; font-weight: 800; }
+.carimbo.bate { background: var(--carimbo); border: 2px solid var(--texto); color: #fff; animation: bate .18s ease-in; }
+@keyframes bate { from { transform: translateY(-14px) scale(1.15); } }
+html.sem-carimbo .carimbo { display: none; }
+html.sem-carimbo .pop { background: var(--texto); color: var(--tinta); }
+.baralho { display: grid; place-content: center; justify-items: center; height: 100%; background: var(--caixa); border: 4px double var(--borda); border-radius: 4px; font-size: 12px; font-weight: 700; }
+.baralho b { font-size: 18px; }
+.gralha { display: grid; gap: 8px; align-content: start; }
+.fala { position: relative; margin: 0; padding: 10px 12px; background: var(--texto); color: var(--tinta); border-radius: 10px; font-size: 16px; line-height: 1.3; }
+.fala::after { content: ""; position: absolute; left: 24px; top: 100%; border: 8px solid transparent; border-top-color: var(--texto); border-bottom: 0; }
+.corpo { display: grid; place-items: center; width: 60%; min-height: 44px; border: 2px dashed var(--borda); border-radius: 8px; color: #bdbdbd; font-size: 14px; font-weight: 700; }
 
 .placa { height: var(--h-placa); display: grid; align-content: center; gap: 4px; padding: 0 8px; background: var(--caixa); border: 2px solid var(--borda); }
 .placa .linha { display: flex; justify-content: space-between; align-items: baseline; }
@@ -107,8 +122,8 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .galeria .item .casa { width: 110px; }
 .galeria .col .tabuleiro { height: auto; }
 .galeria .col .casa { width: auto; }
-.galeria .carimbos { display: flex; gap: 8px; }
-.galeria .carimbo { width: 150px; height: 68px; }
+.galeria .item > .carimbo, .galeria .item > .baralho { width: 120px; height: 68px; }
+.galeria .item > .gralha { width: 260px; }
 .galeria .placa { width: min(92vw, 374px); }
 .galeria .conts { display: flex; justify-content: space-between; align-items: center; width: 344px; max-width: 100%; }
 .galeria .tamps-g { display: flex; flex-wrap: wrap; gap: 8px; }

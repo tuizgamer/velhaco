@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.11.0';
+export const ENGINE_VERSION = '1.12.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -27,7 +27,6 @@ export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf
 // Ladeira: metas +x % (só quando há degrau, para lad 0 não mudar nem um número)
 const sc = (v, pct) => (pct ? (v * (100 + pct)) / 100 : v);
 export const targetOf = (run, b) => Math.round(sc(baseTarget(b, run.endless) * deckRules(run).tgt, ladFx(run.lad).tgt));
-export const cardsPerTurn = run => (bossOf(run) === 'pressa' ? 1 : R.CARDS_PER_TURN);
 // meta da fase difícil: +30 % do degrau entre esta meta e a anterior
 export const hardTarget = (b, m = 1, endless = false, pct = 0) => {
   const T = x => baseTarget(x, endless);
@@ -82,9 +81,7 @@ function startBlind(run, node) {
   }
   run.dull = bs === 'desbotada' ? R.COLORS[int(run, R.COLORS.length)] : null;
   Object.assign(run, {
-    moves: Math.max(1, R.MOVES + (has(run, 'mv') ? 2 : 0) - fx.moves),
-    placed: 0,
-    turn: [], // casas com carta desta jogada: são as que o jogador ainda pode tirar
+    moves: Math.max(1, Math.floor((R.MOVES + (has(run, 'mv') ? R.MV_EXTRA : 0) - fx.moves) / (bs === 'pressa' ? 2 : 1))), // Pressa: metade
     disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd - fx.disc),
     grav: false,
     target: phaseTarget(run, run.blind, run.hard),
@@ -93,7 +90,7 @@ function startBlind(run, node) {
   fill(run);
 }
 
-// Contadores para os Números (meta/numeros.js). Só contam; não mudam regra nem pontuação. Vivem no estado, então replay/undo os refazem.
+// Contadores para os Números (meta/numeros.js). Só contam; não mudam regra nem pontuação. Vivem no estado, então o replay os refaz.
 // sh = formas por nome interno; cards = cartas jogadas; disc = descartes; big = maior pontuação numa jogada; casc = maior cascata (nº de rodadas);
 // gold = T$ da Dourada; glass = Vidros quebrados; moldes/rr/trades = compras de Molde, rerrolagens, compras+vendas de Trapaça; stops/evs = paradas do mapa e opções de evento; mb = Trapaças compradas por id;
 // mono/rb = formas de 1 Família / de 4 Famílias; zc = Z feitos em cascata; maxc = mais T$ que o jogador segurou (Conquistas e Trapaças, E4 3/3)
@@ -108,7 +105,7 @@ export function createRun(seed, opts = {}) {
     pool: Array.isArray(opts.pool) ? [...new Set(opts.pool.filter(id => MODS.some(m => m.id === id)))].sort() : null, // Mascate só oferece estas Trapaças (null = todas); a UI passa as liberadas (E4 3/3)
     deck: [], hand: [], board: Array(9).fill(null),
     offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
-    moves: 0, placed: 0, turn: [], disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
+    moves: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
     st: mkStats(),
   };
   if (run.pool && !run.pool.length) run.pool = null;
@@ -198,10 +195,9 @@ function resolve(run) {
 
 const stuck = run => isFull(run.board) && !run.hand.some(h => h.a === 'clear') && !run.disc;
 
-function endTurn(run) {
-  run.moves--;
-  run.placed = 0;
-  run.turn = [];
+// Fecha a jogada: completa a mão, pontua e vê se a fase acabou. free = não gasta jogada (Pular). Exportada só para os testes.
+export function endTurn(run, free) {
+  if (!free) run.moves--;
   if (!run.tutorial) fill(run);
   const s0 = run.score, res = resolve(run);
   run.st.big = Math.max(run.st.big, run.score - s0);
@@ -250,7 +246,7 @@ function win(run) {
   if (run.blind === R.TARGETS.length - 1 && !run.endless) { run.phase = 'victory'; return; }
   // juros sobre o que o jogador guardou ANTES desta recompensa
   const interest = Math.floor(Math.min(has(run, 'agio') ? R.INTEREST_CAP_AGIO : R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY)) * ladFx(run.lad).interest); // Ladeira 2: metade dos juros
-  const moves = run.moves * (has(run, 'bolso') ? 2 : 1);
+  const moves = Math.floor(run.moves / R.MOVES_PER_COIN) * (has(run, 'bolso') ? 2 : 1);
   const extra = run.hard ? DIFICIL.reward : 0;
   run.gains = { base: R.BLIND_REWARD, moves, interest, ...(extra ? { extra } : {}) };
   run.gain = R.BLIND_REWARD + moves + interest + extra;
@@ -287,29 +283,19 @@ const HANDLERS = {
   place(run, { h, i, wc }) {
     const card = run.hand[h];
     if (run.phase !== 'play' || !card || !(i >= 0 && i < run.board.length)) return null;
-    if (card.a !== 'skip' && run.placed >= cardsPerTurn(run)) return null; // jogada cheia: falta o carimbo
     if (card.a === 'clear') {
       if (!run.board[i]) return null;
       run.board[i] = null;
-      run.turn = run.turn.filter(x => x !== i);
       run.grav = true;
     } else {
       if (run.board[i]) return null;
       if (card.a === 'wild' && !R.COLORS.includes(wc)) return null;
       run.board[i] = card.a === 'wild' ? { ...card, c: wc } : card.a === 'pedra' ? { x: 1, a: 'pedra' } : card; // Pedra vira bloco fixo
-      run.turn.push(i);
     }
     run.hand.splice(h, 1);
     run.st.cards++;
     if (card.a === 'p2') for (let k = 0; k < 2; k++) if (run.hand.length < R.HAND_MAX) run.hand.push(draw(run));
-    if (card.a !== 'skip') run.placed++;
-    // só o carimbo (`end`) termina a jogada; sem carta dela no campo para tirar (só Limpar), passa sozinha
-    if (run.placed < cardsPerTurn(run) || run.turn.length) return { frames: [], log: [] };
-    return endTurn(run);
-  },
-  end(run) {
-    if (run.phase !== 'play' || (!run.placed && !isFull(run.board))) return null;
-    return endTurn(run);
+    return endTurn(run, card.a === 'skip'); // cada carta é uma jogada
   },
   discard(run, { h }) {
     if (run.phase !== 'play' || !run.hand[h] || !run.disc) return null;
@@ -317,7 +303,7 @@ const HANDLERS = {
     run.disc--;
     run.st.disc++;
     if (bossOf(run) === 'ladra') run.coins = Math.max(0, run.coins - 1);
-    if (!run.tutorial && !run.placed && stuck(run)) run.phase = 'lost';
+    if (!run.tutorial && stuck(run)) run.phase = 'lost';
     return { frames: [], log: [] };
   },
   buy(run, { o }) {
@@ -409,28 +395,6 @@ export function replay(seed, actions, opts) {
     if (!apply(run, a)) throw new Error(`ação inválida #${k}: ${JSON.stringify(a)}`);
   });
   return run;
-}
-
-// Desfaz a última ação, se foi uma carta da jogada em curso; com `i`, devolve à mão a carta da jogada que está na casa i.
-// Refaz a partida sem aquela ação. Devolve a partida refeita ou null.
-// Tutorial e menu DEV mexem no estado fora do log, então não dá para refazer: recusa.
-export function undo(run, i) {
-  if (run.tutorial || run.dev || run.phase !== 'play' || (i !== undefined && !run.turn.includes(i))) return null;
-  const k = i === undefined ? run.actions.length - 1 : run.actions.findLastIndex(a => a.t === 'place' && a.i === i), last = run.actions[k];
-  if (!last || last.t !== 'place') return null;
-  // a carta volta ao lugar dela na mão, então as ações seguintes que apontavam dali para a frente andam 1
-  let at = last.h;
-  const rest = run.actions.slice(k + 1).map(a => {
-    if (a.h >= at) return { ...a, h: a.h + 1 };
-    if (a.t === 'place') at--;
-    return a;
-  });
-  let r;
-  try {
-    r = replay(run.seed, [...run.actions.slice(0, k), ...rest], { boss: run.boss, map: !!run.map, deck: run.deckId, specials: run.specials, lad: run.lad, endless: run.endless, pool: run.pool || undefined });
-  } catch { return null; } // sem a carta, uma ação seguinte deixa de valer
-  if (r.moves !== run.moves) return null; // moves menor = a carta fechou a jogada e pontuou
-  return rest.length && r.deck.length !== run.deck.length ? null : r; // sem a carta (Comprar), o que veio do baralho depois seria outro
 }
 
 // opção do evento atual está liberada? (UI)

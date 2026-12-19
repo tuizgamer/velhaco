@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findShapes, scoreShape, createRun, apply } from '../src/engine/index.js';
+import { findShapes, scoreShape, createRun, endTurn } from '../src/engine/index.js';
 
 const C = (c, s, n) => ({ c, s, n });
 const E = null;
@@ -58,6 +58,6 @@ describe('Contraste', () => {
     const B = row(R1, G2, B3);
     expect(findShapes(B, 3)).toEqual(findShapes(B, 3));
     const a = createRun('CTR'), b = createRun('CTR');
-    expect(apply(a, { t: 'end' })).toEqual(apply(b, { t: 'end' }));
+    expect(endTurn(a)).toEqual(endTurn(b));
   });
 });

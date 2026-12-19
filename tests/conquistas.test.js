@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, openShop } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, openShop } from '../src/engine/index.js';
 import { MODS } from '../src/content/mods.js';
 import { ECO } from '../src/content/economy.js';
 import { ACH, TIERS, EXCL } from '../src/content/conquistas.js';
@@ -10,7 +10,7 @@ import * as CON from '../src/meta/conquistas.js';
 import { t } from '../src/i18n.js';
 
 const C = (c, s, n, e) => (e ? { c, s, n, e } : { c, s, n });
-const finish = r => { r.placed = 1; return apply(r, { t: 'end' }); };
+const finish = endTurn;
 const st0 = () => ({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, glass: 0, moldes: 0, rr: 0, trades: 0, stops: 0, evs: 0, mb: {}, mono: 0, rb: 0, zc: 0, maxc: 0 });
 const mk = (over = {}, st = {}) => ({ st: { ...st0(), ...st }, deckId: 'inicial', lad: 0, blind: 0, best: 0, endless: false, boss: null, phase: 'lost', ...over });
 const ctx = (run, win = false, bosses = 0) => ({ run, win, bosses });
@@ -231,7 +231,7 @@ describe('pool de Trapaças no Mascate', () => {
     expect(createRun('V', { pool: 'plus' }).pool).toBeNull();
     expect(createRun('V').pool).toBeNull();
   });
-  it('pool com todas = igual a sem pool (compatibilidade); replay e undo mantêm o pool', () => {
+  it('pool com todas = igual a sem pool (compatibilidade); replay mantém o pool', () => {
     const all = MODS.map(m => m.id);
     expect(shopOf('Q', { pool: all }).offer).toEqual(shopOf('Q').offer);
     const opts = { pool: CON.poolOf(COL.fresh()), map: true };
@@ -245,10 +245,6 @@ describe('pool de Trapaças no Mascate', () => {
     expect(x.hand).toEqual(r.hand);
     expect(x.pool).toEqual(opts.pool);
     expect(x.board).toEqual(r.board);
-    const mid = createRun('UN', opts);
-    apply(mid, { t: 'place', h: mid.hand.findIndex(c => !c.a), i: 0 });
-    const u = undo(mid);
-    expect(u && u.pool).toEqual(opts.pool);
     expect(replay('RP', r.actions, { ...opts, pool: undefined }).pool).toBeNull();
   });
   it('liberar uma Trapaça põe ela no pool da próxima partida; a partida em curso não muda', () => {

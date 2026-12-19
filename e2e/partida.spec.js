@@ -29,44 +29,36 @@ test('abre sem erro e mostra a mão cheia', async ({ page }, info) => {
   expect(erros).toEqual([]);
 });
 
-test('joga 1 carta pelo toque e desfaz', async ({ page }) => {
+test('cada carta é uma jogada: gasta 1, a mão volta a 5 e não há desfazer', async ({ page }) => {
   await abrir(page);
+  await expect(jogadas(page)).toHaveText('12');
   await numerada(page);
   await page.locator('.casa.alvo').first().click();
-  await expect(mao(page)).toHaveCount(4);
+  await expect(jogadas(page)).toHaveText('11');
+  await expect(mao(page)).toHaveCount(5);
   await expect(page.locator('.casa .carta')).toHaveCount(1);
-  await page.locator('[data-a="undo"]').click();
-  await expect(mao(page)).toHaveCount(5);
-  await expect(page.locator('.casa .carta')).toHaveCount(0);
+  await expect(page.locator('[data-a="undo"], button.carimbo')).toHaveCount(0);
 });
 
-test('carimba depois de 1 carta', async ({ page }) => {
+test('o carimbo bate sozinho quando a carta fecha uma forma', async ({ page }, info) => {
   await abrir(page);
-  await expect(jogadas(page)).toHaveText('6');
-  await numerada(page);
-  await page.locator('.casa.alvo').first().click();
-  await expect(mao(page)).toHaveCount(4);
-  await page.locator('[data-a="carimbo"]').click();
-  await expect(jogadas(page)).toHaveText('5');
-  await expect(mao(page)).toHaveCount(5);
-});
-
-test('2 cartas não fecham a jogada: tira uma pelo toque e depois carimba', async ({ page }, info) => {
-  await abrir(page);
-  await numerada(page);
-  await page.locator('.casa[data-i="6"]').click();
-  await numerada(page);
-  await page.locator('.casa[data-i="8"]').click();
-  await expect(page.locator('.casa .carta')).toHaveCount(2);
-  await expect(page.locator('.casa.tira')).toHaveCount(2);
-  await expect(jogadas(page)).toHaveText('6');
-  await shot(page, 'partida-jogada-cheia', info);
-  await page.locator('.casa[data-i="6"]').click(); // a 1ª carta volta, a 2ª fica
-  await expect(page.locator('.casa[data-i="6"] .carta')).toHaveCount(0);
-  await expect(page.locator('.casa[data-i="8"] .carta')).toHaveCount(1);
-  await expect(mao(page)).toHaveCount(4);
-  await page.locator('[data-a="carimbo"]').click();
-  await expect(jogadas(page)).toHaveText('5');
+  let fechou = false;
+  for (let k = 0; k < 12 && !fechou; k++) {
+    for (let h = 0; h < 5 && !fechou; h++) { // procura uma carta que pontue
+      await mao(page).nth(h).click();
+      const certa = page.locator('.casa.alvo:has(.fpts)');
+      if (await certa.count()) {
+        // guarda o instante da batida, que dura menos que uma espera do teste
+        await page.evaluate(() => new MutationObserver(() => { if (document.querySelector('.carimbo.bate')) window.bateu = document.querySelector('.previa .conta').textContent; }).observe(document.body, { childList: true, subtree: true }));
+        await certa.first().click();
+        await page.screenshot({ path: `test-results/screens/partida-carimbo-${info.project.name}.png` });
+        fechou = true;
+      } else await page.keyboard.press('Escape');
+    }
+    if (!fechou) { await numerada(page); await page.locator('.casa.alvo').first().click(); await expect(page.locator('.partida.anim')).toHaveCount(0); }
+  }
+  expect(fechou).toBe(true);
+  expect(await page.evaluate(() => window.bateu)).toMatch(/= \d+/);
 });
 
 test('joga até o fim da fase ou da partida', async ({ page }, info) => {
@@ -95,7 +87,10 @@ test('joga até o fim da fase ou da partida', async ({ page }, info) => {
         cartas++;
       } else await mao(page).nth(h).click(); // sem casa para esta carta: solta
     }
-    if (!jogou) await page.locator('[data-a="carimbo"]').click(); // jogada ou tabuleiro cheio
+    if (!jogou) { // tabuleiro cheio: descarta
+      await mao(page).first().click();
+      await page.locator('[data-a="desc"]').click();
+    }
   }
   await expect(page.locator('.fim, [data-a="prox"]').first()).toBeVisible();
   expect(tirou).toBe(true);
@@ -137,16 +132,18 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
       const m = await page.evaluate(() => {
         const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
-        const lados = ['.placa', '.velha-l', '.tamps', '.conts', '.previa', '.acoes'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const lados = ['.placa', '.velha-l', '.tamps', '.gralha', '.previa', '.carimbo', '.desc .marcas', '.bt.desc', '.baralho', '.aj'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
         return {
           rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
           tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: r('.mao .carta').width, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
           largos: lados.filter(([, b]) => b.width > innerWidth * 0.25).map(([s]) => s),
           batem: lados.filter(([, b]) => (b.right > tab.left && b.left < tab.right) || b.bottom > mao.top).map(([s]) => s),
+          jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top, saco: r('.cont.desc').bottom <= r('.bt.desc').top + 1 && r('.cont.desc').right <= r('.baralho').left,
+          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .gralha, .fala, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
-      expect(m).toMatchObject({ rola: false, quadrado: true, mao: true, largos: [], batem: [], estouram: [] });
+      expect(m).toMatchObject({ rola: false, quadrado: true, mao: true, largos: [], batem: [], jogEmCima: true, saco: true, cortados: [], estouram: [] });
       expect(m.tab).toBeCloseTo(0.6, 2);
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
@@ -163,11 +160,9 @@ test('joga uma carta só com o teclado', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.casa[data-i="1"]')).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(mao(page)).toHaveCount(4);
+  await expect(jogadas(page)).toHaveText('11');
   await expect(page.locator('.casa[data-i="1"] .carta')).toHaveCount(1);
   await expect(page.locator('.casa[data-i="1"]')).toBeFocused(); // o foco não se perde ao redesenhar
-  await page.keyboard.press('z');
-  await expect(mao(page)).toHaveCount(5);
 });
 
 for (const lang of ['pt', 'en', 'es'])

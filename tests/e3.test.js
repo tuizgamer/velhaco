@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, openShop, findShapes, scoreShape, rulesOf, isFixed } from '../src/engine/index.js';
+import { createRun, apply, endTurn, findShapes, scoreShape, rulesOf, isFixed } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 
 const C = (c, s, n, e) => (e ? { c, s, n, e } : { c, s, n });
@@ -7,7 +7,7 @@ const E = null;
 const bottom = (a, b, c) => [E, E, E, E, E, E, a, b, c]; // linha horizontal na fileira de baixo do 3×3
 const top = (a, b, c) => [a, b, c, E, E, E, E, E, E];
 const sc = (B, mods = [], rules = {}, lvl = 0) => { const [sh] = findShapes(B, 3); return scoreShape(B, 3, sh, lvl, mods, rules); };
-const toShop = seed => { const r = createRun(seed); r.score = r.target; r.placed = 1; apply(r, { t: 'end' }); return r; };
+const toShop = seed => { const r = createRun(seed); r.score = r.target; endTurn(r); return r; };
 const R3 = () => bottom(C('R', 'a', 5), C('R', 'b', 2), C('R', 'c', 4)); // 11 Bolas, Mono ×3
 
 describe('Moldes', () => {
@@ -91,7 +91,6 @@ describe('cartas especiais', () => {
     run.hand[0] = C('R', 'c', 4, 'ouro');
     const c0 = run.coins;
     apply(run, { t: 'place', h: 0, i: 8 });
-    apply(run, { t: 'end' });
     expect(run.coins).toBe(c0 + 2);
   });
 
@@ -112,7 +111,6 @@ describe('cartas especiais', () => {
       run.board = bottom(C('R', 'a', 5, 'vidro'), C('R', 'b', 2, 'vidro'), E);
       run.hand[0] = C('R', 'c', 4);
       apply(run, { t: 'place', h: 0, i: 8 });
-      apply(run, { t: 'end' });
       return run;
     };
     const a = play(), b = play();
@@ -128,11 +126,10 @@ describe('cartas especiais', () => {
     expect(apply(run, { t: 'place', h: 0, i: 6 })).toBeTruthy();
     expect(run.board[6]).toEqual({ x: 1, a: 'pedra' });
     expect(isFixed(run.board[6])).toBe(true);
-    expect(run.placed).toBe(1);
+    expect(run.moves).toBe(R.MOVES - 1);
     run.hand[0] = C('R', 'd', 1);
     run.board = [C('R', 'a', 1), C('R', 'b', 1), E, E, E, E, { x: 1, a: 'pedra' }, E, E];
     apply(run, { t: 'place', h: 0, i: 2 }); // fecha a linha de cima ao lado da Pedra
-    apply(run, { t: 'end' });
     expect(run.score).toBeGreaterThan(0);
     expect(run.board[6]).toEqual({ x: 1, a: 'pedra' });
     // ✕ remove

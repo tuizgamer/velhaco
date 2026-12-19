@@ -20,7 +20,7 @@ export const fresh = () => ({
   v: 1,
   g: { started: 0, won: 0, lost: 0, aband: 0, streak: 0, best: 0, n: 0, ms: 0, days: 0, last: '' }, // started/won/lost/aband/streak: só partidas normais (tutorial e Desafios ficam de fora)
   rec: { score: 0, play: 0, form: 0, casc: 0 },
-  sh: zero(SHAPES), cards: 0, disc: 0, undo: 0, gold: 0, glass: 0,
+  sh: zero(SHAPES), cards: 0, disc: 0, gold: 0, glass: 0,
   lossAt: Array(TARGETS.length).fill(0), // derrotas por fase (1 a 8)
   decks: Object.fromEntries(DECK_IDS.map(id => [id, { p: 0, w: 0, lad: 0 }])), // lad = degrau mais alto vencido (Ladeira, E4 2/3)
   inf: zero(DECK_IDS), // fase mais longe na Feira sem fim, por baralho (E4 2/3)
@@ -40,7 +40,7 @@ export function clamp(raw) {
   const last = own(raw.g, 'last');
   o.g.last = typeof last === 'string' && DAY.test(last) ? last : '';
   for (const k of Object.keys(o.rec)) o.rec[k] = nat(own(raw.rec, k));
-  for (const k of ['cards', 'disc', 'undo', 'gold', 'glass', 'moldes', 'trades', 'rr', 'stops', 'evs']) o[k] = nat(own(raw, k));
+  for (const k of ['cards', 'disc', 'gold', 'glass', 'moldes', 'trades', 'rr', 'stops', 'evs']) o[k] = nat(own(raw, k));
   for (const k of SHAPES) o.sh[k] = nat(own(raw.sh, k));
   o.lossAt = o.lossAt.map((_, i) => nat(Array.isArray(raw.lossAt) ? raw.lossAt[i] : 0));
   for (const id of DECK_IDS) {
@@ -74,8 +74,8 @@ export const see = (st, kind, id) => (Object.hasOwn(SEEN, kind) && SEEN[kind].in
 // T$ do Armazém: kind 'armIn' | 'armOut' | 'run'
 export const coin = (st, kind, n) => (Object.hasOwn(st.coins, kind) && Number.isInteger(n) && n > 0 ? edit(st, o => { o.coins[kind] = nat(o.coins[kind] + n); }) : st);
 
-// fim de partida (chamar UMA vez): outcome 'win' | 'loss' | 'abandon'; { ms, day, undos } vêm da UI. Tutorial e partida DEV não contam.
-export function record(st, run, outcome, { ms = 0, day = '', undos = 0 } = {}) {
+// fim de partida (chamar UMA vez): outcome 'win' | 'loss' | 'abandon'; { ms, day } vêm da UI. Tutorial e partida DEV não contam.
+export function record(st, run, outcome, { ms = 0, day = '' } = {}) {
   if (!run || run.tutorial || run.dev || !['win', 'loss', 'abandon'].includes(outcome)) return st;
   return edit(st, o => {
     const s = run.st || {}, win = outcome === 'win', normal = !run.boss, g = o.g;
@@ -85,7 +85,6 @@ export function record(st, run, outcome, { ms = 0, day = '', undos = 0 } = {}) {
     for (const k of SHAPES) if (nat(s.sh?.[k])) { o.sh[k] = nat(o.sh[k] + nat(s.sh[k])); o.seen.shape.includes(k) || o.seen.shape.push(k); }
     for (const k of ['cards', 'disc', 'gold', 'glass', 'moldes', 'trades', 'stops', 'evs']) o[k] = nat(o[k] + nat(s[k]));
     o.rr = nat(o.rr + nat(s.rr));
-    o.undo = nat(o.undo + nat(undos));
     o.rec.play = Math.max(o.rec.play, nat(s.big));
     o.rec.casc = Math.max(o.rec.casc, nat(s.casc));
     o.rec.form = Math.max(o.rec.form, nat(run.best));

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, sellValue } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, sellValue } from '../src/engine/index.js';
 import { MODS, priceOf } from '../src/content/mods.js';
 import * as R from '../src/content/rules.js';
 
@@ -7,10 +7,9 @@ import * as R from '../src/content/rules.js';
 function toShop(seed, { coins = 0, left = 0 } = {}) {
   const run = createRun(seed);
   run.coins = coins;
-  run.moves = left + 1; // endTurn gasta 1
+  run.moves = left * R.MOVES_PER_COIN + 1; // left = jogadas que sobram, em T$; endTurn gasta 1
   run.score = run.target;
-  run.placed = 1;
-  apply(run, { t: 'end' });
+  endTurn(run);
   expect(run.phase).toBe('shop');
   return run;
 }
@@ -49,8 +48,8 @@ describe('Mascate: compra, preço e rerrolar', () => {
     expect(run.coins).toBe(c0 - 6);
     expect(run.rerolls).toBe(3);
     apply(run, { t: 'next' });
-    run.score = run.target; run.placed = 1; run.moves = 1;
-    apply(run, { t: 'end' });
+    run.score = run.target; run.moves = 1;
+    endTurn(run);
     expect(run.rerolls).toBe(0);
     const c1 = run.coins;
     apply(run, { t: 'reroll' });
@@ -110,7 +109,7 @@ describe('Mascate: ganhos, juros e venda', () => {
         let done = false;
         for (let h = 0; h < run.hand.length && !done; h++)
           for (let i = 0; i < run.board.length && !done; i++) done = !!apply(run, { t: 'place', h, i, wc: 'R' });
-        if (!done && !apply(run, { t: 'end' })) apply(run, { t: 'discard', h: 0 });
+        if (!done) apply(run, { t: 'discard', h: 0 });
       }
       if (run.phase === 'shop') break;
     }

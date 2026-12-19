@@ -1,5 +1,5 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
-import { createRun, apply, undo, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, cardsPerTurn, bossOf, shapeName, cellsOf, defeatTip } from '../engine/index.js';
+import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, defeatTip } from '../engine/index.js';
 import { BOSSES, bossById } from '../content/bosses.js';
 import { DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
@@ -9,6 +9,7 @@ import { esc } from '../pecas/esc.js';
 import { carta, nomeCarta } from '../pecas/carta.js';
 import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
+import { carimbo, baralho, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { tampinha } from '../pecas/tampinha.js';
 
@@ -44,6 +45,9 @@ function ligacoes(B, n, { noDiag, dull }) {
   });
   return out;
 }
+// a conta de uma ou mais formas: [{ k, chips, mult, pts }]
+const conta = l => (l.length > 1 ? t('pt.formas', { n: l.length, pts: l.reduce((a, x) => a + x.pts, 0) })
+  : t('pt.conta', { k: shapeName(l[0].k), chips: l[0].chips, mult: l[0].mult.toLocaleString(getLang(), { maximumFractionDigits: 2 }), pts: l[0].pts }));
 const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreShape(B, n, sh, 0, mods, rules).pts, 0);
 
 export function montar(el, params, ir) {
@@ -51,17 +55,15 @@ export function montar(el, params, ir) {
   const baralho = typeof params.baralho === 'string' && DECK_IDS.includes(params.baralho) ? params.baralho : undefined;
   const sem = typeof params.semente === 'string' && /^[A-Za-z0-9]{1,12}$/.test(params.semente) ? params.semente : semente();
   let run = createRun(sem, { boss: velha, deck: baralho });
-  let sel = null, wc = 'R', msg = t('msg.start'), previa = '', foco = 0, anim = null, timer = 0, maxJ = run.moves, maxD = run.disc;
+  let sel = null, wc = 'R', msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, maxJ = run.moves, maxD = run.disc;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const say = s => { document.getElementById('aviso').textContent = s; };
 
   el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<button class="bt" type="button" data-a="fechar">${esc(t('close'))}</button></dialog></div>`;
   const raiz = el.firstChild, tela = raiz.firstChild, dlg = raiz.lastChild;
 
-  const cheia = () => run.placed >= cardsPerTurn(run); // falta só o carimbo
-  const semUso = c => (cheia() && c.a !== 'skip') || run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
-  const apagado = () => run.phase !== 'play' || (!run.placed && !isFull(run.board));
-  const podeDesfazer = () => run.phase === 'play' && run.actions.at(-1)?.t === 'place' && (run.placed > 0 || run.turn.length > 0); // Pular não conta em `placed`
+  const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
+  const cheio = () => run.phase === 'play' && isFull(run.board) && !run.hand.some(c => c.a === 'clear'); // só resta descartar
 
   function html() {
     const ativa = !anim && run.phase === 'play', n = run.size, rules = rulesOf(run), B = anim ? anim.f.board : run.board;
@@ -80,27 +82,21 @@ export function montar(el, params, ir) {
         const f2 = findShapes(B2, n, rules), dele = f2.filter(q => cellsOf(q).includes(i));
         fant = { s: sinais(s), ctr: dele.some(q => q.k === 'Contraste'), pts: dele.length ? total(B2, n, f2, rules, run.mods) - antes : 0 };
       }
-      return casa({ i, n, c: x, foco: i === foco, tira: ativa && sel == null && run.turn.includes(i), alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), clr: !!anim?.f.clr?.includes(i), pop: anim?.f.pops?.[i], ligs: lig[i] });
+      return casa({ i, n, c: x, foco: i === foco, alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), clr: !!anim?.f.clr?.includes(i), pop: anim?.f.pops?.[i], ligs: lig[i] });
     }).join('');
 
-    let txt = previa;
-    if (!txt && c?.a) txt = nomeCarta(c);
-    if (!txt && formas.length) {
-      const rs = formas.map(sh => ({ sh, r: scoreShape(B, n, sh, 0, run.mods, rules) }));
-      txt = rs.length > 1 ? t('pt.formas', { n: rs.length, pts: rs.reduce((a, x) => a + x.r.pts, 0) })
-        : t('pt.conta', { k: shapeName(rs[0].sh.k), chips: rs[0].r.chips, mult: rs[0].r.mult.toLocaleString(getLang(), { maximumFractionDigits: 2 }), pts: rs[0].r.pts });
-    }
+    if (anim?.f.shapes) ultima = conta(anim.f.shapes);
+    const fala = previa || (c?.a ? nomeCarta(c) : msg);
     const pv = c?.a === 'wild'
       ? `<div class="fams"><span class="pk" data-cabe>${esc(t('pk'))}</span>${COLORS.map(f => `<button class="fam f${f}" data-w="${f}" data-k="w${f}" aria-pressed="${f === wc}" aria-label="${esc(t('color.' + f))}">${f === wc ? '<span class="chk">✓</span>' : ''}</button>`).join('')}</div>`
-      : `<p>${esc(txt || msg)}</p>`;
+      : `<p class="conta">${esc(ultima || '–')}</p><p class="msg">${esc(fala)}</p>`; // no celular, um de cada vez; no computador, a fala é da gralha
 
     const bid = bossOf(run), b = bid && bossById(bid);
     const nm = Math.max(5, Math.min(8, run.hand.length));
     const dc = ativa && sel != null && run.disc > 0;
-    const est = apagado() || anim ? 'apag' : formas.length ? 'forma' : 'pronto';
     const acoes = !anim && run.phase === 'shop'
       ? `<div class="fasefim"><b>${esc(t('pt.fase.ok', { n: run.gain }))}</b><button class="bt" data-a="prox" data-k="prox" aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}">${esc(t('shop.next'))}</button></div>`
-      : `<div class="acoes"><button class="bt" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button><button class="bt" data-cabe data-a="undo" data-k="undo" aria-disabled="${!(ativa && podeDesfazer())}">${esc(t('aria.undo'))}</button><button class="carimbo ${est}" data-cabe data-a="carimbo" data-k="carimbo" aria-disabled="${est === 'apag'}">${esc(t('pt.carimbar'))}</button></div>`;
+      : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${baralho(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('anim', !!anim);
     return `<header class="barra"><span data-cabe>${esc(t('in.phase', { n: run.blind + 1, max: TARGETS.length }))}</span><b data-cabe>T$${esc(run.coins)}</b><button class="aj" data-a="ajuda" data-k="ajuda" aria-label="${esc(t('aria.rules'))}">?</button></header>`
@@ -108,9 +104,10 @@ export function montar(el, params, ir) {
       + (b ? `<div class="velha-l" aria-label="${esc(b.name + ': ' + b.rule)}"><span aria-hidden="true">${esc(b.icon)}</span><span>${esc(b.name + ': ' + b.rule)}</span></div>` : '')
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i)).join('')}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
-      + `<div class="previa">${pv}</div>`
+      + `<div class="previa${anim ? ' agora' : ''}"><span class="tit">${esc(t('pt.conta.tit'))}</span>${pv}</div>`
+      + gralha(fala)
       + `<div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: run.moves, max: maxJ })}${contador({ tipo: 'desc', label: t('hud.dc'), left: run.disc, max: maxD })}</div>`
-      + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || semUso(x) })).join('')}</div>`
+      + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || (semUso(x) && !run.disc) })).join('')}</div>`
       + acoes;
   }
 
@@ -146,14 +143,12 @@ export function montar(el, params, ir) {
   }
   const pular = () => { clearTimeout(timer); depois(); };
 
-  function resolvido(res, antes) {
-    if (!res.resolved) {
-      msg = t(cheia() ? 'pt.cheia' : 'msg.more');
-      return desenhar();
-    }
-    const pts = run.score - antes, formas = [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => shapeName(s.k))))].join(', ');
-    msg = res.frames.length ? t('pt.fez', { pts, formas }) : t('msg.none');
-    say(msg);
+  // cada carta é uma jogada: já vem pontuada
+  function resolvido(res, antes, nome) {
+    const formas = [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => shapeName(s.k))))].join(', ');
+    const fez = formas ? t('pt.fez', { pts: run.score - antes, formas }) : '';
+    msg = cheio() ? t('pt.cheio') : fez || t('msg.start');
+    say([nome, fez, cheio() ? t('pt.cheio') : ''].filter(Boolean).join(' '));
     tocar(res.frames);
   }
 
@@ -162,53 +157,35 @@ export function montar(el, params, ir) {
     if (!c || run.phase !== 'play') return;
     previa = '';
     if (sel === h) sel = null;
-    else if (semUso(c)) previa = t(cheia() ? 'pt.cheia' : 'pt.semuso');
-    else { sel = h; if (c.a === 'wild') wc = 'R'; }
-    say(sel === h ? nomeCarta(c) : previa);
+    else if (semUso(c) && !run.disc) previa = t('pt.semuso');
+    else { sel = h; if (c.a === 'wild') wc = 'R'; if (semUso(c)) previa = t('pt.sodesc'); }
+    say([sel === h ? nomeCarta(c) : '', previa].filter(Boolean).join('. '));
     desenhar();
   }
   function colocar(i) {
     foco = i;
     if (run.phase !== 'play') return desenhar();
-    if (sel == null && run.turn.includes(i)) return desfazer(i);
-    if (sel == null) { previa = t(cheia() ? 'pt.cheia' : 'msg.start'); return desenhar(); }
+    if (sel == null) { previa = t(cheio() ? 'pt.cheio' : 'msg.start'); return desenhar(); }
     const c = run.hand[sel], antes = run.score, res = apply(run, { t: 'place', h: sel, i, wc: c.a === 'wild' ? wc : undefined });
     if (!res) { previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
     previa = '';
-    say(t('live.place', { card: nomeCarta(c), n: i + 1 }));
-    resolvido(res, antes);
-  }
-  function carimbar() {
-    if (apagado()) { previa = t('pt.carimbo.why'); say(previa); return desenhar(); }
-    const antes = run.score, res = apply(run, { t: 'end' });
-    if (!res) return desenhar();
-    sel = null;
-    previa = '';
-    resolvido(res, antes);
+    resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));
   }
   function descartar() {
     if (run.phase !== 'play') return;
     if (sel == null) previa = t('pt.disc.sel');
     else if (!run.disc) previa = t('pt.disc.zero');
-    else if (apply(run, { t: 'discard', h: sel })) { sel = null; previa = ''; msg = t('pt.descartou'); say(msg); }
+    else if (apply(run, { t: 'discard', h: sel })) { sel = null; previa = ''; msg = t(cheio() ? 'pt.cheio' : 'pt.descartou'); say(msg); }
     if (run.phase === 'lost') return irFim();
-    desenhar();
-  }
-  // sem i: a última carta; com i: a carta desta jogada que está na casa
-  function desfazer(i) {
-    if (run.phase !== 'play') return;
-    previa = '';
-    const r = i != null || podeDesfazer() ? undo(run, i) : null; // undo devolve a partida refeita
-    if (r) { run = r; sel = null; msg = t('msg.undo'); say(t('live.undo')); }
-    else { previa = t(i != null ? 'pt.tirar.no' : podeDesfazer() ? 'pt.undo.err' : 'pt.undo.no'); say(previa); }
     desenhar();
   }
   function proxima() {
     if (!apply(run, { t: 'next' })) return;
     sel = null;
     previa = '';
-    msg = t('msg.start');
+    msg = t(cheio() ? 'pt.cheio' : 'msg.start');
+    ultima = '';
     maxJ = run.moves;
     maxD = run.disc;
     desenhar();
@@ -232,15 +209,13 @@ export function montar(el, params, ir) {
     else if (d.w) { wc = d.w; desenhar(); }
     else if (d.m != null) tampa(+d.m);
     else if (d.a === 'desc') descartar();
-    else if (d.a === 'undo') desfazer();
-    else if (d.a === 'carimbo') carimbar();
     else if (d.a === 'prox') proxima();
   });
 
   const tecla = e => {
     if (e.ctrlKey || e.metaKey || e.altKey || dlg.open) return;
     const k = e.key.toLowerCase(), seta = SETA[e.key];
-    const acao = /^[1-8]$/.test(k) ? () => escolher(+k - 1) : { e: carimbar, d: descartar, z: () => desfazer(), escape: () => { sel = null; previa = ''; desenhar(); } }[k];
+    const acao = /^[1-8]$/.test(k) ? () => escolher(+k - 1) : { d: descartar, escape: () => { sel = null; previa = ''; desenhar(); } }[k];
     if (anim && (acao || seta)) { e.preventDefault(); return pular(); }
     if (acao) acao();
     else if (seta && document.activeElement?.classList.contains('casa')) {
