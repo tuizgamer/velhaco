@@ -24,7 +24,13 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
   for (let k = 0; k < 10; k++) {
     await expect(page.locator('.partida.anim')).toHaveCount(0);
     const seguir = page.locator('[data-k="licao"]');
-    if (await seguir.count()) { await seguir.click(); continue; }
+    if (await seguir.count()) { // o botão fica junto do balão
+      const b = await seguir.boundingBox(), f = await page.locator('.fala').boundingBox();
+      expect(b.y - (f.y + f.height)).toBeLessThan(40);
+      expect(b.y).toBeGreaterThan(f.y);
+      await seguir.click();
+      continue;
+    }
     await page.locator('.carta.dica').first().click();
     if (k === 5) await shot(page, 'treino-5', info);
     if (await page.locator('.casa.dica').count()) await page.locator('.casa.dica').click();

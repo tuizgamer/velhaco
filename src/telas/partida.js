@@ -15,7 +15,7 @@ import { plaquinha } from '../pecas/plaquinha.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
 import { ondeVai } from './base.js';
-import { snd, sound, toggleMute } from '../som/efeitos.js';
+import { falar, snd, sound, toggleMute } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
 
 const DIR = [[0, 1, 'd'], [1, 0, 'b'], [1, 1, 'db'], [1, -1, 'be']];
@@ -64,7 +64,7 @@ export function montar(el, params, ir) {
       : Object.assign(createRun(sem, { boss: velha, deck: baralho }), { dev: true }); // não conta no progresso
   const cores = DECKS[run.deckId].comp.cols, veloz = { 1: 1, 2: 0.5, 0: 0 }[ler('velhaco.anim')] ?? 1;
   let passo = 0; // do treino
-  let sel = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, maxJ = run.moves, maxD = run.disc;
+  let sel = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
   // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -157,6 +157,9 @@ export function montar(el, params, ir) {
     k ??= raiz.contains(a) ? a.dataset?.k : null;
     if (foco >= run.size ** 2) foco = 0;
     tela.innerHTML = html();
+    const nova = [msg, previa].some((x, i) => x && x !== ditas[i] && x !== t('msg.start')); // a gralha só canta o que ainda não disse
+    ditas = [msg, previa];
+    if (nova) falar(previa || msg, anim ? 0.45 : 0.12); // na conta, espera os sinos
     for (const g of tela.querySelectorAll('.jog .marcas, .mao')) { // ordem e total: a curva do varal e o leque da mão (campo.css)
       g.style.setProperty('--t', g.children.length);
       [...g.children].forEach((x, i) => x.style.setProperty('--i', i));

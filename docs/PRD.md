@@ -1009,6 +1009,7 @@ Um toque pula a animação. Velocidades 1×, 2× e pular.
 ### 15.9 Som
 
 - **Hoje:** tudo sintetizado no navegador, sem arquivo. Música com 2 climas (partida e loja) que acelera com a cascata e perto da meta.
+- **Voz da gralha** (19/12/2026): ela canta quando fala algo novo. É sintetizada em `falar` (`src/som/efeitos.js`), a partir do canto da gralha-cancã que o usuário enviou: de 3 a 6 notas curtas, conforme o tamanho do texto, uma oitava abaixo da ave e na escala da música. O áudio original não entra no jogo.
 - **Proposta** 🆕: manter o sistema e trocar o timbre. A feira pede **sanfona, viola, triângulo e palma**, em gravações curtas e repetíveis. Efeitos de coisa real: giz, madeira, papel, carimbo, moeda, sino.
 - **Três climas,** um por trecho da rua (§3.3), mais um tema para as Velhas com o mesmo desenho de notas.
 
@@ -1513,6 +1514,46 @@ LIGHT: one warm oil-lamp glow from outside the top-left corner, amber brown #8A5
 COLORS: only browns, amber and indigo. No red, yellow, green or bright blue.
 
 No text, no letters, no numbers, no symbols, no watermark.
+```
+
+**13. Sinais das junções, em giz.** Hoje `+ × = ≠` são plaquinhas pretas com letra comum. Viram giz, escritos na junção entre duas cartas. O fundo preto liso é de propósito: o código transforma o brilho em transparência, e o pó de giz sai inteiro no recorte. Na mesa, o código apaga um pouco a linha do tabuleiro atrás do sinal, para o giz não ficar em cima de giz.
+
+**13a. Os quatro sinais.** Anexe `v2_campo2_pc.jpg`.
+
+```text
+The attached image is an approved game illustration. Use it ONLY as the reference for the WHITE CHALK: the same dry, grainy stroke of the tic-tac-toe grid lines, with small gaps, rough edges and a little dust. Do not draw the table, the cards or any object.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. Background: one flat pure black #000000, perfectly uniform. No wood, no texture, no gradient, no vignette, no frame, no grid lines between the items.
+
+CONTENT: hand-drawn chalk math signs in a table of 4 columns and 3 rows, 12 drawings in total. All of them the same height, centered in their own space, with wide empty black space around each one. Nothing touches, nothing is cut off.
+- Column 1: PLUS sign +
+- Column 2: MULTIPLICATION sign ×, two diagonal strokes crossing in the middle, both the same length
+- Column 3: EQUALS sign =, two parallel horizontal strokes with a clear gap between them
+- Column 4: NOT EQUAL sign ≠, the same equals sign crossed by one single diagonal stroke
+The three rows are three different handwritten versions of the same four signs: same size, same thickness, only small natural differences of the hand.
+
+STROKE: thick and bold, about one fifth of the height of the sign, confident single strokes with blunt ends. The signs will be shown very small, about 20 pixels tall, so each one must be recognized at a glance: solid in the middle of the stroke, grainy only at the edges. A very light touch of chalk dust close to the strokes, never filling the gaps of = and ≠.
+
+COLOR: only warm white chalk #EFE6D6 on black. No other color, no glow, no outline, no shadow, no 3D.
+
+No other letters, no numbers, no words, no labels, no watermark.
+```
+
+**13b. Algarismos em giz (opcional).** Serve para o `+120` que aparece na casa e para os pontos da jogada, com a mesma letra dos sinais. Anexe a 13a escolhida.
+
+```text
+The attached image shows approved chalk signs. Draw new characters with EXACTLY the same chalk: same warm white #EFE6D6, same stroke thickness, same grain, same blunt ends, same handwriting.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. Background: one flat pure black #000000, perfectly uniform. No texture, no gradient, no frame, no lines between the items.
+
+CONTENT: 12 characters in a table of 6 columns and 2 rows, all the same height, sitting on the same baseline, centered in their own space, with wide empty black space around each one:
+- Row 1: 0 1 2 3 4 5
+- Row 2: 6 7 8 9 + ×
+Each character appears exactly once, upright, not tilted.
+
+SHAPES: simple, rounded, handwritten and very easy to read at small size. The 1 is a single stroke with a small flag. The 4 is open at the top. The 6 and the 9 are clearly different. The 7 has no crossbar. The holes of 0, 4, 6, 8 and 9 stay open and clean.
+
+No other letters, no words, no labels, no glow, no outline, no shadow, no watermark.
 ```
 
 ### 16.10 Como manter tudo combinando

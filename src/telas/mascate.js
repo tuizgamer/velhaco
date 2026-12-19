@@ -9,11 +9,11 @@ import { tampinha } from '../pecas/tampinha.js';
 import { gralha } from '../pecas/mesa.js';
 import { guardarPartida, ver } from '../meta/perfil.js';
 import { ondeVai } from './base.js';
-import { snd } from '../som/efeitos.js';
+import { falar, snd } from '../som/efeitos.js';
 
 // run: a partida em curso, na fase 'shop'
 export function montar(el, { run }, ir) {
-  let sel = null;
+  let sel = null, dita = '';
   const cheio = () => run.mods.length >= MAX_MODS;
   const fala = () => (run.bought ? t('ms.comprou') : cheio() ? t('shop.fullw', { n: run.mods.length, max: MAX_MODS }) : t('ms.regra'))
     + (run.rounds > 1 ? ' ' + t('ms.mais', { n: run.rounds - 1 }) : '');
@@ -58,6 +58,7 @@ export function montar(el, { run }, ir) {
     if (run.phase !== 'shop') return ir(ondeVai(run), { run });
     desenhar();
     say(fala());
+    if (fala() !== dita) falar(dita = fala(), 0.25);
     if (d.a === 'seguir') el.querySelector('.ms-corpo').scrollTop = 0;
   };
   el.addEventListener('click', clique); // #tela continua entre as telas: precisa soltar ao sair
@@ -65,5 +66,6 @@ export function montar(el, { run }, ir) {
   desenhar();
   el.querySelector('.seguir').focus({ preventScroll: true });
   say(`${t('shop.title')}. ${fala()}`);
+  falar(dita = fala(), 0.25);
   return () => el.removeEventListener('click', clique);
 }
