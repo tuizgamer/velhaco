@@ -948,6 +948,10 @@ Em 1920 × 1080: tabuleiro com 60% da altura, casas de cerca de 220 px e cartas 
 | **Opções** | Contracapa do Caderno | Som, música, idioma, animação, vibração, contraste, tutorial |
 | **Ajuda** | Folha solta | Regras com desenho, não só texto |
 
+**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). Faltam a arte das Velhas, Dona Risca e o final. O som ainda não está ligado às telas.
+
+**Tutorial:** 10 passos curtos com a gralha, em `src/content/tutorial.js`. Começa sozinho depois da abertura, na primeira vez.
+
 ### 15.6 Regras de usabilidade
 
 - Alvo de toque de pelo menos **44 × 44 px**. Ações principais na metade de baixo.
@@ -1508,6 +1512,7 @@ Duas regras evitam outro `main.js` gigante:
 
 ### 17.4 Salvar
 
+- ✅ A partida salva é a semente, as opções e as ações (`src/meta/perfil.js`), refeita ao continuar. Um arquivo mexido ou de outra versão das regras não vale.
 - Guardar no aparelho: partida, coleção, Banco, Velhas vencidas, estatísticas e preferências. Cada um com versão própria e função que valida.
 - 🔧 Hoje, quando as regras mudam de versão, **a partida salva é apagada sem aviso**. Na versão nova: avisar e creditar no Banco os Tostões que o jogador tinha nela.
 - Trazer o progresso do site antigo é simples se o endereço for o mesmo: as chaves `velhaco.*` continuam lá.
@@ -1629,7 +1634,7 @@ Já existe bastante arte de Fauna e Espaço em `Downloads\VELHACO`. Ela serve de
 
 #### Fauna brasileira: as 40 cartas (aprovadas em 19/12/2026)
 
-**Decidido em 19/12/2026:** este baralho sai depois do lançamento.
+**Decidido em 19/12/2026:** este baralho sai depois do lançamento. **Já está no jogo, só para teste,** pelo menu DEV ou por `?baralho=fauna`: as 40 cartas fixas com as pinturas da folha, e os símbolos ● ▲ ■ ◆ no lugar de herbívoro, carnívoro, onívoro e insetívoro, até os ícones de dieta ficarem prontos.
 
 Lista do usuário, com 36 animais, mais 4 (marcados com 🆕) para completar 0 a 9 em cada cor. Dieta: H herbívoro, C carnívoro, O onívoro, I insetívoro. São 10 de cada, e cada número tem as 4 dietas, como no baralho Inicial. Dentro de cada dieta, o número cresce mais ou menos com o porte do animal.
 

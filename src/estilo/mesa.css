@@ -82,6 +82,7 @@ html.rola { background: var(--fundo); }
 .mini { display: block; width: 56px; }
 .baralhos-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .baralho-t { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; color: inherit; text-align: center; }
+.baralho-t b { max-width: 100%; font-size: 13px; overflow-wrap: anywhere; }
 .baralho-t[aria-pressed="true"] { border: 4px double var(--texto); padding: 6px 2px; }
 .baralho-t[aria-disabled="true"] { border-style: dashed; }
 .degraus { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
