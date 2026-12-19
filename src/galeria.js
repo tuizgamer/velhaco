@@ -9,7 +9,7 @@ import { esc } from './pecas/esc.js';
 import { carta } from './pecas/carta.js';
 import { casa } from './pecas/casa.js';
 import { contador } from './pecas/contador.js';
-import { carimbo, baralho, gralha } from './pecas/mesa.js';
+import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
 
@@ -40,7 +40,7 @@ const blocos = () => [
     ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],
     ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
-  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(baralho(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
+  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
   bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
     + [1, 2, 3, 4, 5, 6].map(d => item(par([16, 16], [d, d]), `descartes ${d}`)).join('')

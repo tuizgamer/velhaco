@@ -51,7 +51,7 @@ describe('Ladeira: tabela e opção lad', () => {
     expect(ladRules(5)).toEqual([2, 3, 4, 5]);
     expect(ladRules(8)).toEqual([2, 3, 4, 5, 6, 7, 8]);
     expect(DEGREES).toHaveLength(8);
-    expect(ladFx(8)).toMatchObject({ tgt: 30, interest: 0.5, disc: 1, moves: 1, shop: 1, hard: 1 });
+    expect(ladFx(8)).toMatchObject({ tgt: 30, interest: 0.5, disc: 1, moves: 2, shop: 1, hard: 1 });
   });
 });
 

@@ -73,11 +73,11 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .lig.db { left: calc(100% + var(--vao) / 2); top: calc(100% + var(--vao) / 2); transform: translate(-50%, -105%); }
 .lig.be { left: calc(var(--vao) / -2); top: calc(100% + var(--vao) / 2); transform: translate(-50%, 5%); }
 
-.cont { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.cont { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
 .marcas { display: flex; gap: 2px; }
 .m { display: block; width: 8px; height: 12px; border: 2px solid var(--borda); }
 .m.cheia { background: var(--texto); border-color: var(--texto); }
-.jog .m { width: 5px; border-width: 1px; } /* até 16 jogadas */
+.jog .m { width: 4px; border-width: 1px; } /* até 16 jogadas */
 .jog .marcas { gap: 1px; }
 .desc .m { width: 6px; }
 .cont b { font-size: 16px; }

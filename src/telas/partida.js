@@ -9,7 +9,7 @@ import { esc } from '../pecas/esc.js';
 import { carta, nomeCarta } from '../pecas/carta.js';
 import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
-import { carimbo, baralho, gralha } from '../pecas/mesa.js';
+import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { tampinha } from '../pecas/tampinha.js';
 
@@ -96,7 +96,7 @@ export function montar(el, params, ir) {
     const dc = ativa && sel != null && run.disc > 0;
     const acoes = !anim && run.phase === 'shop'
       ? `<div class="fasefim"><b>${esc(t('pt.fase.ok', { n: run.gain }))}</b><button class="bt" data-a="prox" data-k="prox" aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}">${esc(t('shop.next'))}</button></div>`
-      : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${baralho(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
+      : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('anim', !!anim);
     return `<header class="barra"><span data-cabe>${esc(t('in.phase', { n: run.blind + 1, max: TARGETS.length }))}</span><b data-cabe>T$${esc(run.coins)}</b><button class="aj" data-a="ajuda" data-k="ajuda" aria-label="${esc(t('aria.rules'))}">?</button></header>`

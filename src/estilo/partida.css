@@ -56,44 +56,44 @@ html.sem-carimbo .acoes { grid-template-columns: 1.6fr 1fr; }
       "gralha tab saco baralho" calc(var(--larg) * .42 - 2 * var(--vg))
       "mao mao mao mao" var(--h-mao) / minmax(0, 25vw) var(--larg) var(--meia) var(--meia);
   }
-  .barra, .conts, .acoes { display: contents; }
+  .partida .barra, .partida .conts, .partida .acoes { display: contents; }
   /* fase e Tostões ficam dentro da plaquinha */
-  .barra span, .barra b { grid-area: placa; align-self: start; z-index: 1; padding: 10px 14px; font-size: var(--txt); }
-  .barra b { justify-self: end; }
-  .aj { grid-area: aj; justify-self: end; margin-top: 12px; }
-  .placa { grid-area: placa; height: auto; padding: calc(var(--txt) + 14px) 14px 8px; }
-  .placa .num { font-size: max(22px, 3.8dvh); }
-  .placa .tag { font-size: 14px; }
-  .velha-l { grid-area: velha; align-self: center; height: auto; max-height: 100%; padding: 4px 8px; font-size: 14px; line-height: 1.2; }
-  .velha-l span + span { -webkit-line-clamp: 4; }
-  .tamps { grid-area: tamps; justify-content: flex-start; height: auto; gap: min(8px, .4vw); }
+  .partida .barra span, .partida .barra b { grid-area: placa; align-self: start; z-index: 1; padding: 10px 14px; font-size: var(--txt); }
+  .partida .barra b { justify-self: end; }
+  .partida .aj { grid-area: aj; justify-self: end; margin-top: 12px; }
+  .partida .placa { grid-area: placa; height: auto; padding: calc(var(--txt) + 14px) 14px 8px; }
+  .partida .placa .num { font-size: max(22px, 3.8dvh); }
+  .partida .placa .tag { font-size: 14px; }
+  .partida .velha-l { grid-area: velha; align-self: center; height: auto; max-height: 100%; padding: 4px 8px; font-size: 14px; line-height: 1.2; }
+  .partida .velha-l span + span { -webkit-line-clamp: 4; }
+  .partida .tamps { grid-area: tamps; justify-content: flex-start; height: auto; gap: min(8px, .4vw); }
   .partida > .area { grid-area: tab; }
   .partida > .gralha { grid-area: gralha; display: grid; grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 12px; min-height: 0; }
-  .fala { font-size: var(--txt); }
-  .cont { font-size: var(--txt); }
-  .cont b { font-size: 1.3em; }
+  .partida .fala { font-size: var(--txt); }
+  .partida .cont { font-size: var(--txt); }
+  .partida .cont b { font-size: 1.3em; }
   /* jogadas: varal de bandeirinhas em cima do tabuleiro */
-  .cont.jog { grid-area: jog; align-self: center; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
-  .jog .marcas { order: -1; width: 100%; justify-content: center; gap: .6dvh; border-top: 2px solid var(--borda); }
-  .jog .m { width: 2.6dvh; height: 4dvh; border: 0; background: #4a4a4a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
-  .jog .m.cheia { background: var(--texto); }
+  .partida .cont.jog { grid-area: jog; align-self: center; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
+  .partida .jog .marcas { order: -1; width: 100%; justify-content: center; gap: .6dvh; border-top: 2px solid var(--borda); }
+  .partida .jog .m { width: 2.6dvh; height: 4dvh; border: 0; background: #4a4a4a; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+  .partida .jog .m.cheia { background: var(--texto); }
   /* descartes: as fitinhas em cima do saco, que é o botão */
-  .cont.desc { grid-area: saco; align-self: start; justify-self: center; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
-  .desc .tit { width: 100%; text-align: center; }
-  .desc .m { width: 10px; height: 16px; }
-  .acoes > * { height: auto; }
-  .acoes .bt { grid-area: saco; margin-top: calc(var(--txt) * 2.6 + 14px); }
-  .baralho { grid-area: baralho; font-size: var(--txt); }
-  .baralho b { font-size: 1.8em; }
-  .carimbo { grid-area: carimbo; font-size: max(20px, 3dvh); }
-  .fasefim { grid-area: carimbo; height: auto; padding: 0; }
-  .previa { grid-area: conta; flex-direction: column; gap: 8px; height: auto; border: 2px dashed var(--borda); border-radius: 8px; line-height: 1.25; }
-  .previa .tit { display: block; font-size: 14px; font-weight: 700; color: #bdbdbd; }
-  .previa .conta, .previa:not(.agora) .conta { display: block; font-size: max(17px, 2.5dvh); font-weight: 800; }
-  .previa .msg { display: none; }
-  .fams { flex-wrap: wrap; justify-content: center; gap: 6px; }
-  .pk { width: 100%; }
-  .mao { grid-area: mao; justify-self: center; width: 50vw; }
+  .partida .cont.desc { grid-area: saco; align-self: start; justify-self: center; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
+  .partida .desc .tit { width: 100%; text-align: center; }
+  .partida .desc .m { width: 10px; height: 16px; }
+  .partida .acoes > * { height: auto; }
+  .partida .acoes .bt { grid-area: saco; margin-top: calc(var(--txt) * 2.6 + 14px); }
+  .partida .baralho { grid-area: baralho; font-size: var(--txt); }
+  .partida .baralho b { font-size: 1.8em; }
+  .partida .carimbo { grid-area: carimbo; font-size: max(20px, 3dvh); }
+  .partida .fasefim { grid-area: carimbo; height: auto; padding: 0; }
+  .partida .previa { grid-area: conta; flex-direction: column; gap: 8px; height: auto; border: 2px dashed var(--borda); border-radius: 8px; line-height: 1.25; }
+  .partida .previa .tit { display: block; font-size: 14px; font-weight: 700; color: #bdbdbd; }
+  .partida .previa .conta, .partida .previa:not(.agora) .conta { display: block; font-size: max(17px, 2.5dvh); font-weight: 800; }
+  .partida .previa .msg { display: none; }
+  .partida .fams { flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .partida .pk { width: 100%; }
+  .partida .mao { grid-area: mao; justify-self: center; width: 50vw; }
 }
 
 .dev { position: fixed; top: 0; right: 56px; z-index: 9; height: 44px; max-width: 88px; padding: 0 4px; background: #000; color: #fff; border: 1px dotted #fff; font-size: 11px; line-height: 1.2; }
