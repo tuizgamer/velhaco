@@ -102,12 +102,18 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .gelo-b { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 2px solid var(--borda); background: #5a5a5a; font-size: 28px; }
 .fantbox { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 2px; pointer-events: none; }
 .fant, .fpts { max-width: 100%; overflow: hidden; }
-.fant { padding: 1px 5px; background: var(--fundo); border: 1px solid var(--texto); border-radius: 4px; font-size: 16px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
-.fpts { padding: 0 4px; background: var(--texto); color: var(--tinta); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.fantbox { container-type: inline-size; }
+.fant, .fpts { display: flex; justify-content: center; padding: 0 .15em; font-size: min(var(--gz, 24px), 21cqw); } /* +12345 cabe na casa */
+/* giz: cada caractere é um desenho de 1em; os números são mais estreitos que os sinais */
+.gz { flex: none; display: inline-block; width: 1em; height: 1em; background: url(../arte/mesa/giz.webp) calc(var(--g) * 100% / 13) 0 / 1400% 300%; }
+.gz.r1 { background-position-y: 50%; } .gz.r2 { background-position-y: 100%; }
+.g-0 { --g: 0; } .g-1 { --g: 1; } .g-2 { --g: 2; } .g-3 { --g: 3; } .g-4 { --g: 4; } .g-5 { --g: 5; } .g-6 { --g: 6; } .g-7 { --g: 7; } .g-8 { --g: 8; } .g-9 { --g: 9; } .g-mais { --g: 10; } .g-vezes { --g: 11; } .g-igual { --g: 12; } .g-dif { --g: 13; }
+.g-0, .g-1, .g-2, .g-3, .g-4, .g-5, .g-6, .g-7, .g-8, .g-9 { margin: 0 -.15em; }
 .selo { position: absolute; top: 2px; right: 2px; z-index: 3; min-width: 18px; height: 18px; display: grid; place-items: center; background: var(--texto); color: var(--tinta); border-radius: 9px; font-size: 13px; font-weight: 800; }
-.pop { border: 1px solid var(--texto); position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); padding: 1px 6px; background: var(--carimbo); color: #fff; font-size: 16px; font-weight: 800; white-space: nowrap; }
-/* sinais das ligações, em cima da divisa entre duas cartas */
-.lig { position: absolute; z-index: 3; padding: 0 4px; background: var(--fundo); border: 1px solid var(--borda); font-size: 12px; font-weight: 800; line-height: 14px; white-space: nowrap; pointer-events: none; }
+.pop { border: 1px solid var(--texto); position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); display: flex; padding: 1px .4em; background: var(--carimbo); font-size: var(--gz, 24px); }
+/* sinais das ligações, na divisa entre duas cartas; o escuro atrás é a linha do tabuleiro apagada com o dedo */
+.lig { position: absolute; z-index: 3; display: flex; flex-direction: column; padding: .2em; background: radial-gradient(closest-side, rgba(44, 29, 23, .96) 62%, transparent); font-size: var(--lig, 17px); pointer-events: none; }
+.lig.b { flex-direction: row; }
 .lig.d { left: calc(100% + var(--vao) / 2); top: 50%; transform: translate(-50%, -50%); }
 .lig.b { left: 50%; top: calc(100% + var(--vao) / 2); transform: translate(-50%, -50%); }
 .lig.db { left: calc(100% + var(--vao) / 2); top: calc(100% + var(--vao) / 2); transform: translate(-50%, -105%); }
@@ -127,7 +133,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .carimbo.bate { background: var(--carimbo); border: 2px solid var(--texto); color: #fff; animation: bate .18s ease-in; }
 @keyframes bate { from { transform: translateY(-14px) scale(1.15); } }
 html.sem-carimbo .carimbo { display: none; }
-html.sem-carimbo .pop { background: var(--texto); color: var(--tinta); }
+html.sem-carimbo .pop { background: var(--fundo); }
 .baralho { display: grid; place-content: center; justify-items: center; height: 100%; background: var(--caixa); border: 4px double var(--borda); border-radius: 4px; font-size: 12px; font-weight: 700; }
 .baralho b { font-size: 18px; }
 .gralha { display: grid; gap: 8px; align-content: start; }

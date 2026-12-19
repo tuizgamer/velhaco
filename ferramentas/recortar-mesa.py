@@ -136,3 +136,26 @@ chapa[L:-L, L:-L] = np.median(cel[y0 + 30:y0 + 60, xm:xm + 120].reshape(-1, 3), 
 forma, fim = Image.new('L', chapa.shape[1::-1], 0), chapa.shape[0] - 1
 ImageDraw.Draw(forma).polygon([(15, 0), (fim - 15, 0), (fim, 13), (fim, fim - 13), (fim - 15, fim), (15, fim), (0, fim - 13), (0, 13)], fill=255)
 Image.fromarray(np.dstack([chapa, np.asarray(forma)]), 'RGBA').save(SAI / 'chapa.webp', quality=88, method=6)
+
+# números e sinais em giz: o brilho sobre o preto vira transparência. 14 colunas (0 a 9, + × = ≠) e 3 versões de cada sinal
+C = 72
+tira = np.zeros((3 * C, 14 * C), 'uint8')
+
+
+def glifo(folha, cols, lins, c, l, lado, meio=None):
+    h, w = folha.shape[0] // lins, folha.shape[1] // cols
+    q = folha[l * h:(l + 1) * h, c * w:(c + 1) * w].max(-1).astype('float32')
+    q = np.clip((q - 40) / 170, 0, 1)
+    ys, xs = np.nonzero(q > .5)
+    cx, cy = (xs.min() + xs.max()) // 2, meio or (ys.min() + ys.max()) // 2
+    quadro = np.pad(q, lado)[cy + lado - lado // 2:cy + 2 * lado - lado // 2, cx + lado - lado // 2:cx + 2 * lado - lado // 2]
+    return np.clip(cv2.resize(quadro, (C, C), interpolation=cv2.INTER_AREA) * 255 * 1.15, 0, 255).astype('uint8')
+
+
+nums, sinais = ler('v2_giz_numeros.jpg'), ler('v2_giz_sinais.jpg')
+for n in range(10):
+    tira[:, n * C:(n + 1) * C] = np.tile(glifo(nums, 6, 2, n % 6, n // 6, 410, 420 if n < 6 else 343), (3, 1))
+for s in range(4):
+    for v in range(3):
+        tira[v * C:(v + 1) * C, (10 + s) * C:(11 + s) * C] = glifo(sinais, 4, 3, s, v, 345)
+Image.fromarray(np.dstack([np.full(tira.shape + (3,), (239, 230, 214), 'uint8'), tira]), 'RGBA').save(SAI / 'giz.webp', quality=80, method=6)
