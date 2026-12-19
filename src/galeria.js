@@ -1,11 +1,15 @@
 // Galeria: todas as peças em todos os estados, nos 3 idiomas. Só existe no build de teste (vite.config.js).
 import './estilo/base.css';
 import './estilo/pecas.css';
+import './estilo/baralhos.css';
+import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/mascate.css';
+import './estilo/mesa.css';
 import { setLang, getLang, t } from './i18n.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
 import { MODS } from './content/mods.js';
+import { DECKS } from './content/decks.js';
 import { esc } from './pecas/esc.js';
 import { carta } from './pecas/carta.js';
 import { casa } from './pecas/casa.js';
@@ -37,6 +41,8 @@ const blocos = () => [
   bloco('Carta da mão: especiais', ESPECIAIS.map((c, h) => item(carta(c, { h }), c.e)).join('')),
   bloco('Carta da mão: estados', item(carta(NUM[1], { h: 0 }), 'normal') + item(carta(NUM[1], { h: 0, sel: true }), 'escolhida') + item(carta(NUM[1], { h: 0, sem: true }), 'sem uso')),
   bloco('Carta do tabuleiro', NUM.slice(0, 4).concat(ACOES.slice(0, 4), ESPECIAIS).map(c => item(unica({ c }), c.a || `${c.c} ${c.n}`)).join('')),
+  bloco('Baralho Monocromo', `<div class="d-mono bloco-g">${NUM.filter(c => c.c === 'R' || c.c === 'B').map((c, h) => item(carta(c, { h }), `${c.s} ${c.n}`)).join('')}${['R', 'B'].flatMap(c => ['skip', 'p2'].map(a => item(carta({ c, a }, { h: 0 }), a))).join('')}${ACOES.slice(2).map(c => item(carta(c, { h: 0 }), c.a)).join('')}${[NUM[1], NUM[13]].map(c => item(unica({ c }), 'na mesa')).join('')}${['ouro', 'vidro'].map(e => item(carta({ ...NUM[0], e }, { h: 0 }), e)).join('')}</div>`),
+  bloco('Baralho Fauna', `<div class="d-fauna bloco-g">${Object.entries(DECKS.fauna.comp.fixas).flatMap(([c, ss]) => [...ss].map((s, n) => item(carta({ c, s, n }, { h: 0 }), `${c} ${n}`))).join('')}${['G', 'B', 'Y', 'R'].map((c, k) => item(unica({ c: { c, s: 'a', n: k + 5 } }), 'na mesa')).join('')}</div>`),
   bloco('Casa', [
     ['vazia', {}], ['alvo', { alvo: true }], ['fantasma sem pontos', { fant: { s: '+×', pts: 0 } }], ['fantasma com pontos', { fant: { s: '+=', pts: 120 } }],
     ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],

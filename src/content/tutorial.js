@@ -1,33 +1,16 @@
-import { t } from '../i18n.js';
-// Tutorial guiado: cartas fixas e passos. go = [id da carta, casa], end = pede ENCERRAR,
-// ds = pede descarte, give = cartas que entram na mão, fin = último passo.
-const K = (c, s, n, id) => ({ c, s, n, id });
-const KA = (c, a, id) => ({ c, a, id });
-
-export const TUTORIAL_RUN = {
-  deck: [K('B', 'd', 1, 'y'), K('B', 'd', 7, 'x')],
-  hand: [K('R', 'a', 5, 'a'), K('R', 'b', 2, 'b'), K('R', 'c', 4, 'c'), K('B', 'b', 3, 'd'), K('G', 'b', 4, 'e')],
-  board: Array(9).fill(null),
-  moves: 20, disc: 1, target: 250, tutorial: true,
-};
-
+// Tutorial guiado pela gralha (PRD §13, item 8). Cartas fixas; a fala de cada passo é tut.<n>.
+// ler = só a fala e SEGUIR; go = [carta da mão, casa]; ds = pede um descarte; mesa e mao trocam o que está à vista.
+const K = (c, s, n) => ({ c, s, n }), E = null;
+export const TUTORIAL_RUN = { deck: [K('B', 'd', 1), K('Y', 'c', 7), K('G', 'a', 3)], hand: [], board: Array(9).fill(null), disc: 3, target: 250, tutorial: true };
 export const TUTORIAL = [
-  { go: ['a', 6] },
-  { go: ['b', 7] },
-  { go: ['c', 8] },
-  { end: 1 },
-  { give: [K('Y', 'b', 5, 'f')], go: ['d', 6] },
-  { go: ['e', 7] },
-  { go: ['f', 8] },
-  { end: 1 },
-  { give: [K('G', 'a', 2, 'g'), K('G', 'c', 6, 'h'), K('G', 'b', 3, 'i'), K('G', 'a', 6, 'j')], go: ['g', 6] },
-  { go: ['h', 7] },
-  { go: ['i', 8] },
-  { go: ['j', 4] },
-  { give: [KA('R', 'skip', 'k')], go: ['k', 0] },
-  { give: [KA('G', 'p2', 'l')], go: ['l', 1] },
-  { give: [KA('W', 'wild', 'm')], go: ['m', 2] },
-  { give: [KA('W', 'clear', 'n')], go: ['n', 0] },
-  { ds: 1 },
-  { fin: 1 },
-].map((s, i) => Object.defineProperty(s, 't', { get: () => t('tut.' + i), enumerable: true })); // texto em content/lang: tut.<n>
+  { ler: 1, mao: [K('R', 'a', 5), K('R', 'b', 2), K('R', 'c', 4)] },
+  { go: [0, 6] },
+  { go: [0, 7] }, // mesma Família: +
+  { go: [0, 8] }, // Linha: 5 + 2 + 4 = 11, ×3 = 33
+  { ler: 1, mao: [K('Y', 'b', 5)], mesa: [E, E, E, E, K('R', 'd', 1), E, K('B', 'b', 3), K('G', 'b', 4), E] },
+  { go: [0, 8] }, // mesmo Tipo: 3 × 4 × 5 = 60, ×2 = 120; a carta da casa 4 desce para a 7
+  { ler: 1, mao: [{ c: 'W', a: 'clear' }] },
+  { go: [0, 7] }, // Limpar
+  { ds: 1, mao: [K('G', 'c', 2), K('B', 'd', 6)] },
+  { ler: 1, fim: 1 },
+];

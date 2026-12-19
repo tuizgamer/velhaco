@@ -1,0 +1,129 @@
+/* Arte da mesa: a madeira e as peças aprovadas atrás, os blocos cinza por cima. Último a carregar. */
+:root { --chapa: rgba(38, 36, 40, .88); --caixa: rgba(64, 62, 66, .93); --giz: #efe6d6; }
+html { background: radial-gradient(70vmax 46vmax at 6% 0, rgba(255, 186, 84, .34), transparent 72%), linear-gradient(200deg, rgba(24, 20, 58, .5), rgba(20, 14, 20, .18) 45%, rgba(12, 8, 24, .62)), url(../arte/mesa/madeira.webp) center / 1500px, #4a3628; }
+html body { background: none; }
+html.rola { background: var(--fundo); }
+.bt { background: var(--caixa); }
+.bt.forte, .abas .bt[aria-pressed="true"], .seguir { background: var(--texto); }
+
+/* poses da gralha: na folha ela olha para a esquerda; aqui, para o tabuleiro */
+.ave, .fim-g { display: block; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); }
+.ave.g-dica { background-image: url(../arte/mesa/gralha-dica.webp); }
+.ave.g-asas, .venceu .fim-g { background-image: url(../arte/mesa/gralha-asas.webp); }
+.ave.g-velha { background-image: url(../arte/mesa/gralha-velha.webp); }
+.ave.g-loja { background-image: url(../arte/mesa/gralha-loja.webp); }
+.perdeu .fim-g { background-image: url(../arte/mesa/gralha-triste.webp); }
+
+/* partida */
+.partida .tabuleiro { --borda: var(--giz); }
+.partida .casa.alvo { background: rgba(24, 18, 22, .45); }
+.placa { background: url(../arte/mesa/placa-baixa.webp) center / 100% 100% no-repeat; border: 0; padding: 0 22px; }
+.placa.perto, .placa.batida { background: url(../arte/mesa/placa-baixa-acesa.webp) center / 100% 100% no-repeat; }
+.prog { background: rgba(0, 0, 0, .5); }
+.tamp { background: url(../arte/mesa/tampa.webp) center / 100% 100% no-repeat; border: 0; color: var(--tinta); font-weight: 900; }
+.tamp.vazia { background: none; border: 2px dashed var(--giz); }
+.tamp.sel { outline: 3px solid #fff; border: 0; }
+.conts { text-shadow: 0 1px 2px #000; }
+.previa p, .barra span, .barra b { text-shadow: 0 1px 2px #000; }
+.baralho { background: url(../arte/mesa/caixote.webp) 6px center / auto 94% no-repeat, var(--chapa); border: 2px solid var(--borda); padding-left: 44px; }
+.chapa { display: grid; justify-items: center; line-height: 1.1; }
+.carimbo { border: 0; background: url(../arte/mesa/carimbo.webp) center / contain no-repeat; align-items: end; }
+.carimbo span { padding: 0 4px; background: var(--chapa); color: #e8e4ee; border-radius: 3px; font-size: 12px; }
+.carimbo.bate { border: 0; background: url(../arte/mesa/carimbo-bate.webp) center / contain no-repeat, url(../arte/mesa/mancha.webp) center bottom / contain no-repeat; }
+.carimbo.bate span { background: var(--carimbo); color: #fff; }
+.acoes .bt.desc { background: url(../arte/mesa/saco-fitas.webp) 8px center / auto 92% no-repeat, var(--chapa); padding-left: 40px; font-size: 15px; }
+.fala { box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+
+/* treino: no celular, a gralha e a fala entram no lugar das tampinhas */
+.dica { animation: dica 1s ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
+.carta.dica::after, .casa.dica::after { content: "▼"; position: absolute; inset: auto 0 auto 0; top: -6px; width: auto; height: auto; background: none; color: #fff; font-size: 22px; line-height: 1; text-align: center; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+@keyframes dica { 50% { outline-color: #f2a71b; } }
+@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .partida.tut { --h-tamp: 116px; }
+  .partida.tut .tamps { display: none; }
+  .partida.tut > .gralha { order: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; height: var(--h-tamp); gap: 12px; padding: 0 4px; }
+  .partida.tut > .gralha .ave { order: -1; height: 100px; }
+  .partida.tut .fala { padding: 8px 10px; font-size: 14px; line-height: 1.22; }
+  .partida.tut .fala::after { display: none; }
+  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .conts, .partida.tut > .mao, .partida.tut > .acoes, .partida.tut > .fasefim { order: 1; }
+  .partida.tut .previa:not(.agora) .msg { display: none; }
+}
+.fasefim.treino { grid-template-columns: 1fr 1.6fr; }
+.ajuda .menu-g { grid-template-columns: 1fr 1fr; }
+
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .partida::before { content: ""; position: fixed; top: 0; left: 1vw; z-index: -1; width: 15vw; height: 13vw; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; }
+  .partida .placa { background-image: url(../arte/mesa/placa.webp); padding: calc(var(--txt) + 26px) 34px 22px; align-content: center; }
+  .partida .placa.perto, .partida .placa.batida { background-image: url(../arte/mesa/placa-acesa.webp); }
+  .partida .barra span, .partida .barra b { padding: 20px 34px; }
+  .partida .tamps { align-self: center; }
+  .partida .tamp { width: min(64px, 4.4vw); height: min(64px, 4.4vw); min-width: 44px; min-height: 44px; }
+  .partida > .gralha .ave { width: 100%; height: 100%; }
+  .partida .jog .marcas { border-top: 3px solid #b08a55; }
+  .partida .jog .m, .partida .jog .m.cheia { width: 3dvh; height: 5dvh; background: url(../arte/mesa/bandeira-creme.webp) center / 100% 100%; clip-path: none; border: 0; }
+  .partida .jog .m:nth-child(even), .partida .jog .m.cheia:nth-child(even) { background-image: url(../arte/mesa/bandeira-indigo.webp); }
+  .partida .jog .m:not(.cheia) { opacity: .28; filter: grayscale(1); }
+  .partida .previa { background: var(--chapa); }
+  .partida .baralho { background: url(../arte/mesa/caixote.webp) center / contain no-repeat; border: 0; padding: 0; place-content: end center; }
+  .partida .baralho .chapa { padding: 2px 10px; background: var(--chapa); border: 1px solid var(--borda); border-radius: 4px; }
+  .partida .acoes .bt.desc { background: url(../arte/mesa/saco-fitas.webp) center top / contain no-repeat; border: 0; padding: 0; display: grid; place-items: end center; }
+  .partida .carimbo span { font-size: var(--txt); padding: 2px 8px; }
+  .partida .cont { text-shadow: 0 1px 3px #000; }
+}
+
+/* menu e outras telas */
+.menu { max-width: none; padding: 0; background: linear-gradient(rgba(16, 10, 22, .35), rgba(16, 10, 22, .72)), url(../arte/mesa/campo-celular.webp) center / cover; }
+.menu .corpo { grid-row: 1 / -1; align-content: center; width: min(400px, 92vw); margin: 0 auto; }
+.logo { text-align: center; font-size: 44px !important; letter-spacing: 6px; text-shadow: 0 3px 0 #000, 0 0 18px #000; }
+.menu p.bloco { text-align: center; }
+.menu > .corpo > .bt { min-height: 56px; font-size: 17px; }
+.menu-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu-g .bt { min-height: 48px; padding: 0 4px; font-size: 14px; }
+.mini { display: block; width: 56px; }
+.baralhos-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.baralho-t { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 4px; color: inherit; text-align: center; }
+.baralho-t b { max-width: 100%; font-size: 13px; overflow-wrap: anywhere; }
+.baralho-t[aria-pressed="true"] { border: 4px double var(--texto); padding: 6px 2px; }
+.baralho-t[aria-disabled="true"] { border-style: dashed; }
+.degraus { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.degraus .bt[aria-pressed="true"] { background: var(--texto); color: var(--tinta); text-decoration: underline; }
+.bloco ul { margin: 6px 0 0; padding-left: 18px; }
+.velha-c { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.velha-i { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--borda); border-radius: 50%; font-size: 22px; }
+.parada { display: flex; align-items: center; gap: 10px; min-height: 64px; color: inherit; text-align: left; }
+.parada:not([aria-disabled="true"]) { border-color: var(--texto); }
+.parada > span:first-child:not(:last-child) { flex: none; width: 32px; font-size: 24px; text-align: center; }
+.trilha { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.trilha li { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; min-height: 48px; padding: 4px; background: var(--caixa); border: 2px solid var(--borda); border-radius: 6px; font-size: 16px; }
+.trilha .atual { border: 4px double var(--texto); }
+.trilha .feita { opacity: .7; border-style: dashed; }
+.legenda { font-size: 14px; text-align: center; }
+.fim { align-content: center; overflow-y: auto; }
+.fim .bloco { width: 100%; margin: 0; text-align: left; }
+.fim ul.bloco { padding-left: 28px; }
+.fim .bt { width: 100%; min-height: 52px; }
+.fim h1 { text-shadow: 0 2px 0 #000; }
+.fim-g { width: 190px; height: 170px; background-position: center bottom; }
+.fim .fala::after { display: none; }
+.mascate .gralha { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; }
+.mascate .ave { order: -1; height: 60px; }
+/* abertura: cada quadro mostra uma peça já aprovada */
+.tela .ab-q { width: 100%; height: 44dvh; border: 0; background: center / contain no-repeat; }
+.tela .ab-1 { background-image: url(../arte/mesa/campo-pc.webp); }
+.tela .ab-2 { background-image: url(../arte/mesa/caixote-vazio.webp); }
+.tela .ab-3 { background-image: url(../arte/mesa/caderno-aberto.webp); }
+.tela .ab-4 { background-image: url(../arte/mesa/gralha-loja.webp); }
+@media (min-width: 900px) {
+  .menu { background-image: linear-gradient(rgba(16, 10, 22, .3), rgba(16, 10, 22, .65)), url(../arte/mesa/campo-pc.webp); }
+  .logo { font-size: 64px !important; }
+  .mini { width: 84px; }
+  .baralhos-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .trilha { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .fim { max-width: 560px; }
+  .fim-g { width: 300px; height: 230px; }
+  .mascate .ave { height: clamp(44px, 14dvh, 130px); }
+  .mascate .gralha { grid-template-columns: 130px minmax(0, 1fr); }
+}
+@media (min-width: 900px) and (max-height: 720px) { .mascate .ave { height: 40px; } }
+.baralho .chapa > span { font-size: 11px; }
+@media (min-width: 900px) { .partida .baralho .chapa > span { font-size: var(--txt); } }

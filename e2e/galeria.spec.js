@@ -28,18 +28,20 @@ for (const l of ['pt', 'en', 'es'])
 
 test('o build público não traz a galeria', async ({ page }) => {
   await page.goto('/galeria.html');
-  await expect(page.locator('#tela .casa').first()).toBeVisible(); // o preview devolve o index
+  await expect(page.locator('#tela h1')).toBeVisible(); // o preview devolve o index
   await expect(page.locator('#galeria')).toHaveCount(0);
 });
 
 test('menu DEV tira e devolve o carimbo, e não existe no build público', async ({ page }) => {
   await page.goto('http://localhost:4174/?semente=TESTE1');
   await expect(page.locator('.carimbo')).toBeVisible();
-  await page.locator('.dev').click();
+  await page.locator('.dev summary').click();
+  await page.locator('[data-dev="carimbo"]').click();
   await expect(page.locator('.carimbo')).toBeHidden();
   await page.reload();
   await expect(page.locator('.carimbo')).toBeHidden(); // a escolha fica guardada
-  await page.locator('.dev').click();
+  await page.locator('.dev summary').click();
+  await page.locator('[data-dev="carimbo"]').click();
   await expect(page.locator('.carimbo')).toBeVisible();
   await page.goto('/?semente=TESTE1');
   await expect(page.locator('.casa').first()).toBeVisible();

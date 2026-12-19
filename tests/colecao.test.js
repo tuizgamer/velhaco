@@ -15,7 +15,7 @@ const mk = (deck, specials = []) => createRun('COL' + deck, { deck, specials });
 
 describe('composição dos baralhos', () => {
   it('todos têm o mesmo tamanho (62 comuns) e o Inicial é o de hoje', () => {
-    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(62);
+    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(id === 'fauna' ? 54 : 62);
     expect(all(createRun('X')).length).toBe(63); // sem opts: presente inicial (5 especiais: 4 numeradas + Pedra)
     expect(createRun('X').deckId).toBe('inicial');
   });
@@ -205,6 +205,17 @@ describe('coleção (meta)', () => {
   it('SPECIALS e preços da economia são coerentes', () => {
     expect(SPECIALS).toEqual(['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+']);
     expect(ECO.SLOTS).toBe(6);
-    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos']);
+    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos', 'fauna']);
+  });
+});
+
+describe('baralho Fauna', () => {
+  it('40 numeradas fixas: cada Valor uma vez por Família, com as 4 dietas; 10 de cada dieta', () => {
+    const nums = r => [...r.deck, ...r.hand].filter(c => c.s).map(c => c.c + c.n + c.s).sort();
+    const a = nums(createRun('F1', { deck: 'fauna', specials: [] })), b = nums(createRun('F2', { deck: 'fauna', specials: [] }));
+    expect(a).toEqual(b);
+    expect(new Set(a.map(x => x.slice(0, 2))).size).toBe(40);
+    for (let n = 0; n < 10; n++) expect(new Set(a.filter(x => x[1] === String(n)).map(x => x[2])).size).toBe(4);
+    for (const s of 'abcd') expect(a.filter(x => x[2] === s)).toHaveLength(10);
   });
 });

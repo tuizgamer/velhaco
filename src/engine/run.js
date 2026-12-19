@@ -39,14 +39,16 @@ export const phaseTarget = (run, b, hard) => (hard ? hardTarget(b, deckRules(run
 export const SPECIALS = ['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+'];
 // Cartas comuns do baralho escolhido (DECKS[id].comp) + exatamente as especiais de run.specials (as numeradas ganham `e`, a Pedra é carta extra)
 function mkDeck(run) {
-  const { cols, rep, skip, p2, wild, clear, extra } = DECKS[run.deckId].comp, d = [];
+  const { cols, fixas, rep, skip, p2, wild, clear, pedra = 0, extra } = DECKS[run.deckId].comp, d = [];
   for (const c of cols) {
+    if (fixas) [...fixas[c]].forEach((s, n) => d.push({ c, s, n }));
     for (const s of R.SYMBOLS) for (let k = 0; k < rep; k++) d.push({ c, s, n: int(run, 10) });
     for (let k = 0; k < skip; k++) d.push({ c, a: 'skip' });
     for (let k = 0; k < p2; k++) d.push({ c, a: 'p2' });
   }
   for (let i = 0; i < wild; i++) d.push({ c: 'W', a: 'wild' });
   for (let i = 0; i < clear; i++) d.push({ c: 'W', a: 'clear' });
+  for (let i = 0; i < pedra; i++) d.push({ a: 'pedra' });
   for (let i = 0; i < extra; i++) d.push({ c: cols[i % cols.length], s: R.SYMBOLS[(i >> 2) % 4], n: int(run, 10) });
   const nums = d.flatMap((c, i) => (c.s ? [i] : []));
   for (const e of run.specials) {
