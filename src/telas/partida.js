@@ -1,5 +1,5 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
-import { createRun, apply, undo, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, defeatTip } from '../engine/index.js';
+import { createRun, apply, undo, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, cardsPerTurn, bossOf, shapeName, cellsOf, defeatTip } from '../engine/index.js';
 import { BOSSES, bossById } from '../content/bosses.js';
 import { DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
@@ -58,12 +58,10 @@ export function montar(el, params, ir) {
   el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<button class="bt" type="button" data-a="fechar">${esc(t('close'))}</button></dialog></div>`;
   const raiz = el.firstChild, tela = raiz.firstChild, dlg = raiz.lastChild;
 
-  const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
+  const cheia = () => run.placed >= cardsPerTurn(run); // falta só o carimbo
+  const semUso = c => (cheia() && c.a !== 'skip') || run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
   const apagado = () => run.phase !== 'play' || (!run.placed && !isFull(run.board));
-  const podeDesfazer = () => {
-    const l = run.actions.at(-1);
-    return run.phase === 'play' && l?.t === 'place' && (run.placed > 0 || run.board[l.i]?.a === 'skip'); // Pular não conta em `placed`
-  };
+  const podeDesfazer = () => run.phase === 'play' && run.actions.at(-1)?.t === 'place' && (run.placed > 0 || run.turn.length > 0); // Pular não conta em `placed`
 
   function html() {
     const ativa = !anim && run.phase === 'play', n = run.size, rules = rulesOf(run), B = anim ? anim.f.board : run.board;
@@ -82,7 +80,7 @@ export function montar(el, params, ir) {
         const f2 = findShapes(B2, n, rules), dele = f2.filter(q => cellsOf(q).includes(i));
         fant = { s: sinais(s), ctr: dele.some(q => q.k === 'Contraste'), pts: dele.length ? total(B2, n, f2, rules, run.mods) - antes : 0 };
       }
-      return casa({ i, n, c: x, foco: i === foco, alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), clr: !!anim?.f.clr?.includes(i), pop: anim?.f.pops?.[i], ligs: lig[i] });
+      return casa({ i, n, c: x, foco: i === foco, tira: ativa && sel == null && run.turn.includes(i), alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), clr: !!anim?.f.clr?.includes(i), pop: anim?.f.pops?.[i], ligs: lig[i] });
     }).join('');
 
     let txt = previa;
@@ -150,7 +148,7 @@ export function montar(el, params, ir) {
 
   function resolvido(res, antes) {
     if (!res.resolved) {
-      msg = t('msg.more');
+      msg = t(cheia() ? 'pt.cheia' : 'msg.more');
       return desenhar();
     }
     const pts = run.score - antes, formas = [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => shapeName(s.k))))].join(', ');
@@ -164,7 +162,7 @@ export function montar(el, params, ir) {
     if (!c || run.phase !== 'play') return;
     previa = '';
     if (sel === h) sel = null;
-    else if (semUso(c)) previa = t('pt.semuso');
+    else if (semUso(c)) previa = t(cheia() ? 'pt.cheia' : 'pt.semuso');
     else { sel = h; if (c.a === 'wild') wc = 'R'; }
     say(sel === h ? nomeCarta(c) : previa);
     desenhar();
@@ -172,7 +170,8 @@ export function montar(el, params, ir) {
   function colocar(i) {
     foco = i;
     if (run.phase !== 'play') return desenhar();
-    if (sel == null) { previa = t('msg.start'); return desenhar(); }
+    if (sel == null && run.turn.includes(i)) return desfazer(i);
+    if (sel == null) { previa = t(cheia() ? 'pt.cheia' : 'msg.start'); return desenhar(); }
     const c = run.hand[sel], antes = run.score, res = apply(run, { t: 'place', h: sel, i, wc: c.a === 'wild' ? wc : undefined });
     if (!res) { previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
@@ -196,12 +195,13 @@ export function montar(el, params, ir) {
     if (run.phase === 'lost') return irFim();
     desenhar();
   }
-  function desfazer() {
+  // sem i: a última carta; com i: a carta desta jogada que está na casa
+  function desfazer(i) {
     if (run.phase !== 'play') return;
     previa = '';
-    const r = podeDesfazer() ? undo(run) : null; // undo devolve a partida refeita
+    const r = i != null || podeDesfazer() ? undo(run, i) : null; // undo devolve a partida refeita
     if (r) { run = r; sel = null; msg = t('msg.undo'); say(t('live.undo')); }
-    else previa = t(podeDesfazer() ? 'pt.undo.err' : 'pt.undo.no');
+    else { previa = t(i != null ? 'pt.tirar.no' : podeDesfazer() ? 'pt.undo.err' : 'pt.undo.no'); say(previa); }
     desenhar();
   }
   function proxima() {
@@ -240,7 +240,7 @@ export function montar(el, params, ir) {
   const tecla = e => {
     if (e.ctrlKey || e.metaKey || e.altKey || dlg.open) return;
     const k = e.key.toLowerCase(), seta = SETA[e.key];
-    const acao = /^[1-8]$/.test(k) ? () => escolher(+k - 1) : { e: carimbar, d: descartar, z: desfazer, escape: () => { sel = null; previa = ''; desenhar(); } }[k];
+    const acao = /^[1-8]$/.test(k) ? () => escolher(+k - 1) : { e: carimbar, d: descartar, z: () => desfazer(), escape: () => { sel = null; previa = ''; desenhar(); } }[k];
     if (anim && (acao || seta)) { e.preventDefault(); return pular(); }
     if (acao) acao();
     else if (seta && document.activeElement?.classList.contains('casa')) {

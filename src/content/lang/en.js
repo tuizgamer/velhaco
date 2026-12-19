@@ -498,6 +498,9 @@ export default {
   "pt.cont.aria": "{label}: {left} of {max}",
   "pt.ajuda.1": "Neighbouring cards link through what they share: + same Family (adds the Value), × same Type (multiplies by the Value), = same Value (+10).",
   "pt.ajuda.2": "Three or more cards alike in one thing make a Line, a T, a Square or a Z. A turn has up to 2 cards.",
-  "pt.ajuda.3": "The stamp ends the turn and counts the points. Discard swaps a card; Undo takes back the last card of the turn.",
+  "pt.ajuda.3": "The stamp ends the turn and counts the points. Discard swaps a card; Undo takes back the last card of the turn. Tapping a card marked ↩ also takes it back.",
+  "pt.cheia": "Turn full: stamp it, or tap a card marked ↩.",
+  "pt.tirar": "tap to return it to your hand",
+  "pt.tirar.no": "Cards were drawn after this one. Use Undo.",
   "pt.casa.no": "Tap a marked cell.",
 };

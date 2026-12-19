@@ -498,6 +498,9 @@ export default {
   "pt.cont.aria": "{label}: {left} de {max}",
   "pt.ajuda.1": "Las cartas vecinas se ligan por lo que tienen en común: + misma Familia (suma el Valor), × mismo Tipo (multiplica por el Valor), = mismo Valor (+10).",
   "pt.ajuda.2": "Tres o más cartas iguales en una cosa forman una Línea, una T, un Cuadrado o una Z. Una jugada tiene hasta 2 cartas.",
-  "pt.ajuda.3": "El sello cierra la jugada y cuenta los puntos. Descartar cambia una carta; Deshacer devuelve la última carta de la jugada.",
+  "pt.ajuda.3": "El sello cierra la jugada y cuenta los puntos. Descartar cambia una carta; Deshacer devuelve la última carta de la jugada. Tocar una carta con ↩ también la devuelve.",
+  "pt.cheia": "Jugada llena: sella o toca una carta con ↩.",
+  "pt.tirar": "toca para devolverla a la mano",
+  "pt.tirar.no": "Ya llegaron cartas después de esta. Usa Deshacer.",
   "pt.casa.no": "Toca una casilla marcada.",
 };
