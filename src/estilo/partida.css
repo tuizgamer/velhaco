@@ -1,0 +1,52 @@
+/* Partida: coluna única de até 430px, 100dvh, sem rolagem. As alturas vêm de base.css. */
+.raiz { display: contents; }
+.partida {
+  --fixo: calc(var(--h-barra) + var(--h-placa) + var(--h-tamp) + var(--h-previa) + var(--h-cont) + var(--h-mao) + var(--h-acoes));
+  /* tabuleiro: 88% da largura, limitado pela altura que sobra */
+  --larg: min(88vw, 378px, 100dvh - var(--fixo) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; height: 100dvh; max-width: 430px; margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) 4px env(safe-area-inset-bottom, 0px);
+}
+.partida.velha {
+  --fixo: calc(var(--h-barra) + var(--h-placa) + var(--h-velha) + var(--h-tamp) + var(--h-previa) + var(--h-cont) + var(--h-mao) + var(--h-acoes));
+}
+.partida > * { flex: none; }
+.partida > .area { flex: 1; min-height: 0; display: grid; place-items: center; }
+
+.barra { display: flex; align-items: center; gap: 12px; height: var(--h-barra); padding-left: 8px; font-size: 16px; font-weight: 800; }
+.aj { margin-left: auto; width: 44px; height: 44px; padding: 0; background: var(--caixa); border: 2px solid var(--borda); border-radius: 6px; font-size: 20px; font-weight: 800; }
+.velha-l { display: flex; align-items: center; gap: 6px; height: var(--h-velha); padding: 0 8px; background: var(--caixa); border: 1px solid var(--borda); font-size: 12px; line-height: 14px; overflow: hidden; }
+.velha-l span + span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+@media (max-height: 700px) { .velha-l span + span { -webkit-line-clamp: 1; } }
+.tamps { display: flex; justify-content: center; align-items: center; gap: 8px; height: var(--h-tamp); }
+
+.previa { display: flex; align-items: center; justify-content: center; height: var(--h-previa); padding: 0 8px; text-align: center; font-size: 14px; line-height: 16px; }
+.previa p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.fams { display: flex; align-items: center; gap: 8px; }
+.pk { font-size: 14px; font-weight: 800; }
+.fam { position: relative; width: 44px; height: 44px; padding: 0; border: 3px solid var(--texto); border-radius: 4px; }
+.fam[aria-pressed="true"] { border-width: 4px; outline: 2px solid var(--fundo); outline-offset: -6px; }
+.chk { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; display: grid; place-items: center; background: var(--miolo); color: var(--tinta); border-radius: 50%; font-size: 14px; font-weight: 900; line-height: 1; }
+.conts { display: flex; justify-content: space-between; align-items: center; height: var(--h-cont); padding: 0 8px; }
+
+.acoes, .fasefim { display: grid; align-items: center; gap: 8px; height: var(--h-acoes); padding: 0 8px; }
+.acoes { grid-template-columns: 1fr 1fr 1.6fr; }
+.acoes .bt { height: min(56px, calc(var(--h-acoes) - 8px)); padding: 0 2px; font-size: 14px; }
+.fasefim { grid-template-columns: 1fr auto; font-size: 16px; }
+.carimbo { height: calc(var(--h-acoes) - 4px); border: 2px solid var(--texto); border-radius: 8px; background: var(--carimbo); color: #fff; font-size: 18px; font-weight: 800; }
+.carimbo:active, .carimbo.ativo { transform: translateY(2px) scale(.97); }
+.carimbo.apag { background: #3a3a3a; color: #bdbdbd; border-color: var(--borda); border-style: dashed; }
+.carimbo.apag:active { transform: none; }
+.carimbo[aria-disabled="true"] { opacity: 1; }
+.carimbo.forma { animation: pulso 1s ease-in-out infinite; }
+.carimbo.forma::before { content: "★ "; }
+@keyframes pulso { 50% { transform: scale(1.05); } }
+
+.ajuda { max-width: min(400px, 92vw); padding: 16px; background: var(--caixa); color: var(--texto); border: 2px solid var(--borda); font-size: 15px; line-height: 1.35; }
+.ajuda::backdrop { background: rgba(0, 0, 0, .7); }
+.ajuda p { margin: 0 0 10px; }
+
+/* fim da partida */
+.fim { height: 100dvh; max-width: 430px; margin: 0 auto; padding: 24px; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
+.fim h1 { margin: 0; font-size: 32px; }
+.fim p { margin: 0; }

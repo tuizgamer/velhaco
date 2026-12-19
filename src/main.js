@@ -1,6 +1,22 @@
 import './estilo/base.css';
-import { ENGINE_VERSION, createRun } from './engine/index.js';
+import './estilo/pecas.css';
+import './estilo/partida.css';
+import { setLang } from './i18n.js';
+import { criarRota } from './telas/rota.js';
+import { montar as partida } from './telas/partida.js';
+import { montar as fim } from './telas/fim.js';
 
-// Página provisória: prova que as regras rodam no navegador. Sai quando entrar a partida em blocos cinza.
-const run = createRun('base');
-document.getElementById('regras').textContent = `Regras ${ENGINE_VERSION} · mão com ${run.hand.length} cartas`;
+const IDIOMAS = ['pt', 'en', 'es'];
+function idioma() {
+  let v = null;
+  try { v = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
+  if (IDIOMAS.includes(v)) return v;
+  const n = (navigator.language || '').slice(0, 2).toLowerCase();
+  return IDIOMAS.includes(n) ? n : 'en';
+}
+
+const lang = idioma();
+setLang(lang);
+document.documentElement.lang = lang;
+const ir = criarRota({ partida, fim }, document.getElementById('tela'));
+ir('partida', Object.fromEntries(new URLSearchParams(location.search)));

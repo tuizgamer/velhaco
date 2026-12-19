@@ -16,3 +16,5 @@ test-results/
 
 # originais do gerador de imagem (2048 px); só public/cartas/px/ vai para o git
 public/cartas/*.png
+
+dist-test/

@@ -1,0 +1,133 @@
+import { test, expect } from '@playwright/test';
+
+const shot = (page, nome, info) => page.screenshot({ path: `test-results/screens/${nome}-${info.project.name}.png` });
+const vigiar = page => {
+  const erros = [];
+  page.on('pageerror', e => erros.push(e.message));
+  page.on('console', m => m.type() === 'error' && erros.push(m.text()));
+  return erros;
+};
+const abrir = async (page, q = '?semente=TESTE1') => {
+  await page.goto('/' + q);
+  await expect(page.locator('.casa').first()).toBeVisible();
+};
+const mao = page => page.locator('.mao button.carta');
+const jogadas = page => page.locator('.cont.jog b');
+// escolhe a primeira carta numerada da mão e devolve o índice dela
+async function numerada(page) {
+  const h = await mao(page).evaluateAll(cs => cs.findIndex(c => c.classList.contains('num') && c.getAttribute('aria-disabled') !== 'true'));
+  expect(h).toBeGreaterThanOrEqual(0);
+  await mao(page).nth(h).click();
+  return h;
+}
+
+test('abre sem erro e mostra a mão cheia', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await expect(mao(page)).toHaveCount(5);
+  await shot(page, 'partida-inicio', info);
+  expect(erros).toEqual([]);
+});
+
+test('joga 1 carta pelo toque e desfaz', async ({ page }) => {
+  await abrir(page);
+  await numerada(page);
+  await page.locator('.casa.alvo').first().click();
+  await expect(mao(page)).toHaveCount(4);
+  await expect(page.locator('.casa .carta')).toHaveCount(1);
+  await page.locator('[data-a="undo"]').click();
+  await expect(mao(page)).toHaveCount(5);
+  await expect(page.locator('.casa .carta')).toHaveCount(0);
+});
+
+test('carimba depois de 1 carta', async ({ page }) => {
+  await abrir(page);
+  await expect(jogadas(page)).toHaveText('6');
+  await numerada(page);
+  await page.locator('.casa.alvo').first().click();
+  await expect(mao(page)).toHaveCount(4);
+  await page.locator('[data-a="carimbo"]').click();
+  await expect(jogadas(page)).toHaveText('5');
+  await expect(mao(page)).toHaveCount(5);
+});
+
+test('joga até o fim da fase ou da partida', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const erros = vigiar(page);
+  await abrir(page);
+  let cartas = 0, tirou = false;
+  for (let k = 0; k < 120; k++) {
+    await expect(page.locator('.partida.anim')).toHaveCount(0, { timeout: 15_000 });
+    if ((await page.locator('.fim').count()) || (await page.locator('[data-a="prox"]').count())) break;
+    if (!tirou && cartas >= 3) { // captura com uma carta escolhida e os fantasmas à vista
+      await numerada(page);
+      await expect(page.locator('.fant').first()).toBeVisible();
+      await shot(page, 'partida-meio', info);
+      await page.keyboard.press('Escape');
+      tirou = true;
+    }
+    let jogou = false;
+    const n = await mao(page).count();
+    for (let h = 0; h < n && !jogou; h++) {
+      if ((await mao(page).nth(h).getAttribute('aria-disabled')) === 'true') continue;
+      await mao(page).nth(h).click();
+      if (await page.locator('.casa.alvo').count()) {
+        await page.locator('.casa.alvo').first().click();
+        jogou = true;
+        cartas++;
+      } else await mao(page).nth(h).click(); // sem casa para esta carta: solta
+    }
+    if (!jogou) await page.locator('[data-a="carimbo"]').click(); // tabuleiro cheio
+  }
+  await expect(page.locator('.fim, [data-a="prox"]').first()).toBeVisible();
+  expect(tirou).toBe(true);
+  expect(erros).toEqual([]);
+});
+
+for (const [w, h] of [[360, 640], [390, 844]])
+  for (const velha of [false, true])
+    test(`cabe em ${w}x${h}${velha ? ' com a Velha do Gelo' : ''}`, async ({ page }, info) => {
+      await page.setViewportSize({ width: w, height: h });
+      await abrir(page, '?semente=TESTE1' + (velha ? '&velha=gelo' : ''));
+      const m = await page.evaluate(() => ({
+        sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth,
+        fundo: document.querySelector('.acoes').getBoundingClientRect().bottom,
+        pequenos: [...document.querySelectorAll('button, .casa, .tamp:not(.vazia)')].map(e => ({ e: e.className || e.tagName, r: e.getBoundingClientRect() }))
+          .filter(({ r }) => r.width && r.height && (r.width < 43.9 || r.height < 43.9)).map(({ e, r }) => `${e} ${r.width}x${r.height}`),
+      }));
+      expect(m.sh).toBeLessThanOrEqual(m.ih);
+      expect(m.sw).toBeLessThanOrEqual(m.iw);
+      expect(m.fundo).toBeLessThanOrEqual(m.ih);
+      expect(m.pequenos).toEqual([]);
+      if (w === 390) {
+        const b = await page.locator('.tabuleiro').boundingBox();
+        expect(b.width / w).toBeGreaterThanOrEqual(0.86);
+        expect(b.width / w).toBeLessThanOrEqual(0.9);
+      }
+      await shot(page, `partida-${w}${velha ? '-velha' : ''}`, info);
+    });
+
+test('joga uma carta só com o teclado', async ({ page }) => {
+  await abrir(page);
+  const h = await mao(page).evaluateAll(cs => cs.findIndex(c => c.classList.contains('num')));
+  await page.keyboard.press(String(h + 1));
+  await expect(mao(page).nth(h)).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.casa[tabindex="0"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.casa[data-i="1"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(mao(page)).toHaveCount(4);
+  await expect(page.locator('.casa[data-i="1"] .carta')).toHaveCount(1);
+  await expect(page.locator('.casa[data-i="1"]')).toBeFocused(); // o foco não se perde ao redesenhar
+  await page.keyboard.press('z');
+  await expect(mao(page)).toHaveCount(5);
+});
+
+for (const lang of ['pt', 'en', 'es'])
+  test(`nenhum texto da partida estoura em 360 (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+    await abrir(page, '?semente=TESTE1&velha=gelo');
+    const r = await page.evaluate(() => [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 4).map(e => e.textContent));
+    expect(r).toEqual([]);
+  });

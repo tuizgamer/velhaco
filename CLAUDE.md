@@ -25,7 +25,10 @@ Roguelike de cartas sobre um tabuleiro de jogo da velha. Esta é a **reconstruç
 ## Pastas
 - `src/engine/`, `src/content/`, `src/meta/`, `src/i18n.js`: regras, números, progresso e textos. Não dependem da tela.
 - `src/som/`: efeitos e música sintetizados, vindos da v0.15.0. Ainda não estão ligados à tela.
-- `src/telas/` (um arquivo por tela) e `src/pecas/`: ainda não existem. Uma tela não conhece a outra, e peça nova nasce na galeria (PRD §17.2).
+- `src/telas/`: um arquivo por tela, mais o roteador (`rota.js`). Uma tela nunca importa outra: pede por `ir`.
+- `src/pecas/`: funções puras que devolvem HTML, com todo valor passando por `esc`. Peça nova nasce na galeria.
+- `galeria.html`: todas as peças em todos os estados. Só existe no `pnpm dev` e no build de teste, nunca no público.
+- Para repetir uma partida: `?semente=ABC&velha=gelo&baralho=mono`.
 - `server/`: SpacetimeDB, só depois do lançamento. Nunca rodou, e chama `replay` sem as opções da partida.
 
 ## Regras fixas do produto

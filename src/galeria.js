@@ -1,0 +1,62 @@
+// Galeria: todas as peças em todos os estados, nos 3 idiomas. Só existe no build de teste (vite.config.js).
+import './estilo/base.css';
+import './estilo/pecas.css';
+import './estilo/partida.css';
+import { setLang, getLang, t } from './i18n.js';
+import { COLORS, SYMBOLS } from './content/rules.js';
+import { MODS } from './content/mods.js';
+import { esc } from './pecas/esc.js';
+import { carta } from './pecas/carta.js';
+import { casa } from './pecas/casa.js';
+import { contador } from './pecas/contador.js';
+import { plaquinha } from './pecas/plaquinha.js';
+import { tampinha } from './pecas/tampinha.js';
+
+const VALORES = [0, 9, 3, 7, 5, 1, 8, 2, 6, 4, 0, 9, 7, 3, 5, 1];
+const NUM = Array.from({ length: 16 }, (_, k) => ({ c: COLORS[k >> 2], s: SYMBOLS[k & 3], n: VALORES[k] }));
+const ACOES = [{ c: 'R', a: 'skip' }, { c: 'Y', a: 'p2' }, { c: 'W', a: 'wild' }, { c: 'W', a: 'clear' }, { a: 'pedra' }];
+const ESPECIAIS = ['ouro', 'ouro+', 'vidro', 'vidro+'].map((e, k) => ({ ...NUM[k * 5], e }));
+
+const item = (h, leg) => `<div class="item">${h}<span>${esc(leg)}</span></div>`;
+const bloco = (titulo, corpo) => `<section data-bloco><h2>${esc(titulo)}</h2><div class="bloco-g">${corpo}</div></section>`;
+const mao = (n, sel) => `<div class="col"><div class="mao n${Math.max(5, n)}${n > 5 ? ' leque' : ''}">${NUM.slice(0, n).map((c, h) => carta(c, { h, sel: h === sel })).join('')}</div></div>`;
+const unica = o => casa({ i: 0, n: 1, foco: false, ...o }); // casa solta: sem linhas do #
+
+const A = NUM[2], B = NUM[6], C = NUM[9];
+const TAB3 = [A, B, null, C, null, ACOES[1], null, { x: 1 }, { x: 1, a: 'pedra' }];
+const LIGS = { 0: [{ d: 'd', s: '+' }, { d: 'b', s: '×=' }, { d: 'db', s: '≠' }], 1: [{ d: 'be', s: '+×=' }] };
+const tab = (n, cartas) => `<div class="col"><div class="tabuleiro n${n}">${Array.from({ length: n * n }, (_, i) => casa({ i, n, c: cartas[i] ?? null, foco: i === 0, ligs: LIGS[i], fant: !cartas[i] && i % 2 ? { s: '+×=', ctr: true, pts: 1234 } : null })).join('')}</div></div>`;
+const par = (j, d) => `<div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: j[0], max: j[1] })}${contador({ tipo: 'desc', label: t('hud.dc'), left: d[0], max: d[1] })}</div>`;
+
+const blocos = () => [
+  bloco('Carta da mão: 4 Famílias × 4 Tipos', NUM.map((c, h) => item(carta(c, { h }), `${c.c} ${c.s} ${c.n}`)).join('')),
+  bloco('Carta da mão: ações', ACOES.map((c, h) => item(carta(c, { h }), c.a)).join('')),
+  bloco('Carta da mão: especiais', ESPECIAIS.map((c, h) => item(carta(c, { h }), c.e)).join('')),
+  bloco('Carta da mão: estados', item(carta(NUM[1], { h: 0 }), 'normal') + item(carta(NUM[1], { h: 0, sel: true }), 'escolhida') + item(carta(NUM[1], { h: 0, sem: true }), 'sem uso')),
+  bloco('Carta do tabuleiro', NUM.slice(0, 4).concat(ACOES.slice(0, 4), ESPECIAIS).map(c => item(unica({ c }), c.a || `${c.c} ${c.n}`)).join('')),
+  bloco('Casa', [
+    ['vazia', {}], ['alvo', { alvo: true }], ['fantasma sem pontos', { fant: { s: '+×', pts: 0 } }], ['fantasma com pontos', { fant: { s: '+=', pts: 120 } }],
+    ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],
+    ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
+  ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
+  bloco('Carimbo', `<div class="carimbos">${[['apag', 'apagado'], ['pronto', 'pronto'], ['forma', 'pronto com forma'], ['pronto ativo', 'apertado']].map(([c, l]) => item(`<button class="carimbo ${c}" aria-disabled="${c === 'apag'}">${esc(t('pt.carimbar'))}</button>`, l)).join('')}</div>`),
+  bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
+  bloco('Contadores', [[5, 8], [6, 6], [7, 8], [8, 8]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
+    + [1, 2, 3, 4, 5, 6].map(d => item(par([8, 8], [d, d]), `descartes ${d}`)).join('')
+    + item(par([0, 6], [0, 3]), 'zero') + item(par([1, 6], [1, 3]), '1 sobrando')),
+  bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
+].join('');
+
+const raiz = document.getElementById('galeria');
+function render() {
+  raiz.innerHTML = `<header><h1>Galeria</h1>${['pt', 'en', 'es'].map(l => `<button class="bt" data-lang="${l}" aria-pressed="${l === getLang()}">${l.toUpperCase()}</button>`).join('')}</header>${blocos()}`;
+}
+raiz.addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]');
+  if (!b) return;
+  setLang(b.dataset.lang);
+  document.documentElement.lang = b.dataset.lang;
+  render();
+});
+render();
