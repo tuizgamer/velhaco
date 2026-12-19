@@ -245,6 +245,7 @@ export default {
   'arm.buy': 'BUY T${n}',
   'arm.d.sale': 'For sale',
   'arm.cf.deck': 'Buy the {name} deck for T${n}?',
+  'arm.cf.back': 'Buy the {name} card back for T${n}?',
   'arm.g.intro': 'Today’s stock, the same for everyone. Each copy you buy makes the next one cost more.',
   'arm.g.today': '{n}/{max} today',
   'arm.g.next': 'Price: T${n}',

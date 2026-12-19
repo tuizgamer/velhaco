@@ -1,4 +1,4 @@
-// Armazém em blocos cinza: quatro vendedores. As regras estão em meta/armazem.js; aqui só se chama e se desenha.
+// Armazém: o balcão com as tabuletas dos quatro vendedores e a folha de preços. As regras estão em meta/armazem.js; aqui só se chama e se desenha.
 import { ECO } from '../content/economy.js';
 import { DECK_IDS } from '../content/decks.js';
 import { EXCL } from '../content/conquistas.js';
@@ -71,12 +71,17 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
 
   const html = () => quadro({
     cls: 'armazem', titulo: t('arm.title'), saldo: banco(),
-    corpo: abas(ABAS.map(a => [a, t('arm.tab.' + a)]), aba, t('arm.tabs')) + corpo[aba](),
+    topo: abas(ABAS.map(a => [a, t('arm.tab.' + a)]), aba, t('arm.tabs')), corpo: corpo[aba](),
     pe: cf ? `<div class="confirma"><div class="bloco">${esc(cf.texto)}</div><div class="duas">${botao(t('cf.yes'), { a: 'sim', cls: 'forte' })}${botao(t('cf.no'), { a: 'nao' })}</div></div>` : '',
   });
 
   const pede = (a, id, texto) => { cf = { a, id, texto }; };
   const falhou = (why, n) => { snd('bad'); dizer(motivo(why, n)); };
+  function compraVerso(id) {
+    const r = buyBack(colecao(), id, banco());
+    if (r.why) return falhou(r.why, ECO.BACK_PRICE[id] - banco());
+    guardarColecao(r.st); gasta(r.cost); feito();
+  }
   function executa({ a, id }) {
     const col = colecao();
     if (a === 'deck') {
@@ -89,6 +94,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
       const g = CON.grant(r.st, 'fundir'); // fundir a 1ª vez também é conquista
       guardarColecao(g.st);
       if (g.coins) ganha(g.coins);
+    } else if (a === 'verso-compra') {
+      return compraVerso(id);
     } else {
       const r = sell(col, id);
       if (r.why) return falhou(r.why);
@@ -113,9 +120,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
         guardarColecao(r.st); gasta(r.cost); return feito();
       }
       case 'verso-compra': {
-        const r = buyBack(colecao(), d.id, banco());
-        if (r.why) return falhou(r.why, ECO.BACK_PRICE[d.id] - banco());
-        guardarColecao(r.st); gasta(r.cost); return feito();
+        const n = ECO.BACK_PRICE[d.id];
+        return n >= ECO.CONFIRMA ? pede(d.a, d.id, t('arm.cf.back', { name: t('arm.t.' + d.id), n })) : compraVerso(d.id);
       }
       case 'verso': guardarColecao(equipBack(colecao(), d.id)); return;
     }

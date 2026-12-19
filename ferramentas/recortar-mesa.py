@@ -79,13 +79,45 @@ salvar(Image.open(REF / 'v2_campo_pc.jpg').convert('RGB'), 'campo-pc', 1920, 68)
 # menu: as duas cenas com o Caderno, e o logo sem o verde
 for nome, lado in (('menu_pc', 2560), ('menu_celular', 1920)):
     salvar(Image.open(REF / f'v2_{nome}.jpg').convert('RGB'), nome.replace('_', '-'), lado, 78)
-v = ler('v2_logo.jpg').astype('float32')
-verde = v[..., 1] - np.maximum(v[..., 0], v[..., 2])
-a = 1 - np.clip((verde - 12) / 100, 0, 1)
-v[..., 1] = np.minimum(v[..., 1], np.maximum(v[..., 0], v[..., 2]))  # tira o reflexo verde do contorno
-ys, xs = np.nonzero(a > .5)
-logo = np.dstack([v, a * 255]).astype('uint8')[ys.min() - 4:ys.max() + 4, xs.min() - 4:xs.max() + 4]
-salvar(Image.fromarray(logo, 'RGBA'), 'logo', 1400, 82)
+
+
+def sem_verde(p):
+    """Tira o fundo verde #33CC33 e o reflexo dele, e corta rente à peça."""
+    v = p.astype('float32')
+    verde = v[..., 1] - np.maximum(v[..., 0], v[..., 2])
+    a = 1 - np.clip((verde - 12) / 100, 0, 1)
+    v[..., 1] = np.minimum(v[..., 1], np.maximum(v[..., 0], v[..., 2]))
+    ys, xs = np.nonzero(a > .5)
+    return Image.fromarray(np.dstack([v, a * 255]).astype('uint8')[ys.min() - 4:ys.max() + 4, xs.min() - 4:xs.max() + 4], 'RGBA')
+
+
+salvar(sem_verde(ler('v2_logo.jpg')), 'logo', 1400, 82)
+
+# Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image) e o rolo de corda com a tampinha
+f = ler('v2_armazem_ferramentas.jpg')
+cortes = [round(f.shape[1] * x) for x in (0, .27, .505, .735, 1)]
+for nome, x0, x1 in zip(('deck', 'gold', 'type', 'thrift'), cortes, cortes[1:]):
+    salvar(sem_verde(f[:, x0:x1]), f'vende-{nome}', 320)
+arm = ler('v2_armazem_pc.jpg')
+pedaco = lambda x0, y0, x1, y1: arm[round(y0 * k):round(y1 * k), round(x0 * k):round(x1 * k)]
+
+
+def macia(p, borda):
+    """Some nas bordas, para a peça assentar na madeira da tela."""
+    h, w = p.shape[:2]
+    y, x = np.mgrid[0:h, 0:w]
+    d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
+    return Image.fromarray(np.dstack([p, (np.clip(d / borda, 0, 1) * 255).astype('uint8')]), 'RGBA')
+
+
+salvar(macia(pedaco(143, 377, 759, 592), 3), 'tabuleta', 640)
+salvar(macia(pedaco(1880, 40, 2390, 340), 60), 'rolo', 480)
+folha = pedaco(848, 347, 2442, 1358)
+m = cv2.morphologyEx(np.pad((folha.min(-1) > 110).astype('uint8'), 30), cv2.MORPH_CLOSE, np.ones((25, 25), 'uint8'))[30:-30, 30:-30]
+_, rot, st, _ = cv2.connectedComponentsWithStats(m)
+m = (rot == 1 + st[1:, 4].argmax()).astype('uint8')
+m = cv2.GaussianBlur(cv2.dilate(m, np.ones((9, 9), 'uint8')) * 255, (3, 3), 0)  # devolve o contorno de tinta
+salvar(Image.fromarray(np.dstack([folha, m]), 'RGBA'), 'folha', 1200, 82)
 
 # giz: o que é mais claro que a madeira em volta e quase sem cor vira branco com transparência
 def giz(x0, y0, x1, y1, forca=1.0, vao=0):

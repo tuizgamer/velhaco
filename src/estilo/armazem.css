@@ -1,5 +1,5 @@
 /* Armazém, Mesa de montagem e Recompensa: só o que falta além de tela.css */
-.armazem .bloco b, .recompensa .opcao b { font-size: 15px; }
+.recompensa .opcao b { font-size: 15px; }
 .confirma { flex: 1; display: grid; gap: 8px; }
 .confirma .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -8,3 +8,66 @@
 .slot.vazio { min-height: 100px; align-content: center; background: var(--caixa); border: 2px dashed var(--borda); border-radius: 6px; }
 .mini { display: block; width: 56px; }
 .recompensa .opcao { display: grid; gap: 4px; justify-items: start; min-height: 64px; padding: 10px; text-align: left; font-weight: 400; font-size: 14px; }
+
+/* Armazém (v2_armazem_pc.jpg e v2_armazem_celular.jpg): tabuletas e folha são peças soltas, para a folha crescer com a tela sem cortar nada.
+   --u é 1% da largura da imagem 16:9 que cabe na tela. A folha é o ::before, atrás da lista e da confirmação. */
+.armazem { position: relative; max-width: none; padding: 0 max(8px, 3vw) calc(10px + env(safe-area-inset-bottom, 0px)); grid-template-rows: max(84px, 13dvh) auto minmax(0, 1fr) auto; color: #efe6d6; }
+.armazem::before, .armazem::after { content: ""; pointer-events: none; }
+.armazem::before { grid-area: 3 / 1 / 5 / 2; border: 30px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 34px stretch; }
+.armazem::after { position: absolute; left: -14px; top: 0; width: 100px; height: 82px; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; }
+.armazem > header { grid-area: 1 / 1; z-index: 1; padding: env(safe-area-inset-top, 0px) 0 0 84px; text-shadow: 0 2px 4px #000; }
+.armazem > header .bt { background: rgba(24, 18, 22, .6); border-color: #efe6d6; }
+.armazem h1 { font-size: 20px; font-weight: 800; }
+.armazem .saldo { display: flex; align-items: center; gap: 6px; }
+.armazem .saldo::before { content: ""; width: 26px; height: 26px; background: url(../arte/mesa/tampa.webp) center / contain no-repeat; }
+.armazem .abas { grid-area: 2 / 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding-bottom: 8px; }
+.armazem .abas .bt.bt { display: flex; align-items: center; gap: 6px; min-height: clamp(50px, 7dvh, 64px); padding: 4px 16px 6px 14px; background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; border: 0; border-radius: 6px; color: #fff3dc; font-size: 14px; text-align: left; text-decoration: none; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, .7); }
+.armazem .abas .bt::before { content: ""; flex: none; width: 40px; align-self: stretch; background: var(--vende) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.armazem [data-aba="deck"] { --vende: url(../arte/mesa/vende-deck.webp); }
+.armazem [data-aba="gold"] { --vende: url(../arte/mesa/vende-gold.webp); }
+.armazem [data-aba="type"] { --vende: url(../arte/mesa/vende-type.webp); }
+.armazem [data-aba="thrift"] { --vende: url(../arte/mesa/vende-thrift.webp); }
+.armazem .abas .bt.bt[aria-pressed="true"] { text-decoration: underline .14em; text-underline-offset: .25em; }
+.armazem .abas .bt[aria-pressed="false"]:not(:hover, :focus-visible) { filter: brightness(.68); }
+/* a lista, escrita na folha */
+.armazem .corpo { grid-area: 3 / 1; z-index: 1; gap: 0; margin: 14px 16px 18px; padding: 0 6px 18px; color: var(--tinta); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+.armazem .bloco { padding: 10px 0; background: none; border: 0; border-bottom: 2px dashed rgba(23, 19, 31, .28); border-radius: 0; }
+.armazem .corpo > :last-child { border-bottom: 0; }
+.armazem .bloco b { font-size: 1.15em; }
+.armazem .bloco small { color: #51404a; }
+.armazem h2 { margin: 14px 0 2px; }
+.armazem :is(.corpo, footer) .bt { background: rgba(255, 250, 238, .55); border-color: var(--tinta); color: var(--tinta); }
+.armazem :is(.corpo, footer) .bt.forte, .armazem .corpo .bt:not([aria-disabled="true"]):hover { background: var(--tinta); color: #fff3dc; }
+.armazem :is(.corpo, footer) :focus-visible { outline-color: var(--tinta); }
+.armazem > footer { grid-area: 4 / 1; z-index: 1; margin: 0 24px 26px; padding: 8px 0 0; border-top: 2px solid var(--tinta); color: var(--tinta); }
+.armazem .confirma .bloco { padding: 0; border: 0; font-weight: 700; }
+/* deitado e baixo: as quatro tabuletas numa fila só */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .armazem { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
+  .armazem::after { width: 64px; height: 54px; }
+  .armazem > header { padding-left: 60px; }
+  .armazem .abas { grid-template-columns: repeat(4, 1fr); }
+  .armazem .abas .bt::before { width: 30px; }
+}
+/* computador: tabuletas à esquerda e a folha no centro e à direita, nas medidas da imagem */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .armazem { --u: min(1vw, 1.7778dvh); grid-template: 23.6dvh minmax(0, 1fr) auto / 23.6vw minmax(0, 1fr); column-gap: 3.8vw; padding: 0 5.3vw 6.5dvh 5.6vw; background: url(../arte/mesa/rolo.webp) calc(100% - 6vw) calc(1.4 * var(--u)) / calc(19.8 * var(--u)) auto no-repeat; }
+  .armazem::before { grid-area: 2 / 2 / 4 / 3; border-image-width: calc(4.3 * var(--u)); }
+  .armazem::after { left: 2.3vw; width: calc(15.9 * var(--u)); height: calc(12.8 * var(--u)); }
+  .armazem > header { grid-area: 1 / 2; padding: 0 calc(22.5 * var(--u)) 0 0; gap: calc(1.2 * var(--u)); }
+  .armazem > header .bt { min-width: max(44px, 3.2 * var(--u)); min-height: max(44px, 3.2 * var(--u)); font-size: max(18px, 1.5 * var(--u)); }
+  .armazem :is(.corpo, footer) .bt { min-height: max(44px, 2.8 * var(--u)); padding: 0 calc(1 * var(--u)); font-size: max(14px, 1 * var(--u)); }
+  .armazem h2 { font-size: max(16px, 1.15 * var(--u)); }
+  .armazem h1 { font-size: max(24px, 3 * var(--u)); }
+  .armazem .saldo { font-size: max(18px, 1.9 * var(--u)); }
+  .armazem .saldo::before { width: calc(2.6 * var(--u)); height: calc(2.6 * var(--u)); }
+  .armazem .abas { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr; grid-auto-rows: calc(8.2 * var(--u)); align-content: space-between; padding: calc(.6 * var(--u)) 0 0; }
+  .armazem .abas .bt.bt { gap: calc(1 * var(--u)); padding: calc(.9 * var(--u)) calc(2.2 * var(--u)) calc(1.1 * var(--u)) calc(2.3 * var(--u)); font-size: max(15px, 1.5 * var(--u)); }
+  .armazem .abas .bt::before { width: calc(6.4 * var(--u)); }
+  .armazem .corpo { grid-area: 2 / 2; margin: calc(1.6 * var(--u)) calc(3.4 * var(--u)) calc(1.2 * var(--u)); padding: 0 8px 18px; }
+  .armazem .bloco { font-size: max(15px, 1.05 * var(--u)); padding: calc(.75 * var(--u)) 0; }
+  .armazem .bloco small { font-size: max(13px, .85 * var(--u)); }
+  .armazem > footer { grid-area: 3 / 2; margin: 0 calc(3.8 * var(--u)) calc(2 * var(--u)); }
+  .armazem .confirma { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .armazem .confirma .duas { width: calc(24 * var(--u)); min-width: 260px; }
+}

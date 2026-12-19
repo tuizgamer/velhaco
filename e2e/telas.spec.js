@@ -106,6 +106,28 @@ for (const deck of ['mono', 'fauna'])
     expect(erros).toEqual([]);
   });
 
+test('Armazém: verso caro pede confirmação, o barato compra direto (RN-11)', async ({ page }, info) => {
+  const erros = vigiar(page), saldo = page.locator('.saldo');
+  await voltar(page, RICO);
+  await page.goto('/');
+  await a(page, 'armazem').click();
+  await page.locator('[data-aba="type"]').click();
+  const compra = id => page.locator(`[data-a="verso-compra"][data-id="${id}"]`);
+  await compra('noite').click();
+  await expect(saldo).toHaveText('T$460');
+  await compra('cordel').click();
+  await expect(saldo).toHaveText('T$460');
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'armazem-confirma', info);
+  await a(page, 'nao').click();
+  await expect(a(page, 'sim')).toHaveCount(0);
+  await compra('cordel').click();
+  await a(page, 'sim').click();
+  await expect(saldo).toHaveText('T$380');
+  await expect(compra('cordel')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
 // toda tela, em cada idioma e tamanho: sem erro, sem rolagem lateral, alvos de 44 px e texto dentro da caixa
 const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'] };
 for (const lang of ['pt', 'en', 'es'])
