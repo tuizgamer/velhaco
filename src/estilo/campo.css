@@ -61,6 +61,11 @@
   .partida .fala { position: absolute; z-index: 3; left: 4.5vw; bottom: calc(3.6dvh + 19.6 * var(--u)); max-width: 24vw; padding: calc(.5 * var(--u)) calc(.9 * var(--u)); font-size: max(14px, 1.2 * var(--u)); line-height: 1.25; }
   .partida .fala::after { left: calc(9.5 * var(--u)); }
   .partida.tut .tamps { display: none; }
+  /* treino: Pular e Seguir dentro do balão, logo depois do que a gralha disse */
+  .partida.tut { --pad: calc(.9 * var(--u)); }
+  .partida.tut .fala { width: 24vw; bottom: calc(2.9dvh + 19.6 * var(--u)); }
+  .partida.tut:has(.treino) .fala { padding-bottom: calc(56px + .5 * var(--u)); }
+  .partida.tut > .fasefim.treino { z-index: 4; left: calc(4.5vw + var(--pad)); right: auto; top: auto; bottom: calc(2.9dvh + 19.6 * var(--u) + 8px); width: calc(24vw - 2 * var(--pad)); height: 46px; }
 
   /* no meio: o # de giz, com a carta menor que a casa */
   .partida > .area { left: calc(50% - var(--larg) / 2); top: calc(48.4dvh - var(--larg) / 2); display: block; }
@@ -132,6 +137,19 @@
   .partida .mao .carta { --o: calc(var(--i, 0) - (var(--t, 1) - 1) / 2); transform: translateY(calc(var(--o) * var(--o) * .8px - 2px)) rotate(calc(var(--o) * 1.3deg)); }
   .partida .mao .carta.sel { transform: translateY(-12px) rotate(calc(var(--o) * 1.3deg)); }
 }
+/* treino no celular: Pular e Seguir logo abaixo do balão, na linha da conta, que fica vazia enquanto ela explica */
+@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
+  .partida.tut > .previa { order: 0; }
+  .partida.tut:has(.treino) { padding-bottom: calc(var(--h-acoes) + env(safe-area-inset-bottom, 0px)); }
+  .partida.tut > .fasefim.treino { position: absolute; left: 88px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + var(--h-barra) + var(--h-placa) + var(--h-tamp) - 4px); height: 46px; padding: 0; }
+}
+.fasefim.treino .bt { min-height: 44px; background: #fff; border-color: var(--tinta); color: var(--tinta); }
+.fasefim.treino .bt.forte { background: var(--tinta); color: #fff; }
+/* menu DEV: sem a ajuda de campo, a mesa não mostra onde cabe nem quanto vai dar. O treino continua guiado */
+.sem-ajuda .partida:not(.tut) .fantbox { display: none; }
+.sem-ajuda .partida:not(.tut) .casa.alvo:not(:focus-visible) { outline: 0; background: none; }
+.sem-ajuda .partida:not(.tut) .casa.alvo::before { content: none; }
 /* celular alto: sobra lugar para a lamparina e para a gralha, pousada na plaquinha */
 @media (max-width: 899px) and (min-height: 800px) {
   :root { --h-barra: 84px; }

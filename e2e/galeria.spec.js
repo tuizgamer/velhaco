@@ -43,6 +43,18 @@ test('menu DEV tira e devolve o carimbo, e não existe no build público', async
   await page.locator('.dev summary').click();
   await page.locator('[data-dev="carimbo"]').click();
   await expect(page.locator('.carimbo')).toBeVisible();
+  // ajuda de campo: sem ela, a carta escolhida não mostra onde cabe nem o resultado, mas ainda joga
+  const carta = page.locator('.mao .num').first(), casas = page.locator('.casa');
+  await carta.click();
+  await casas.nth(4).click();
+  await carta.click();
+  await expect(page.locator('.fantbox').first()).toBeVisible();
+  await page.locator('[data-dev="ajuda"]').click();
+  await expect(page.locator('[data-dev="ajuda"]')).toHaveText('Ajuda de campo: não');
+  await expect(page.locator('.fantbox').first()).toBeHidden();
+  await page.locator('.dev summary').click();
+  await casas.nth(0).click();
+  await expect(page.locator('.casa .carta')).toHaveCount(2);
   await page.goto('/?semente=TESTE1');
   await expect(page.locator('.casa').first()).toBeVisible();
   await expect(page.locator('.dev')).toHaveCount(0);
