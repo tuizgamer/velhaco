@@ -105,14 +105,17 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .fantbox { container-type: inline-size; }
 .fant, .fpts { display: flex; justify-content: center; padding: 0 .15em; font-size: min(var(--gz, 24px), 21cqw); } /* +12345 cabe na casa */
 /* giz: cada caractere é um desenho de 1em; os números são mais estreitos que os sinais */
-.gz { flex: none; display: inline-block; width: 1em; height: 1em; background: url(../arte/mesa/giz.webp) calc(var(--g) * 100% / 13) 0 / 1400% 300%; }
-.gz.r1 { background-position-y: 50%; } .gz.r2 { background-position-y: 100%; }
+.gz { flex: none; display: inline-block; width: 1em; height: 1em; background: var(--cor-giz, #efe6d6); mask: url(../arte/mesa/giz.webp) calc(var(--g) * 100% / 13) var(--r, 0%) / 1400% 300%; }
+.gz.r1 { --r: 50%; } .gz.r2 { --r: 100%; }
+/* cada sinal tem a sua cor de giz; os números e as linhas do tabuleiro seguem brancos */
+.lig, .fant { --mais: #79c8f2; --vezes: #ff86ad; --igual: #e6ec62; --dif: #ffa45c; filter: drop-shadow(0 0 1px #1a1114) drop-shadow(0 1px 1.5px rgba(26, 17, 20, .9)); }
+:is(.lig, .fant) .g-mais { --cor-giz: var(--mais); } :is(.lig, .fant) .g-vezes { --cor-giz: var(--vezes); } :is(.lig, .fant) .g-igual { --cor-giz: var(--igual); } :is(.lig, .fant) .g-dif { --cor-giz: var(--dif); }
 .g-0 { --g: 0; } .g-1 { --g: 1; } .g-2 { --g: 2; } .g-3 { --g: 3; } .g-4 { --g: 4; } .g-5 { --g: 5; } .g-6 { --g: 6; } .g-7 { --g: 7; } .g-8 { --g: 8; } .g-9 { --g: 9; } .g-mais { --g: 10; } .g-vezes { --g: 11; } .g-igual { --g: 12; } .g-dif { --g: 13; }
 .g-0, .g-1, .g-2, .g-3, .g-4, .g-5, .g-6, .g-7, .g-8, .g-9 { margin: 0 -.15em; }
 .selo { position: absolute; top: 2px; right: 2px; z-index: 3; min-width: 18px; height: 18px; display: grid; place-items: center; background: var(--texto); color: var(--tinta); border-radius: 9px; font-size: 13px; font-weight: 800; }
 .pop { border: 1px solid var(--texto); position: absolute; top: 2px; left: 50%; z-index: 4; transform: translateX(-50%); display: flex; padding: 1px .4em; background: var(--carimbo); font-size: var(--gz, 24px); }
-/* sinais das ligações, na divisa entre duas cartas; o escuro atrás é a linha do tabuleiro apagada com o dedo */
-.lig { position: absolute; z-index: 3; display: flex; flex-direction: column; padding: .2em; background: radial-gradient(closest-side, rgba(44, 29, 23, .96) 62%, transparent); font-size: var(--lig, 17px); pointer-events: none; }
+/* sinais das ligações, na divisa entre duas cartas; sem fundo: a cor separa o sinal da linha branca */
+.lig { position: absolute; z-index: 3; display: flex; flex-direction: column; font-size: var(--lig, 17px); pointer-events: none; }
 .lig.b { flex-direction: row; }
 .lig.d { left: calc(100% + var(--vao) / 2); top: 50%; transform: translate(-50%, -50%); }
 .lig.b { left: 50%; top: calc(100% + var(--vao) / 2); transform: translate(-50%, -50%); }
