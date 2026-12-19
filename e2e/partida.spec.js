@@ -59,6 +59,11 @@ test('o carimbo bate sozinho quando a carta fecha uma forma', async ({ page }, i
   }
   expect(fechou).toBe(true);
   expect(await page.evaluate(() => window.bateu)).toMatch(/= \d+/);
+  // 432 pontos já batem as metas das fases 1 (90) e 2 (270): as duas passam na mesma jogada
+  await expect(page.locator('.fasefim')).toContainText('Fases 1 a 2 completas');
+  await shot(page, 'partida-duas-fases', info);
+  await page.locator('[data-a="prox"]').click();
+  await expect(page.locator('.barra span')).toHaveText('FASE 3/8');
 });
 
 test('joga até o fim da fase ou da partida', async ({ page }, info) => {

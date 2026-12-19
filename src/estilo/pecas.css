@@ -12,7 +12,7 @@
   position: relative; display: block; aspect-ratio: 3 / 4; padding: 0; border: 0; border-radius: 6%; background: none;
   container-type: inline-size; color: var(--tinta);
 }
-.miolo { position: absolute; inset: 0; border: 11cqw solid transparent; border-radius: 6cqw; background: var(--miolo) padding-box; border-image: var(--moldura) 52 round; }
+.miolo { position: absolute; inset: 0; border: 11cqw solid transparent; border-radius: 6cqw; background: linear-gradient(var(--janela, var(--miolo)), var(--janela, var(--miolo))) padding-box, var(--cor, var(--miolo)) border-box; border-image: var(--moldura) 52 round; }
 .fR { --moldura: url(../arte/cartas/moldura-R.webp); }
 .fY { --moldura: url(../arte/cartas/moldura-Y.webp); }
 .fG { --moldura: url(../arte/cartas/moldura-G.webp); }
@@ -40,14 +40,15 @@
 
 /* ações: um desenho grande. Pular e Comprar ficam na cor da Família; no sapo, a pele é a própria cor da carta */
 .acao .desenho { inset: 2cqw; width: auto; height: auto; background-position: center; }
-.a-skip .miolo, .a-p2 .miolo { background-color: var(--cor); }
+.a-skip, .a-p2 { --janela: var(--cor); }
 .a-skip .desenho { background-image: url(../arte/cartas/skip.webp); }
 .a-p2 .desenho { background-image: url(../arte/cartas/p2.webp); top: 12cqw; left: 14cqw; background-position: right bottom; }
 .a-clear { --moldura: url(../arte/cartas/moldura-clear.webp); }
 .a-clear .desenho { background-image: url(../arte/cartas/clear.webp); }
 .a-pedra { --moldura: url(../arte/cartas/moldura-pedra.webp); }
 .a-pedra .desenho { background-image: url(../arte/cartas/pedra.webp); }
-.a-wild.fW { --moldura: url(../arte/cartas/moldura-wild.webp); } /* na mesa, a moldura é a da Família escolhida */
+.a-wild.fW { --moldura: url(../arte/cartas/moldura-wild.webp); }
+.a-wild.fW .miolo { border-image-repeat: stretch; } /* na mesa, a moldura é a da Família escolhida */
 .a-wild .desenho { inset: 0; background-image: url(../arte/cartas/wild.webp); background-size: cover; background-position: center 40%; }
 .rot { position: absolute; left: 50%; bottom: 1cqw; transform: translateX(-50%); padding: 0 4px; background: var(--miolo); border-radius: 3px; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 /* carta estreita: só o desenho; o nome aparece na fala quando ela é escolhida */
@@ -57,7 +58,7 @@
 .selo-esp { position: absolute; top: 1cqw; right: 2cqw; font-size: max(12px, 14cqw); font-weight: 800; line-height: 1; }
 .ouro .selo-esp { color: #8a5a00; }
 .ouro .miolo::after { content: ""; position: absolute; inset: -11cqw; border: 5cqw solid transparent; border-image: url(../arte/cartas/moldura-ouro.webp) 22 stretch; }
-.vidro .miolo { background-color: #d5e6e8; }
+.vidro { --janela: #d5e6e8; }
 .vidro .miolo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 31% 42%, transparent 43% 50%, rgba(255,255,255,.75) 51% 55%, transparent 56%); }
 button.carta { cursor: pointer; transition: transform .1s; }
 .carta.sel { transform: translateY(-12px); outline: 3px solid #fff; outline-offset: 2px; }
@@ -88,6 +89,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .casa:not(.fl)::before { top: calc(100% + (var(--vao) - 2px) / 2); left: 0; height: 2px; right: calc(var(--vao) * -1); }
 .casa:not(.fl).fc::before { right: 0; }
 .casa .carta { width: 100%; aspect-ratio: 1; } /* no tabuleiro a carta é quadrada (PRD §16.5) */
+.casa .num .desenho { width: 50cqw; height: 58cqw; } /* não encosta no número */
 .casa.alvo { background: #3a3a3a; outline: 2px dashed var(--texto); outline-offset: -5px; }
 .casa.pronta { outline: 4px double var(--texto); outline-offset: -4px; }
 /* queda: a carta já está na casa nova e vem de 1, 2 ou 3 linhas acima */

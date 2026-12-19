@@ -96,6 +96,10 @@ def moldura(im, nome, raio, fatia):
 for f, x in {'R': 203, 'B': 645.5, 'G': 1088, 'Y': 1531}.items():
     moldura(aprov(x, 146, x + 400, 704), f, 27, 13)
 moldura(folha2(204, 106, 532, 499), 'wild', 22, 13)
-moldura(folha2(1308, 106, 1636, 499), 'clear', 22, 13)
+limpar = folha2(1308, 106, 1636, 499)
+w, h = limpar.size
+e = round(w * .075)  # dentro do fio de tinta, só papel: a vassoura entra como desenho
+limpar.paste(limpar.getpixel((w // 2, h // 12)), (e, e, w - e, h - e))
+moldura(limpar, 'clear', 22, 13)
 moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13)
 moldura(folha2(204, 953, 532, 1346), 'ouro', 18, 5.5)
