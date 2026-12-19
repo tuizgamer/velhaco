@@ -9,7 +9,6 @@ export const ECO = {
   PRICE_STEP_COPY: 0.25, // +25 % do preço base por cópia que o jogador já comprou
   OURIVES_STOCK: 3,  // cartas na vitrine do Ourives
   OURIVES_DAILY: 3,  // compras por dia
-  CONFIRMA: 60, // RN-11: compra a partir deste preço pede confirmação
   BACK_PRICE: { noite: 40, cordel: 80, azulejo: 150 }, // versos de carta do Tipógrafo (só enfeite, T$)
   FUSE: { ouro: 'ouro+', vidro: 'vidro+' }, // o que se funde em quê (Pedra não funde)
   FUSE_VALUE: 3,     // valor de uma fusão no Brechó, em cartas base

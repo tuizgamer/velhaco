@@ -246,6 +246,8 @@ export default {
   'arm.d.sale': 'En venta',
   'arm.cf.deck': 'Comprar el mazo {name} por T${n}?',
   'arm.cf.back': 'Comprar el reverso {name} por T${n}?',
+  'arm.cf.card': '¿Comprar 1 {name} por T${n}?',
+  'arm.ver': 'Ver {name}',
   'arm.g.intro': 'Vitrina de hoy, igual para todos. Cada copia comprada encarece la siguiente.',
   'arm.g.today': '{n}/{max} hoy',
   'arm.g.next': 'Precio: T${n}',

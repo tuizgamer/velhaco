@@ -4,7 +4,7 @@ Uso: python ferramentas/recortar-mesa.py   (precisa de Pillow, numpy e opencv)
 from pathlib import Path
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
 REF, SAI = RAIZ / 'referencias-design', RAIZ / 'src/arte/mesa'
@@ -93,7 +93,7 @@ def sem_verde(p):
 
 salvar(sem_verde(ler('v2_logo.jpg')), 'logo', 1400, 82)
 
-# Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image) e o rolo de corda com a tampinha
+# Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image) e o monte de Tostões
 f = ler('v2_armazem_ferramentas.jpg')
 cortes = [round(f.shape[1] * x) for x in (0, .27, .505, .735, 1)]
 for nome, x0, x1 in zip(('deck', 'gold', 'type', 'thrift'), cortes, cortes[1:]):
@@ -101,17 +101,23 @@ for nome, x0, x1 in zip(('deck', 'gold', 'type', 'thrift'), cortes, cortes[1:]):
 arm = ler('v2_armazem_pc.jpg')
 pedaco = lambda x0, y0, x1, y1: arm[round(y0 * k):round(y1 * k), round(x0 * k):round(x1 * k)]
 
-
-def macia(p, borda):
-    """Some nas bordas, para a peça assentar na madeira da tela."""
-    h, w = p.shape[:2]
-    y, x = np.mgrid[0:h, 0:w]
-    d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
-    return Image.fromarray(np.dstack([p, (np.clip(d / borda, 0, 1) * 255).astype('uint8')]), 'RGBA')
-
-
-salvar(macia(pedaco(143, 377, 759, 592), 3), 'tabuleta', 640)
-salvar(macia(pedaco(1880, 40, 2390, 340), 60), 'rolo', 480)
+t = pedaco(143, 377, 759, 592)
+h, w = t.shape[:2]
+y, x = np.mgrid[0:h, 0:w]
+d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
+salvar(Image.fromarray(np.dstack([t, (np.clip(d / 3, 0, 1) * 255).astype('uint8')]), 'RGBA'), 'tabuleta', 640)
+# monte de Tostões em volta da ardósia com o saldo: as tampinhas aprovadas, giradas, com sombra
+monte = Image.new('RGBA', (1000, 520))
+tampas = [Image.open(SAI / f'tampa{n}.webp').convert('RGBA').resize((190, 190), Image.LANCZOS) for n in ('', '-avesso')]
+for x, y, giro, lado in ((215, 130, 20, 0), (400, 92, 75, 0), (600, 96, 140, 1), (790, 135, 200, 0), (105, 265, 310, 1), (895, 270, 50, 0), (300, 215, 100, 0), (700, 212, 10, 0), (500, 190, 250, 0), (210, 395, 160, 0), (400, 425, 35, 0), (605, 422, 280, 0), (795, 398, 95, 1)):
+    peca = tampas[lado].rotate(giro, Image.BICUBIC, expand=True)
+    sombra = Image.new('RGBA', monte.size)
+    preto = Image.new('RGBA', peca.size, (20, 12, 10, 0))
+    preto.putalpha(peca.getchannel('A').point(lambda v: v * 150 // 255))
+    sombra.paste(preto, (x - peca.width // 2 + 8, y - peca.height // 2 + 11))
+    monte.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(6)))
+    monte.alpha_composite(peca, (x - peca.width // 2, y - peca.height // 2))
+salvar(monte, 'tostoes', 700)
 folha = pedaco(848, 347, 2442, 1358)
 m = cv2.morphologyEx(np.pad((folha.min(-1) > 110).astype('uint8'), 30), cv2.MORPH_CLOSE, np.ones((25, 25), 'uint8'))[30:-30, 30:-30]
 _, rot, st, _ = cv2.connectedComponentsWithStats(m)

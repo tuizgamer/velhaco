@@ -106,25 +106,45 @@ for (const deck of ['mono', 'fauna'])
     expect(erros).toEqual([]);
   });
 
-test('Armazém: verso caro pede confirmação, o barato compra direto (RN-11)', async ({ page }, info) => {
-  const erros = vigiar(page), saldo = page.locator('.saldo');
-  await voltar(page, RICO);
+test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (RN-11)', async ({ page }, info) => {
+  const erros = vigiar(page), saldo = page.locator('.saldo'), ficha = page.locator('.ficha');
+  await voltar(page, { ...RICO, 'velhaco.bank': '100' });
   await page.goto('/');
   await a(page, 'armazem').click();
+  // baralho que ainda não dá para comprar também tem prévia, sem pergunta
+  await page.locator('[data-k="ver-caos"]').click();
+  await expect(ficha.locator('.leque .carta')).toHaveCount(6);
+  await expect(a(page, 'sim')).toHaveCount(0);
+  await shot(page, 'armazem-ficha', info);
+  await a(page, 'nao').click();
+  await expect(page.locator('[data-k="ver-caos"]')).toBeFocused();
   await page.locator('[data-aba="type"]').click();
   const compra = id => page.locator(`[data-a="verso-compra"][data-id="${id}"]`);
+  await expect(compra('noite')).toHaveText('T$40');
   await compra('noite').click();
-  await expect(saldo).toHaveText('T$460');
-  await compra('cordel').click();
-  await expect(saldo).toHaveText('T$460');
+  await expect(ficha.locator('.vs-noite')).toBeVisible();
+  await expect(a(page, 'nao')).toBeFocused(); // quem aperta Enter duas vezes não compra sem querer
+  await expect(saldo).toHaveText('T$100');
   await page.waitForLoadState('networkidle');
   await shot(page, 'armazem-confirma', info);
   await a(page, 'nao').click();
-  await expect(a(page, 'sim')).toHaveCount(0);
-  await compra('cordel').click();
+  await compra('noite').click();
   await a(page, 'sim').click();
-  await expect(saldo).toHaveText('T$380');
-  await expect(compra('cordel')).toHaveCount(0);
+  await expect(ficha).toHaveCount(0);
+  await expect(saldo).toHaveText('T$60');
+  await expect(compra('noite')).toHaveCount(0);
+  await expect(compra('cordel')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('[data-aba="gold"]').click();
+  await a(page, 'carta').first().click();
+  await a(page, 'sim').click();
+  await expect(saldo).not.toHaveText('T$60');
+  await page.locator('[data-aba="thrift"]').click();
+  await page.locator('[data-a="vender"][data-id="vidro"]').click();
+  await a(page, 'sim').click();
+  await page.locator('[data-aba="gold"]').click();
+  await page.locator('[data-a="fundir"][data-id="vidro"]').click();
+  await a(page, 'sim').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).cards['vidro+'])).toBe(1);
   expect(erros).toEqual([]);
 });
 
