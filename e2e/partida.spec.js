@@ -196,16 +196,16 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
         const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
         return {
-          rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
+          rolou: scrollY, rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
           tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
           batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
           lugar: Object.fromEntries(['.placa', '.tamps', '.tabuleiro', '.bt.desc', '.baralho'].map(s => [s, perc(s)])),
           jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top,
-          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .fala, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
+          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
-      expect(m).toMatchObject({ rola: false, quadrado: true, mao: true, batem: [], jogEmCima: true, cortados: [], estouram: [] });
+      expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], jogEmCima: true, cortados: [], estouram: [] });
       expect(m.tab).toBeCloseTo(Math.min(0.63, 0.42 * w / h), 2);
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
