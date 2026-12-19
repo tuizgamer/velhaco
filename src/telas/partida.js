@@ -125,7 +125,7 @@ export function montar(el, params, ir) {
     const fala = [treino ? msg : '', previa || (c?.a && !treino ? nomeCarta(c) : treino ? '' : msg)].filter(Boolean).join(' ');
     const pv = c?.a === 'wild'
       ? `<div class="fams"><span class="pk" data-cabe>${esc(t('pk'))}</span>${cores.map(f => `<button class="fam f${f}" data-w="${f}" data-k="w${f}" aria-pressed="${f === wc}" aria-label="${esc(nomeCor(f))}">${f === wc ? '<span class="chk">✓</span>' : ''}</button>`).join('')}</div>`
-      : `<p class="conta">${esc(ultima || '–')}</p><p class="msg">${esc(fala)}</p>`; // no celular, um de cada vez; no computador, a fala é da gralha
+      : `<p class="conta">${esc(ultima)}</p><p class="msg">${esc(fala)}</p>`; // no celular, um de cada vez; no computador, a fala é da gralha
 
     const bid = bossOf(run), b = bid && bossById(bid);
     const nm = Math.max(5, Math.min(8, run.hand.length));
@@ -144,7 +144,7 @@ export function montar(el, params, ir) {
       + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(b.icon)}</span><span>${esc(regra)}</span></div>` : '')
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i)).join('')}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
-      + `<div class="previa${anim ? ' agora' : ''}"><span class="tit">${esc(t('pt.conta.tit'))}</span>${pv}</div>`
+      + `<div class="previa${anim ? ' agora' : ''}${ultima || c?.a === 'wild' ? '' : ' vaz'}"><span class="tit">${esc(t('pt.conta.tit'))}</span>${pv}</div>`
       + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '')
       + `<div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: run.moves, max: maxJ })}${contador({ tipo: 'desc', label: t('hud.dc'), left: run.disc, max: maxD })}</div>`
       + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || !!licao()?.ler || (semUso(x) && !run.disc), dica: ativa && sel == null && (licao()?.go?.[0] === h || !!licao()?.ds) })).join('')}</div>`
@@ -157,6 +157,10 @@ export function montar(el, params, ir) {
     k ??= raiz.contains(a) ? a.dataset?.k : null;
     if (foco >= run.size ** 2) foco = 0;
     tela.innerHTML = html();
+    for (const g of tela.querySelectorAll('.mao, .jog .marcas')) { // ordem e total, para o leque e o varal (campo.css)
+      g.style.setProperty('--t', g.children.length);
+      [...g.children].forEach((x, i) => x.style.setProperty('--i', i));
+    }
     if (k) (tela.querySelector(`[data-k="${k}"]`) ?? tela.querySelector(`[data-k="i${foco}"]`))?.focus();
   }
 

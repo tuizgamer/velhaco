@@ -917,7 +917,25 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 
 **Lugares confirmados em 19/12/2026, pela imagem de campo aprovada:** bandeirinhas (jogadas) em cima do tabuleiro; plaquinha com fase e Tostões, tampinhas e gralha à esquerda; conta, carimbo, saco e caixote à direita; mão embaixo. A gralha fala as mensagens do jogo, e a conta fica sozinha no lugar dela. A regra da Velha entra no canto da lamparina.
 
-Em 1920 × 1080: tabuleiro com 60% da altura, casas de cerca de 220 px e cartas da mão de 150 × 200. Colunas laterais com até 25% da largura cada.
+**Mapa das peças,** medido na imagem de campo aprovada e aplicado em `src/estilo/campo.css`. Canto esquerdo e topo em % da tela; tamanho em % da largura de uma tela 16:9. Os testes conferem cinco destas peças.
+
+| Peça | Esquerda | Topo | Largura | Altura |
+|---|---|---|---|---|
+| Lamparina | 2,3 | 0 | 15,9 | 12,8 |
+| Plaquinha | 4,5 | 23,8 | 24 | 10,95 |
+| Tampinha (5 em fila) | 4,5 | 45,7 | 4,35 | 4,35 |
+| Gralha | 5 | 59,7 | 22 | 21 |
+| Corda das bandeirinhas | 27,5 | 0 | 45 | 4,2 |
+| Tabuleiro | 32,3 | 16,9 | 35,4 | 35,4 |
+| Carta no tabuleiro | 86% da casa | | 10,2 | 10,2 |
+| Carta da mão | leque no meio | 83,6 | 8,4 | 11,2 |
+| Varal da direita | 72 | 0 | 28 | 13,2 |
+| Conta (giz na mancha) | 69,1 | 22,8 | 15,9 | 9,3 |
+| Carimbo | 78,3 | 29,7 | 12,9 | 15 |
+| Saco | 72,1 | 60,6 | 11 | 14,4 |
+| Caixote | 85 | 61,6 | 11,4 | 14,9 |
+
+A mão sai um pouco da tela embaixo, como na imagem, e a carta escolhida sobe inteira. Descartes e baralho são contados em giz, embaixo do saco e do caixote. São 12 bandeirinhas, e não 6, porque cada uma é uma jogada.
 
 ### 15.4 Os estados que toda tela precisa ter
 

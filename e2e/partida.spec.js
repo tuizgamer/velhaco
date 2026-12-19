@@ -191,22 +191,28 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
       const m = await page.evaluate(() => {
         const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
-        const lados = ['.placa', '.velha-l', '.tamps', '.gralha', '.previa', '.carimbo', '.desc .marcas', '.bt.desc', '.baralho', '.aj'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const junto = ['.ave .fala', '.previa .carimbo', '.baralho .baralho .chapa']; // o balão sai da gralha; a conta passa ao lado do cabo do carimbo
+        const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
         return {
           rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
-          tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: r('.mao .carta').width, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
-          largos: lados.filter(([, b]) => b.width > innerWidth * 0.25).map(([s]) => s),
-          batem: lados.filter(([, b]) => (b.right > tab.left && b.left < tab.right) || b.bottom > mao.top).map(([s]) => s),
-          jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top, saco: r('.cont.desc').bottom <= r('.bt.desc').top + 1 && r('.cont.desc').right <= r('.baralho').left,
-          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .gralha, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
+          tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
+          batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
+          lugar: Object.fromEntries(['.placa', '.tamps', '.tabuleiro', '.bt.desc', '.baralho'].map(s => [s, perc(s)])),
+          jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top,
+          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .fala, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
-      expect(m).toMatchObject({ rola: false, quadrado: true, mao: true, largos: [], batem: [], jogEmCima: true, saco: true, cortados: [], estouram: [] });
-      expect(m.tab).toBeCloseTo(0.6, 2);
+      expect(m).toMatchObject({ rola: false, quadrado: true, mao: true, batem: [], jogEmCima: true, cortados: [], estouram: [] });
+      expect(m.tab).toBeCloseTo(Math.min(0.63, 0.42 * w / h), 2);
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
-        expect(m.carta).toBeCloseTo(150, -1);
+        expect(m.carta).toBeCloseTo(161, -1);
+        // centro x, centro y e largura, em % da tela, medidos na imagem de campo aprovada (PRD §15.3)
+        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.6, 73.4, 11], '.baralho': [90.7, 74.9, 11.4] };
+        for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });
 
