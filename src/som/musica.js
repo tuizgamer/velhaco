@@ -1,5 +1,5 @@
 // Música chiptune procedural (0 KB de arquivos): lead quadrada, baixo triangular, chimbal de ruído.
-import { sound, audioCtx, getVol } from './sound.js';
+import { sound, audioCtx, getVol } from './efeitos.js';
 
 // volume 0–10; sem velhaco.vol.mus salvo, o antigo velhaco.music === '0' (desligada) vira 0
 export const music = { vol: getVol('mus', localStorage.getItem('velhaco.music') === '0' ? 0 : 5), lvl: 0, near: false };
