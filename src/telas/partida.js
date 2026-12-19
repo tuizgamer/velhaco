@@ -157,6 +157,9 @@ export function montar(el, params, ir) {
     k ??= raiz.contains(a) ? a.dataset?.k : null;
     if (foco >= run.size ** 2) foco = 0;
     tela.innerHTML = html();
+    const varal = tela.querySelector('.jog .marcas'); // ordem e total: cada bandeirinha pende na curva da corda (campo.css)
+    varal.style.setProperty('--t', varal.children.length);
+    [...varal.children].forEach((x, i) => x.style.setProperty('--i', i));
     if (k) (tela.querySelector(`[data-k="${k}"]`) ?? tela.querySelector(`[data-k="i${foco}"]`))?.focus();
   }
 

@@ -7,6 +7,7 @@ import './estilo/mascate.css';
 import './estilo/armazem.css';
 import './estilo/caderno.css';
 import './estilo/mesa.css';
+import './estilo/campo.css';
 import { setLang } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';

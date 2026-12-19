@@ -4,7 +4,7 @@ Uso: python ferramentas/recortar-mesa.py   (precisa de Pillow, numpy e opencv)
 from pathlib import Path
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 REF, SAI = RAIZ / 'referencias-design', RAIZ / 'src/arte/mesa'
@@ -77,3 +77,62 @@ salvar(l, 'lamparina', 420)
 # o campo inteiro, para o menu
 for nome, lado in (('v2_campo_pc.jpg', 1920), ('v2_campo_celular.jpg', 1600)):
     salvar(Image.open(REF / nome).convert('RGB'), nome[3:-4].replace('_', '-'), lado, 68)
+
+# giz: o que é mais claro que a madeira em volta e quase sem cor vira branco com transparência
+def giz(x0, y0, x1, y1, forca=1.0, vao=0):
+    c = campo[round(y0 * k):round(y1 * k), round(x0 * k):round(x1 * k)].astype('float32')
+    luz, cor = c.mean(-1), c.max(-1) - c.min(-1)
+    madeira = cv2.medianBlur(luz.astype('uint8'), 151).astype('float32')
+    a = np.clip((luz - madeira - 22) / 95, 0, 1) * np.clip((95 - cor) / 35, 0, 1) * forca
+    if vao:  # linha: apaga os tocos das que cruzam
+        (a if a.shape[0] < a.shape[1] else a.T)[:vao] = 0
+        (a if a.shape[0] < a.shape[1] else a.T)[-vao:] = 0
+    return np.dstack([np.full(c.shape, (239, 230, 214), 'uint8'), (a * 255).astype('uint8')])
+
+
+# linhas do tabuleiro, uma deitada e uma em pé
+for nome, caixa in (('risco-h', (835, 537, 1745, 562)), ('risco-v', (1123, 270, 1151, 1160))):
+    r = giz(*caixa, vao=6)
+    if nome == 'risco-v':
+        r[750:800] = r[690:740]  # aqui passava o risco da forma pronta
+    Image.fromarray(r, 'RGBA').save(SAI / f'{nome}.webp', quality=80, method=6)
+
+# pó de giz em volta do tabuleiro, cada mancha no seu lugar da imagem
+folha = np.zeros((1512, 2688, 4), 'uint8')
+for x0, y0, x1, y1 in ((770, 240, 855, 420), (1590, 450, 1760, 536), (1590, 563, 1760, 640), (770, 1060, 850, 1200), (1728, 1060, 1800, 1200)):
+    g = giz(x0, y0, x1, y1, .8)
+    y, x = round(y0 * k), round(x0 * k)
+    folha[y:y + g.shape[0], x:x + g.shape[1]] = g
+Image.fromarray(folha, 'RGBA').resize((1920, 1080), Image.LANCZOS).save(SAI / 'po.webp', quality=70, method=6)
+
+# corda: um pedaço limpo, esticado em linha reta e repetido sobre uma curva nova
+P = 2688 / 100  # 1% da largura da imagem, em pixels
+xs = np.arange(1885, 2100)
+topo, pe = np.array([[1880, 14.4], [1920, 29.6], [1980, 51], [2040, 69], [2100, 84]]), 7
+centro = np.polyval(np.polyfit(topo[:, 0], topo[:, 1], 2), xs)
+yy = (centro[None, :] + np.linspace(-pe, pe, 25)[:, None]) * k
+fita = cv2.remap(campo, np.broadcast_to(xs * k, yy.shape).astype('float32'), yy.astype('float32'), cv2.INTER_LINEAR)
+
+
+def corda(larg, alt, curva):
+    """RGBA com a corda seguindo curva(x), de 0 a 1, em pixels."""
+    y, x = np.mgrid[0:alt, 0:larg].astype('float32')
+    d = (y - curva(x / larg)) / k + pe  # distância ao centro, na escala da fita
+    u = np.abs((x / k) % (2 * fita.shape[1] - 2) - (fita.shape[1] - 1))  # vai e volta, sem emenda
+    cor = cv2.remap(fita, u.astype('float32'), (d / (2 * pe) * 24).astype('float32'), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return np.dstack([cor, (np.clip(pe - np.abs(d - pe), 0, 1) * 255).astype('uint8')])
+
+
+# varal das jogadas: 45% da largura, barriga de 3,5%
+Image.fromarray(corda(round(45 * P), round(4.2 * P), lambda t: 4 * t * (1 - t) * 3.5 * P), 'RGBA').save(SAI / 'corda.webp', quality=80, method=6)
+
+# chapa: moldura de ardósia em 9 partes (border-image), feita com os cantos e as bordas do botão "Descartar"
+cel, j, L, M = ler('v2_campo2_celular.jpg'), 1512 / 1449, 40, 24
+x0, y0, x1, y1 = (round(v * j) for v in (43, 2323.5, 480, 2531.5))
+xm, ym = round(250 * j), round(2440 * j)  # trechos lisos das bordas
+linha = lambda ys: np.hstack([cel[ys, x1 - L:x1][:, ::-1], cel[ys, xm:xm + M], cel[ys, x1 - L:x1]])  # a esquerda é o espelho da direita, porque o saco encosta nela
+chapa = np.vstack([linha(slice(y0, y0 + L)), linha(slice(ym, ym + M)), linha(slice(y1 - L, y1))])
+chapa[L:-L, L:-L] = np.median(cel[y0 + 30:y0 + 60, xm:xm + 120].reshape(-1, 3), 0)
+forma, fim = Image.new('L', chapa.shape[1::-1], 0), chapa.shape[0] - 1
+ImageDraw.Draw(forma).polygon([(15, 0), (fim - 15, 0), (fim, 13), (fim, fim - 13), (fim - 15, fim), (15, fim), (0, fim - 13), (0, 13)], fill=255)
+Image.fromarray(np.dstack([chapa, np.asarray(forma)]), 'RGBA').save(SAI / 'chapa.webp', quality=88, method=6)

@@ -917,7 +917,26 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 
 **Lugares confirmados em 19/12/2026, pela imagem de campo aprovada:** bandeirinhas (jogadas) em cima do tabuleiro; plaquinha com fase e Tostões, tampinhas e gralha à esquerda; conta, carimbo, saco e caixote à direita; mão embaixo. A gralha fala as mensagens do jogo, e a conta fica sozinha no lugar dela. A regra da Velha entra no canto da lamparina.
 
-Em 1920 × 1080: tabuleiro com 60% da altura, casas de cerca de 220 px e cartas da mão de 150 × 200. Colunas laterais com até 25% da largura cada.
+**Mapa das peças,** medido na imagem de campo com textos (`v2_campo2_pc.jpg`, recebida em 19/12/2026, que vale sobre a primeira) e aplicado em `src/estilo/campo.css`. Canto esquerdo e topo em % da tela; tamanho em % da largura de uma tela 16:9. Os testes conferem cinco destas peças.
+
+| Peça | Esquerda | Topo | Largura | Altura |
+|---|---|---|---|---|
+| Lamparina | 2,3 | 0 | 15,9 | 12,8 |
+| Plaquinha | 4,5 | 23,8 | 24 | 10,95 |
+| Tampinha (5 em fila) | 4,5 | 45,7 | 4,35 | 4,35 |
+| Balão da gralha | 4,5 | em cima dela | até 24 | |
+| Gralha | 5 | 62,1 | 22 | 19,6 |
+| Corda das bandeirinhas | 27,5 | 0 | 45 | 4,2 |
+| Tabuleiro | 32,3 | 16,9 | 35,4 | 35,4 |
+| Carta no tabuleiro | 86% da casa | | 10,2 | 10,2 |
+| Carta da mão | fila no meio | 81,6 | 8 | 10,7 |
+| Conta (chapa de ardósia) | 71,4 | 18,3 | 24,2 | 8,6 |
+| Botão ? | 94,7 | 2,6 | 3,8 | 3,8 |
+| Carimbo | 78,3 | 29,7 | 12,9 | 15 |
+| Saco | 72,4 | 66,6 | 10,9 | 14 |
+| Caixote | 85 | 61,6 | 11,4 | 14,9 |
+
+A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o baralho, na chapinha do caixote. Diferenças de propósito em relação à imagem: 12 bandeirinhas, e não 6, porque cada uma é uma jogada; a contagem de descartes aparece uma vez só; a conta mostra os pontos, não Tostões; a carta da mesa mantém o símbolo do Tipo.
 
 ### 15.4 Os estados que toda tela precisa ter
 
