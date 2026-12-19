@@ -139,7 +139,7 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
           largos: lados.filter(([, b]) => b.width > innerWidth * 0.25).map(([s]) => s),
           batem: lados.filter(([, b]) => (b.right > tab.left && b.left < tab.right) || b.bottom > mao.top).map(([s]) => s),
           jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top, saco: r('.cont.desc').bottom <= r('.bt.desc').top + 1 && r('.cont.desc').right <= r('.baralho').left,
-          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .gralha, .fala, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
+          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .gralha, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });

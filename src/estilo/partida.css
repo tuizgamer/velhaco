@@ -82,7 +82,7 @@ html.sem-carimbo .acoes { grid-template-columns: 1.6fr 1fr; }
   .partida .desc .tit { width: 100%; text-align: center; }
   .partida .desc .m { width: 10px; height: 16px; }
   .partida .acoes > * { height: auto; }
-  .partida .acoes .bt { grid-area: saco; margin-top: calc(var(--txt) * 2.6 + 14px); }
+  .partida .acoes .bt { font-size: max(16px, 1.9dvh); grid-area: saco; margin-top: calc(var(--txt) * 2.6 + 14px); }
   .partida .baralho { grid-area: baralho; font-size: var(--txt); }
   .partida .baralho b { font-size: 1.8em; }
   .partida .carimbo { grid-area: carimbo; font-size: max(20px, 3dvh); }
