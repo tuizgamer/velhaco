@@ -1,9 +1,11 @@
 import './estilo/base.css';
 import './estilo/pecas.css';
 import './estilo/partida.css';
+import './estilo/mascate.css';
 import { setLang } from './i18n.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
+import { montar as mascate } from './telas/mascate.js';
 import { montar as fim } from './telas/fim.js';
 
 const IDIOMAS = ['pt', 'en', 'es'];
@@ -18,6 +20,6 @@ function idioma() {
 const lang = idioma();
 setLang(lang);
 document.documentElement.lang = lang;
-const ir = criarRota({ partida, fim }, document.getElementById('tela'));
+const ir = criarRota({ partida, mascate, fim }, document.getElementById('tela'));
 ir('partida', Object.fromEntries(new URLSearchParams(location.search)));
 if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js');

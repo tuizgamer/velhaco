@@ -40,31 +40,84 @@ test('cada carta é uma jogada: gasta 1, a mão volta a 5 e não há desfazer', 
   await expect(page.locator('[data-a="undo"], button.carimbo')).toHaveCount(0);
 });
 
-test('o carimbo bate sozinho quando a carta fecha uma forma', async ({ page }, info) => {
-  await abrir(page);
-  let fechou = false;
-  for (let k = 0; k < 12 && !fechou; k++) {
-    for (let h = 0; h < 5 && !fechou; h++) { // procura uma carta que pontue
+// joga até uma carta fechar uma forma; na semente TESTE1, isso dá 432 pontos e passa as fases 1 e 2
+async function pontuar(page) {
+  for (let k = 0; k < 12; k++) {
+    for (let h = 0; h < 5; h++) { // procura uma carta que pontue
       await mao(page).nth(h).click();
       const certa = page.locator('.casa.alvo:has(.fpts)');
       if (await certa.count()) {
         // guarda o instante da batida, que dura menos que uma espera do teste
         await page.evaluate(() => new MutationObserver(() => { if (document.querySelector('.carimbo.bate')) window.bateu = document.querySelector('.previa .conta').textContent; }).observe(document.body, { childList: true, subtree: true }));
-        await certa.first().click();
-        await page.screenshot({ path: `test-results/screens/partida-carimbo-${info.project.name}.png` });
-        fechou = true;
-      } else await page.keyboard.press('Escape');
+        return certa.first().click();
+      }
+      await page.keyboard.press('Escape');
     }
-    if (!fechou) { await numerada(page); await page.locator('.casa.alvo').first().click(); await expect(page.locator('.partida.anim')).toHaveCount(0); }
+    await numerada(page);
+    await page.locator('.casa.alvo').first().click();
+    await expect(page.locator('.partida.anim')).toHaveCount(0);
   }
-  expect(fechou).toBe(true);
-  expect(await page.evaluate(() => window.bateu)).toMatch(/= \d+/);
-  // 432 pontos já batem as metas das fases 1 (90) e 2 (270): as duas passam na mesma jogada
+  throw new Error('nenhuma carta fechou forma');
+}
+
+test('o carimbo bate sozinho, e os pontos passam 2 fases de uma vez', async ({ page }, info) => {
+  await abrir(page);
+  await pontuar(page);
+  await shot(page, 'partida-carimbo', info);
   await expect(page.locator('.fasefim')).toContainText('Fases 1 a 2 completas');
+  expect(await page.evaluate(() => window.bateu)).toMatch(/= \d+/);
   await shot(page, 'partida-duas-fases', info);
-  await page.locator('[data-a="prox"]').click();
-  await expect(page.locator('.barra span')).toHaveText('FASE 3/8');
 });
+
+test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fase 3', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  const saldo = page.locator('.mascate header b'), comprar = page.locator('.oferta .bt[aria-disabled="false"]'), seguir = page.locator('.seguir');
+  await expect(saldo).toHaveText('T$17');
+  await expect(page.locator('.oferta')).toHaveCount(4);
+  await shot(page, 'mascate', info);
+  await page.locator('[data-a="rer"]').click();
+  await expect(saldo).toHaveText('T$16');
+  await page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first().click(); // uma Trapaça (o Molde é a última)
+  await expect(comprar).toHaveCount(0); // 1 compra por rodada
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await shot(page, 'mascate-comprou', info);
+  await expect(seguir).toHaveText('PRÓXIMA RODADA');
+  await seguir.click();
+  await expect(seguir).toHaveText('SEGUIR');
+  await expect(comprar).not.toHaveCount(0); // ofertas novas
+  await page.locator('.mascate .tamp[data-m="0"]').click();
+  await page.locator('[data-a="vender"]').click();
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0);
+  await seguir.click();
+  await expect(page.locator('.barra span')).toHaveText('FASE 3/8');
+  await expect(jogadas(page)).toHaveText('12');
+  expect(erros).toEqual([]);
+});
+
+for (const lang of ['pt', 'en', 'es'])
+  test(`o Mascate cabe nas telas pequenas (${lang})`, async ({ page }, info) => {
+    await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+    await abrir(page);
+    await pontuar(page);
+    await page.locator('[data-a="prox"]').click();
+    for (const [w, h] of info.project.name === 'phone' ? [[360, 640], [390, 844]] : [[1024, 768], [1366, 650], [1920, 1080]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await shot(page, `mascate-${w}-${lang}`, info);
+      const m = await page.evaluate(() => {
+        const corpo = document.querySelector('.ms-corpo'), pe = document.querySelector('.mascate footer').getBoundingClientRect();
+        return {
+          lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight, rola: corpo.scrollHeight > corpo.clientHeight + 1,
+          pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width < 43.9 || r.height < 43.9).length,
+          estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+        };
+      });
+      expect(m).toMatchObject({ lado: false, pe: true, pequenos: 0, estouram: [] });
+      if (h > 640) expect(m.rola).toBe(false); // só a tela mais baixa rola
+    }
+  });
 
 test('joga até o fim da fase ou da partida', async ({ page }, info) => {
   test.setTimeout(180_000);

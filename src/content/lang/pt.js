@@ -509,5 +509,13 @@ export default {
   "pt.sodesc": "Sem casa para esta carta. Você pode descartá-la.",
   "pt.fase.pulo": "Fases {a} a {b} completas · +T${n}",
   "pt.pulo.msg": "Passou direto! Bônus de T${n} e 1 rodada a mais no Mascate por fase pulada.",
+  "ms.ir": "IR AO MASCATE",
+  "ms.proxima": "PRÓXIMA RODADA",
+  "ms.regra": "Escolha 1 compra por rodada, ou siga sem comprar.",
+  "ms.comprou": "Compra feita! As outras ofertas travaram.",
+  "ms.mais": "Rodadas que ainda faltam: {n}.",
+  "ms.toque": "Toque numa Trapaça sua para ver o que faz e vender.",
+  "ms.vazio": "Você ainda não tem Trapaças.",
+  "ms.fixa": "Não se vende",
   "pt.casa.no": "Toque numa casa marcada.",
 };

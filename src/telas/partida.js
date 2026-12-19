@@ -54,7 +54,8 @@ export function montar(el, params, ir) {
   const velha = typeof params.velha === 'string' && BOSSES.some(b => b.id === params.velha) ? params.velha : null;
   const baralho = typeof params.baralho === 'string' && DECK_IDS.includes(params.baralho) ? params.baralho : undefined;
   const sem = typeof params.semente === 'string' && /^[A-Za-z0-9]{1,12}$/.test(params.semente) ? params.semente : semente();
-  let run = createRun(sem, { boss: velha, deck: baralho });
+  // partida em curso, de volta do Mascate (um texto vindo do endereço da página não vale)
+  const run = params.run && typeof params.run === 'object' ? params.run : createRun(sem, { boss: velha, deck: baralho });
   let sel = null, wc = 'R', msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, maxJ = run.moves, maxD = run.disc;
   // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
@@ -97,7 +98,7 @@ export function montar(el, params, ir) {
     const nm = Math.max(5, Math.min(8, run.hand.length));
     const dc = ativa && sel != null && run.disc > 0;
     const acoes = !anim && run.phase === 'shop'
-      ? `<div class="fasefim"><b>${esc(ganho())}</b><button class="bt" data-a="prox" data-k="prox" aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}">${esc(t('shop.next'))}</button></div>`
+      ? `<div class="fasefim"><b>${esc(ganho())}</b><button class="bt" data-a="prox" data-k="prox">${esc(t('ms.ir'))}</button></div>`
       : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('anim', !!anim);
@@ -182,17 +183,6 @@ export function montar(el, params, ir) {
     if (run.phase === 'lost') return irFim();
     desenhar();
   }
-  function proxima() {
-    if (!apply(run, { t: 'next' })) return;
-    while (run.phase === 'shop') apply(run, { t: 'next' }); // shortcut: o Mascate ainda não tem tela (VEL-29), então passa todas as rodadas
-    sel = null;
-    previa = '';
-    msg = t(cheio() ? 'pt.cheio' : 'msg.start');
-    ultima = '';
-    maxJ = run.moves;
-    maxD = run.disc;
-    desenhar();
-  }
   function tampa(i) {
     const d = modById(run.mods[i].id);
     previa = d.desc;
@@ -212,7 +202,7 @@ export function montar(el, params, ir) {
     else if (d.w) { wc = d.w; desenhar(); }
     else if (d.m != null) tampa(+d.m);
     else if (d.a === 'desc') descartar();
-    else if (d.a === 'prox') proxima();
+    else if (d.a === 'prox' && run.phase === 'shop') ir('mascate', { run, volta: { velha, baralho } });
   });
 
   const tecla = e => {

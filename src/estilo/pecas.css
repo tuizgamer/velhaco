@@ -167,3 +167,4 @@ html.sem-carimbo .pop { background: var(--texto); color: var(--tinta); }
 .galeria .placa { width: min(92vw, 374px); }
 .galeria .conts { display: flex; justify-content: space-between; align-items: center; width: 344px; max-width: 100%; }
 .galeria .tamps-g { display: flex; flex-wrap: wrap; gap: 8px; }
+.galeria .item > .oferta { width: min(92vw, 374px); }
