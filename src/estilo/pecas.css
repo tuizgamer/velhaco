@@ -20,8 +20,8 @@
 .rot { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 12px; font-weight: 700; white-space: nowrap; }
 @container (max-width: 52px) { .rot { display: none; } .acao .grande { inset: 0; } }
 .selo-esp { position: absolute; top: 2px; right: 3px; font-size: 12px; font-weight: 800; line-height: 1; }
-.esp.ouro .miolo { outline: 3px double var(--tinta); outline-offset: -4px; }
-.esp.vidro .miolo { outline: 2px dashed var(--tinta); outline-offset: -4px; }
+.esp.ouro .miolo { outline: 3px double var(--tinta); }
+.esp.vidro .miolo { outline: 2px dashed var(--tinta); }
 button.carta { cursor: pointer; transition: transform .1s; }
 .carta.sel { transform: translateY(-12px); outline: 3px solid #fff; outline-offset: 2px; }
 .carta.sem { opacity: .45; }
@@ -99,7 +99,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .galeria h1 { margin: 0 12px 0 0; font-size: 20px; }
 .galeria h2 { margin: 24px 0 8px; font-size: 16px; border-bottom: 1px solid var(--borda); }
 .galeria .bloco-g { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
-.galeria .col { width: min(100%, 382px); --larg: min(88vw, 342px); }
+.galeria .col { width: min(92vw, 382px); --larg: min(88vw, 342px); }
 .galeria .item { display: grid; gap: 4px; justify-items: start; font-size: 12px; }
 .galeria .item > .carta { width: 70px; }
 .galeria .item .casa { width: 110px; }
@@ -107,6 +107,6 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .galeria .col .casa { width: auto; }
 .galeria .carimbos { display: flex; gap: 8px; }
 .galeria .carimbo { width: 150px; height: 68px; }
-.galeria .placa { width: min(100%, 374px); }
+.galeria .placa { width: min(92vw, 374px); }
 .galeria .conts { display: flex; justify-content: space-between; align-items: center; width: 344px; max-width: 100%; }
 .galeria .tamps-g { display: flex; flex-wrap: wrap; gap: 8px; }
