@@ -125,6 +125,35 @@ for (const [w, h] of [[360, 640], [390, 844]])
       await shot(page, `partida-${w}${velha ? '-velha' : ''}`, info);
     });
 
+for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
+  for (const lang of w === 1920 ? ['pt'] : ['pt', 'en', 'es'])
+    test(`computador ${w}x${h}${velha ? ' com Velha' : ''} (${lang})`, async ({ page }, info) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+      await abrir(page, '?semente=TESTE1' + (velha ? '&velha=gelo' : ''));
+      await numerada(page);
+      await page.locator('.casa.alvo').first().click();
+      await numerada(page);
+      await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
+      const m = await page.evaluate(() => {
+        const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
+        const lados = ['.placa', '.velha-l', '.tamps', '.conts', '.previa', '.acoes'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        return {
+          rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
+          tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: r('.mao .carta').width, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
+          largos: lados.filter(([, b]) => b.width > innerWidth * 0.25).map(([s]) => s),
+          batem: lados.filter(([, b]) => (b.right > tab.left && b.left < tab.right) || b.bottom > mao.top).map(([s]) => s),
+          estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+        };
+      });
+      expect(m).toMatchObject({ rola: false, quadrado: true, mao: true, largos: [], batem: [], estouram: [] });
+      expect(m.tab).toBeCloseTo(0.6, 2);
+      if (w === 1920) {
+        expect(m.casa).toBeGreaterThan(205);
+        expect(m.carta).toBeCloseTo(150, -1);
+      }
+    });
+
 test('joga uma carta só com o teclado', async ({ page }) => {
   await abrir(page);
   const h = await mao(page).evaluateAll(cs => cs.findIndex(c => c.classList.contains('num')));
