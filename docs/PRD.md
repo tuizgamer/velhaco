@@ -1516,7 +1516,7 @@ COLORS: only browns, amber and indigo. No red, yellow, green or bright blue.
 No text, no letters, no numbers, no symbols, no watermark.
 ```
 
-**13. Sinais das junções, em giz.** Hoje `+ × = ≠` são plaquinhas pretas com letra comum. Viram giz, escritos na junção entre duas cartas. O fundo preto liso é de propósito: o código transforma o brilho em transparência, e o pó de giz sai inteiro no recorte. Na mesa, o código apaga um pouco a linha do tabuleiro atrás do sinal, para o giz não ficar em cima de giz.
+**13. Sinais das junções, em giz.** Hoje `+ × = ≠` são plaquinhas pretas com letra comum. Viram giz, escritos na junção entre duas cartas. O fundo preto liso é de propósito: o código transforma o brilho em transparência, e o pó de giz sai inteiro no recorte. Na mesa, o código apaga um pouco a linha do tabuleiro atrás do sinal, para o giz não ficar em cima de giz. **Recebidas em 19/12/2026** (`v2_giz_sinais.jpg` e `v2_giz_numeros.jpg`) e já no jogo.
 
 **13a. Os quatro sinais.** Anexe `v2_campo2_pc.jpg`.
 
@@ -1554,6 +1554,75 @@ Each character appears exactly once, upright, not tilted.
 SHAPES: simple, rounded, handwritten and very easy to read at small size. The 1 is a single stroke with a small flag. The 4 is open at the top. The 6 and the 9 are clearly different. The 7 has no crossbar. The holes of 0, 4, 6, 8 and 9 stay open and clean.
 
 No other letters, no words, no labels, no glow, no outline, no shadow, no watermark.
+```
+
+**14. Menu inicial.** É a mesma mesa em outra posição, com o **Caderno aberto** no meio, como na referência antiga do menu (`velhaco_design_menuprincipal_v2.jpeg`). As páginas vêm **vazias**: o código escreve os itens, porque eles mudam com o idioma e com a partida salva. A gralha também não vem na pintura: ela entra por cima, com as poses aprovadas, para piscar e falar. Página da esquerda: Continuar e Jogar. Página da direita: Desafios da Velha, Armazém, Caderno, Tutorial, Regras e Opções. O Banco fica numa tampinha.
+
+**14a. Menu no computador, 2K.** Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_peca_caderninho.jpg`.
+
+```text
+The FIRST attached image is the approved game table: use it as the exact reference for the STYLE, the wood, the oil lantern, the light and the colors. The SECOND image is the approved notebook: use it as the exact reference for the notebook's cover, paper, corners and drawing style. Paint a new finished scene with them: the main menu background of the same game.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- NOTEBOOK: one large open notebook, the hero of the image, perfectly straight, not tilted. It goes from 24% to 76% of the width and from 25% to 95% of the height. Two big cream pages #F3E3C3 of the same size, with very faint ruled lines, a soft fold in the middle, slightly worn corners and the same dark cover showing as a thin edge around them. Both pages are completely BLANK and calm: dark text will be written on them later. A thin ribbon bookmark comes out at the bottom.
+- TITLE AREA: from 28% to 72% of the width and from 3% to 22% of the height, only calm dark wood, nothing on it. The logo goes there later.
+- LANTERN: the same lit oil lantern of the first image, same size and same place, cut by the top-left corner.
+- LEFT SIDE, under the lantern, from 3% to 21% of the width and from 45% to 95% of the height: a small loose group of fair objects lying on the table: a small tambourine, a folded paper kite with a string, and two plain brass bottle caps. They do not touch the notebook.
+- RIGHT SIDE, from 79% to 98% of the width and from 35% to 97% of the height: EMPTY wood. A character will stand there later.
+- TOP-RIGHT: a short piece of rope with three small cream and dark indigo pennants, cut by the corner.
+- A few faint white chalk doodles only near the edges: one tiny tic-tac-toe, one star. A little chalk dust.
+
+LIGHT: one warm light from the lantern at the top-left, reaching the left page softly. Deep indigo night on the right and at the bottom corners. The two pages stay evenly lit and easy to read, with no dark shadow across them.
+
+COLORS: browns, amber, cream, brass and indigo. Strong red, yellow, green and blue appear only in small touches on the tambourine and the kite.
+
+Do NOT draw: any bird, any person, any playing card, any dice, any button, any icon, any pencil, any writing on the pages.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**14b. Menu no celular, Full HD em pé.** Só depois de escolher a 14a. Anexe, nesta ordem: a 14a escolhida e `v2_campo2_celular.jpg`.
+
+```text
+The FIRST attached image is the approved main menu of the game. The SECOND is the approved phone screen of the same game: use it only for how the lantern and the light look in portrait. Paint the SAME menu scene in PORTRAIT: same wood, same notebook, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+LAYOUT (percent of the image). Tall phones crop the outer 9% of the left and right sides, so keep everything important inside:
+- NOTEBOOK: the same notebook, now showing ONE single tall page, perfectly straight, not tilted, from 13% to 87% of the width and from 27% to 94% of the height. Cream paper #F3E3C3 with very faint ruled lines, the dark cover showing as a thin edge around it, the spine on the left side. The page is completely BLANK and calm: dark text will be written on it later. The ribbon bookmark comes out at the bottom.
+- LANTERN: the same lit oil lantern, cut by the top-left corner, from 0% to 24% of the width and from 0% to 14% of the height.
+- TITLE AREA: from 26% to 88% of the width and from 4% to 14% of the height, only calm dark wood, nothing on it. The logo goes there later.
+- From 55% to 88% of the width and from 15% to 27% of the height: EMPTY wood. A character will stand there later, on the top edge of the page.
+- Bottom strip, under the notebook: only wood, with one plain brass bottle cap near the left side.
+- One faint chalk star and a little chalk dust near the edges. No other objects: the phone version is cleaner.
+
+LIGHT: the warm lantern light covers only the top quarter and fades softly. Deep indigo night at the bottom and on the right edge. The page stays evenly lit and easy to read, with no dark shadow across it.
+
+COLORS: browns, amber, cream, brass and indigo.
+
+Do NOT draw: any bird, any person, any playing card, any dice, any button, any icon, any pencil, any writing on the page.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**14c. Logo.** As 7 letras vêm separadas, porque no jogo elas são ganhas uma a uma. Anexe, nesta ordem: `v2_campo2_pc.jpg` e `Downloads\VELHACO\menu\F1_logo.png`.
+
+```text
+Design the logo of a card game: the single word VELHACO, spelled exactly V-E-L-H-A-C-O, seven capital letters, in this order, in ONE row.
+
+REFERENCES: the FIRST attached image gives the drawing style: loose black ink outline, flat two-tone shading, light woodcut hatching. The SECOND image is the old logo: keep only its idea, hand-painted fairground letters with small curled serifs, a larger V at the start and a long brush stroke under the word. Redraw it completely. Not pixel art.
+
+LETTERS: hand-painted Brazilian street fair sign lettering, bold, wide and very easy to read even when small. Warm cream paint #F3E3C3 with a thick dark ink outline #17131F, and a flat amber shade #C98A3A on the lower right of each letter. A little uneven, like real brush work, but all letters sit on the same baseline. The V is about 20% taller than the others.
+
+SPACING: the seven letters are SEPARATE objects. Leave a clear empty gap between every two letters, about one fifth of a letter wide. No letter touches another letter, and the serifs do not cross the gaps.
+
+UNDER THE WORD: one single brush stroke in the same cream paint with the same outline, a little curved, thicker in the middle. It does not touch any letter.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. The word is centered and fills about 85% of the width, nothing cut off. Background: one flat plain green #33CC33, perfectly uniform, no texture, no shadow, no glow around the letters.
+
+Only the word VELHACO. No other text, no symbols, no icons, no subtitle, no watermark.
 ```
 
 ### 16.10 Como manter tudo combinando
