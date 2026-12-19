@@ -74,9 +74,18 @@ yy, xx = np.mgrid[0:h, 0:w]
 r = np.sqrt(((xx - w * .5) / (w * .5)) ** 2 + (np.maximum(yy - h * .42, 0) / (h * .58)) ** 2)
 l.putalpha(Image.fromarray((np.clip((1 - r) / .22, 0, 1) * 255).astype('uint8')))
 salvar(l, 'lamparina', 420)
-# o campo inteiro, para o menu
-for nome, lado in (('v2_campo_pc.jpg', 1920), ('v2_campo_celular.jpg', 1600)):
-    salvar(Image.open(REF / nome).convert('RGB'), nome[3:-4].replace('_', '-'), lado, 68)
+# a abertura mostra o campo inteiro
+salvar(Image.open(REF / 'v2_campo_pc.jpg').convert('RGB'), 'campo-pc', 1920, 68)
+# menu: as duas cenas com o Caderno, e o logo sem o verde
+for nome, lado in (('menu_pc', 2560), ('menu_celular', 1920)):
+    salvar(Image.open(REF / f'v2_{nome}.jpg').convert('RGB'), nome.replace('_', '-'), lado, 78)
+v = ler('v2_logo.jpg').astype('float32')
+verde = v[..., 1] - np.maximum(v[..., 0], v[..., 2])
+a = 1 - np.clip((verde - 12) / 100, 0, 1)
+v[..., 1] = np.minimum(v[..., 1], np.maximum(v[..., 0], v[..., 2]))  # tira o reflexo verde do contorno
+ys, xs = np.nonzero(a > .5)
+logo = np.dstack([v, a * 255]).astype('uint8')[ys.min() - 4:ys.max() + 4, xs.min() - 4:xs.max() + 4]
+salvar(Image.fromarray(logo, 'RGBA'), 'logo', 1400, 82)
 
 # giz: o que é mais claro que a madeira em volta e quase sem cor vira branco com transparência
 def giz(x0, y0, x1, y1, forca=1.0, vao=0):

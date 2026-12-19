@@ -70,8 +70,6 @@ html.rola { background: var(--fundo); }
 .tela .ab-3 { background-image: url(../arte/mesa/caderno-aberto.webp); }
 .tela .ab-4 { background-image: url(../arte/mesa/gralha-loja.webp); }
 @media (min-width: 900px) {
-  .menu { background-image: linear-gradient(rgba(16, 10, 22, .3), rgba(16, 10, 22, .65)), url(../arte/mesa/campo-pc.webp); }
-  .logo { font-size: 64px !important; }
   .mini { width: 84px; }
   .baralhos-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .trilha { grid-template-columns: repeat(8, minmax(0, 1fr)); }

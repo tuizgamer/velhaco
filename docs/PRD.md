@@ -1556,7 +1556,7 @@ SHAPES: simple, rounded, handwritten and very easy to read at small size. The 1 
 No other letters, no words, no labels, no glow, no outline, no shadow, no watermark.
 ```
 
-**14. Menu inicial.** É a mesma mesa em outra posição, com o **Caderno aberto** no meio, como na referência antiga do menu (`velhaco_design_menuprincipal_v2.jpeg`). As páginas vêm **vazias**: o código escreve os itens, porque eles mudam com o idioma e com a partida salva. A gralha também não vem na pintura: ela entra por cima, com as poses aprovadas, para piscar e falar. Página da esquerda: Continuar e Jogar. Página da direita: Desafios da Velha, Armazém, Caderno, Tutorial, Regras e Opções. O Banco fica numa tampinha.
+**14. Menu inicial.** É a mesma mesa em outra posição, com o **Caderno aberto** no meio, como na referência antiga do menu (`velhaco_design_menuprincipal_v2.jpeg`). As páginas vêm **vazias**: o código escreve os itens, porque eles mudam com o idioma e com a partida salva. A gralha também não vem na pintura: ela entra por cima, com as poses aprovadas, para piscar e falar. Página da esquerda: Continuar e Jogar. Página da direita: Desafios da Velha, Armazém, Caderno, Tutorial, Regras e Opções. O Banco fica no pé da página, com uma tampinha. **Recebidas em 19/12/2026** (`v2_menu_pc.jpg`, `v2_menu_celular.jpg` e `v2_logo.jpg`) e já no jogo. O logo entra inteiro; separar as 7 letras, para ganhar uma a uma, fica no VEL-67.
 
 **14a. Menu no computador, 2K.** Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_peca_caderninho.jpg`.
 
@@ -1623,6 +1623,73 @@ UNDER THE WORD: one single brush stroke in the same cream paint with the same ou
 FORMAT: LANDSCAPE 16:9, highest resolution. The word is centered and fills about 85% of the width, nothing cut off. Background: one flat plain green #33CC33, perfectly uniform, no texture, no shadow, no glow around the letters.
 
 Only the word VELHACO. No other text, no symbols, no icons, no subtitle, no watermark.
+```
+
+**15. Armazém.** Galpão fixo no fundo da Feira, com 4 vendedores: um de cada vez na tela. É o balcão visto de cima, com a mesma madeira e a mesma luz. A pintura traz **superfícies vazias**: 4 placas de madeira (os vendedores, que são as abas) e uma folha grande de papel (a lista, que rola). O código escreve nomes, preços e botões. Cada vendedor é representado pelas suas ferramentas, sem pessoas: elas vêm numa folha à parte (15c), para aparecer na placa e no alto da lista. Nada de caixa fechada nem embrulho, para não parecer caixa surpresa (RN-02).
+
+**15a. Armazém no computador, 2K.** Anexe, nesta ordem: `v2_menu_pc.jpg` e `v2_campo2_pc.jpg`.
+
+```text
+The two attached images are approved screens of the same card game. Use them as the exact reference for the STYLE, the wood, the paper, the oil lantern, the light and the colors. Paint a new finished background for another screen of this game: the counter of an old warehouse at the end of a night fair.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain, exactly like the attached images. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- BACKGROUND: the same dark wooden planks, a little older and more worn than in the menu.
+- LANTERN: the same lit oil lantern, same size and same place, cut by the top-left corner.
+- FOUR SIGNS, on the left: four identical wooden signboards stacked in one column, perfectly straight, from 4% to 25% of the width. First sign from 29% to 43% of the height, second from 46% to 60%, third from 63% to 77%, fourth from 80% to 94%. Light brown wood with a thick dark ink outline, a thin cream painted line as a border and a small nail at each end. Completely BLANK.
+- PRICE LIST, in the center and right: one single very large sheet of cream paper #F3E3C3, perfectly straight, from 29% to 96% of the width and from 17% to 95% of the height, held by four brass tacks in the corners, with slightly torn and worn edges. No ruled lines. The sheet is completely BLANK, calm and evenly lit: a long list in dark ink will be written on it later.
+- TITLE AREA: from 29% to 72% of the width and from 2% to 14% of the height, only calm dark wood, nothing on it.
+- TOP-RIGHT, from 76% to 97% of the width and from 2% to 14% of the height: one small coil of rope and one plain brass bottle cap.
+- A little sawdust and chalk dust only near the edges.
+
+LIGHT: one warm light from the lantern at the top-left, reaching the signs softly. Deep indigo night on the right and at the bottom corners. No dark shadow across the paper.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any dice, any coin, any closed box, any gift, any button, any icon.
+No text, no letters, no numbers, no prices, no logo, no watermark anywhere.
+```
+
+**15b. Armazém no celular, Full HD em pé.** Só depois de escolher a 15a. Anexe, nesta ordem: a 15a escolhida e `v2_menu_celular.jpg`.
+
+```text
+The FIRST attached image is the approved warehouse screen of the game. The SECOND is the approved phone menu of the same game: use it only for how the lantern and the light look in portrait. Paint the SAME warehouse counter in PORTRAIT: same wood, same signs, same paper, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+LAYOUT (percent of the image). Tall phones crop the outer 9% of the left and right sides, so keep everything important inside:
+- LANTERN: the same lit oil lantern, smaller, cut by the top-left corner, from 0% to 20% of the width and from 0% to 10% of the height.
+- TITLE AREA: from 24% to 88% of the width and from 1% to 9% of the height, only calm dark wood, nothing on it.
+- FOUR SIGNS: the same blank wooden signboards in 2 columns and 2 rows, perfectly straight. Left column from 12% to 49% of the width, right column from 51% to 88%. First row from 11% to 17% of the height, second row from 18.5% to 24.5%. Completely BLANK.
+- PRICE LIST: the same single large sheet of cream paper #F3E3C3, perfectly straight, from 11% to 89% of the width and from 27% to 98% of the height, held by two brass tacks at the top corners. No ruled lines. Completely BLANK, calm and evenly lit.
+- Nothing else. The phone version is cleaner.
+
+LIGHT: the warm lantern light covers only the top quarter and fades softly. Deep indigo night at the bottom and on the right edge. No dark shadow across the paper.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any dice, any coin, any closed box, any gift, any button, any icon.
+No text, no letters, no numbers, no prices, no logo, no watermark anywhere.
+```
+
+**15c. As ferramentas dos 4 vendedores.** Anexe, nesta ordem: `v2_peca_caixote.jpg` e `v2_peca_carimbo.jpg`.
+
+```text
+The attached images show approved objects of a card game. They are the STYLE reference: same thick loose black outline, same woodcut hatching, same flat two-tone cel shading, same warm light from the top-left, same viewing angle. Draw four NEW objects that clearly belong to the same set. Do not draw the objects of the references again, except where asked.
+
+LANDSCAPE 16:9, highest resolution. Four items in ONE row, all the same visual size, centered in their own space, wide empty space between them, nothing touches, nothing cut off. Background: one flat plain green #33CC33, perfectly uniform, no texture, no shadows, no glow around the objects.
+
+1. THE DECK SELLER: three decks of cards side by side in a small open wooden tray, seen from the back. The card backs are dark indigo with a simple cream border, with no symbols.
+2. THE GOLDSMITH: a small brass balance scale with two empty plates, and a jeweler's magnifying glass leaning on its base.
+3. THE PRINTER: a wooden ink roller with dark indigo ink, lying next to a small carved woodblock that shows one simple sun.
+4. THE SECOND-HAND SHOP: a small old leather suitcase, wide open and empty, with one blank paper price tag tied to its handle by a string.
+
+Each object must be recognized at a glance even when shown very small, about 60 pixels: clear silhouette, few details. Avoid any green on the objects.
+
+No people, no hands, no birds, no dice, no coins, no text, no letters, no numbers, no labels, no watermark.
 ```
 
 ### 16.10 Como manter tudo combinando

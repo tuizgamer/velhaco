@@ -1,19 +1,23 @@
-// Menu inicial em blocos cinza, sobre o campo aprovado.
+// Menu inicial: os itens escritos nas páginas do Caderno (menu.css).
 import { colecao, banco, partidaSalva, ler } from '../meta/perfil.js';
 import { TARGETS } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { botao } from '../pecas/quadro.js';
+import { gralha } from '../pecas/mesa.js';
 import { ligar, ondeVai } from './base.js';
 
 export function montar(el, _, ir) {
   const salva = partidaSalva();
-  const html = () => `<section class="tela menu"><div class="corpo"><h1 class="logo">VELHACO</h1><p class="bloco">${esc(t('m.sub'))}</p>`
-    + (salva ? botao(`${t('m.cont')} · ${t(salva.endless ? 'in.phase.inf' : 'in.phase', { n: salva.blind + 1, max: TARGETS.length })}`, { cls: 'forte', a: 'cont' }) : '')
-    + botao(t('m.play'), { cls: salva ? '' : 'forte', a: 'baralhos' })
-    + (colecao().pend ? botao(`★ ${t('rw.pend')}`, { cls: 'forte', a: 'recompensa' }) : '')
-    + `<div class="menu-g">${botao(t('m.boss'), { a: 'desafios' })}${botao(t('m.arm'), { a: 'armazem' })}${botao(t('m.nb'), { a: 'caderno' })}${botao(t(ler('velhaco.tutdone') === '1' ? 'm.tutdone' : 'm.tut'), { a: 'tut' })}${botao(t('aria.rules'), { a: 'ajuda' })}${botao(t('m.opt'), { a: 'opcoes' })}</div>`
-    + `<p class="bloco saldo-m">${esc(t('m.bank', { n: banco() }))}</p></div></section>`;
+  const item = (chave, a, cls = '') => botao(t(chave), { a, cls });
+  const html = () => `<section class="menu"><div class="cena"><h1 class="logo">VELHACO</h1><nav class="pag esq" aria-label="${esc(t('aria.menu'))}">`
+    + (salva ? botao(`${t('m.cont')} ${t(salva.endless ? 'in.phase.inf' : 'in.phase', { n: salva.blind + 1, max: TARGETS.length })}`, { cls: 'forte', a: 'cont' }) : '')
+    + item('m.play', 'baralhos', salva ? '' : 'forte')
+    + (colecao().pend ? botao(`★ ${t('rw.pend')}`, { a: 'recompensa' }) : '')
+    + item(ler('velhaco.tutdone') === '1' ? 'm.tutdone' : 'm.tut', 'tut')
+    + `<p class="saldo-m">${esc(t('m.bank', { n: banco() }))}</p><div class="pag dir">`
+    + item('m.boss', 'desafios') + item('m.arm', 'armazem') + item('m.nb', 'caderno') + item('aria.rules', 'ajuda') + item('m.opt', 'opcoes')
+    + `</div></nav></div>${gralha(t('m.sub'))}</section>`;
   return ligar(el, html, d => {
     if (d.a === 'cont') ir(ondeVai(salva), { run: salva });
     else if (d.a === 'tut') ir('partida', { tutorial: true });
