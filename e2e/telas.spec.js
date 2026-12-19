@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ENGINE_VERSION, createRun, apply } from '../src/engine/index.js';
 
 const shot = (page, nome, info) => page.screenshot({ path: `test-results/screens/${nome}-${info.project.name}.png` });
 const vigiar = page => {
@@ -94,5 +95,41 @@ for (const lang of ['pt', 'en', 'es'])
     await a(page, 'armazem').click();
     await a(page, 'mesa').click();
     await medir('mesa');
+    expect(erros).toEqual([]);
+  });
+
+// robô guloso: devolve uma partida salva que venceu a fase 1 e está no mapa, com a parada pedida
+function noMapa(parada) {
+  for (let k = 0; k < 500; k++) {
+    const opts = { deck: 'inicial', specials: [], map: true }, r = createRun('MAPA' + k, opts);
+    while (r.phase === 'play') {
+      let melhor = null;
+      r.hand.forEach((c, h) => { if (!c.a) r.board.forEach((b, i) => { if (b) return; const x = structuredClone(r); apply(x, { t: 'place', h, i }); if (!melhor || x.score > melhor.s) melhor = { h, i, s: x.score }; }); });
+      if (!apply(r, melhor ? { t: 'place', h: melhor.h, i: melhor.i } : { t: 'discard', h: 0 })) break;
+    }
+    if (r.phase === 'map' && r.map.step === 'stop' && r.map.stops[r.blind].includes(parada)) return { no: r.map.stops[r.blind].indexOf(parada), salva: JSON.stringify({ v: ENGINE_VERSION, seed: r.seed, opts, actions: r.actions, ms: 1000 }) };
+  }
+  throw new Error('nenhuma semente chegou ao mapa');
+}
+for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
+  test(`mapa: parada ${parada} e depois a próxima fase`, async ({ page }, info) => {
+    const erros = vigiar(page), { no, salva } = noMapa(parada);
+    await page.setViewportSize(info.project.name === 'phone' ? { width: 360, height: 740 } : { width: 1366, height: 768 });
+    await voltar(page, { 'velhaco.partida': salva });
+    await page.goto('/');
+    await a(page, 'cont').click();
+    await expect(page.locator('.trilha li')).toHaveCount(8);
+    await shot(page, `mapa-${parada}`, info);
+    await page.locator(`[data-no="${no}"]`).click();
+    if (parada === 'mascate') await page.locator('.seguir').click();
+    else if (parada !== 'tesouro') {
+      await shot(page, `parada-${parada}`, info);
+      await page.locator('[data-o][aria-disabled="false"]').first().or(page.locator('[data-o="-1"]')).first().click();
+    }
+    const m = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.corpo')].some(c => c.scrollWidth > c.clientWidth + 1));
+    expect(m).toBe(false);
+    await page.locator('[data-no="0"]').click();
+    await expect(page.locator('.cont.jog b')).toBeVisible();
+    await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
     expect(erros).toEqual([]);
   });

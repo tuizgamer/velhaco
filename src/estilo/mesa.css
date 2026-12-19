@@ -123,3 +123,6 @@ html.rola { background: var(--fundo); }
   .mascate .ave { height: clamp(44px, 14dvh, 130px); }
   .mascate .gralha { grid-template-columns: 130px minmax(0, 1fr); }
 }
+@media (min-width: 900px) and (max-height: 720px) { .mascate .ave { height: 40px; } }
+.baralho .chapa > span { font-size: 11px; }
+@media (min-width: 900px) { .partida .baralho .chapa > span { font-size: var(--txt); } }

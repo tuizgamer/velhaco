@@ -1,5 +1,4 @@
 /* Caderno, Regras e Abertura: só o que falta além de tela.css */
-.abas { flex-wrap: wrap; }
 .caderno .corpo > h2 { margin-top: 8px; }
 .caderno .bloco p, .regras .bloco p { margin: 2px 0 0; }
 .nota { font-size: 12px; color: #d8d8d8; }
