@@ -9,10 +9,10 @@ import { BOSSES } from '../content/bosses.js';
 import { ladFx, clampLad, baseTarget, isEndlessVelha } from '../content/ladeira.js';
 import { STOPS, EVENTS, EV as EVN, DIFICIL } from '../content/events.js';
 import { hashSeed, int, shuffle } from './rng.js';
-import { findShapes, gravity, growBoard, cellsOf, isFull, isFixed } from './board.js';
+import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.12.0';
+export const ENGINE_VERSION = '1.13.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -72,8 +72,9 @@ function startBlind(run, node) {
   const fx = ladFx(run.lad), m = has(run, 'big') ? 4 : 3;
   if (m !== run.size) { run.board = growBoard(run.board, run.size, m); run.size = m; }
   if (bs === 'gelo' || run.board.some(c => isFixed(c) && !c.a)) { // some o gelo anterior (também ao sair da fase do Gelo no mapa)
-    run.board = run.board.map(c => (isFixed(c) && !c.a ? null : c)); // só o gelo some; a Pedra fica
-    gravity(run.board, run.size);
+    const gelo = run.board.flatMap((c, i) => (isFixed(c) && !c.a ? [[i]] : [])); // só o gelo some; a Pedra fica
+    gelo.forEach(([i]) => (run.board[i] = null));
+    descer(run.board, run.size, gelo);
   }
   if (bs === 'gelo') { // põe 2 blocos fixos em casas vazias sorteadas
     const free = run.board.flatMap((c, i) => (c ? [] : [i]));
@@ -83,7 +84,6 @@ function startBlind(run, node) {
   Object.assign(run, {
     moves: Math.max(1, Math.floor((R.MOVES + (has(run, 'mv') ? R.MV_EXTRA : 0) - fx.moves) / (bs === 'pressa' ? 2 : 1))), // Pressa: metade
     disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd - fx.disc),
-    grav: false,
     target: phaseTarget(run, run.blind, run.hard),
     phase: 'play',
   });
@@ -104,8 +104,8 @@ export function createRun(seed, opts = {}) {
     size: 3, blind: 0, coins: 0, mods: [], lv: { Linha: 0, T: 0, Quadrado: 0, Z: 0 }, score: 0,
     pool: Array.isArray(opts.pool) ? [...new Set(opts.pool.filter(id => MODS.some(m => m.id === id)))].sort() : null, // Mascate só oferece estas Trapaças (null = todas); a UI passa as liberadas (E4 3/3)
     deck: [], hand: [], board: Array(9).fill(null),
-    offer: [], gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
-    moves: 0, disc: 0, grav: false, target: 0, phase: 'play', // preenchidos por startBlind
+    offer: [], rounds: 0, gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
+    moves: 0, disc: 0, target: 0, phase: 'play', // preenchidos por startBlind
     st: mkStats(),
   };
   if (run.pool && !run.pool.length) run.pool = null;
@@ -153,12 +153,10 @@ function extendMap(run) {
   }
 }
 
-// Forma, pontua, some, gravidade, repete (cascata). Cada passo vira um frame para a UI.
+// Forma, pontua, some, desce 1 linha, repete (cascata). Cada passo vira um frame para a UI.
 function resolve(run) {
   const frames = [], log = [];
   const rules = rulesOf(run);
-  if (run.grav) gravity(run.board, run.size);
-  run.grav = false;
   for (let lvl = 0; ; lvl++) {
     const shapes = findShapes(run.board, run.size, rules);
     if (!shapes.length) break;
@@ -187,8 +185,8 @@ function resolve(run) {
     }
     frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, lvl, score: run.score, wait: 600 });
     clr.forEach(i => (run.board[i] = null));
-    gravity(run.board, run.size);
-    frames.push({ board: run.board.slice(), score: run.score, wait: 250 });
+    const caiu = descer(run.board, run.size, shapes.map(cellsOf));
+    frames.push({ board: run.board.slice(), caiu, score: run.score, wait: 300 });
   }
   return { frames, log };
 }
@@ -234,8 +232,9 @@ function stock(run, first) {
   offers.push({ molde: R.MOLDES[int(run, R.MOLDES.length)], price: Math.round(R.MOLDE_BASE * (1 + R.PRICE_STEP * run.blind)), ok: 0 });
   return offers;
 }
-// Abre o Mascate: uma visita = 1 compra e o rerrolar volta a T$1.
-export function openShop(run) {
+// Abre o Mascate: uma rodada = 1 compra, e o rerrolar volta a T$1. rounds = rodadas de seleção desta visita (1 por fase vencida).
+export function openShop(run, rounds = 1) {
+  run.rounds = rounds;
   run.phase = 'shop';
   run.bought = 0;
   run.rerolls = 0;
@@ -243,19 +242,30 @@ export function openShop(run) {
 }
 
 function win(run) {
-  if (run.blind === R.TARGETS.length - 1 && !run.endless) { run.phase = 'victory'; return; }
+  const last = R.TARGETS.length - 1;
+  if (run.blind === last && !run.endless) { run.phase = 'victory'; return; }
   // juros sobre o que o jogador guardou ANTES desta recompensa
   const interest = Math.floor(Math.min(has(run, 'agio') ? R.INTEREST_CAP_AGIO : R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY)) * ladFx(run.lad).interest); // Ladeira 2: metade dos juros
   const moves = Math.floor(run.moves / R.MOVES_PER_COIN) * (has(run, 'bolso') ? 2 : 1);
   const extra = run.hard ? DIFICIL.reward : 0;
-  run.gains = { base: R.BLIND_REWARD, moves, interest, ...(extra ? { extra } : {}) };
-  run.gain = R.BLIND_REWARD + moves + interest + extra;
+  // os pontos já batem a meta das próximas fases: passa todas agora, com o prêmio de cada uma e um bônus
+  let pulo = 0;
+  while ((run.blind < last || run.endless) && run.score >= targetOf(run, run.blind + 1)) {
+    if (run.map) { if (run.endless) extendMap(run); run.map.stop[run.blind] = -1; run.map.pick[run.blind + 1] = 0; }
+    run.target = targetOf(run, ++run.blind);
+    pulo++;
+  }
+  if (run.map) run.map.at = run.blind;
+  const bonus = pulo * (R.BLIND_REWARD + R.SKIP_BONUS);
+  run.gains = { base: R.BLIND_REWARD, moves, interest, ...(extra ? { extra } : {}), ...(pulo ? { pulo, bonus } : {}) };
+  run.gain = R.BLIND_REWARD + moves + interest + extra + bonus;
   run.coins += run.gain;
+  if (pulo && run.blind === last && !run.endless) { run.phase = 'victory'; return; }
   if (run.map) {
     if (run.endless) extendMap(run);
     Object.assign(run, { phase: 'map', offer: [] }); Object.assign(run.map, { step: 'stop', res: [] });
   }
-  else openShop(run);
+  if (!run.map || pulo) openShop(run, 1 + pulo); // pulou fase: o Mascate é garantido, com 1 rodada por fase vencida
 }
 
 // Efeitos dos eventos: ok = a opção está liberada; go = aplica e devolve os itens para a UI mostrar (map.res)
@@ -286,7 +296,7 @@ const HANDLERS = {
     if (card.a === 'clear') {
       if (!run.board[i]) return null;
       run.board[i] = null;
-      run.grav = true;
+      descer(run.board, run.size, [[i]]);
     } else {
       if (run.board[i]) return null;
       if (card.a === 'wild' && !R.COLORS.includes(wc)) return null;
@@ -336,9 +346,11 @@ const HANDLERS = {
   },
   next(run) {
     if (run.phase !== 'shop') return null;
+    if (run.rounds > 1) { openShop(run, run.rounds - 1); return { frames: [], log: [] }; } // próxima rodada de seleção
+    run.rounds = 0;
     run.offer = [];
     run.bought = run.rerolls = 0;
-    if (run.map) { run.phase = 'map'; run.map.step = 'phase'; return { frames: [], log: [] }; } // do Mascate volta ao mapa para escolher a fase
+    if (run.map) { run.phase = 'map'; run.map.step = 'phase'; run.map.stop[run.blind] ??= -1; return { frames: [], log: [] }; } // do Mascate volta ao mapa para escolher a fase
     run.blind++;
     startBlind(run);
     return { frames: [], log: [] };

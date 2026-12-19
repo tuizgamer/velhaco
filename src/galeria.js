@@ -38,7 +38,7 @@ const blocos = () => [
   bloco('Casa', [
     ['vazia', {}], ['alvo', { alvo: true }], ['fantasma sem pontos', { fant: { s: '+×', pts: 0 } }], ['fantasma com pontos', { fant: { s: '+=', pts: 120 } }],
     ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],
-    ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
+    ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['coringa na mesa', { c: { c: 'G', a: 'wild' } }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
   bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),

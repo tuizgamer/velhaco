@@ -112,8 +112,8 @@ describe('efeitos das Trapaças novas', () => {
       const run = createRun('COFRE');
       run.mods = mods.map(id => ({ id, paid: 6 }));
       run.target = 1e6;
-      // a fileira de baixo (azul) some e as 3 vermelhas caem juntas, formando uma linha: cascata de nível 1
-      run.board = [C('R', 'a', 1), E, C('R', 'c', 2), E, C('R', 'b', 3), E, C('B', 'a', 4), C('B', 'b', 5), C('B', 'c', 6)];
+      // a diagonal azul some; as 2 vermelhas do alto descem 1 e formam linha com a da direita: cascata de nível 1
+      run.board = [C('R', 'a', 1), C('R', 'b', 3), C('B', 'c', 6), E, C('B', 'b', 5), C('R', 'c', 2), C('B', 'a', 4), E, E];
       const c0 = run.coins, res = endTurn(run);
       expect(res.frames.filter(f => f.shapes).length).toBe(2);
       return run.coins - c0;

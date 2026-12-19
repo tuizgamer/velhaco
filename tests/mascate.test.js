@@ -143,3 +143,46 @@ describe('sellValue', () => {
     expect(sellValue({ mods: [{ id: 'reembolso' }] }, { paid: 7 })).toBe(7);
   });
 });
+
+describe('pontos que passam várias fases de uma vez', () => {
+  const pula = (score, opts) => { const r = createRun('PULO', opts); r.score = score; r.moves = 1; endTurn(r); return r; };
+  it('passa na hora, paga cada fase + T$5 e dá 1 rodada do Mascate por fase', () => {
+    const r = pula(600); // metas 90, 270, 580
+    expect([r.blind, r.phase, r.target]).toEqual([2, 'shop', 580]);
+    expect(r.gains).toEqual({ base: 4, moves: 0, interest: 0, pulo: 2, bonus: 18 });
+    expect(r.coins).toBe(22);
+    expect(r.rounds).toBe(3);
+    for (const falta of [2, 1]) { // compra 1 por rodada; `next` abre a próxima
+      r.coins = 99;
+      expect(apply(r, { t: 'buy', o: 0 })).toBeTruthy();
+      expect(apply(r, { t: 'buy', o: 1 })).toBeNull();
+      apply(r, { t: 'next' });
+      expect([r.phase, r.rounds, r.bought]).toEqual(['shop', falta, 0]);
+    }
+    apply(r, { t: 'next' });
+    expect([r.phase, r.blind, r.target]).toEqual(['play', 3, 1080]);
+  });
+  it('uma fase só: nada muda', () => {
+    const r = pula(90);
+    expect([r.blind, r.rounds, r.gains.pulo]).toEqual([0, 1, undefined]);
+  });
+  it('bater a meta da fase 8 vence a partida, com o bônus', () => {
+    const r = pula(6700);
+    expect([r.phase, r.blind, r.gains.pulo]).toEqual(['victory', 7, 7]);
+    expect(r.coins).toBe(4 + 7 * 9);
+  });
+  it('no mapa: Mascate garantido e depois a escolha da próxima fase', () => {
+    const r = pula(300, { map: true });
+    expect([r.blind, r.phase, r.rounds, r.map.at]).toEqual([1, 'shop', 2, 1]);
+    apply(r, { t: 'next' }); apply(r, { t: 'next' });
+    expect([r.phase, r.map.step]).toEqual(['map', 'phase']);
+    expect(apply(r, { t: 'go', no: 0 })).toBeTruthy();
+    expect([r.phase, r.blind]).toEqual(['play', 2]);
+  });
+  it('na Feira sem fim o mapa cresce junto', () => {
+    const r = pula(20000, { endless: true });
+    expect(r.blind).toBeGreaterThan(7);
+    expect(r.map.phases.length).toBeGreaterThan(r.blind + 1);
+    expect(r.phase).toBe('shop');
+  });
+});

@@ -1,9 +1,8 @@
-// Carta da mão (botão, com h) e do tabuleiro (sem h). O desenho é o mesmo; a Família vem da moldura com hachura.
+// Carta da mão (botão, com h) e do tabuleiro (sem h). Arte aprovada em src/arte/cartas (recortada por ferramentas/recortar-cartas.py).
 import { SYMBOL_GLYPH } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
 
-const ACAO = { skip: '⏭', p2: '+2', wild: '★', clear: '✕', pedra: '▣' };
 const ESP = { ouro: '✦', 'ouro+': '✦✦', vidro: '◇', 'vidro+': '◇◇' };
 
 export const nomeCarta = c => {
@@ -13,10 +12,11 @@ export const nomeCarta = c => {
 };
 
 export function carta(c, { h, sel, sem } = {}) {
-  const cls = ['carta', 'f' + (c.c && c.c !== 'W' ? c.c : 'W'), c.a ? 'acao' : 'num', c.e ? 'esp ' + c.e.replace('+', '') : ''];
-  const miolo = c.a
-    ? `<span class="grande">${ACAO[c.a]}</span><span class="rot" data-cabe>${esc(c.a === 'pedra' ? t('lbl.pedra') : t('act.' + c.a))}</span>`
-    : `<span class="canto"><b>${esc(c.n)}</b><i>${SYMBOL_GLYPH[c.s]}</i></span><span class="grande">${SYMBOL_GLYPH[c.s]}</span>`;
+  // desenho e moldura vêm do CSS, por classe: Família (fR), Tipo (sa) e ação (a-skip)
+  const cls = ['carta', 'f' + (c.c && c.c !== 'W' ? c.c : 'W'), c.a ? 'acao a-' + c.a : 'num s' + c.s, c.e ? 'esp ' + c.e.replace('+', '') : ''];
+  const miolo = '<span class="desenho"></span>' + (c.a
+    ? `${c.a === 'p2' ? '<span class="canto"><b>+2</b></span>' : ''}<span class="rot" data-cabe>${esc(c.a === 'pedra' ? t('lbl.pedra') : t('act.' + c.a))}</span>`
+    : `<span class="canto"><b>${esc(c.n)}</b><i>${SYMBOL_GLYPH[c.s]}</i></span>`);
   const inner = `<span class="miolo">${miolo}${c.e ? `<span class="selo-esp">${ESP[c.e]}</span>` : ''}</span>`;
   if (h === undefined) return `<span class="${cls.join(' ')}">${inner}</span>`;
   if (sel) cls.push('sel');

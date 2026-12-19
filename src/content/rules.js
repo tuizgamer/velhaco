@@ -14,6 +14,7 @@ export const HAND_SIZE = 5;
 export const HAND_MAX = 8;       // limite da mão com +2
 export const SHOP_OFFERS = 3;
 export const BLIND_REWARD = 4;   // Tostões (T$) por fase vencida (+ T$1 a cada 2 jogadas que sobraram + juros)
+export const SKIP_BONUS = 5;     // T$ a mais por fase pulada, além do prêmio dela
 // Mascate (MECANICAS §2.2)
 export const PRICE_STEP = 0.2;   // inflação: preço = round(base × (1 + 0,2 × (fase − 1)))
 export const REROLL_BASE = 1;    // 1º rerrolar custa T$1, +T$1 a cada vez na mesma visita

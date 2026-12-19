@@ -56,6 +56,8 @@ export function montar(el, params, ir) {
   const sem = typeof params.semente === 'string' && /^[A-Za-z0-9]{1,12}$/.test(params.semente) ? params.semente : semente();
   let run = createRun(sem, { boss: velha, deck: baralho });
   let sel = null, wc = 'R', msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, maxJ = run.moves, maxD = run.disc;
+  // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
+  const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const say = s => { document.getElementById('aviso').textContent = s; };
 
@@ -82,7 +84,7 @@ export function montar(el, params, ir) {
         const f2 = findShapes(B2, n, rules), dele = f2.filter(q => cellsOf(q).includes(i));
         fant = { s: sinais(s), ctr: dele.some(q => q.k === 'Contraste'), pts: dele.length ? total(B2, n, f2, rules, run.mods) - antes : 0 };
       }
-      return casa({ i, n, c: x, foco: i === foco, alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), clr: !!anim?.f.clr?.includes(i), pop: anim?.f.pops?.[i], ligs: lig[i] });
+      return casa({ i, n, c: x, foco: i === foco, alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), clr: !!anim?.f.clr?.includes(i), caiu: anim?.f.caiu?.[i], pop: anim?.f.pops?.[i], ligs: lig[i] });
     }).join('');
 
     if (anim?.f.shapes) ultima = conta(anim.f.shapes);
@@ -95,7 +97,7 @@ export function montar(el, params, ir) {
     const nm = Math.max(5, Math.min(8, run.hand.length));
     const dc = ativa && sel != null && run.disc > 0;
     const acoes = !anim && run.phase === 'shop'
-      ? `<div class="fasefim"><b>${esc(t('pt.fase.ok', { n: run.gain }))}</b><button class="bt" data-a="prox" data-k="prox" aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}">${esc(t('shop.next'))}</button></div>`
+      ? `<div class="fasefim"><b>${esc(ganho())}</b><button class="bt" data-a="prox" data-k="prox" aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}">${esc(t('shop.next'))}</button></div>`
       : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('anim', !!anim);
@@ -127,7 +129,7 @@ export function montar(el, params, ir) {
   function depois() {
     anim = null;
     if (run.phase === 'lost' || run.phase === 'victory') return irFim();
-    if (run.phase === 'shop') say(t('pt.fase.ok', { n: run.gain }));
+    if (run.phase === 'shop') { if (run.gains.pulo) msg = t('pt.pulo.msg', { n: run.gains.bonus }); say(`${ganho()}. ${msg}`); }
     desenhar();
   }
   // mostra cada quadro pelo seu tempo; um toque pula para o fim
@@ -182,6 +184,7 @@ export function montar(el, params, ir) {
   }
   function proxima() {
     if (!apply(run, { t: 'next' })) return;
+    while (run.phase === 'shop') apply(run, { t: 'next' }); // shortcut: o Mascate ainda não tem tela (VEL-29), então passa todas as rodadas
     sel = null;
     previa = '';
     msg = t(cheio() ? 'pt.cheio' : 'msg.start');

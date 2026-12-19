@@ -507,5 +507,7 @@ export default {
   "pt.gralha": "GRALHA",
   "pt.cheio": "Tabuleiro cheio: descarte até vir um Limpar.",
   "pt.sodesc": "Sem casa para esta carta. Você pode descartá-la.",
+  "pt.fase.pulo": "Fases {a} a {b} completas · +T${n}",
+  "pt.pulo.msg": "Passou direto! Bônus de T${n} e 1 rodada a mais no Mascate por fase pulada.",
   "pt.casa.no": "Toque numa casa marcada.",
 };

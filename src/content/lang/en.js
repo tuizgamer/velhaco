@@ -497,5 +497,7 @@ export default {
   "pt.gralha": "JAY",
   "pt.cheio": "Board full: discard until you draw a Clear.",
   "pt.sodesc": "No cell for this card. You can discard it.",
+  "pt.fase.pulo": "Rounds {a} to {b} complete · +T${n}",
+  "pt.pulo.msg": "Straight through! T${n} bonus and 1 extra Peddler pick per round skipped.",
   "pt.casa.no": "Tap a marked cell.",
 };

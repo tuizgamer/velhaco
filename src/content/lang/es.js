@@ -497,5 +497,7 @@ export default {
   "pt.gralha": "URRACA",
   "pt.cheio": "Tablero lleno: descarta hasta que salga un Limpiar.",
   "pt.sodesc": "No hay casilla para esta carta. Puedes descartarla.",
+  "pt.fase.pulo": "Fases {a} a {b} completas · +T${n}",
+  "pt.pulo.msg": "¡Pasaste de largo! Bono de T${n} y 1 ronda más en el Buhonero por fase saltada.",
   "pt.casa.no": "Toca una casilla marcada.",
 };

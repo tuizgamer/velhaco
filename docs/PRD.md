@@ -326,7 +326,7 @@ Cartas sem Valor contam como 0 na soma. Elas ajudam a fechar formas por Família
 
 - Grade **3×3**. A Trapaça Mapa 4×4 a aumenta para **4×4** a partir da fase seguinte. O 4×4 é o maior que existe.
 - A carta pode ir em **qualquer casa vazia**, mesmo no alto. Ela fica "flutuando" até algo mexer no tabuleiro.
-- **A gravidade só age** depois que uma forma some, ou logo depois de usar Limpar. Aí tudo cai.
+- ✅ **Queda de 1 linha** (decidido em 19/12/2026): quando uma forma some, as cartas que estão acima dela descem **1 linha, e só 1**. Se outra forma some embaixo delas, descem mais 1. Quem não está acima da forma fica parado. Limpar faz o mesmo com a casa limpa.
 - **Bloco fixo** (gelo ou Pedra): não liga, não forma e não cai. As cartas acima param nele. Só o Limpar o remove. O gelo some ao fim da fase; a Pedra fica.
 - O tabuleiro, a mão e a pontuação **continuam** de uma fase para a outra.
 
@@ -460,6 +460,8 @@ Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca d
 ### 7.3 Dinheiro: Tostões (T$) ✅
 
 **Ganho ao vencer uma fase** = T$4 + T$1 a cada 2 jogadas que sobraram + juros + T$5 se a fase era difícil.
+
+**Passou várias fases de uma vez** (decidido em 19/12/2026): se os pontos já batem a meta das fases seguintes, todas passam na hora. Cada fase pulada paga o prêmio dela (T$4) **+ T$5**, e o Mascate seguinte tem **1 rodada de seleção por fase vencida**: compra 1, vê ofertas novas, compra mais 1. No mapa, o Mascate é garantido nesse caso.
 
 **Juros:** T$1 para cada T$5 guardados *antes* do prêmio, até T$3.
 
@@ -1097,6 +1099,8 @@ As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 **Versos, todos aprovados:** Clássico (padrão), Noite, Cordel, Azulejo, Roda-gigante e Cume. Faltam desenhar Luto e Risco.
 
 **Guardado para o futuro:** o Vidro B, um vitral (§20.3).
+
+**No jogo desde 19/12/2026.** `ferramentas/recortar-cartas.py` recorta moldura e desenho das folhas aprovadas; o número e o símbolo são texto do jogo, porque as combinações ainda são sorteadas (VEL-30). Os ajustes 1 a 4 abaixo já valem. Falta a moldura trabalhada da Dourada+ e as cantoneiras do Vidro+: por enquanto, elas usam a arte da versão simples, com a marca dobrada.
 
 Ajustes para a arte final:
 1. **Número e símbolo maiores**, para ler no celular. O objeto desce e vai para a direita.
