@@ -15,6 +15,7 @@ export function montar(el, { run }, ir) {
     : [0, 1].map(i => t(`ev.${run.ev}.o${i}`, { n: run.ev === 'afiador' ? EV.afiador[i] : EV[run.ev] })));
   const html = () => quadro({
     cls: 'balcao feira evento', titulo: t(`ev.${run.ev}.name`), saldo: run.coins, voltar: false,
+    topo: `<span class="pessoa" data-p="${esc(run.ev)}" aria-hidden="true"></span>`,
     corpo: `<p class="ev-texto">${esc(t(`ev.${run.ev}.text`))}</p>${opcoes().map((o, i) => `<button class="bt parada" type="button" data-cabe data-o="${i}" data-k="o${i}" aria-disabled="${!evOk(run, i)}">${esc(o)}</button>`).join('')}`,
     pe: botao(t('ev.skip'), { cls: 'tabuleta', o: -1 }),
   });

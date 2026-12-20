@@ -290,7 +290,7 @@ Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito
 | **H**, Ligeira | "Tem um cachecol pela metade, uma ponte pela metade e uma música sem refrão. Ela diz que termina tudo amanhã. Os relógios dela já estão em amanhã." |
 | **A**, Mão-Leve | "Ela devolveu a minha letra com um sorriso. Só na outra esquina dei falta do chapéu. Eu nem usava chapéu. Agora sinto falta." |
 | **C**, Anil | "Cada pano no varal é uma tarde que alguém esqueceu. Ela lava todo dia, para ver se a cor volta. Às vezes volta um pouco. Ela me mostrou." |
-| **O**, Risca | "Ela não ficou brava. Guardou o giz, olhou a linha fechada e disse: faz tempo que ninguém termina uma. Acho que era só isso que ela queria." |
+| **O**, Risca | "Ela não ficou brava. Guardou o giz, olhou a linha fechada e disse: faz tempo que ninguém chega'qui. Acho que era só isso que ela queria." |
 
 ### 5.5 Voz do jogo: exemplos
 
@@ -2174,7 +2174,7 @@ D) 1. accordion bellows, half open. 2. round water canteen with a strap. 3. fold
 
 Ordem dos ids: A `plus, arco, mono, sym, zero, igual`; B `tee, trio, diag, centro, canto, chao`; C `torre, cofre, repete, bolso, agio, reembolso`; D `mv, dc, big, mult`, a seta dos Moldes no Mascate e a tampinha lisa.
 
-**24. Caderno.** Pedido em 20/12/2026. É o mesmo Caderno do menu, agora aberto na tela inteira, com História, Números, Conquistas e Compêndio. As páginas vêm vazias: o código escreve tudo e rola o texto por dentro. As abas, os selos e a folha solta vêm à parte (24c), para crescer com o idioma.
+**24. Caderno.** Pedido em 20/12/2026. **Abas trocadas no mesmo dia** pela ideia do usuário (`v2_caderno_abas_ideia.png`): pergaminho no papel do próprio livro, saindo de trás das páginas, duas em cada uma. A aberta é mais alta, clara e sublinhada. A aba é recortada da pintura do livro por `recortar-mesa.py`; as da folha 24c saíram. É o mesmo Caderno do menu, agora aberto na tela inteira, com História, Números, Conquistas e Compêndio. As páginas vêm vazias: o código escreve tudo e rola o texto por dentro. As abas, os selos e a folha solta vêm à parte (24c), para crescer com o idioma.
 
 **24a. Caderno no computador, 2K.** **Recebida em 20/12/2026** (`v2_caderno_pc.jpg`). Anexe, nesta ordem: `v2_menu_pc.jpg` e `v2_desafios_pc.jpg`.
 
@@ -2319,7 +2319,7 @@ CHANGE ONLY THIS, copying it from the second image: the full chalk grid with no 
 No people, no birds, no hands, no playing cards, no coins, no buttons, no icons, no text, no letters, no numbers, no watermark anywhere.
 ```
 
-**26. Dona Risca.** Pedido em 20/12/2026. Substitui o item 5. Mesmo enquadramento dos retratos da 22b, para caber nas molduras e no Caderno.
+**26. Dona Risca.** Pedido em 20/12/2026. **Recebido no mesmo dia** (`v2_risca_retrato.jpg`, `v2_maos_risca.jpg`); entra no jogo com o desafio final (VEL-63). Substitui o item 5. Mesmo enquadramento dos retratos da 22b, para caber nas molduras e no Caderno.
 
 **26a. Retrato.** Anexe, nesta ordem: `v2_velhas_elenco.jpg` e `v2_campo2_pc.jpg`.
 
@@ -2353,7 +2353,7 @@ STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading
 No face, no body, no playing cards, no text, no letters, no numbers, no watermark anywhere.
 ```
 
-**27. Quadros da abertura e do final.** Pedido em 20/12/2026. Oito imagens com o mesmo texto: troque só a linha `SCENE`. Uma imagem por quadro serve ao celular e ao computador, porque o essencial fica no quadrado do meio. Só depois da 26a. Anexe sempre, nesta ordem: `v2_campo2_pc.jpg`, a 26a escolhida e `v2_gralha_aprovada.jpg`. As letras nunca vêm na pintura: o código as escreve.
+**27. Quadros da abertura e do final.** Pedido em 20/12/2026. **Recebidos no mesmo dia:** a abertura (`v2_abertura_1` a `4.jpg`) está no jogo; o final (`v2_final_1` a `4.jpg`) entra com Dona Risca. Oito imagens com o mesmo texto: troque só a linha `SCENE`. Uma imagem por quadro serve ao celular e ao computador, porque o essencial fica no quadrado do meio. Só depois da 26a. Anexe sempre, nesta ordem: `v2_campo2_pc.jpg`, a 26a escolhida e `v2_gralha_aprovada.jpg`. As letras nunca vêm na pintura: o código as escreve.
 
 ```text
 The FIRST attached image is an approved screen of a card game: use it as the exact reference for the STYLE, the wood, the chalk, the lantern light and the colors. The SECOND is the approved portrait of the old woman: whenever she or her hands appear, keep her face, skin, white hair, black dress and chalk-white fingertips EXACTLY the same. The THIRD is the approved bird mascot: whenever the bird appears, keep its crest, colors, yellow eye and small wooden box EXACTLY the same. Paint one finished story illustration. Draw only the characters named in the scene.
@@ -2403,7 +2403,7 @@ FINAL 3. The bird mascot stands on the table beside its open wooden box and hold
 FINAL 4. At dawn, the old woman leans over the table and offers a small stub of white chalk on her open palm, right in the center of the image. The player's hand comes from the bottom edge, open, almost touching the chalk. She smiles for real. Behind her, the fair street goes on and on, with the lanterns still lit and the first thin amber light in the indigo sky.
 ```
 
-**28. Quem trabalha na Feira: os três eventos e o Banco da praça.** Pedido em 20/12/2026. Quatro imagens com o mesmo texto: troque só a linha `CHARACTER`. Cada um é recortado e fica atrás da folha com as opções, por isso o corpo termina reto embaixo. Anexe, nesta ordem: `v2_velhas_elenco.jpg` e `v2_campo2_pc.jpg`.
+**28. Quem trabalha na Feira: os três eventos e o Banco da praça.** Pedido em 20/12/2026. **Recebidos e no jogo no mesmo dia** (`v2_evento_<troca, ourives, afiador, banco>.jpg`): atrás da folha no celular em pé, ao lado dela no computador e no celular deitado. Quatro imagens com o mesmo texto: troque só a linha `CHARACTER`. Cada um é recortado e fica atrás da folha com as opções, por isso o corpo termina reto embaixo. Anexe, nesta ordem: `v2_velhas_elenco.jpg` e `v2_campo2_pc.jpg`.
 
 ```text
 The FIRST attached image is an approved character line-up from a card game. The SECOND is an approved screen of the same game. Use both only as the exact reference for the STYLE: ink line, flat colors, hatching and warm lantern light. Draw ONE NEW character from the same world, a magical Brazilian night fair. He or she must NOT look like any of the six women.
@@ -2433,7 +2433,7 @@ As quatro pessoas:
 4. BANCO DA PRAÇA, Seu Domingos: a thin man of about 80, deep black skin, white mustache, old cream straw hat, neat indigo jacket with a button missing. He sits with a small wooden checkers board in front of him at waist height, with the pieces already in place, and one hand open toward the viewer, inviting them to play. Patient, kind smile, like someone who has waited for years.
 ```
 
-**29. Versos Luto e Risco.** Pedido em 20/12/2026. Luto é o prêmio por vencer as seis Velhas; Risco, por vencer Dona Risca. Anexe só `v2_folha2_especiais.jpg`.
+**29. Versos Luto e Risco.** Pedido em 20/12/2026. **Recebidos no mesmo dia** (`v2_versos_luto_risco.jpg`): o Luto está no jogo; o Risco entra com Dona Risca. Luto é o prêmio por vencer as seis Velhas; Risco, por vencer Dona Risca. Anexe só `v2_folha2_especiais.jpg`.
 
 ```text
 The attached image is an approved sheet of a card game. Look ONLY at its MIDDLE ROW: six approved card backs. Draw TWO NEW card backs for the same set, with exactly the same card shape, proportions, rounded corners, plain cream outer border, hand-carved woodcut line and level of detail.
