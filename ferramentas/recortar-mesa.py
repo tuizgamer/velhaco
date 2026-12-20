@@ -46,7 +46,6 @@ for folha, tol, nomes, lado in (
     ('v2_peca_carimbo.jpg', 26, ['carimbo', 'carimbo-bate', 'carimbo-seco', 'mancha'], 360),
     ('v2_peca_plaquinha.jpg', 70, ['placa', 'placa-acesa', 'placa-baixa', 'placa-baixa-acesa'], 900),
     ('v2_peca_saco.jpg', 70, ['saco-fitas', 'saco', 'saco-vazio', 'fita-creme', 'fita-latao', 'fita-indigo'], 360),
-    ('v2_peca_tampinhas.jpg', 70, ['tampa-piao', 'tampa-sino', 'tampa-domino', 'tampa', 'tampa-avesso'], 220),
     ('v2_peca_bandeirinhas.jpg', 22, ['bandeira-creme-cai', 'bandeira-indigo-cai', 'pregador', 'bandeira-creme', 'bandeira-indigo'], 200),
     ('v2_peca_caixote.jpg', 70, ['caixote', 'caixote-meio', 'caixote-pouco', 'caixote-vazio'], 460),
     ('v2_peca_caderninho.jpg', 70, ['caderno', 'caderno-marcado', 'caderno-aberto'], 700),
@@ -405,6 +404,33 @@ for s in range(4):
         tira[v * C:(v + 1) * C, (10 + s) * C:(11 + s) * C] = glifo(sinais, 4, 3, s, v, 345)
 Image.fromarray(np.dstack([np.full(tira.shape + (3,), (239, 230, 214), 'uint8'), tira]), 'RGBA').save(SAI / 'giz.webp', quality=80, method=6)
 
+# mãos das Velhas: cada mão com o objeto dela, sem o fundo magenta e sem a franja rosada; a mesma escala nas seis
+def maos_velha(nome):
+    im = ler(f'v2_maos_{nome}.jpg').astype(np.float32)
+    m = np.minimum(im[..., 0], im[..., 2]) - im[..., 1]  # 255 no magenta puro; o tecido roxo da eclipse fica bem abaixo
+    claro = np.minimum(im[..., 0], im[..., 2]) > 170  # o halo é claro; o roxo escuro da eclipse não
+    a = np.clip(1 - (m - 25) / np.where(claro, 50, 120), 0, 1)
+    bg = (m > 230).astype('uint8')
+    borda = np.maximum(cv2.dilate(bg, np.ones((31, 31), 'uint8')) - bg, (claro & (m > 60)).astype('uint8'))  # só a faixa em volta do fundo é desmisturada
+    mag = np.array([255, 0, 255], np.float32)
+    ar = np.maximum(a, .05)[..., None]
+    lim = np.clip((im - (1 - ar) * mag) / ar, 0, 255)
+    im = np.where((borda > 0)[..., None] & (a < 1)[..., None], lim, im)
+    a = np.where(bg > 0, 0, np.where(borda > 0, a, 1))
+    a = cv2.GaussianBlur(a.astype(np.float32), (3, 3), 0) * (a > 0)
+    rgba = np.dstack([im, a * 255]).astype('uint8')
+    meio = rgba.shape[1] // 2
+    for lado, parte in (('e', rgba[:, :meio]), ('d', rgba[:, meio:])):
+        ys, xs = np.nonzero(parte[..., 3] > 8)
+        c = parte[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        c = Image.fromarray(c, 'RGBA')
+        c = c.resize((round(c.width * .48), round(c.height * .48)), Image.LANCZOS)  # .48 igual para as seis
+        c.save(SAI / f'maos-{nome}-{lado}.webp', quality=82, alpha_quality=90, method=6)
+
+
+for _n in ('gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada'):
+    maos_velha(_n)
+
 # mapa pintado da Feira: só a folha de papel de cada pintura, com o contorno de tinta e sem a madeira
 def folha_mapa(arq, caixa, larg, nome):
     """Recorta a folha (máscara por brilho, maior componente, preenchida por dentro). Devolve a caixa exata do recorte, em pixels da pintura."""
@@ -446,3 +472,33 @@ for i, nome in enumerate(('mascate', 'evento', 'banco', 'tesouro', 'normal', 'di
     c[..., 1] = np.minimum(c[..., 1], np.maximum(c[..., 0], c[..., 2]) - 4 * (1 - a))
     ys, xs = np.nonzero(a > .5)
     salvar(Image.fromarray(np.dstack([c, a * 255]).astype('uint8')[ys.min() - 4:ys.max() + 4, xs.min() - 4:xs.max() + 4], 'RGBA'), f'marca-{nome}', 200)
+
+# tampinhas das Trapaças: as 25 + a seta do Molde numa folha só (tampas.webp, 6 colunas x 5 linhas), cada tampa rente à borda dentada e com o mesmo diâmetro
+def tampas(grossa=True, lado=160, saida='tampas'):
+    def da_folha(nome, n):
+        v = ler(nome).astype('float32')
+        verde = v[..., 1] - np.maximum(v[..., 0], v[..., 2])
+        a = 1 - np.clip((verde - 12) / 100, 0, 1)
+        v[..., 1] = np.minimum(v[..., 1], np.maximum(v[..., 0], v[..., 2]))
+        _, _, st, _ = cv2.connectedComponentsWithStats((a > .5).astype('uint8'), connectivity=8)
+        caixas = sorted([s for s in st[1:] if s[4] > 20000], key=lambda s: (int((s[1] + s[3] / 2) / (v.shape[0] / 2)), s[0]))
+        assert len(caixas) >= n, (nome, len(caixas))
+        return [np.dstack([v, a * 255])[y:y + h, x:x + w] for x, y, w, h, _a in caixas[:n]]  # as lisas, no fim, ficam de fora
+
+    # a-d: seis cada, menos a d (cinco: a sexta é lisa); a da peça: prumo, sino, dominó
+    todas = [c for nome, n in [('v2_tampinhas_a.jpg', 6), ('v2_tampinhas_b.jpg', 6), ('v2_tampinhas_c.jpg', 6), ('v2_tampinhas_d.jpg', 5), ('v2_peca_tampinhas.jpg', 3)] for c in da_folha(nome, n)]
+    folha = Image.new('RGBA', (6 * lado, 5 * lado))
+    for i, c in enumerate(todas):
+        d = max(c.shape[:2])
+        q = np.zeros((d, d, 4), 'float32')
+        q[(d - c.shape[0]) // 2:(d - c.shape[0]) // 2 + c.shape[0], (d - c.shape[1]) // 2:(d - c.shape[1]) // 2 + c.shape[1]] = c
+        if grossa:  # engrossa a tinta do desenho interno (só o miolo; a borda dentada fica como está)
+            rgb = q[..., :3]
+            miolo = cv2.circle(np.zeros((d, d), 'uint8'), (d // 2, d // 2), int(d * .36), 1, -1)
+            q[..., :3] = np.where(miolo[..., None] > 0, np.minimum(rgb, cv2.erode(rgb, np.ones((3, 3), 'uint8'))), rgb)
+        folha.paste(Image.fromarray(q.astype('uint8'), 'RGBA').resize((lado - 4, lado - 4), Image.LANCZOS), (i % 6 * lado + 2, i // 6 * lado + 2))
+    folha.save(SAI / f'{saida}.webp', quality=82, alpha_quality=80, method=6)
+    return len(todas)
+
+
+tampas()

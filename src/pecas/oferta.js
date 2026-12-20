@@ -3,6 +3,7 @@ import { modById, RARITY, FINISHES } from '../content/mods.js';
 import { MAX_MODS, MOLDE_BONUS } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
+import { tampaArte } from './tampinha.js';
 
 export const nomeOferta = o => (o.id ? modById(o.id).name : t('molde.name', { shape: t('molde.' + o.molde) }));
 export function oferta(o, i, { coins, mods, bought, lv }, conf = false) {
@@ -13,7 +14,7 @@ export function oferta(o, i, { coins, mods, bought, lv }, conf = false) {
   const trava = o.ok ? t('shop.have') : bought ? t('shop.lock') : m && mods.length >= MAX_MODS ? t('shop.full') : coins < o.price ? t('shop.need', { p: o.price - coins }) : '';
   const texto = trava || (conf ? t('ms.cf') : `T$${o.price}`);
   const aria = trava ? `${nome}. ${trava}` : conf ? t('ms.pergunta', { name: nome, p: o.price }) : `${nome}. ${t('shop.buy', { p: o.price })}`;
-  return `<article class="oferta${o.ok ? ' tem' : ''}${conf ? ' pergunta' : ''}"><span class="of-b" aria-hidden="true"><span class="tamp">${esc(m ? m.icon : '⬆')}</span></span>`
+  return `<article class="oferta${o.ok ? ' tem' : ''}${conf ? ' pergunta' : ''}"><span class="of-b" aria-hidden="true">${tampaArte(m ? m.id : 'molde')}</span>`
     + `<div class="of-e"><div class="of-t"><span class="of-n"><b>${esc(nome)}</b><small>${esc(tipo)}</small></span><p>${esc(m ? m.desc : t('molde.desc', { chips, xis }))}</p>${fin ? `<p class="of-fin">✦ ${esc(fin)}</p>` : ''}</div>`
     + `<button class="bt${trava || conf ? ' txt' : ''}" type="button" data-cabe data-o="${i}" data-k="o${i}" aria-disabled="${!!trava}" aria-label="${esc(aria)}">${esc(texto)}</button></div></article>`;
 }
