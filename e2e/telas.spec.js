@@ -20,7 +20,7 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
   await page.goto('/');
   await shot(page, 'abertura', info);
   await page.getByRole('button', { name: 'PULAR' }).click();
-  await expect(page.locator('.fala')).toContainText('Eu sou o Empate');
+  await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
   await shot(page, 'treino-0', info);
   for (let k = 0; k < 10; k++) {
     await expect(page.locator('.partida.anim')).toHaveCount(0);
@@ -146,6 +146,24 @@ test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (
   await page.locator('[data-a="fundir"][data-id="vidro"]').click();
   await a(page, 'sim').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).cards['vidro+'])).toBe(1);
+  expect(erros).toEqual([]);
+});
+
+test('desafios da Velha: tocar na moldura troca a folha e JOGAR leva à escolha do baralho', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo"]' });
+  await page.goto('/');
+  await a(page, 'desafios').click();
+  await expect(page.locator('.velhas .moldura')).toHaveCount(6);
+  await expect(page.locator('.corpo h2')).toHaveText('Velha Reta');
+  await page.locator('.moldura[data-id="eclipse"]').click();
+  await expect(page.locator('.moldura[data-id="eclipse"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.corpo h2')).toHaveText('Velha do Eclipse');
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'desafios-eclipse', info);
+  await a(page, 'jogar').click();
+  await expect(page.locator('.baralhos')).toBeVisible();
+  await expect(page.locator('.corpo')).toContainText('Velha do Eclipse');
   expect(erros).toEqual([]);
 });
 

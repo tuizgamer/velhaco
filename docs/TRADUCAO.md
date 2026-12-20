@@ -41,7 +41,7 @@ Os botões e títulos em CAIXA ALTA (`m.*`, `shop.*`, `arm.*`, `dk.*`) têm pouc
 
 ## Tom
 
-A gralha, o Empate, fala curto, é malandra e fala baixo, como quem conta um segredo: "Não conta pra ninguém." Piada seca, frase de cordel, nunca grosseira nem ensinando trapaça de verdade (o público é 13+). Traduza o jeito, não palavra por palavra. Se o nome Empate virar outro, ele muda em todos os idiomas.
+A gralha, o Pitaco, fala curto, é malandra e fala baixo, como quem conta um segredo: "Não conta pra ninguém." Piada seca, frase de cordel, nunca grosseira nem ensinando trapaça de verdade (o público é 13+). Traduza o jeito, não palavra por palavra. O nome Pitaco não se traduz.
 
 ## Glossário
 
@@ -71,4 +71,4 @@ Use sempre o mesmo termo para a mesma coisa.
 | Armazém | Warehouse | Almacén |
 | Brechó | thrift shop | Rastro |
 | Ourives | Goldsmith | Orfebre |
-| Empate (a gralha) | Draw | Empate |
+| Pitaco (a gralha) | Pitaco | Pitaco |
