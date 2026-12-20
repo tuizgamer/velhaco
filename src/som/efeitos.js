@@ -61,34 +61,69 @@ export function snd(k, lvl = 0) {
   } catch (e) { /* áudio indisponível: segue sem som */ }
 }
 
-// Voz da gralha, tirada do canto da gralha-cancã: notas de 90 ms a cada 145 ms, que escorregam para baixo, com a 2ª e a
-// 3ª harmônicas mais fortes, e a última uma terça acima. Uma oitava abaixo da ave e na escala da música (lá menor), para não cansar.
-const PARCIAIS = [0, 0.35, 1, 0.55, 0.12, 0.2], PASSO = 0.145;
+// Vozes da gralha, tiradas do canto da gralha-cancã: notas que escorregam, com a 2ª e a 3ª harmônicas mais fortes.
+// Uma oitava abaixo da ave e na pentatônica de lá menor da música (semitons a partir de lá4 = 440 Hz: 0, 3, 5, 7, 10 e oitavas).
+// nota = semitom ou [semitom, duração, escorregão]; passo = tempo entre notas; esc > 1 desce, < 1 sobe; fim = duração da última;
+// filtro = corte do passa-baixa; vol = ajuste de volume; trem = tremido em centésimos de semitom.
+export const VOZES = [
+  { nome: 'Conversa', pool: [0, -2, 0], final: 3, passo: 0.145, dur: 0.1, fim: 0.16 }, // a de hoje: o motivo sai das letras
+  { nome: 'Pergunta', notas: [-2, 0, 3, 7, 10], passo: 0.13, dur: 0.1, fim: 0.24, esc: 0.94 },
+  { nome: 'Afirmação', notas: [7, 5, 3, 0, -12], passo: 0.16, dur: 0.11, fim: 0.3 },
+  { nome: 'Risada', notas: [12, 10, 7, 5, 3, 0], passo: 0.08, dur: 0.06, fim: 0.12 },
+  { nome: 'Cochicho', notas: [-12, -9, -12, -7, -12], passo: 0.15, dur: 0.1, fim: 0.2, filtro: 900, vol: 0.7 },
+  { nome: 'Espanto', notas: [[-2, 0.28, 0.82], [10, 0.1], [12, 0.14]], passo: 0.25, dur: 0.1 },
+  { nome: 'Resmungo', notas: [-12, -14, -12, -17], passo: 0.22, dur: 0.2, fim: 0.3, filtro: 1200, trem: 30, vol: 0.95 },
+  { nome: 'Cantoria', notas: [0, 3, 7, 12], passo: 0.14, dur: 0.1, fim: 0.35 },
+  { nome: 'Pressa', notas: [0, 0, 0, 0, 3, 10], passo: 0.07, dur: 0.05, fim: 0.16 },
+  { nome: 'Pregão', notas: [0, 5, 7, 12], passo: 0.16, dur: 0.12, fim: 0.55 },
+];
+const ANIMADAS = [3, 5, 7, 8], CALMAS = [0, 2, 4, 6, 9];
+// a mesma frase soa sempre igual: "?" pergunta, "!" uma das animadas, o resto uma das calmas
+export function vozDe(texto) {
+  const t = texto.trim(), soma = [...t].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return t.endsWith('?') ? 1 : t.includes('!') ? ANIMADAS[soma % 4] : CALMAS[soma % 5];
+}
+const PARCIAIS = [0, 0.35, 1, 0.55, 0.12, 0.2];
 let onda, voz;
-export function falar(texto, espera = 0.1) {
+export function falar(texto, espera = 0.1, k) {
   if (sound.muted || !vol.sfx || !AC || !texto) return;
   try {
-    const t0 = AC.currentTime + espera, n = Math.max(2, Math.min(5, Math.round(texto.length / 20) + 1));
+    const v = VOZES[k ?? vozDe(texto)], t0 = AC.currentTime + espera;
+    let ns = v.notas;
+    if (v.pool) { // Conversa: de 3 a 6 notas, conforme o tamanho do texto
+      const n = Math.max(2, Math.min(5, Math.round(texto.length / 20) + 1));
+      ns = Array.from({ length: n }, (_, i) => v.pool[texto.charCodeAt(i * 3 % texto.length) % 3]).concat(v.final);
+    }
+    const dura = l => (l - 1) * v.passo + (v.fim ?? v.dur);
+    if (texto.length > 60 && dura(2 * ns.length - 1) <= 1.2) ns = ns.slice(0, -1).concat(ns); // texto longo: o motivo repete
     voz?.gain.setTargetAtTime(0, AC.currentTime, 0.015); // uma fala por vez
     onda ??= AC.createPeriodicWave(new Float32Array(PARCIAIS.length), new Float32Array(PARCIAIS));
     voz = AC.createGain();
-    voz.gain.value = 0.1 * vol.sfx / 10;
+    voz.gain.value = 0.1 * (v.vol ?? 1) * vol.sfx / 10;
     const filtro = AC.createBiquadFilter(); // tira a aspereza do alto
     filtro.type = 'lowpass';
-    filtro.frequency.value = 2400;
+    filtro.frequency.value = v.filtro ?? 2400;
     voz.connect(filtro).connect(AC.destination);
-    for (let k = 0; k <= n; k++) {
-      const o = AC.createOscillator(), g = AC.createGain(), t = t0 + k * PASSO;
-      const f = k === n ? 523 : [440, 392, 440][texto.charCodeAt(k * 3 % texto.length) % 3]; // a mesma frase soa sempre igual
+    ns.forEach((x, i) => {
+      const [semi, d = i === ns.length - 1 ? v.fim ?? v.dur : v.dur, esc = v.esc ?? 1.05] = [].concat(x);
+      const f = 440 * 2 ** (semi / 12), o = AC.createOscillator(), g = AC.createGain(), t = t0 + i * v.passo;
       o.setPeriodicWave(onda);
-      o.frequency.setValueAtTime(f * 1.05, t);
-      o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+      o.frequency.setValueAtTime(f * esc, t);
+      o.frequency.exponentialRampToValueAtTime(f, t + Math.min(0.06, d * 0.6));
+      if (v.trem) { // tremido: um oscilador lento mexe no tom
+        const l = AC.createOscillator(), lg = AC.createGain();
+        l.frequency.value = 7;
+        lg.gain.value = v.trem;
+        l.connect(lg).connect(o.detune);
+        l.start(t);
+        l.stop(t + d + 0.01);
+      }
       g.gain.setValueAtTime(0.001, t);
       g.gain.exponentialRampToValueAtTime(1, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.001, t + (k === n ? 0.16 : 0.1));
+      g.gain.exponentialRampToValueAtTime(0.001, t + d);
       o.connect(g).connect(voz);
       o.start(t);
-      o.stop(t + 0.17);
-    }
+      o.stop(t + d + 0.01);
+    });
   } catch { /* áudio indisponível: segue sem som */ }
 }

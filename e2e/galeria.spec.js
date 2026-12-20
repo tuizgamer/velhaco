@@ -32,17 +32,24 @@ test('o build público não traz a galeria', async ({ page }) => {
   await expect(page.locator('#galeria')).toHaveCount(0);
 });
 
-test('menu DEV tira e devolve o carimbo, e não existe no build público', async ({ page }) => {
+test('o carimbo nasce desligado, o menu DEV liga, a escolha fica guardada, e no público ele está escondido', async ({ page }) => {
   await page.goto('http://localhost:4174/?semente=TESTE1');
+  await expect(page.locator('.carimbo')).toBeHidden(); // desligado por padrão
+  await page.locator('.dev summary').click();
+  await expect(page.locator('[data-dev="carimbo"]')).toHaveText('Carimbo: não');
+  await page.locator('[data-dev="carimbo"]').click();
   await expect(page.locator('.carimbo')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.carimbo')).toBeVisible(); // a escolha fica guardada
   await page.locator('.dev summary').click();
   await page.locator('[data-dev="carimbo"]').click();
   await expect(page.locator('.carimbo')).toBeHidden();
-  await page.reload();
-  await expect(page.locator('.carimbo')).toBeHidden(); // a escolha fica guardada
+  await page.goto('/?semente=TESTE1');
+  await expect(page.locator('.casa').first()).toBeVisible();
+  await expect(page.locator('.carimbo')).toBeHidden(); // no build público
+  await page.goto('http://localhost:4174/?semente=TESTE1');
   await page.locator('.dev summary').click();
   await page.locator('[data-dev="carimbo"]').click();
-  await expect(page.locator('.carimbo')).toBeVisible();
   // ajuda de campo: sem ela, a carta escolhida não mostra onde cabe nem o resultado, mas ainda joga
   const carta = page.locator('.mao .num').first(), casas = page.locator('.casa');
   await carta.click();
