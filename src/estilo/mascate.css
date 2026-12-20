@@ -2,6 +2,7 @@
 .mascate { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; max-width: 430px; margin: 0 auto; padding: env(safe-area-inset-top, 0px) 8px env(safe-area-inset-bottom, 0px); }
 .mascate header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px; font-size: 20px; }
 .mascate h1 { margin: 0; font-size: 20px; }
+@media (max-height: 720px) { .mascate .saldo { --t: 112px; margin: -2px 0; } } /* cabe nos 48px do cabeçalho: mais alto, a loja passa a rolar */
 .mascate h2 { margin: 4px 0 0; font-size: 14px; }
 .ms-corpo { display: grid; align-content: start; gap: 8px; overflow-y: auto; padding: 2px; }
 .mascate .fala { font-size: 14px; padding: 8px 10px; }

@@ -3,7 +3,8 @@
 .tela > header { display: flex; align-items: center; gap: 10px; min-height: 52px; }
 .tela h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.1; }
 .tela h2 { margin: 4px 0 0; font-size: 15px; }
-.saldo { font-size: 18px; white-space: nowrap; }
+/* banco de Tostões: --t é a largura da placa, e tudo nela acompanha */
+.saldo { --t: clamp(124px, 22dvh, 190px); flex: none; display: grid; align-items: center; width: var(--t); height: calc(.4535 * var(--t)); padding: calc(.15 * var(--t)) calc(.145 * var(--t)) calc(.184 * var(--t)) calc(.345 * var(--t)); background: url(../arte/mesa/banco.webp) center / 100% 100% no-repeat; color: #efe6d6; font-size: max(12px, .103 * var(--t)); font-weight: 800; line-height: 1; text-align: center; text-shadow: none; white-space: nowrap; }
 .corpo { display: grid; align-content: start; gap: 8px; overflow-y: auto; scrollbar-width: none; padding: 4px 2px 12px; }
 .corpo::-webkit-scrollbar, .ficha::-webkit-scrollbar { display: none; }
 .corpo p { margin: 0; }

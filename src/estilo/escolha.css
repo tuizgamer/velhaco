@@ -1,0 +1,60 @@
+/* Escolha do baralho (v2_escolha_pc.jpg e v2_escolha_celular.jpg): cinco bandejas com os montes, a folha com a prévia e o letreiro JOGAR.
+   --bw é a largura da bandeja; a carta ocupa o pano dela. Depois de armazem.css. */
+.montes { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding: 2px 0 10px; }
+.monte { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 8px; color: #efe6d6; text-shadow: 0 1px 3px #000; }
+.monte > b { display: none; }
+.bandeja { position: relative; display: block; width: var(--bw, 100%); aspect-ratio: 389 / 477; background: url(../arte/mesa/bandeja.webp) center / 100% 100% no-repeat; filter: drop-shadow(3px 5px 3px rgba(20, 12, 10, .5)); }
+/* o monte: duas cartas viradas embaixo da que mostra o baralho */
+.pilha { position: absolute; left: 15.5%; top: 16.5%; width: 66%; transition: transform .12s; }
+.pilha .verso { position: absolute; left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.pilha .verso:nth-child(1) { transform: translate(5%, 3%) rotate(3deg); } .pilha .verso:nth-child(2) { transform: translate(2%, 2%) rotate(-2deg); }
+.pilha .uma { position: relative; width: 100%; }
+.monte.fora .pilha { filter: brightness(.5) saturate(.6); }
+.monte.fora .bandeja::after { content: ""; position: absolute; left: 36%; top: 38%; width: 26%; height: 32%; background: url(../arte/mesa/cadeado.webp) center / contain no-repeat; filter: drop-shadow(0 2px 3px #000); }
+.monte[aria-pressed="true"] .bandeja { filter: drop-shadow(0 0 5px #ffc65c) drop-shadow(0 0 2px #ffc65c); }
+.monte[aria-pressed="true"] .pilha { transform: translateY(-5%) scale(1.07); }
+.monte[aria-pressed="true"].fora .pilha { filter: brightness(.75); }
+.monte:hover .pilha { transform: translateY(-5%); }
+/* a folha termina antes do letreiro */
+.baralhos::before { grid-area: 3 / 1 / 4 / 2; }
+.baralhos .lado { display: contents; }
+.baralhos .lado > .bt { order: 1; justify-self: start; margin: 10px 0; }
+.baralhos .previa-b { --cw: clamp(48px, min(15.5vw, 13dvh), 110px); }
+.baralhos .corpo h2 { margin: 6px 0 2px; font-size: 1.4em; }
+.baralhos .corpo p { margin: 0 0 4px; }
+.baralhos .bloco ul { margin: 6px 0 0; padding-left: 20px; }
+.baralhos .degraus .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; }
+.baralhos > header { gap: 12px; }
+.baralhos > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(88%, 420px); padding: 10px 0 2px; }
+/* letreiro: a moldura repete uma lâmpada por vez, então serve a qualquer largura; a tábua fica no fundo */
+.baralhos > footer .bt.bt { --l: 20px; flex: 1; min-height: clamp(66px, 10dvh, 88px); padding: 0; border: var(--l) solid transparent; border-image: url(../arte/mesa/letreiro-aceso.webp) 68 74 74 74 / var(--l) round; border-radius: 10px; background: url(../arte/mesa/tabua-aceso.webp) center / 100% 100% no-repeat padding-box; box-shadow: 0 0 22px rgba(255, 190, 90, .45); color: #fff3dc; font-size: 24px; letter-spacing: .06em; line-height: 1; text-shadow: 0 2px 3px #000, 0 0 5px rgba(0, 0, 0, .7); }
+.baralhos > footer .bt.bt:hover { filter: brightness(1.1); }
+.baralhos > footer .bt.bt[aria-disabled="true"] { border-image-source: url(../arte/mesa/letreiro-apagado.webp); background-image: url(../arte/mesa/tabua-apagado.webp); box-shadow: none; filter: none; opacity: 1; color: #b9ad99; }
+.baralhos > footer :focus-visible, .monte:focus-visible { outline-color: #fff; }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .baralhos { grid-template: 58px minmax(0, 1fr) / 36vw minmax(0, 1fr); column-gap: 14px; }
+  .baralhos::before { grid-area: 2 / 2; }
+  .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding-right: 220px; }
+  .baralhos .montes { grid-area: 2 / 1; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 8px; }
+  .monte { --bw: min(100%, 31dvh); }
+  .baralhos .corpo { grid-area: 2 / 2; }
+  .baralhos > footer { grid-area: 1 / 2; justify-self: end; width: 200px; padding: 4px 0; }
+  .baralhos > footer .bt.bt { --l: 12px; min-height: 50px; font-size: 18px; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .baralhos { grid-template: 21.5dvh auto minmax(0, 1fr) / minmax(0, 47.3fr) minmax(0, 29.1fr); column-gap: 4.2vw; row-gap: 1.6dvh; padding: 0 9.5vw 6.5dvh 10vw; }
+  .baralhos::before { grid-area: 3 / 1; border-image-width: calc(3 * var(--u)); }
+  .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding: 0 0 2dvh 10vw; }
+  .baralhos .montes { grid-area: 2 / 1 / 3 / 3; gap: 2vw; padding: 0; }
+  .monte { --bw: calc(14.3 * var(--u)); gap: calc(.5 * var(--u)); }
+  .monte > b { display: block; font-size: max(16px, 1.45 * var(--u)); line-height: 1.1; }
+  .monte[aria-pressed="true"] > b { text-decoration: underline .12em; text-underline-offset: .2em; }
+  .baralhos .corpo { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(1.6 * var(--u)); margin: calc(1 * var(--u)) calc(2.8 * var(--u)) calc(.8 * var(--u)); padding: 0 0 18px; font-size: max(14px, 1 * var(--u)); }
+  .baralhos .corpo > * { grid-column: 2; }
+  .baralhos .corpo .bloco { font-size: inherit; }
+  .baralhos .lado { grid-area: 1 / 1 / 12 / 2; position: sticky; top: 0; align-self: start; display: grid; justify-items: center; gap: calc(1.2 * var(--u)); width: calc(19.5 * var(--u)); padding-top: calc(.8 * var(--u)); }
+  .baralhos .lado > .bt { justify-self: center; margin: 0; }
+  .baralhos .previa-b { --cw: calc(4.5 * var(--u)); }
+  .baralhos > footer { grid-area: 3 / 2; align-self: center; width: 100%; height: 100%; max-height: calc(20 * var(--u)); padding: 0; }
+  .baralhos > footer .bt.bt { --l: calc(2.5 * var(--u)); font-size: calc(3.6 * var(--u)); }
+}

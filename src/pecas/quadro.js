@@ -3,7 +3,9 @@ import { t } from '../i18n.js';
 import { esc } from './esc.js';
 
 export const botao = (texto, { cls = '', off = false, aria = '', ...dados }) => `<button class="bt ${cls}" type="button" data-cabe ${Object.entries(dados).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')} data-k="${esc(Object.values(dados).join('-'))}"${off ? ' aria-disabled="true"' : ''}${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(texto)}</button>`;
+// banco de Tostões: o saldo escrito na ardósia da placa. Vai em toda tela em que se gasta
+export const saldoT = (n, aria) => `<b class="saldo" aria-label="${esc(aria)}"><span data-cabe>T$${esc(n)}</span></b>`;
 // topo (fixo, acima do que rola), corpo e pe já são HTML pronto (com todo valor escapado); titulo e saldo são texto
-export const quadro = ({ cls = '', titulo, saldo = null, topo = '', corpo, pe = '', voltar = true }) => `<section class="tela ${cls}"><header>${voltar ? botao('←', { a: 'voltar', aria: t('back') }) : ''}<h1 data-cabe>${esc(titulo)}</h1>${saldo === null ? '' : `<b class="saldo" data-cabe aria-label="${esc(t('arm.bank', { n: saldo }))}">T$${esc(saldo)}</b>`}</header>${topo}<div class="corpo">${corpo}</div>${pe ? `<footer>${pe}</footer>` : ''}</section>`;
+export const quadro = ({ cls = '', titulo, saldo = null, topo = '', corpo, pe = '', voltar = true }) => `<section class="tela ${cls}"><header>${voltar ? botao('←', { a: 'voltar', aria: t('back') }) : ''}<h1 data-cabe>${esc(titulo)}</h1>${saldo === null ? '' : saldoT(saldo, t('arm.bank', { n: saldo }))}</header>${topo}<div class="corpo">${corpo}</div>${pe ? `<footer>${pe}</footer>` : ''}</section>`;
 // abas: [[id, nome]]; o botão traz data-aba
 export const abas = (lista, atual, nome) => `<nav class="abas" aria-label="${esc(nome)}">${lista.map(([id, n]) => `<button class="bt" type="button" data-cabe data-aba="${esc(id)}" data-k="aba-${esc(id)}" aria-pressed="${id === atual}">${esc(n)}</button>`).join('')}</nav>`;

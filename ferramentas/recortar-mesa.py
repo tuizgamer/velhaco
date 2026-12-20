@@ -4,7 +4,7 @@ Uso: python ferramentas/recortar-mesa.py   (precisa de Pillow, numpy e opencv)
 from pathlib import Path
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 REF, SAI = RAIZ / 'referencias-design', RAIZ / 'src/arte/mesa'
@@ -93,7 +93,7 @@ def sem_verde(p):
 
 salvar(sem_verde(ler('v2_logo.jpg')), 'logo', 1400, 82)
 
-# Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image) e o monte de Tostões
+# Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image)
 f = ler('v2_armazem_ferramentas.jpg')
 cortes = [round(f.shape[1] * x) for x in (0, .27, .505, .735, 1)]
 for nome, x0, x1 in zip(('deck', 'gold', 'type', 'thrift'), cortes, cortes[1:]):
@@ -106,24 +106,39 @@ h, w = t.shape[:2]
 y, x = np.mgrid[0:h, 0:w]
 d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
 salvar(Image.fromarray(np.dstack([t, (np.clip(d / 3, 0, 1) * 255).astype('uint8')]), 'RGBA'), 'tabuleta', 640)
-# monte de Tostões em volta da ardósia com o saldo: as tampinhas aprovadas, giradas, com sombra
-monte = Image.new('RGBA', (1000, 520))
-tampas = [Image.open(SAI / f'tampa{n}.webp').convert('RGBA').resize((190, 190), Image.LANCZOS) for n in ('', '-avesso')]
-for x, y, giro, lado in ((215, 130, 20, 0), (400, 92, 75, 0), (600, 96, 140, 1), (790, 135, 200, 0), (105, 265, 310, 1), (895, 270, 50, 0), (300, 215, 100, 0), (700, 212, 10, 0), (500, 190, 250, 0), (210, 395, 160, 0), (400, 425, 35, 0), (605, 422, 280, 0), (795, 398, 95, 1)):
-    peca = tampas[lado].rotate(giro, Image.BICUBIC, expand=True)
-    sombra = Image.new('RGBA', monte.size)
-    preto = Image.new('RGBA', peca.size, (20, 12, 10, 0))
-    preto.putalpha(peca.getchannel('A').point(lambda v: v * 150 // 255))
-    sombra.paste(preto, (x - peca.width // 2 + 8, y - peca.height // 2 + 11))
-    monte.alpha_composite(sombra.filter(ImageFilter.GaussianBlur(6)))
-    monte.alpha_composite(peca, (x - peca.width // 2, y - peca.height // 2))
-salvar(monte, 'tostoes', 700)
 folha = pedaco(848, 347, 2442, 1358)
 m = cv2.morphologyEx(np.pad((folha.min(-1) > 110).astype('uint8'), 30), cv2.MORPH_CLOSE, np.ones((25, 25), 'uint8'))[30:-30, 30:-30]
 _, rot, st, _ = cv2.connectedComponentsWithStats(m)
 m = (rot == 1 + st[1:, 4].argmax()).astype('uint8')
 m = cv2.GaussianBlur(cv2.dilate(m, np.ones((9, 9), 'uint8')) * 255, (3, 3), 0)  # devolve o contorno de tinta
 salvar(Image.fromarray(np.dstack([folha, m]), 'RGBA'), 'folha', 1200, 82)
+
+# banco de Tostões: o "T$ 9.999" da pintura sai da ardósia, e o código escreve o saldo no lugar
+b = ler('v2_tostoes_banco.jpg')
+y0, y1, x0, x1 = (round(v * k) for v in (616, 852, 1000, 1990))
+ard = b[y0:y1, x0:x1].copy()
+letra = cv2.dilate((ard.max(-1) > 92).astype('uint8'), np.ones((13, 13), 'uint8'))
+ard = cv2.inpaint(ard, letra, 15, cv2.INPAINT_TELEA)
+b = b.copy()
+b[y0:y1, x0:x1] = np.where(letra[..., None] > 0, cv2.GaussianBlur(ard, (0, 0), 9), ard)
+salvar(sem_verde(b), 'banco', 860, 82)
+
+# escolha do baralho: bandeja, cadeado e o letreiro de lâmpadas, aceso e apagado
+esc = ler('v2_escolha_pc.jpg')
+x0, y0 = round(1100 * k), round(349 * k)
+band = esc[y0:round(806 * k), x0:round(1473 * k)]
+forma = Image.new('L', (band.shape[1] * 4, band.shape[0] * 4), 0)
+ImageDraw.Draw(forma).polygon([((x * k - x0) * 4, (y * k - y0) * 4) for x, y in ((1147, 351), (1461, 351), (1470, 766), (1425, 804), (1111, 804), (1102, 399))], fill=255)
+salvar(Image.fromarray(np.dstack([band, np.asarray(forma.resize(band.shape[1::-1], Image.LANCZOS))]), 'RGBA'), 'bandeja', 560)
+pc = ler('v2_escolha_pecas.jpg')
+salvar(sem_verde(pc[:round(840 * k), :pc.shape[1] // 2]), 'cadeado', 200)
+for nome, dx in (('aceso', 0), ('apagado', 1122)):
+    q = np.asarray(sem_verde(pc[round(850 * k):, round((230 + dx) * k):round((1230 + dx) * k)]).resize((934, 468), Image.LANCZOS))
+    # quatro cantos e uma lâmpada de cada lado, que se repete (border-image: round); a tábua do meio vai à parte
+    X, Y = (0, 74, 146, 860, 934), (0, 68, 134, 394, 468)
+    lin = lambda ya, yb, meio=True: np.hstack([q[ya:yb, X[0]:X[1]], q[ya:yb, X[1]:X[2]] * (1 if meio else 0), q[ya:yb, X[3]:X[4]]])
+    Image.fromarray(np.vstack([lin(Y[0], Y[1]), lin(Y[1], Y[2], False), lin(Y[3], Y[4])]).astype('uint8'), 'RGBA').save(SAI / f'letreiro-{nome}.webp', quality=86, method=6)
+    salvar(Image.fromarray(q[62:400, 68:866, :3]), f'tabua-{nome}', 700)
 
 # giz: o que é mais claro que a madeira em volta e quase sem cor vira branco com transparência
 def giz(x0, y0, x1, y1, forca=1.0, vao=0):

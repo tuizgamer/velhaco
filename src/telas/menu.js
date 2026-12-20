@@ -3,7 +3,7 @@ import { colecao, banco, partidaSalva, ler } from '../meta/perfil.js';
 import { TARGETS } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
-import { botao } from '../pecas/quadro.js';
+import { botao, saldoT } from '../pecas/quadro.js';
 import { gralha } from '../pecas/mesa.js';
 import { ligar, ondeVai } from './base.js';
 
@@ -15,7 +15,7 @@ export function montar(el, _, ir) {
     + item('m.play', 'baralhos', salva ? '' : 'forte')
     + (colecao().pend ? botao(`★ ${t('rw.pend')}`, { a: 'recompensa' }) : '')
     + item(ler('velhaco.tutdone') === '1' ? 'm.tutdone' : 'm.tut', 'tut')
-    + `<p class="saldo-m">${esc(t('m.bank', { n: banco() }))}</p><div class="pag dir">`
+    + `${saldoT(banco(), t('m.bank', { n: banco() }))}<div class="pag dir">`
     + item('m.boss', 'desafios') + item('m.arm', 'armazem') + item('m.nb', 'caderno') + item('aria.rules', 'ajuda') + item('m.opt', 'opcoes')
     + `</div></nav></div>${gralha(t('m.sub'))}</section>`;
   return ligar(el, html, d => {
