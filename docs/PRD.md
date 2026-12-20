@@ -664,8 +664,8 @@ A medição nova está na §14.
 |---|---|
 | Inicial | Feira: papel creme, moldura na cor da Família |
 | Monocromo | Xilogravura de cordel. A carta preta é toda preta com desenho claro, e a branca é o contrário. **Borda simples:** um só fio fino na cor oposta, igual em todas as 48, sem moldura desenhada. O usuário recusou as molduras da primeira versão em 19/12/2026, porque atrapalhavam a leitura. A hachura não faz falta aqui: preto e branco se distinguem sem cor. Cinza quer dizer "sem Família" (Pedra e Limpar). Prompts na §16.9, itens 9 e 10 |
-| Numerólogo | Caderno quadriculado: marcas de régua, números a caneta |
-| Caos | Azulejo quebrado: bordas rachadas, peças tortas |
+| Numerólogo | Caderno quadriculado: moldura de régua na cor da Família e janela de papel quadriculado, com o desenho embaixo à direita. Só numeradas; Pedra e as ações vêm do Inicial. Arte na folha 6, no jogo em 19/12/2026 |
+| Caos | Azulejo quebrado: moldura de azulejos rachados, um padrão por Família (listras, bolinhas, xadrez, ondas). Desenhos recoloridos pelas 4 Famílias; sapo, mão de cartas, Coringa, Limpar e Pedra próprios. Folhas 7 e 8, no jogo em 19/12/2026 |
 
 ---
 
@@ -1776,7 +1776,7 @@ The padlock must be recognized at a glance even when shown very small, about 24 
 No people, no hands, no birds, no cards, no coins, no text, no letters, no numbers, no watermark.
 ```
 
-**18. Cartas do Numerólogo.** Hoje o baralho usa a arte do Inicial. O estilo é de caderno de aritmética: papel quadriculado, moldura de régua e os quatro objetos da feira desenhados como exercício de geometria. Só há cartas numeradas, então uma folha basta. Número e símbolo são escritos pelo jogo, por isso o canto vem vazio. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
+**18. Cartas do Numerólogo.** **Recebida e no jogo em 19/12/2026** (`v2_folha6_numerologo.jpg`). Hoje o baralho usa a arte do Inicial. O estilo é de caderno de aritmética: papel quadriculado, moldura de régua e os quatro objetos da feira desenhados como exercício de geometria. Só há cartas numeradas, então uma folha basta. Número e símbolo são escritos pelo jogo, por isso o canto vem vazio. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
 
 ```text
 The FIRST attached image shows the approved cards of the basic deck of a card game. The SECOND shows another deck of the same game, with the same four objects redrawn in another style. Draw a NEW deck for the same game: THE NUMEROLOGIST, a deck of pure arithmetic. Keep the same card layout and the same four objects, so that the player recognizes them at once, but redraw everything as if it came from an old school geometry notebook.
@@ -1799,7 +1799,7 @@ WHAT MAKES THIS DECK SPECIAL:
 No text, no letters, no numbers, no suit symbols, no birds, no people, no logo, no watermark anywhere. The ruler has ticks only, never digits.
 ```
 
-**19a. Cartas do Caos: as numeradas.** O estilo é azulejo quebrado: a carta parece ter caído no chão e sido colada de novo, torta. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
+**19a. Cartas do Caos: as numeradas.** **Recebida e no jogo em 19/12/2026** (`v2_folha7_caos.jpg`). A arte veio com as cores dos desenhos trocadas (pandeiro vermelho em todas as linhas, barraca verde azul, azulejo azul verde): só os desenhos da linha vermelha foram usados e recoloridos pelas 4 Famílias; as molduras estavam certas. O estilo é azulejo quebrado: a carta parece ter caído no chão e sido colada de novo, torta. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
 
 ```text
 The FIRST attached image shows the approved cards of the basic deck of a card game. The SECOND shows another deck of the same game, with the same four objects redrawn in another style. Draw a NEW deck for the same game: CHAOS, a deck of broken tiles. Keep the same card layout and the same four objects, so that the player recognizes them at once, but redraw everything as glazed Brazilian tiles that fell, broke and were glued back together crooked.
@@ -1822,7 +1822,7 @@ WHAT MAKES THIS DECK SPECIAL:
 No text, no letters, no numbers, no suit symbols, no birds, no people, no logo, no watermark anywhere.
 ```
 
-**19b. Cartas do Caos: as de ação.** O Caos vive de Coringas e de Limpar. Só depois de escolher a 19a. Anexe, nesta ordem: a 19a escolhida e `v2_folha2_especiais.jpg`.
+**19b. Cartas do Caos: as de ação.** **Recebida e no jogo em 19/12/2026** (`v2_folha8_caos_especiais.jpg`). Usados: Coringa 1, Limpar 2, Pedra 1, sapo e mão com cartas. O Caos vive de Coringas e de Limpar. Só depois de escolher a 19a. Anexe, nesta ordem: a 19a escolhida e `v2_folha2_especiais.jpg`.
 
 ```text
 The FIRST attached image shows the approved numbered cards of the CHAOS deck: use it as the exact reference for the style, the broken tile frame, the cracks, the card size and the colors. The SECOND shows the approved special cards of the basic deck: use it only to know what each special card shows. Draw the special cards of the CHAOS deck.

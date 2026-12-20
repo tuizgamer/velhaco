@@ -92,7 +92,7 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   expect(erros).toEqual([]);
 });
 
-for (const deck of ['mono', 'fauna'])
+for (const deck of ['mono', 'fauna', 'num', 'caos'])
   test(`a partida veste o baralho ${deck}`, async ({ page }, info) => {
     const erros = vigiar(page);
     await page.goto(`/?semente=TESTE1&baralho=${deck}`);
