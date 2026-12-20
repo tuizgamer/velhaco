@@ -39,7 +39,7 @@ export function montar(el, params, ir) {
         + degraus + (modo === 'infinita' ? `<p class="bloco">${esc(t('dk.inf'))}</p>` : '')
         + (desafio || ladOpen(col) ? '' : `<p class="bloco"><b>${esc(t('m.inf'))}</b>: ${esc(t('inf.lock'))}</p>`)
         + (salva ? `<p class="bloco">⚠ ${esc(t('bk.troca'))}</p>` : ''),
-      pe: botao(t('dk.play'), { a: 'jogar', off: !!fora }),
+      pe: botao(t('dk.play'), { a: 'jogar', cls: 'letreiro', off: !!fora }),
     });
   }
   return ligar(el, html, d => {

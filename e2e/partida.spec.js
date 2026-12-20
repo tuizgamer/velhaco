@@ -81,7 +81,17 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   await shot(page, 'mascate', info);
   await page.locator('[data-a="rer"]').click();
   await expect(saldo).toHaveText('T$16');
-  await page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first().click(); // uma Trapaça (o Molde é a última)
+  const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first(); // uma Trapaça (o Molde é a última)
+  await expect(trap).toHaveText(/^T\$\d+$/); // só o preço
+  await trap.click(); // 1º toque: só pergunta, não gasta
+  await expect(trap).toHaveText('CONFIRMAR');
+  await expect(trap).toBeFocused();
+  await expect(page.locator('.oferta.pergunta')).toHaveCount(1);
+  await expect(page.locator('.fala')).toContainText('Toque de novo');
+  await expect(saldo).toHaveText('T$16');
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0);
+  await shot(page, 'mascate-confirma', info);
+  await trap.click(); // 2º toque: compra
   await expect(comprar).toHaveCount(0); // 1 compra por rodada
   await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
   await shot(page, 'mascate-comprou', info);
@@ -89,8 +99,18 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   await seguir.click();
   await expect(seguir).toHaveText('SEGUIR');
   await expect(comprar).not.toHaveCount(0); // ofertas novas
-  await page.locator('.mascate .tamp[data-m="0"]').click();
-  await page.locator('[data-a="vender"]').click();
+  const tamp = page.locator('.mascate .tamp[data-m="0"]'), vender = page.locator('[data-a="vender"]');
+  await tamp.click();
+  await expect(vender).toHaveText(/^\+T\$\d+$/);
+  await vender.click(); // 1º toque: só pergunta
+  await expect(vender).toHaveText('CONFIRMAR');
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await tamp.click(); // tocar em outro controle cancela a pergunta
+  await expect(vender).toHaveCount(0);
+  await tamp.click();
+  await expect(vender).toHaveText(/^\+T\$\d+$/);
+  await vender.click();
+  await vender.click(); // 2º toque: vende
   await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0);
   await seguir.click();
   await expect(page.locator('.barra span')).toHaveText('FASE 3/8');

@@ -1,37 +1,89 @@
-/* Mascate em blocos cinza: cabeçalho e ações fixos; o meio rola só se a tela for baixa */
-.mascate { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; max-width: 430px; margin: 0 auto; padding: env(safe-area-inset-top, 0px) 8px env(safe-area-inset-bottom, 0px); }
-.mascate header { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px; font-size: 20px; }
-.mascate h1 { margin: 0; font-size: 20px; }
-@media (max-height: 720px) { .mascate .saldo { --t: 112px; margin: -2px 0; } } /* cabe nos 48px do cabeçalho: mais alto, a loja passa a rolar */
-.mascate h2 { margin: 4px 0 0; font-size: 14px; }
-.ms-corpo { display: grid; align-content: start; gap: 8px; overflow-y: auto; padding: 2px; }
-.mascate .fala { font-size: 14px; padding: 8px 10px; }
-.mascate .fala::after { display: none; }
-.ofertas { display: grid; gap: 6px; }
-.oferta { display: grid; grid-template-columns: 44px minmax(0, 1fr) 104px; align-items: center; gap: 8px; min-height: 76px; padding: 6px; background: var(--caixa); border: 2px solid var(--borda); border-radius: 6px; }
-.oferta.tem { border: 4px double var(--texto); padding: 4px; }
-.of-t { display: grid; gap: 1px; font-size: 14px; }
+/* Mascate (v2_mascate_*): a gralha com a caixinha aberta. A oferta é uma peça solta (galeria): em pé, uma linha na folha; no computador, bandeja de madeira e etiqueta de papel.
+   O cabeçalho, a lamparina, a folha e as tabuletas vêm de armazem.css e feira.css. */
+.of-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.oferta { display: grid; grid-template-columns: 44px minmax(0, 1fr) 88px; align-items: center; gap: 10px; padding: 6px 6px; border-bottom: 2px dashed rgba(23, 19, 31, .28); border-radius: 6px; }
+.ofertas > .oferta:last-child { border-bottom: 0; }
+.of-b { display: grid; place-items: center; }
+.oferta .tamp { width: 44px; height: 44px; font-size: 22px; }
+.of-e { display: contents; }
+.of-t { display: grid; gap: 1px; font-size: 13px; line-height: 1.22; }
 .of-t p { margin: 0; }
-.of-t small { font-size: 12px; font-weight: 700; color: #d0d0d0; }
+.of-t small { font-size: 12px; font-weight: 700; color: #51404a; }
 .of-fin { font-weight: 700; }
-.oferta .bt { padding: 0 2px; font-size: 13px; }
-.mascate .bt:not([aria-disabled="true"]) { border-color: var(--texto); }
-.tamp.sel { border: 4px double var(--texto); }
-.mascate .tamps { height: 48px; justify-content: flex-start; }
-.minha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; font-size: 14px; }
+.oferta .bt { padding: 0 2px; font-size: 15px; }
+.oferta .bt.txt { font-size: 11px; line-height: 1.1; letter-spacing: 0; }
+.oferta.pergunta { background: rgba(255, 198, 92, .38); box-shadow: 0 0 0 3px #ffc65c; }
+.oferta.pergunta .bt, .minha .bt.conf { background: var(--tinta); color: #fff3dc; }
+.minha .bt.conf { font-size: 12px; }
+
+/* a tela, em pé: gralha com a fala, a folha com as ofertas e as Trapaças, e a tabuleta com o letreiro embaixo */
+.mascate .gralha { grid-area: 2 / 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0 4px 8px; z-index: 1; }
+.mascate .ave { order: -1; width: 64px; height: 56px; background-position: center bottom; }
+.mascate .fala { padding: 6px 9px; font-size: 13px; line-height: 1.22; }
+.mascate .fala::after { display: none; }
+.mascate::before { grid-area: 3 / 1 / 4 / 2; }
+.mascate .ms-corpo { grid-area: 3 / 1; margin: 2px 4px 4px; padding-bottom: 6px; }
+.mascate::before { border-width: 20px; border-image-width: 22px; }
+.ms-baixo { display: grid; gap: 2px; }
+.mascate h2 { margin: 4px 0 0; font-size: 14px; }
+.mascate .tamps { height: auto; min-height: 48px; justify-content: flex-start; }
+.mascate .tamp.vazia { border-color: rgba(23, 19, 31, .45); }
+.mascate .tamp.sel { outline: 3px solid var(--tinta); outline-offset: 1px; }
+.minha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 13px; line-height: 1.25; }
 .minha p { margin: 0; }
-.moldes { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: 13px; }
-.mascate footer { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; padding: 8px 0; }
-.mascate footer .bt { min-height: 52px; padding: 0 4px; }
-.seguir { background: var(--texto); color: var(--tinta); }
-@media (min-width: 900px) {
-  .mascate { max-width: 1120px; padding-inline: 16px; }
-  .ofertas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .oferta { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; justify-items: center; min-height: 260px; padding: 16px; text-align: center; }
-  .oferta .tamp { width: 72px; height: 72px; font-size: 32px; }
-  .of-t { align-self: start; gap: 6px; font-size: 16px; }
-  .oferta .bt { width: 100%; font-size: 15px; }
-  .ms-corpo { gap: 14px; align-content: center; }
-  .mascate .fala, .minha { font-size: 16px; }
-  .mascate footer { justify-self: end; width: 480px; }
+.minha .bt { min-width: 84px; padding: 0 6px; }
+.moldes { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-size: 12px; }
+.mascate > footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px; padding: 8px 4px 0; }
+.mascate footer .bt { min-height: clamp(66px, 10dvh, 88px); }
+
+/* deitado e baixo: pode rolar, mas o rodapé continua à vista */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .mascate { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
+  .mascate .ave { height: 44px; }
+  .mascate footer .bt { min-height: 50px; }
+}
+
+.galeria .item > .oferta { background: #efe3c8; color: var(--tinta); }
+.galeria .item > .oferta:not(.pergunta) .bt { background: rgba(255, 250, 238, .55); border-color: var(--tinta); color: var(--tinta); }
+
+/* computador: nas medidas da imagem. Gralha à esquerda no pé da tela, a caixa com 4 ofertas, embaixo as Trapaças na folha e os botões */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mascate { --r1: 48dvh; --bp: calc(2.6 * var(--u)); grid-template: 22dvh var(--r1) minmax(0, 1fr) / 20vw minmax(0, 1fr); column-gap: 3vw; padding: 0 4vw 0 3vw; }
+  .mascate > header { grid-area: 1 / 1 / 2 / 3; padding: 0 0 0 21vw; }
+  .mascate .gralha { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr; align-content: end; align-items: end; gap: calc(1.2 * var(--u)); padding: 0; }
+  .mascate .ave { order: 1; width: 100%; height: auto; aspect-ratio: 620 / 515; }
+  .mascate .fala { padding: calc(.9 * var(--u)) calc(1.2 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
+  .mascate .fala::after { display: block; left: 3.5vw; border-width: calc(.9 * var(--u)); border-bottom: 0; }
+  .mascate::before { grid-area: 3 / 2 / 4 / 3; margin: 0 24vw 3dvh 0; border-image-width: var(--bp); }
+  .mascate .ms-corpo { grid-area: 2 / 2 / 4 / 3; display: grid; grid-template-rows: var(--r1) minmax(0, 1fr); gap: 0; margin: 0; padding: 0; overflow: visible; color: var(--tinta); mask-image: none; }
+  .mascate .ofertas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2vw; padding-bottom: 1.4dvh; }
+  .mascate .oferta { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; align-items: stretch; gap: 0; padding: 0; border: 0; }
+  .mascate .of-b { position: relative; display: block; height: clamp(96px, 21dvh, 250px); aspect-ratio: 389 / 477; container-type: inline-size; background: url(../arte/mesa/bandeja.webp) center / 100% 100% no-repeat; filter: drop-shadow(3px 5px 3px rgba(20, 12, 10, .5)); }
+  .mascate .oferta .tamp { position: absolute; left: 24.5%; top: 29%; width: 48%; height: auto; aspect-ratio: 1; font-size: 24cqw; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
+  .mascate .of-e { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(.5 * var(--u)); width: 100%; min-height: 0; margin-top: -3%; padding: 0 calc(.4 * var(--u)) calc(.3 * var(--u)); border: calc(1.2 * var(--u)) solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / calc(1.2 * var(--u)) stretch; color: var(--tinta); text-align: center; }
+  .mascate .of-t { align-content: start; gap: calc(.2 * var(--u)); font-size: max(12.5px, .88 * var(--u)); }
+  .mascate .of-n { display: grid; justify-items: center; gap: calc(.2 * var(--u)); }
+  .mascate .of-t b { font-size: max(15px, 1.1 * var(--u)); }
+  .mascate .of-t small { font-size: max(12px, .78 * var(--u)); }
+  .mascate .oferta .bt { width: 100%; font-size: max(15px, 1.1 * var(--u)); }
+  .mascate .oferta.pergunta { background: none; box-shadow: none; }
+  .mascate .oferta.pergunta .of-b { filter: drop-shadow(0 0 7px #ffc65c) drop-shadow(0 0 3px #ffc65c); }
+  .mascate .oferta.pergunta .of-e { box-shadow: 0 0 0 calc(.3 * var(--u)) #ffc65c; border-radius: 6px; }
+  .ms-baixo { grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: calc(2.4 * var(--u)); margin: 0 24vw 3dvh 0; padding: calc(var(--bp) + .4 * var(--u)) calc(var(--bp) + 1.2 * var(--u)); }
+  .mascate h2 { margin: 0 0 calc(.4 * var(--u)); font-size: max(14px, .95 * var(--u)); }
+  .mascate .tamps { min-height: 0; gap: calc(.8 * var(--u)); }
+  .mascate .tamps .tamp { width: calc(3.3 * var(--u)); height: calc(3.3 * var(--u)); min-width: 44px; min-height: 44px; font-size: calc(1.5 * var(--u)); }
+  .minha { align-self: center; font-size: max(14px, .95 * var(--u)); }
+  .mascate .minha .bt.conf { font-size: inherit; }
+  .moldes { margin-top: calc(.5 * var(--u)); font-size: max(13px, .8 * var(--u)); }
+  .mascate > footer { grid-area: 3 / 2 / 4 / 3; justify-self: end; align-self: stretch; grid-template: minmax(0, 1fr) minmax(0, 1.5fr) / 1fr; gap: 1.2dvh; width: 22vw; padding: 0 0 3dvh; z-index: 2; }
+  .mascate footer .bt { min-height: 0; }
+  .mascate footer .tabuleta { font-size: max(15px, 1.5 * var(--u)); }
+  .mascate footer .letreiro.letreiro { --l: calc(2.2 * var(--u)); font-size: calc(2.6 * var(--u)); }
+}
+/* computador mais estreito: as Trapaças e o texto da escolhida empilham */
+@media (min-width: 900px) and (max-width: 1279px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mascate { --bp: calc(1.9 * var(--u)); }
+  .ms-baixo { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(.6 * var(--u)); }
+  .minha { min-height: 44px; }
 }

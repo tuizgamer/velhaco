@@ -537,4 +537,9 @@ export default {
   'fm.vence': 'You won. Act like you do it all the time.',
   'fm.perde': 'It\'s a draw. Happens to the best. Happened to me.',
   "pt.casa.no": "Tap a marked cell.",
+  'ms.cf': 'CONFIRM',
+  'ms.pergunta': 'Take {name} for T${p}? Tap again to confirm.',
+  'ms.pergunta.v': 'Sell {name} for T${p}? Tap again to confirm.',
+  'mp.t.0': 'Entrance', 'mp.t.1': 'Midway', 'mp.t.2': 'End of the street', 'mp.t.3': 'Beyond the end',
+  'mp.rua': 'The fair street, stop by stop',
 };

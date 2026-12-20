@@ -547,4 +547,9 @@ export default {
   'fm.vence': 'Ganhou. Finge costume.',
   'fm.perde': 'Deu velha. Acontece com os melhores. Aconteceu comigo.',
   "pt.casa.no": "Toque numa casa marcada.",
+  'ms.cf': 'CONFIRMAR',
+  'ms.pergunta': 'Levar {name} por T${p}? Toque de novo para confirmar.',
+  'ms.pergunta.v': 'Vender {name} por T${p}? Toque de novo para confirmar.',
+  'mp.t.0': 'Entrada', 'mp.t.1': 'Miolo', 'mp.t.2': 'Fim da rua', 'mp.t.3': 'Depois do fim',
+  'mp.rua': 'A rua da feira, parada por parada',
 };
