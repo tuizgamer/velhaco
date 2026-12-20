@@ -1,4 +1,4 @@
-/* Regras e Abertura: só o que falta além de tela.css (o Caderno é a seção seguinte) */
+/* Regras (na folha, folhas.css) e Abertura (o Caderno é a seção seguinte) */
 .regras .bloco p { margin: 2px 0 0; }
 .nota { font-size: 12px; color: #d8d8d8; }
 /* peça pequena da carta no Compêndio */
@@ -7,11 +7,11 @@
 .mini .carta { width: 100%; }
 .mini .tamp { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
 .mini.vazio { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--borda); border-radius: 6px; font-size: 24px; font-weight: 700; }
-/* mini tabuleiro 3×3 das regras: cheia = quadrado sólido, vazia = só contorno */
+/* mini tabuleiro 3×3 das regras: cheia = quadrado de tinta, vazia = só contorno */
 .formas { display: grid; gap: 8px; }
 .mt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 56px; aspect-ratio: 1; }
-.q { display: grid; place-items: center; border: 2px solid var(--borda); border-radius: 3px; font-size: 12px; font-style: normal; font-weight: 700; color: var(--tinta); }
-.q.on { background: var(--texto); border-color: var(--texto); }
+.q { display: grid; place-items: center; border: 2px solid var(--tinta); border-radius: 3px; font-size: 12px; font-style: normal; font-weight: 700; color: var(--tinta); }
+.q.on { background: var(--tinta); color: #fff3dc; }
 /* abertura: o quadro todo é o botão */
 .abertura { max-width: 1120px; }
 .ab-toque.bt { display: grid; align-content: center; gap: 10px; width: 100%; min-height: 60dvh; padding: 0; background: none; border: 0; font-weight: 400; }
@@ -22,7 +22,6 @@
 .abertura > footer .bt { background: rgba(24, 18, 22, .6); border-color: #efe6d6; color: #efe6d6; }
 @media (min-width: 900px) {
   .formas { grid-template-columns: repeat(2, 1fr); }
-  .regras .corpo { max-width: 800px; width: 100%; margin: 0 auto; }
 }
 
 /* Caderno (v2_caderno_pc.jpg): o livro aberto no computador, a folha de papel (.balcao) no celular. Duas metades por aba (.pg.e e .pg.d): páginas do livro lado a lado, ou empilhadas.

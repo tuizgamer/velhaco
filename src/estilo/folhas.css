@@ -1,0 +1,93 @@
+/* Telas escritas na folha (Opções, Regras, Mesa de montagem, Recompensa): o balcão do Armazém sem a lista de abas, a folha acaba antes do rodapé. Depois de feira.css.
+   --fw é a largura da folha no computador e no celular deitado; --u como em armazem.css. */
+.so-folha { --fw: 760px; }
+.so-folha::before { grid-area: 3 / 1 / 4 / 2; }
+.so-folha > header { gap: 12px; }
+.so-folha > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(88%, 420px); padding: 10px 0 2px; }
+.so-folha .bloco { font-size: 15px; }
+.so-folha h2 { font-size: 16px; }
+.so-folha .tabuleta { min-height: 56px; padding: 0 16px; font-size: 16px; }
+.so-folha .degraus .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; }
+
+/* Opções */
+.opcoes .bloco { padding: 12px 0; }
+.opcoes .bloco > b { display: block; margin-bottom: 6px; }
+.opcoes .bloco > .bt { width: 100%; min-height: 48px; }
+.opcoes .volume { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 3.4em; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; }
+.opcoes .volume output { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.opcoes input[type="range"] { appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; background: none; cursor: pointer; }
+.opcoes input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--tinta); border-radius: 3px; }
+.opcoes input[type="range"]::-moz-range-track { height: 6px; background: var(--tinta); border-radius: 3px; }
+.opcoes input[type="range"]::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; background: radial-gradient(circle at 35% 30%, #f6dc94, #c0922f 60%, #7c5718); border: 2px solid #2b1d08; border-radius: 50%; box-shadow: 0 2px 3px rgba(23, 19, 31, .5); }
+.opcoes input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; background: radial-gradient(circle at 35% 30%, #f6dc94, #c0922f 60%, #7c5718); border: 2px solid #2b1d08; border-radius: 50%; box-shadow: 0 2px 3px rgba(23, 19, 31, .5); }
+.opcoes input[type="range"]:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; border-radius: 6px; }
+.opcoes .degraus { display: flex; flex-wrap: wrap; gap: 10px; }
+.opcoes .degraus .bt { flex: 1 1 auto; }
+.opcoes .tabs { display: grid; gap: 12px; }
+
+/* Regras */
+.regras { --fw: 920px; }
+.regras .formas { border-bottom: 2px dashed rgba(23, 19, 31, .28); }
+.regras .forma:last-child { border-bottom: 0; }
+
+/* Mesa de montagem: cartas pousadas no papel, o vazio é só contorno */
+.mesa-montagem { --fw: 920px; }
+.mesa-montagem .cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; margin: 8px 0 4px; }
+.mesa-montagem .corpo .slot { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 4px 2px 8px; background: none; border: 0; border-radius: 8px; color: var(--tinta); font-size: 14px; line-height: 1.15; text-align: center; }
+.mesa-montagem .slot .uma, .mesa-montagem .oco { width: min(100%, 120px); }
+.mesa-montagem .slot small { font-size: 12px; color: #51404a; }
+.mesa-montagem .slot .why { font-weight: 700; }
+.mesa-montagem .oco { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--tinta); border-radius: 8px; color: #51404a; font-weight: 700; }
+.mesa-montagem .corpo button.slot:not([aria-disabled="true"]):hover { background: rgba(23, 19, 31, .1); color: var(--tinta); }
+.mesa-montagem .slot[aria-disabled="true"] { opacity: 1; }
+.mesa-montagem .slot[aria-disabled="true"] .uma { opacity: .5; filter: grayscale(.7); }
+
+/* o saldo ao lado do título de duas linhas: menor, para caber no cabeçalho em pé */
+@media (max-aspect-ratio: 5/4) { .mesa-montagem { grid-template-rows: max(108px, 15dvh) auto minmax(0, 1fr) auto; } .mesa-montagem .saldo { --t: 100px; } }
+
+/* Recompensa */
+.recompensa .pagina:has(> .ret) { grid-template-columns: 84px minmax(0, 1fr); align-items: center; }
+.recompensa .ret { width: 84px; }
+.recompensa .corpo .opcao { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 2px 14px; min-height: 96px; margin-top: 12px; padding: 10px 12px; font-size: 14px; font-weight: 400; text-align: left; }
+.recompensa .opcao .uma { grid-row: 1 / 3; width: 72px; }
+.recompensa .opcao b { align-self: end; font-size: 16px; }
+.recompensa .opcao > span:not(.uma) { align-self: start; }
+
+/* celular deitado e computador: folha de largura fixa, grupos em colunas */
+@media (min-aspect-ratio: 5/4) and (min-width: 640px) {
+  .opcoes .corpo { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .opcoes .bloco:nth-child(1) { grid-row: 1 / 3; }
+  .opcoes .tabs { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .formas { grid-template-columns: 1fr 1fr; column-gap: 28px; }
+}
+@media (min-width: 640px) { .mesa-montagem .cartas { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .so-folha { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
+  .so-folha > header { padding-right: 220px; }
+  .so-folha > footer { grid-area: 1 / 1; justify-self: end; width: 210px; padding: 4px 0; }
+  .so-folha > footer .bt.bt { --l: 12px; min-height: 50px; font-size: 18px; }
+  .so-folha > footer .tabuleta.tabuleta { min-height: 48px; font-size: 15px; }
+  .recompensa .corpo { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 0 12px; }
+  .recompensa .pagina { grid-column: 1 / -1; }
+  .recompensa .pagina:has(> .ret) { grid-template-columns: 56px minmax(0, 1fr); }
+  .recompensa .ret { width: 56px; }
+  .recompensa .corpo .opcao { grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 2px 10px; min-height: 0; padding: 8px; }
+  .recompensa .opcao .uma { width: 52px; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .so-folha { grid-template: calc(13 * var(--u)) auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, var(--fw)) minmax(0, 1fr); }
+  .so-folha::before { grid-area: 3 / 2; border-image-width: calc(3 * var(--u)); }
+  .balcao.so-folha > header { grid-area: 1 / 1 / 2 / 4; padding: 0 0 0 calc(16.5 * var(--u) - 3.3vw); }
+  .so-folha .corpo { grid-area: 3 / 2; margin: calc(2.4 * var(--u)) calc(2.6 * var(--u)) calc(1.2 * var(--u)); padding: 0 8px 18px; }
+  .so-folha > footer { grid-area: 4 / 2; width: min(100%, 380px); padding: calc(1 * var(--u)) 0 0; }
+  .so-folha .bloco { font-size: max(15px, 1.05 * var(--u)); }
+  .so-folha .tabuleta { font-size: max(16px, 1.15 * var(--u)); }
+  .opcoes .volume { font-size: max(15px, 1.05 * var(--u)); }
+  .mesa-montagem .corpo .slot { font-size: max(14px, .95 * var(--u)); }
+  .opcoes { grid-template-rows: calc(13 * var(--u)) auto fit-content(calc(100dvh - 22 * var(--u))) auto; }
+  .recompensa .corpo .opcao { grid-template-columns: calc(5.2 * var(--u)) minmax(0, 1fr); min-height: calc(7.4 * var(--u)); margin-top: calc(.8 * var(--u)); font-size: max(15px, 1.05 * var(--u)); }
+  .recompensa .opcao .uma { width: calc(5.2 * var(--u)); }
+  .recompensa .pagina:has(> .ret) { grid-template-columns: calc(5 * var(--u)) minmax(0, 1fr); }
+  .recompensa .ret { width: calc(5 * var(--u)); }
+  .recompensa .opcao b { font-size: max(16px, 1.2 * var(--u)); }
+}

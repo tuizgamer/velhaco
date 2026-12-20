@@ -14,6 +14,7 @@ import './estilo/maos.css';
 import './estilo/menu.css';
 import './estilo/feira.css';
 import './estilo/mascate.css';
+import './estilo/folhas.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';

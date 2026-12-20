@@ -148,7 +148,7 @@
   .partida.tut:has(.treino) { padding-bottom: calc(var(--h-acoes) + env(safe-area-inset-bottom, 0px)); }
   .partida.tut > .fasefim.treino { position: absolute; left: 88px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + var(--h-barra) + var(--h-placa) + var(--h-tamp) - 4px); height: 46px; padding: 0; }
 }
-.fasefim.treino .bt { min-height: 44px; background: #fff; border-color: var(--tinta); color: var(--tinta); }
+.fasefim.treino .bt { min-height: 44px; background: #fffaee; border-color: var(--tinta); color: var(--tinta); }
 .fasefim.treino .bt.forte { background: var(--tinta); color: #fff; }
 /* menu DEV: sem a ajuda de campo, a mesa não mostra onde cabe nem quanto vai dar. O treino continua guiado */
 .sem-ajuda .partida:not(.tut) .fantbox { display: none; }

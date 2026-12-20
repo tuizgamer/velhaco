@@ -280,9 +280,9 @@ Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito
 3. *(O Pitaco olha o papel da caixinha)* "O Pitaco não passa mais em branco."
 4. *(Dona Risca oferece o giz)* "O giz agora ta na sua mão."
 
-A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página da letra O (propostas, a aprovar):
+A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página da letra O (frases aprovadas em 20/12/2026):
 - **Apagar o risco:** "Apaguei o risco. A madeira ficou limpa, e a rua continuou acesa."
-- **Ficar com o giz:** "Fiquei com o giz. Agora, quando dá velha, é para mim que olham."
+- **Ficar com o giz:** "Fiquei com o giz. Agora, quando dá velha, é pra mim que olham."
 
 ### 5.4 Páginas do Caderno (texto pronto para revisar)
 
@@ -986,7 +986,7 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 | **Opções** | Contracapa do Caderno | Som, música, idioma, animação, vibração, contraste, tutorial |
 | **Ajuda** | Folha solta | Regras com desenho, não só texto |
 
-**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. Ainda em blocos cinza: Opções, Ajuda, Recompensa e Mesa de montagem. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
+**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. Falta a tela de Título. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
 **Tutorial:** 10 passos curtos com a gralha, em `src/content/tutorial.js`. Começa sozinho depois da abertura, na primeira vez.
 
@@ -2453,6 +2453,23 @@ CARD 2, THE CHALK LINE: the area inside the cream border is dark brown wood #4A2
 Each card must be recognized even at 60 pixels wide: strong contrast and one big central shape.
 STYLE: flat woodcut print, hand-inked, NOT photorealistic, NOT 3D, NOT pixel art, no blur.
 No text, no letters, no numbers, no card suits, no people, no hands, no logo, no watermark.
+```
+
+**30. Bloco de gelo.** Pedido em 20/12/2026. É a casa travada da Velha do Gelo. Até chegar, o jogo usa um gelo feito em CSS. Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_velha_gelo.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game, played on a wooden table seen straight from above. The SECOND is the approved portrait of the old woman of ice. Use both only as the exact reference for the STYLE: ink line, flat colors, hatching and lantern light. Draw TWO blocks of ice that lie on that table and lock one square of the board.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. The two blocks side by side, same size, perfectly straight, seen exactly from above, each 75% of the image height, with wide empty space between and around them. Background: one flat plain magenta #FF00FF, perfectly uniform, no shadow, no glow, no texture.
+
+EACH BLOCK: a solid, thick, almost square slab of ice with slightly uneven edges and chipped corners, closed thick dark ink outline. Pale blue, almost white, opaque, with two or three long cracks, a few small trapped air bubbles and one broad diagonal highlight from the upper left. In the center, one large simple six-pointed snowflake carved into the ice in dark blue ink, the same simple shape as the carving on a wooden frame, taking 50% of the block. A thin white frost grows inward from the edges.
+
+BLOCK 1: whole. BLOCK 2: the same block, the same size and the same position, with the snowflake split by one bold crack and a few chips missing from the edges.
+
+It must read as "this square is locked" even at 60 pixels wide and in black and white.
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+Colors: pale blue, white and dark blue ink only. No magenta inside the blocks.
+No table, no cards, no hands, no text, no letters, no numbers, no logo, no watermark.
 ```
 
 ### 16.10 Como manter tudo combinando

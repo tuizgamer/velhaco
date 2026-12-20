@@ -79,7 +79,6 @@ html.rola { background: var(--fundo); }
   .partida.tut .previa:not(.agora) .msg { display: none; }
 }
 .fasefim.treino { grid-template-columns: 1fr 1.6fr; }
-.ajuda .menu-g { grid-template-columns: 1fr 1fr; }
 
 .legenda { font-size: 14px; text-align: center; }
 /* abertura: os quatro quadros (v2_abertura_<n>.jpg, 4:3). Em pé aparece só o quadrado do meio, onde está o essencial */
@@ -101,7 +100,6 @@ html.rola { background: var(--fundo); }
 .abertura:not(.final) { background-image: url(../arte/mesa/abertura-1.webp), url(../arte/mesa/abertura-2.webp), url(../arte/mesa/abertura-3.webp), url(../arte/mesa/abertura-4.webp); background-size: 0 0; background-repeat: no-repeat; } /* carrega os quatro de uma vez: trocar de quadro não pisca */
 .final { background-image: url(../arte/mesa/final-1.webp), url(../arte/mesa/final-2.webp), url(../arte/mesa/final-3.webp), url(../arte/mesa/final-4.webp); background-size: 0 0; background-repeat: no-repeat; }
 @media (min-width: 900px) {
-  .mini { width: 84px; }
   .baralhos-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 .baralho .chapa > span { font-size: 11px; }
