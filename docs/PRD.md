@@ -747,7 +747,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 | **RN-08** | Online, só apelido gerado por listas, código de amigo e partidas. Sem chat, foto, idade ou e-mail obrigatório. "Apagar minha conta" remove tudo |
 | **RN-09** | O servidor nunca confia na pontuação enviada. Ele refaz a partida com semente, ações e opções |
 | **RN-10** | O que vem do aparelho é validado ao carregar. Dado inválido volta ao padrão, e item desconhecido sai |
-| **RN-11** | Compra é definitiva e pede confirmação quando custa T$60 ou mais, quando vende e quando funde 🔧 (hoje os versos de T$80 e T$150 não pedem) |
+| **RN-11** | Compra é definitiva. Toda compra, venda e fusão pede confirmação, com o produto grande na tela ✅ (19/12/2026: antes, só a partir de T$60; como o botão agora mostra só o preço, vale para todas) |
 | **RN-12** | Carta que está num espaço de baralho fica reservada: não se vende nem se funde |
 | **RN-13** | Recompensa de Velha não se perde: se fechar o jogo, ela espera no menu, com as mesmas 3 opções |
 | **RN-14** | Cada conquista, letra e Trapaça liberada sai uma única vez. Apagar os números não tranca nada |
@@ -1625,7 +1625,7 @@ FORMAT: LANDSCAPE 16:9, highest resolution. The word is centered and fills about
 Only the word VELHACO. No other text, no symbols, no icons, no subtitle, no watermark.
 ```
 
-**15. Armazém.** Galpão fixo no fundo da Feira, com 4 vendedores: um de cada vez na tela. É o balcão visto de cima, com a mesma madeira e a mesma luz. A pintura traz **superfícies vazias**: 4 placas de madeira (os vendedores, que são as abas) e uma folha grande de papel (a lista, que rola). O código escreve nomes, preços e botões. Cada vendedor é representado pelas suas ferramentas, sem pessoas: elas vêm numa folha à parte (15c), para aparecer na placa e no alto da lista. Nada de caixa fechada nem embrulho, para não parecer caixa surpresa (RN-02).
+**15. Armazém.** Galpão fixo no fundo da Feira, com 4 vendedores: um de cada vez na tela. É o balcão visto de cima, com a mesma madeira e a mesma luz. A pintura traz **superfícies vazias**: 4 placas de madeira (os vendedores, que são as abas) e uma folha grande de papel (a lista, que rola). O código escreve nomes, preços e botões. Cada vendedor é representado pelas suas ferramentas, sem pessoas: elas vêm numa folha à parte (15c), para aparecer na placa e no alto da lista. Nada de caixa fechada nem embrulho, para não parecer caixa surpresa (RN-02). **Recebidas e no jogo em 19/12/2026** (`v2_armazem_pc.jpg`, `v2_armazem_celular.jpg`, `v2_armazem_ferramentas.jpg`): placa, folha, rolo de corda e ferramentas são peças soltas nas medidas da imagem, para a folha crescer com a tela. A placa do vendedor aberto fica clara e sublinhada. **Prévia** (pedido do usuário, 19/12/2026): toda linha tem miniatura, e o toque abre a ficha com o leque de cartas do baralho, o verso ou a carta especial, mesmo do que está trancado. O rolo de corda deu lugar a um monte de Tostões com o saldo escrito na ardósia do meio. A barra de rolagem não aparece; a lista some aos poucos embaixo quando continua.
 
 **15a. Armazém no computador, 2K.** Anexe, nesta ordem: `v2_menu_pc.jpg` e `v2_campo2_pc.jpg`.
 

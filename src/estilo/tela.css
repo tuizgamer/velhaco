@@ -4,7 +4,8 @@
 .tela h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.1; }
 .tela h2 { margin: 4px 0 0; font-size: 15px; }
 .saldo { font-size: 18px; white-space: nowrap; }
-.corpo { display: grid; align-content: start; gap: 8px; overflow-y: auto; padding: 4px 2px 12px; }
+.corpo { display: grid; align-content: start; gap: 8px; overflow-y: auto; scrollbar-width: none; padding: 4px 2px 12px; }
+.corpo::-webkit-scrollbar, .ficha::-webkit-scrollbar { display: none; }
 .corpo p { margin: 0; }
 .tela > footer { display: flex; gap: 8px; padding: 8px 0; }
 .tela > footer .bt { flex: 1; min-height: 52px; }
