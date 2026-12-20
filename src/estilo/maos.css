@@ -16,7 +16,7 @@ html.sem-maos .maos { display: none; }
 .maos[data-v="desbotada"].d { --w: 249; --h: 470; background-image: url(../arte/mesa/maos-desbotada-d.webp); }
 /* computador: no canto de cima à direita, o único vão livre sobre a mesa; o corpo fica fora da tela e a manga passa atrás do varal */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .maos { --k: calc(var(--u) * .034); top: calc(17dvh - var(--h) * var(--k)); }
+  .maos { --k: calc(var(--u) * .034); top: min(0px, 17dvh - var(--h) * var(--k)); } /* a manga nunca se solta da borda de cima */
   .maos.e { left: 72.3vw; }
   .maos.d { left: calc(72.3vw + 11.5 * var(--u)); }
 }
