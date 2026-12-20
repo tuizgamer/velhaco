@@ -82,6 +82,8 @@
   .partida .previa { right: 4.4vw; top: 18.3dvh; width: min(24.2 * var(--u), 94.4vw - var(--dir)); height: calc(8.6 * var(--u)); flex-direction: column; justify-content: flex-start; gap: calc(.3 * var(--u)); padding: 0; line-height: 1.2; }
   .partida .previa .tit { display: block; padding: 0 calc(3 * var(--u)) calc(.2 * var(--u)); border-bottom: 1px solid rgba(239, 230, 214, .5); color: var(--giz); font-size: max(13px, 1.1 * var(--u)); font-weight: 700; }
   .partida .previa .conta, .partida .previa:not(.agora) .conta { display: -webkit-box; -webkit-line-clamp: 2; text-wrap: balance; font-size: max(15px, 1.45 * var(--u)); font-weight: 800; color: var(--giz); }
+  html.sem-carimbo .partida .previa { height: calc(12 * var(--u)); } /* sem o carimbo, a conta ocupa o lugar dele */
+  html.sem-carimbo .partida .previa .conta { margin: auto 0; }
   .partida .previa .msg { display: none; }
   .partida .fams { flex-wrap: wrap; justify-content: center; gap: 4px; }
   .partida .pk { display: none; } /* a gralha já diz */

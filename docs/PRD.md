@@ -845,7 +845,7 @@ A arte só começa depois que esta ordem estiver resolvida em blocos cinza, jog�
 | 2 | Mão | Cartas na beira da mesa | Ao alcance do polegar |
 | 3 | Pontos / meta | **Plaquinha de preço**, escrita a giz | Número grande e barra. Muda de cara perto da meta |
 | 4 | Prévia da conta | Giz direto na madeira | `Linha · O 60 × X 2 = 120`. Sempre no mesmo lugar |
-| 5 | Pontuou | **Carimbo** | Bate sozinho quando uma forma fecha, e só aí fica violeta. Não é botão. O menu DEV pode tirá-lo |
+| 5 | Pontuou | **Carimbo** | Bate sozinho quando uma forma fecha, e só aí fica violeta. Não é botão. **Desligado no jogo desde 19/12/2026:** código e arte ficam guardados, e o menu DEV o liga para teste |
 | 6 | Jogadas que sobram | **Varal de bandeirinhas** + chama da lamparina | Cai uma por jogada, e a chama diminui. O número continua escrito. Precisa funcionar com **5 a 16** bandeirinhas (Pressa, Ladeira e Fôlego) |
 | 7 | Descartes | **Saco com fitinhas** | Solta uma por descarte. Precisa funcionar com **1 a 6** fitinhas (Ladeira, Reserva, Banco e Faísca). Toque com uma carta escolhida |
 | 8 | Trapaças | 5 **tampinhas** | Tremem quando atuam. Toque mostra o efeito |
@@ -1010,6 +1010,21 @@ Um toque pula a animação. Velocidades 1×, 2× e pular.
 
 - **Hoje:** tudo sintetizado no navegador, sem arquivo. Música com 2 climas (partida e loja) que acelera com a cascata e perto da meta.
 - **Voz da gralha** (19/12/2026): ela canta quando fala algo novo. É sintetizada em `falar` (`src/som/efeitos.js`), a partir do canto da gralha-cancã que o usuário enviou: de 3 a 6 notas curtas, conforme o tamanho do texto, uma oitava abaixo da ave e na escala da música. O áudio original não entra no jogo.
+- **10 vozes da gralha** (19/12/2026): `VOZES` em `src/som/efeitos.js`, todas na pentatônica de lá menor e com o mesmo timbre. A mesma frase soa sempre igual: termina em "?" é a Pergunta; com "!" é uma das animadas; o resto, uma das calmas. O menu DEV tem uma linha para ouvir cada uma.
+
+| # | Voz | Quando toca |
+|---|---|---|
+| 1 | Conversa | Fala comum (o motivo vem das letras) |
+| 2 | Pergunta | Frase que termina em "?" |
+| 3 | Afirmação | Fala comum, desce e repousa |
+| 4 | Risada | Fala com "!" |
+| 5 | Cochicho | Fala comum, baixinho |
+| 6 | Espanto | Fala com "!" |
+| 7 | Resmungo | Fala comum, grave e lento |
+| 8 | Cantoria | Fala com "!" |
+| 9 | Pressa | Fala com "!" |
+| 10 | Pregão | Fala comum, chamada de vendedor |
+
 - **Proposta** 🆕: manter o sistema e trocar o timbre. A feira pede **sanfona, viola, triângulo e palma**, em gravações curtas e repetíveis. Efeitos de coisa real: giz, madeira, papel, carimbo, moeda, sino.
 - **Três climas,** um por trecho da rua (§3.3), mais um tema para as Velhas com o mesmo desenho de notas.
 
