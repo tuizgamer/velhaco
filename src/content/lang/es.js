@@ -537,4 +537,9 @@ export default {
   'fm.vence': 'Ganaste. Haz como si nada.',
   'fm.perde': 'Empate. Le pasa a los mejores. Me pasó a mí.',
   "pt.casa.no": "Toca una casilla marcada.",
+  'ms.cf': 'CONFIRMAR',
+  'ms.pergunta': '¿Llevar {name} por T${p}? Toca otra vez para confirmar.',
+  'ms.pergunta.v': '¿Vender {name} por T${p}? Toca otra vez para confirmar.',
+  'mp.t.0': 'Entrada', 'mp.t.1': 'Corazón de la feria', 'mp.t.2': 'Final de la calle', 'mp.t.3': 'Después del final',
+  'mp.rua': 'La calle de la feria, parada por parada',
 };

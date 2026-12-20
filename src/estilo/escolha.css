@@ -26,11 +26,11 @@
 .baralhos .degraus .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; }
 .baralhos > header { gap: 12px; }
 .baralhos > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(88%, 420px); padding: 10px 0 2px; }
-/* letreiro: a moldura repete uma lâmpada por vez, então serve a qualquer largura; a tábua fica no fundo */
-.baralhos > footer .bt.bt { --l: 20px; flex: 1; min-height: clamp(66px, 10dvh, 88px); padding: 0; border: var(--l) solid transparent; border-image: url(../arte/mesa/letreiro-aceso.webp) 68 74 74 74 / var(--l) round; border-radius: 10px; background: url(../arte/mesa/tabua-aceso.webp) center / 100% 100% no-repeat padding-box; box-shadow: 0 0 22px rgba(255, 190, 90, .45); color: #fff3dc; font-size: 24px; letter-spacing: .06em; line-height: 1; text-shadow: 0 2px 3px #000, 0 0 5px rgba(0, 0, 0, .7); }
-.baralhos > footer .bt.bt:hover { filter: brightness(1.1); }
-.baralhos > footer .bt.bt[aria-disabled="true"] { border-image-source: url(../arte/mesa/letreiro-apagado.webp); background-image: url(../arte/mesa/tabua-apagado.webp); box-shadow: none; filter: none; opacity: 1; color: #b9ad99; }
-.baralhos > footer :focus-visible, .monte:focus-visible { outline-color: #fff; }
+/* letreiro (classe comum: JOGAR, SEGUIR): a moldura repete uma lâmpada por vez, então serve a qualquer largura; a tábua fica no fundo */
+.balcao footer .letreiro.letreiro { --l: 20px; flex: 1; min-height: clamp(66px, 10dvh, 88px); padding: 0; border: var(--l) solid transparent; border-image: url(../arte/mesa/letreiro-aceso.webp) 68 74 74 74 / var(--l) round; border-radius: 10px; background: url(../arte/mesa/tabua-aceso.webp) center / 100% 100% no-repeat padding-box; box-shadow: 0 0 22px rgba(255, 190, 90, .45); color: #fff3dc; font-size: 24px; letter-spacing: .06em; line-height: 1; text-shadow: 0 2px 3px #000, 0 0 5px rgba(0, 0, 0, .7); }
+.balcao footer .letreiro.letreiro:hover { filter: brightness(1.1); }
+.balcao footer .letreiro.letreiro[aria-disabled="true"] { border-image-source: url(../arte/mesa/letreiro-apagado.webp); background-image: url(../arte/mesa/tabua-apagado.webp); box-shadow: none; filter: none; opacity: 1; color: #b9ad99; }
+.balcao footer .letreiro:focus-visible, .monte:focus-visible { outline-color: #fff; }
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) {
   .baralhos { grid-template: 58px minmax(0, 1fr) / 36vw minmax(0, 1fr); column-gap: 14px; }
   .baralhos::before { grid-area: 2 / 2; }

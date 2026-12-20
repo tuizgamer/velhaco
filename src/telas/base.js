@@ -4,14 +4,15 @@ export const ondeVai = run => ({ play: 'partida', shop: 'mascate', map: 'mapa', 
 export const dizer = s => { document.getElementById('aviso').textContent = s; };
 
 // html() devolve a tela inteira; agir(dataset do botão) muda o estado. Devolver false evita redesenhar.
-// Botão com aria-disabled não age. `data-k` identifica o controle para devolver o foco.
-export function ligar(el, html, agir) {
+// Botão com aria-disabled não age. `data-k` identifica o controle para devolver o foco. `depois(el)` roda a cada desenho (medidas que o HTML não pode levar).
+export function ligar(el, html, agir, depois) {
   let vivo = true;
   const desenhar = () => {
     const k = el.contains(document.activeElement) ? document.activeElement.dataset.k : null, rolou = el.querySelector('.corpo')?.scrollTop;
     el.innerHTML = html();
     if (rolou) el.querySelector('.corpo')?.scrollTo(0, rolou);
     if (k) el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+    depois?.(el);
   };
   const clique = e => {
     const b = e.target.closest('button');

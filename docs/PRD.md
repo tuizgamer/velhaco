@@ -747,7 +747,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 | **RN-08** | Online, só apelido gerado por listas, código de amigo e partidas. Sem chat, foto, idade ou e-mail obrigatório. "Apagar minha conta" remove tudo |
 | **RN-09** | O servidor nunca confia na pontuação enviada. Ele refaz a partida com semente, ações e opções |
 | **RN-10** | O que vem do aparelho é validado ao carregar. Dado inválido volta ao padrão, e item desconhecido sai |
-| **RN-11** | Compra é definitiva. Toda compra, venda e fusão pede confirmação, com o produto grande na tela ✅ (19/12/2026: antes, só a partir de T$60; como o botão agora mostra só o preço, vale para todas) |
+| **RN-11** | Compra é definitiva. Toda compra, venda e fusão pede confirmação, com o produto grande na tela ✅ (19/12/2026: antes, só a partir de T$60; como o botão agora mostra só o preço, vale para todas). No Mascate, a confirmação é no próprio botão: o 1º toque pergunta, o 2º compra ou vende (19/12/2026) |
 | **RN-12** | Carta que está num espaço de baralho fica reservada: não se vende nem se funde |
 | **RN-13** | Recompensa de Velha não se perde: se fechar o jogo, ela espera no menu, com as mesmas 3 opções |
 | **RN-14** | Cada conquista, letra e Trapaça liberada sai uma única vez. Apagar os números não tranca nada |
@@ -1847,6 +1847,137 @@ ROW 2, from left to right:
 The jay keeps the same design, the same proportions and the same colors of the second image. Only the world around it is broken.
 The mood is mischievous and lively, never violent or sad.
 No text, no letters, no numbers, no suit symbols, no people except the hand, no logo, no watermark anywhere.
+```
+
+**20. Mascate.** A gralha abre a caixinha e mostra 4 mercadorias. A tela já está no jogo com as peças prontas; a arte dá à caixa a cara dela. Tudo vem vazio: o código põe as tampinhas, os nomes e os preços, e a gralha é a peça já aprovada.
+
+**20a. Mascate no computador, 2K.** Anexe, nesta ordem: `v2_escolha_pc.jpg` e `v2_gralha_aprovada.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game: use it as the exact reference for the STYLE, the wood, the paper, the light bulb sign, the oil lantern, the light and the colors. The SECOND shows the approved jay of the same game: look only at the small wooden box it carries. Paint a new finished background for another screen: that small box, now open and very large, as the counter of a traveling peddler at a night fair.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- BACKGROUND: the same dark wooden planks.
+- LANTERN: the same lit oil lantern, same size and same place, cut by the top-left corner.
+- TITLE AREA: from 24% to 70% of the width and from 2% to 18% of the height, only calm dark wood, nothing on it.
+- EMPTY CORNER, top right: from 72% to 96% of the width and from 2% to 20% of the height, only calm dark wood.
+- LEFT AREA: from 2% to 24% of the width and from 24% to 98% of the height, only calm dark wood: a character will stand there later.
+- THE OPEN BOX: one wide shallow wooden box with brass corners and a worn leather strap at each end, perfectly straight, from 26% to 96% of the width and from 22% to 70% of the height. Inside, FOUR equal compartments side by side, lined with dark indigo cloth. In the lower half of each compartment lies one blank cream paper tag #F3E3C3, perfectly straight, as wide as the compartment, with a small punched hole and a string. Everything is completely EMPTY and BLANK.
+- TRAY: one long low wooden tray, perfectly straight, from 26% to 66% of the width and from 75% to 94% of the height, with FIVE round empty hollows in one row, for bottle caps.
+- SMALL SIGN: one blank wooden signboard from 68% to 80% of the width and from 78% to 91% of the height.
+- BIG SIGN: one blank wooden signboard with small lit fairground bulbs around the edge, from 82% to 96% of the width and from 75% to 94% of the height.
+
+LIGHT: one warm light from the lantern at the top-left, plus a soft warm glow around the big sign. Deep indigo night on the right and at the bottom corners. No dark shadow across the paper tags.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any dice, any coin, any bottle cap, any closed box, any gift, any button, any icon.
+No text, no letters, no numbers, no prices, no logo, no watermark anywhere.
+```
+
+**20b. Mascate no celular, Full HD em pé.** Só depois de escolher a 20a. Anexe, nesta ordem: a 20a escolhida e `v2_escolha_celular.jpg`.
+
+```text
+The FIRST attached image is the approved peddler screen of the game. The SECOND is an approved phone screen of the same game: use it only for how the lantern and the light look in portrait. Paint the SAME peddler's open box in PORTRAIT: same wood, same box, same paper tags, same signs, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+LAYOUT (percent of the image):
+- LANTERN: the same lit oil lantern, smaller, cut by the top-left corner, from 0% to 20% of the width and from 0% to 10% of the height.
+- TOP AREA: from 24% to 96% of the width and from 1% to 19% of the height, only calm dark wood, nothing on it.
+- THE OPEN BOX: one tall shallow wooden box with brass corners, perfectly straight, from 4% to 96% of the width and from 20% to 69% of the height. Inside, FOUR equal compartments stacked in one column, lined with dark indigo cloth. In each compartment, a blank cream paper tag fills the right 78% of the width, and the left 22% shows only empty cloth.
+- TRAY: the same long low tray with FIVE round empty hollows in one row, from 4% to 96% of the width and from 71% to 79% of the height.
+- LOWER AREA: from 80% to 89% of the height, only calm dark wood.
+- SMALL SIGN: the same blank signboard from 4% to 38% of the width and from 90.5% to 98% of the height.
+- BIG SIGN: the same blank signboard with small lit bulbs from 41% to 96% of the width and from 90% to 98.5% of the height.
+
+LIGHT: the warm lantern light covers only the top quarter and fades softly, plus a soft warm glow around the big sign. No dark shadow across the paper tags.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any dice, any coin, any bottle cap, any closed box, any gift, any button, any icon.
+No text, no letters, no numbers, no prices, no logo, no watermark anywhere.
+```
+
+**21. Descida da Feira (o mapa).** É a rua desenhada numa tira de papel, descendo da entrada até a mesa da Velha. A noite anda junto: entrada ao anoitecer, miolo na noite fechada, fim da rua na madrugada. As 8 paragens vêm vazias; o código escreve número, visto e tipo.
+
+**21a. Descida no computador, 2K.** Anexe, nesta ordem: `v2_escolha_pc.jpg` e `v2_folha2_especiais.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game: use it as the exact reference for the STYLE, the wood, the paper, the oil lantern, the light and the colors. The SECOND shows approved cards of the same game: look only at the last card of the middle row, the fair street with stalls and a lantern. Paint a new finished background for another screen: a hand-drawn map of that fair street going DOWNHILL, on a long sheet of paper lying on the table.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. The table is seen from directly above, perfectly flat, no table edge visible. The map drawn on the paper is a simple old storybook map.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- BACKGROUND: the same dark wooden planks.
+- LANTERN: the same lit oil lantern, same size and same place, cut by the top-left corner.
+- TITLE AREA: from 24% to 70% of the width and from 2% to 16% of the height, only calm dark wood. The top right corner, from 72% to 96% of the width and from 2% to 18% of the height, is also only calm dark wood.
+- THE MAP: one wide sheet of cream paper #F3E3C3, perfectly straight, from 5% to 95% of the width and from 20% to 64% of the height, held by four brass tacks, with slightly torn edges. On it, one winding street goes from the TOP LEFT of the sheet down to the BOTTOM RIGHT in gentle curves, drawn in ink, about 4% of the height wide.
+- EIGHT STOPS on the street, evenly spaced: eight identical round blank cream plates with a thick ink outline, each 5% of the image width. Completely EMPTY.
+- Around the street, small simple ink drawings with pale flat color, never touching the plates:
+  stops 1 to 3, THE ENTRANCE at dusk: a wooden gate, bunting flags, a popcorn cart, many small lit lanterns, pale warm paper;
+  stops 4 to 6, THE MIDDLE at night: crowded striped stalls, clotheslines, a crooked street clock without numbers, the paper tinted light blue-grey;
+  stops 7 and 8, THE END OF THE STREET before dawn: few stalls, low mist, and at the very end one small empty table with one single lamp, the paper tinted soft indigo-grey.
+- TWO SIGNS below the map: two identical blank wooden signboards with a cream painted border, perfectly straight, from 12% to 49% and from 51% to 88% of the width, both from 69% to 93% of the height. Completely BLANK.
+
+LIGHT: one warm light from the lantern at the top-left. Deep indigo night on the right and at the bottom corners. The map stays light enough for dark ink to be read anywhere on it.
+
+COLORS: browns, amber, cream, brass, indigo and grey-blue only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any dice, any coin, any gift, any button, any arrow, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**21b. Descida no celular, Full HD em pé.** Só depois de escolher a 21a. Anexe, nesta ordem: a 21a escolhida e `v2_escolha_celular.jpg`.
+
+```text
+The FIRST attached image is the approved map screen of the game. The SECOND is an approved phone screen of the same game: use it only for how the lantern and the light look in portrait. Paint the SAME map in PORTRAIT: same paper, same street, same little drawings, same signs, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge.
+
+LAYOUT (percent of the image):
+- LANTERN: the same lit oil lantern, smaller, cut by the top-left corner, from 0% to 20% of the width and from 0% to 10% of the height.
+- TITLE AREA: from 24% to 96% of the width and from 1% to 12% of the height, only calm dark wood.
+- TWO SIGNS: the same two blank wooden signboards stacked, both from 4% to 96% of the width: the first from 14% to 24% of the height, the second from 25.5% to 35.5%. Completely BLANK.
+- THE MAP: one tall sheet of cream paper, perfectly straight, from 4% to 96% of the width and from 38% to 99% of the height, held by two brass tacks at the top. The street enters at the top and goes DOWN in a wide zigzag to the bottom.
+- EIGHT STOPS: the same eight identical round blank plates, each 13% of the image width, alternating between the left and the right side of the sheet from top to bottom. Completely EMPTY.
+- The same three parts from top to bottom: the entrance at dusk, the middle at night, the end of the street before dawn. Fewer and smaller drawings than on the first image, only beside the street, never touching the plates.
+
+LIGHT: the warm lantern light covers only the top quarter and fades softly. The map stays light enough for dark ink to be read anywhere on it.
+
+COLORS: browns, amber, cream, brass, indigo and grey-blue only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any dice, any coin, any gift, any button, any arrow, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**21c. Marcas do mapa.** Uma para cada parada e para cada tipo de fase. O Tesouro aparece aberto, com o conteúdo à vista, para não parecer caixa surpresa (RN-02). Anexe, nesta ordem: `v2_armazem_ferramentas.jpg` e `v2_gralha_aprovada.jpg`.
+
+```text
+The FIRST attached image shows approved objects of a card game: they are the STYLE reference, with the same thick loose black outline, woodcut hatching, flat two-tone cel shading and warm light from the top-left. The SECOND shows the approved jay of the same game: look only at the small wooden box it carries. Draw eight NEW small objects that clearly belong to the same set.
+
+LANDSCAPE 16:9, highest resolution. A grid of 4 columns and 2 rows, all items the same visual size, each centered in its own space, wide empty space between them, nothing touches, nothing cut off. Background: one flat plain green #33CC33, perfectly uniform, no texture, no shadows, no glow around the objects.
+
+ROW 1, the stops:
+1. PEDDLER: the jay's small wooden box with its leather strap, wide open, with three plain brass bottle caps inside.
+2. ENCOUNTER: two wooden market stools facing each other with a small round table between them.
+3. SQUARE BENCH: one simple wooden park bench under a small round tree, the tree in brown and dull indigo.
+4. FOUND TREASURE: a small shallow tin, wide OPEN, with one golden blank playing card standing up inside it, clearly visible.
+
+ROW 2, the phases:
+5. NORMAL PHASE: one small lit oil lantern.
+6. HARD PHASE: the same lantern hanging crooked from a broken post, with a red flame.
+7. FINAL TABLE: one empty chair with a knitted shawl over its back, next to a small round table with a lamp.
+8. PHASE COMPLETE: one round ink stamp mark in dark indigo with a simple check mark.
+
+Each object must be recognized at a glance even when shown very small, about 32 pixels: clear silhouette, few details. Avoid any green on the objects.
+No people, no hands, no birds, no closed boxes, no gifts, no dice, no text, no letters, no numbers, no watermark.
 ```
 
 ### 16.10 Como manter tudo combinando

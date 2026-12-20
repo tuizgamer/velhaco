@@ -1,0 +1,122 @@
+/* Telas da Feira (Mascate, Caminho da Feira, eventos): o balcão do Armazém (armazem.css) com lamparina, saldo, folha e tabuletas. Depois de escolha.css. */
+.feira > header { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0 10px; }
+.feira > header:has(.bt) { grid-template-columns: 44px minmax(0, 1fr); justify-items: stretch; }
+.feira > header .bt { grid-row: 1 / 3; align-self: center; }
+.feira > header > :not(.bt) { grid-column: -2 / -1; }
+.feira > header h1 { text-align: center; }
+.feira > header .saldo { --t: clamp(130px, 17dvh, 190px); justify-self: center; }
+.feira::before { grid-area: 3 / 1 / 4 / 2; }
+.feira::after { z-index: 3; }
+.feira > footer { grid-area: 4 / 1; z-index: 1; }
+/* tabuleta: o botão de madeira, com letra clara e sombra para ler sobre a veia da tábua */
+.feira .tabuleta.tabuleta { background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; border: 0; border-radius: 6px; color: #fff3dc; font-weight: 800; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 3px rgba(0, 0, 0, .8); text-decoration: none; filter: brightness(.9); }
+.feira .tabuleta.tabuleta:not([aria-disabled="true"]):hover { background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; color: #fff3dc; filter: brightness(1.05); }
+.feira .tabuleta.tabuleta[aria-disabled="true"] { opacity: 1; filter: brightness(.55) saturate(.6); }
+.feira .tabuleta:focus-visible { outline-color: #fff; }
+
+/* Evento e Banco da praça: texto e opções escritos na folha; seguir sem escolher é a tabuleta */
+.evento .corpo { gap: 10px; }
+.ev-texto { margin: 0; padding: 4px 0 6px; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.evento .parada { display: block; width: 100%; min-height: 56px; padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.3; text-align: left; }
+.evento > footer { display: flex; justify-content: center; padding: 8px 0 0; }
+.evento > footer .tabuleta { flex: none; width: min(100%, 360px); min-height: clamp(56px, 8dvh, 72px); font-size: 15px; }
+
+/* Caminho da Feira: a rua da folha, descendo. As escolhas vêm antes; a rua é uma folha com as paragens ligadas a tinta */
+.mapa::before { content: none; }
+.mapa .corpo { margin: 6px 4px 0; padding: 0 0 14px; color: #efe6d6; mask-image: none; text-shadow: 0 1px 3px #000; }
+.mapa .corpo, .mp-escolha { display: grid; gap: 10px; align-content: start; }
+.mp-escolha h2 { margin: 4px 0 0; font-size: 16px; }
+.mp-fala { margin: 0; font-size: 14px; line-height: 1.3; }
+.mapa .duas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.parada.tabuleta { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 88px; padding: 10px 7%; text-align: left; font-size: 14px; line-height: 1.25; }
+.p-i { font-size: 30px; line-height: 1; }
+.p-t { display: grid; gap: 3px; }
+.p-t b { font-size: 15px; }
+.p-t span { font-weight: 600; }
+.mapa > footer { display: flex; justify-content: center; padding: 8px 0 0; }
+.mapa > footer .tabuleta { flex: none; width: 170px; min-height: 56px; font-size: 15px; }
+
+.rua-f { display: flex; flex-direction: column; border: 24px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 24px stretch; color: var(--tinta); text-shadow: none; }
+.rua { min-height: 0; flex: 1; overflow: hidden; }
+.rua-in { position: relative; height: calc(var(--n, 8) * 84px); }
+.rua[data-longa] { max-height: 56dvh; overflow-y: auto; scrollbar-width: none; }
+.rua[data-longa]::-webkit-scrollbar { display: none; }
+.legenda { margin: 8px 0 0; font-size: 13px; font-weight: 700; }
+/* a noite desce aos poucos: cada trecho acrescenta uma camada que vai até o fim da rua, com a borda macia */
+.noite { position: absolute; left: -2%; right: -2%; top: calc(var(--a) * .92% + 3.5%); bottom: -2%; background: rgb(58, 44, 140); mix-blend-mode: multiply; opacity: .14; pointer-events: none; mask-image: linear-gradient(transparent, #000 48px), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+.noite.n0 { display: none; }
+.trecho[data-de="0"] { left: 8px; top: 8px; transform: none; }
+.trecho { position: absolute; left: 50%; top: calc(var(--a) * .92% + 5%); z-index: 1; transform: translate(-50%, -50%); padding: 1px 8px; background: rgba(255, 250, 238, .78); border: 1.5px solid var(--tinta); border-radius: 4px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.cam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cam polyline { fill: none; stroke: var(--tinta); stroke-width: 3; stroke-dasharray: 9 8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cam polyline.cam-feito { opacity: .35; }
+.cam-h { display: none; }
+.trilha { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.trilha li { position: absolute; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); z-index: 2; display: grid; justify-items: center; gap: 3px; transform: translate(-50%, -50%); }
+.trilha li > b { display: grid; place-items: center; width: 48px; height: 48px; background: #fff3dc; border: 3px dashed var(--tinta); border-radius: 50%; font-size: 20px; font-weight: 900; }
+.ops { display: flex; gap: 5px; font-size: 15px; font-weight: 800; line-height: 1; }
+.ops span { padding: 2px 6px; background: rgba(255, 250, 238, .82); border: 1.5px solid var(--tinta); border-radius: 10px; }
+.trilha .feita { opacity: .6; }
+.trilha .feita > b { border-style: solid; background: #e6d9bb; }
+.trilha .atual > b { border-style: solid; background: #ffe2a0; box-shadow: 0 0 0 4px #ffc65c, 0 0 16px 7px rgba(255, 198, 92, .75); }
+.trilha .atual::after { content: ""; position: absolute; right: calc(50% + 28px); bottom: 0; width: 52px; height: 44px; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); }
+.trilha li:not(.feita):not(.atual) > b { background: rgba(255, 243, 220, .92); }
+
+/* deitado e baixo */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .feira { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
+  .feira > header { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; }
+  .feira > header:has(.bt) { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .feira > header > :not(.bt) { grid-column: auto; }
+  .feira > header .bt { grid-row: auto; }
+  .feira > header .saldo { --t: 112px; justify-self: end; }
+  .feira .letreiro.letreiro { --l: 12px; font-size: 18px; }
+}
+
+/* computador */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .feira > header { grid-template-columns: max-content minmax(0, 1fr); column-gap: calc(1.2 * var(--u)); justify-items: start; align-content: center; }
+  .feira > header:has(.bt) { grid-template-columns: max-content minmax(0, 1fr); }
+  .feira > header .bt { grid-row: auto; }
+  .feira > header > :not(.bt) { grid-column: auto; }
+  .feira > header h1 { text-align: left; }
+  .feira > header .saldo { --t: calc(23.5 * var(--u)); position: absolute; right: 4vw; top: calc(1.1 * var(--u)); }
+  .feira .tabuleta.tabuleta { font-size: max(15px, 1.4 * var(--u)); }
+
+  .evento { grid-template: 22dvh minmax(0, 58dvh) auto / minmax(0, 1fr) min(68vw, 1180px) minmax(0, 1fr); padding: 0 0 5dvh; }
+  .evento > header { grid-area: 1 / 2; padding: 0; }
+  .evento::before { grid-area: 2 / 2; border-image-width: calc(4.3 * var(--u)); }
+  .evento .corpo { grid-area: 2 / 2; margin: calc(2.2 * var(--u)) calc(5 * var(--u)) calc(1.8 * var(--u)); gap: calc(1 * var(--u)); }
+  .ev-texto { font-size: max(18px, 1.5 * var(--u)); }
+  .evento .parada { min-height: calc(5.4 * var(--u)); padding: calc(1 * var(--u)) calc(1.6 * var(--u)); font-size: max(16px, 1.3 * var(--u)); }
+  .evento > footer { grid-area: 3 / 2; padding-top: 1.6dvh; }
+  .evento > footer .tabuleta { width: calc(30 * var(--u)); min-height: calc(5.6 * var(--u)); font-size: max(16px, 1.5 * var(--u)); }
+
+  .mapa { --r1: 45dvh; grid-template: 18dvh minmax(0, 1fr) auto / minmax(0, 1fr); padding: 0 5vw 1.6dvh; }
+  .mapa > header { grid-area: 1 / 1; padding: 0 0 0 17vw; }
+  .mapa > header .saldo { --t: calc(19.5 * var(--u)); }
+  .mapa .corpo { grid-area: 2 / 1; display: grid; grid-template-rows: minmax(0, var(--r1)) minmax(0, 1fr); gap: 1.4dvh; margin: 0; padding: 0; overflow: visible; }
+  .mapa .rua-f { order: -1; min-height: 0; border-width: calc(2.4 * var(--u)); border-image-width: calc(2.4 * var(--u)); }
+  .mp-escolha { grid-template-rows: auto auto minmax(0, 1fr); gap: calc(.5 * var(--u)); min-height: 0; padding: 0 1vw; }
+  .mp-escolha h2 { margin: 0; font-size: max(17px, 1.5 * var(--u)); }
+  .mp-fala { font-size: max(14px, 1.05 * var(--u)); }
+  .mapa .duas { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, calc(14 * var(--u))); gap: 2vw; min-height: 0; }
+  .mapa .duas > .parada:only-child { grid-column: 1 / -1; justify-self: center; width: 50%; }
+  .parada.tabuleta { min-height: 0; padding: calc(.8 * var(--u)) calc(3.2 * var(--u)); gap: calc(1.4 * var(--u)); font-size: max(14px, 1.05 * var(--u)); }
+  .p-i { font-size: calc(3 * var(--u)); }
+  .p-t b { font-size: max(16px, 1.3 * var(--u)); }
+  .mapa > footer { padding-top: 1dvh; }
+  .mapa > footer .tabuleta { width: calc(18 * var(--u)); min-height: 44px; }
+  .rua-in { height: 100%; width: calc(100% * max(1, var(--n, 8) / 8)); }
+  .rua { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .rua::-webkit-scrollbar { display: none; }
+  .rua[data-longa] { max-height: none; overflow-y: hidden; }
+  .noite { left: calc(var(--a) * 1% - 4%); right: -2%; top: -3%; bottom: -3%; mask-image: linear-gradient(to right, transparent, #000 10%, #000 96%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+  .trecho, .trecho[data-de="0"] { left: calc(var(--a) * 1% + .6%); top: 0; transform: none; font-size: max(12px, .85 * var(--u)); }
+  .cam-h { display: block; } .cam-v { display: none; }
+  .trilha li { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+  .trilha li > b { width: max(44px, 2.9 * var(--u)); height: max(44px, 2.9 * var(--u)); font-size: max(18px, 1.35 * var(--u)); }
+  .ops { font-size: max(14px, .95 * var(--u)); }
+  .trilha .atual::after { right: calc(50% + max(44px, 2.9 * var(--u)) / 2 + 4px); width: calc(4.4 * var(--u)); height: calc(3.7 * var(--u)); }
+  .legenda { font-size: max(13px, .85 * var(--u)); }
+}
