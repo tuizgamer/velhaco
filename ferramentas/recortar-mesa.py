@@ -140,7 +140,7 @@ for _i, _id in enumerate(VELHAS):
 # retratos: v2_velha_<id>.jpg (1728x2304, pintados até a borda), uma caixa 3:4 por retrato (x, y, altura em px reais): rosto com ~1/3 da altura, cabeça e objeto inteiros
 _CAIXAS = {'gelo': (390, 80, 1400), 'reta': (394, 380, 1320), 'eclipse': (288, 320, 1520), 'pressa': (310, 340, 1600), 'ladra': (408, 260, 1600), 'desbotada': (416, 280, 1520)}
 for _id, (_x, _y, _h) in _CAIXAS.items():
-    _im = Image.open(REF / f'v2_velha_{_id}.jpg').convert('RGB')
+    _im = Image.open(REF / f'v2_velha_{"apressada" if _id == "pressa" else _id}.jpg').convert('RGB')
     salvar(_im.crop((_x, _y, _x + _h * 3 // 4, _y + _h)), f'velha-{_id}', 480, 80)
 
 # Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image)

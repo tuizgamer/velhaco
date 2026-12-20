@@ -9,7 +9,7 @@
 .oferta .tamp { width: min(100%, 56px); height: auto; aspect-ratio: 1; font-size: 40cqw; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .55)); }
 .of-e { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: center; gap: 4px; margin-right: 8px; padding: 0 2px 2px 2px; border: 10px solid transparent; border-image: url(../arte/mesa/etiqueta.webp) 24 fill / 10px stretch; color: var(--tinta); text-shadow: none; text-align: left; }
 .of-e::after { content: ""; position: absolute; top: -33px; right: -34px; width: 48px; height: 47px; background: url(../arte/mesa/barbante.webp) center / 100% 100% no-repeat; pointer-events: none; }
-.of-t { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.15; padding-right: 8px; }
+.of-t { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.15; padding-right: 4px; }
 .of-t p { margin: 0; }
 .of-t small { font-size: 12px; font-weight: 700; color: #51404a; }
 .of-fin { font-weight: 700; }
@@ -52,6 +52,7 @@
   .mascate > header { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; }
   .mascate > header > :not(.bt) { grid-column: auto; }
   .mascate > header .saldo { --t: 112px; justify-self: end; }
+  .mascate footer .letreiro.letreiro { --l: 14px; padding: 0 2px; min-height: 68px; font-size: 17px; line-height: 1.1; } /* PRÓXIMA RODADA cabe em duas linhas sem tirar altura da caixa */
 }
 
 /* deitado e baixo: pode rolar, mas o rodapé continua à vista */
