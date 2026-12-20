@@ -1,40 +1,59 @@
-/* Mascate (v2_mascate_*): a gralha com a caixinha aberta. A oferta é uma peça solta (galeria): em pé, uma linha na folha; no computador, bandeja de madeira e etiqueta de papel.
-   O cabeçalho, a lamparina, a folha e as tabuletas vêm de armazem.css e feira.css. */
+/* Mascate (v2_mascate_*): a gralha com a caixa aberta. A caixa é a moldura (border-image) que abraça as 4 ofertas; cada oferta é a tampinha sobre o pano e uma etiqueta de papel que cresce com o texto.
+   --p é o tamanho de 1 pixel da arte da caixa na tela. O cabeçalho, a lamparina e as tabuletas vêm de armazem.css e feira.css. */
+.mascate { --p: .17px; }
 .of-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.oferta { display: grid; grid-template-columns: 44px minmax(0, 1fr) 88px; align-items: center; gap: 10px; padding: 6px 6px; border-bottom: 2px dashed rgba(23, 19, 31, .28); border-radius: 6px; }
-.ofertas > .oferta:last-child { border-bottom: 0; }
-.of-b { display: grid; place-items: center; }
-.oferta .tamp { width: 44px; height: 44px; font-size: 22px; }
-.of-e { display: contents; }
-.of-t { display: grid; gap: 1px; font-size: 13px; line-height: 1.22; }
+.ofertas { --gp: calc(57 * var(--p)); position: relative; z-index: 1; display: grid; gap: var(--gp); border: solid transparent; border-width: calc(105 * var(--p)) calc(98 * var(--p)) calc(125 * var(--p)) calc(98 * var(--p)); border-image: url(../arte/mesa/caixa.webp) 105 98 125 98 fill / calc(105 * var(--p)) calc(98 * var(--p)) calc(125 * var(--p)) calc(98 * var(--p)) stretch; filter: drop-shadow(4px 7px 5px rgba(10, 6, 4, .55)); }
+.oferta { position: relative; display: grid; grid-template-columns: 18% minmax(0, 1fr); align-items: center; gap: 0; min-height: 0; }
+.oferta + .oferta::before { content: ""; position: absolute; left: calc(-.8 * 98 * var(--p)); right: calc(-.8 * 98 * var(--p)); top: calc(-1 * var(--gp)); height: var(--gp); background: url(../arte/mesa/caixa-div-h.webp) center / 100% 100% no-repeat; }
+.of-b { display: grid; place-items: center; container-type: inline-size; }
+.oferta .tamp { width: min(100%, 56px); height: auto; aspect-ratio: 1; font-size: 40cqw; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .55)); }
+.of-e { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: center; gap: 4px; margin-right: 8px; padding: 0 2px 2px 2px; border: 10px solid transparent; border-image: url(../arte/mesa/etiqueta.webp) 24 fill / 10px stretch; color: var(--tinta); text-shadow: none; text-align: left; }
+.of-e::after { content: ""; position: absolute; top: -33px; right: -34px; width: 48px; height: 47px; background: url(../arte/mesa/barbante.webp) center / 100% 100% no-repeat; pointer-events: none; }
+.of-t { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.15; padding-right: 4px; }
 .of-t p { margin: 0; }
 .of-t small { font-size: 12px; font-weight: 700; color: #51404a; }
 .of-fin { font-weight: 700; }
 .oferta .bt { padding: 0 2px; font-size: 15px; }
-.oferta .bt.txt { font-size: 11px; line-height: 1.1; letter-spacing: 0; }
-.oferta.pergunta { background: rgba(255, 198, 92, .38); box-shadow: 0 0 0 3px #ffc65c; }
+.oferta .bt.txt { font-size: 12px; line-height: 1.1; letter-spacing: 0; padding: 0; }
+.oferta.pergunta .of-e { filter: drop-shadow(0 0 2px #ffc65c) drop-shadow(0 0 3px #ffc65c) drop-shadow(0 0 9px #ffc65c); }
+.oferta.pergunta .of-b { filter: drop-shadow(0 0 7px #ffc65c) drop-shadow(0 0 3px #ffc65c); }
 .oferta.pergunta .bt, .minha .bt.conf { background: var(--tinta); color: #fff3dc; }
 .minha .bt.conf { font-size: 12px; }
 
-/* a tela, em pé: gralha com a fala, a folha com as ofertas e as Trapaças, e a tabuleta com o letreiro embaixo */
+/* a tela, em pé: gralha com a fala, a caixa com as ofertas, o tabuleiro de covas com as Trapaças (letra clara direto na madeira) e a tabuleta com o letreiro embaixo */
 .mascate .gralha { grid-area: 2 / 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0 4px 8px; z-index: 1; }
 .mascate .ave { order: -1; width: 64px; height: 56px; background-position: center bottom; }
 .mascate .fala { padding: 6px 9px; font-size: 13px; line-height: 1.22; }
 .mascate .fala::after { display: none; }
-.mascate::before { grid-area: 3 / 1 / 4 / 2; }
-.mascate .ms-corpo { grid-area: 3 / 1; margin: 2px 4px 4px; padding-bottom: 6px; }
-.mascate::before { border-width: 20px; border-image-width: 22px; }
-.ms-baixo { display: grid; gap: 2px; }
-.mascate h2 { margin: 4px 0 0; font-size: 14px; }
-.mascate .tamps { height: auto; min-height: 48px; justify-content: flex-start; }
-.mascate .tamp.vazia { border-color: rgba(23, 19, 31, .45); }
-.mascate .tamp.sel { outline: 3px solid var(--tinta); outline-offset: 1px; }
-.minha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 13px; line-height: 1.25; }
+.mascate::before { content: none; }
+.mascate .ms-corpo { grid-area: 3 / 1; margin: 0 4px 2px; padding: 0 0 4px; color: #efe6d6; text-shadow: 0 1px 3px #000; mask-image: none; }
+.ms-baixo { display: grid; gap: 3px; margin-top: 4px; }
+.mascate h2 { margin: 2px 0 0; font-size: 15px; }
+.ms-suas { display: grid; gap: 3px; }
+.mascate .tamps { position: relative; display: block; width: min(100%, max(84%, 335px)); margin: 0 auto; height: auto; min-height: 0; aspect-ratio: 1000 / 239; background: url(../arte/mesa/tabuleiro-tampas.webp) center / 100% 100% no-repeat; filter: drop-shadow(3px 5px 4px rgba(10, 6, 4, .5)); container-type: inline-size; }
+.mascate .tamps .tamp { position: absolute; top: var(--y, 48.2%); left: var(--x); width: max(44px, var(--d)); height: auto; min-width: 44px; min-height: 44px; aspect-ratio: 1; transform: translate(-50%, -50%); font-size: 5.6cqw; }
+.mascate .tamps .tamp.vazia { border: 0; background: none; }
+.mascate .tamps .tamp:nth-child(1) { --x: 12.25%; --d: 12.8%; }
+.mascate .tamps .tamp:nth-child(2) { --x: 31.05%; --d: 12.2%; }
+.mascate .tamps .tamp:nth-child(3) { --x: 49.95%; --d: 12.9%; }
+.mascate .tamps .tamp:nth-child(4) { --x: 68.85%; --y: 47.9%; --d: 13.8%; }
+.mascate .tamps .tamp:nth-child(5) { --x: 87.55%; --y: 47.9%; --d: 12.9%; }
+.mascate .tamp.sel { outline: 3px solid #fff3dc; outline-offset: 2px; border-radius: 50%; }
+.minha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 14px; line-height: 1.25; }
 .minha p { margin: 0; }
 .minha .bt { min-width: 84px; padding: 0 6px; }
 .moldes { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-size: 12px; }
-.mascate > footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px; padding: 8px 4px 0; }
-.mascate footer .bt { min-height: clamp(66px, 10dvh, 88px); }
+.mascate > footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px; padding: 4px 4px 0; }
+.mascate footer .bt { min-height: clamp(56px, 8dvh, 88px); }
+
+/* em pé: cabeçalho numa linha só (título e saldo lado a lado), para sobrar altura para a caixa */
+@media (max-aspect-ratio: 5/4) {
+  .mascate { grid-template-rows: 56px auto minmax(0, 1fr) auto; }
+  .mascate > header { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; }
+  .mascate > header > :not(.bt) { grid-column: auto; }
+  .mascate > header .saldo { --t: 112px; justify-self: end; }
+  .mascate footer .letreiro.letreiro { --l: 14px; padding: 0 2px; min-height: 68px; font-size: 17px; line-height: 1.1; } /* PRÓXIMA RODADA cabe em duas linhas sem tirar altura da caixa */
+}
 
 /* deitado e baixo: pode rolar, mas o rodapé continua à vista */
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) {
@@ -43,47 +62,47 @@
   .mascate footer .bt { min-height: 50px; }
 }
 
-.galeria .item > .oferta { background: #efe3c8; color: var(--tinta); }
+/* na galeria a oferta fica sobre um pedaço de pano */
+.galeria .item > .oferta { padding: 12px 6px; background: #2b2757; border-radius: 6px; }
 .galeria .item > .oferta:not(.pergunta) .bt { background: rgba(255, 250, 238, .55); border-color: var(--tinta); color: var(--tinta); }
 
-/* computador: nas medidas da imagem. Gralha à esquerda no pé da tela, a caixa com 4 ofertas, embaixo as Trapaças na folha e os botões */
+/* computador: nas medidas da imagem. Gralha à esquerda, a caixa com 4 ofertas lado a lado, embaixo o tabuleiro de covas e, à direita, a tabuleta e o letreiro */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .mascate { --r1: 48dvh; --bp: calc(2.6 * var(--u)); grid-template: 22dvh var(--r1) minmax(0, 1fr) / 20vw minmax(0, 1fr); column-gap: 3vw; padding: 0 4vw 0 3vw; }
+  .mascate { --p: .02vw; --r1: 58dvh; --tw: min(33vw, 62dvh); grid-template: 14dvh var(--r1) minmax(0, 1fr) / 20vw minmax(0, 1fr); column-gap: 3vw; padding: 0 4vw 0 3vw; }
   .mascate > header { grid-area: 1 / 1 / 2 / 3; padding: 0 0 0 21vw; }
   .mascate .gralha { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr; align-content: end; align-items: end; gap: calc(1.2 * var(--u)); padding: 0; }
   .mascate .ave { order: 1; width: 100%; height: auto; aspect-ratio: 620 / 515; }
   .mascate .fala { padding: calc(.9 * var(--u)) calc(1.2 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
   .mascate .fala::after { display: block; left: 3.5vw; border-width: calc(.9 * var(--u)); border-bottom: 0; }
-  .mascate::before { grid-area: 3 / 2 / 4 / 3; margin: 0 24vw 3dvh 0; border-image-width: var(--bp); }
-  .mascate .ms-corpo { grid-area: 2 / 2 / 4 / 3; display: grid; grid-template-rows: var(--r1) minmax(0, 1fr); gap: 0; margin: 0; padding: 0; overflow: visible; color: var(--tinta); mask-image: none; }
-  .mascate .ofertas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2vw; padding-bottom: 1.4dvh; }
-  .mascate .oferta { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); justify-items: center; align-items: stretch; gap: 0; padding: 0; border: 0; }
-  .mascate .of-b { position: relative; display: block; height: clamp(96px, 21dvh, 250px); aspect-ratio: 389 / 477; container-type: inline-size; background: url(../arte/mesa/bandeja.webp) center / 100% 100% no-repeat; filter: drop-shadow(3px 5px 3px rgba(20, 12, 10, .5)); }
-  .mascate .oferta .tamp { position: absolute; left: 24.5%; top: 29%; width: 48%; height: auto; aspect-ratio: 1; font-size: 24cqw; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
-  .mascate .of-e { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(.5 * var(--u)); width: 100%; min-height: 0; margin-top: -3%; padding: 0 calc(.4 * var(--u)) calc(.3 * var(--u)); border: calc(1.2 * var(--u)) solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / calc(1.2 * var(--u)) stretch; color: var(--tinta); text-align: center; }
-  .mascate .of-t { align-content: start; gap: calc(.2 * var(--u)); font-size: max(12.5px, .88 * var(--u)); }
-  .mascate .of-n { display: grid; justify-items: center; gap: calc(.2 * var(--u)); }
+  .mascate .ms-corpo { position: relative; grid-area: 2 / 2 / 4 / 3; display: grid; grid-template-rows: var(--r1) minmax(0, 1fr); gap: 0; margin: 0; padding: 0; overflow: visible; }
+  .mascate .ms-corpo::before, .mascate .ms-corpo::after { content: ""; position: absolute; top: calc(var(--r1) * .5); transform: translateY(-50%); background: center / 100% 100% no-repeat; filter: drop-shadow(3px 5px 4px rgba(10, 6, 4, .5)); }
+  .mascate .ms-corpo::before { left: 0; width: 7vw; aspect-ratio: 187 / 132; background-image: url(../arte/mesa/correia-e.webp); }
+  .mascate .ms-corpo::after { left: 62vw; width: 8vw; aspect-ratio: 228 / 163; background-image: url(../arte/mesa/correia-d.webp); }
+  .mascate .ofertas { margin: 0 7vw 1.2dvh 6vw; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(55 * var(--p)); }
+  .mascate .oferta { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); justify-items: center; align-items: stretch; gap: 0; min-height: 0; }
+  .oferta + .oferta::before { left: calc(-55 * var(--p)); right: auto; top: calc(-.6 * 105 * var(--p)); bottom: calc(-.45 * 125 * var(--p)); width: calc(55 * var(--p)); height: auto; background-image: url(../arte/mesa/caixa-div-v.webp); }
+  .mascate .of-b { width: 100%; padding: 0 0 6%; }
+  .mascate .oferta { gap: 0; }
+  .mascate .oferta .tamp { width: min(64cqw, 100%); max-height: 100%; font-size: 30cqw; }
+  .mascate .of-e { grid-template-columns: minmax(0, 1fr); border-width: 12px; border-image-width: 12px; margin: 0 3% 0 1%; padding: 2px 6px 4px 2px; gap: calc(.5 * var(--u)); text-align: center; }
+  .mascate .of-t { align-content: start; gap: calc(.2 * var(--u)); padding-right: 0; font-size: max(12.5px, .88 * var(--u)); }
+  .mascate .of-n { display: grid; justify-items: center; gap: calc(.2 * var(--u)); padding-right: 12px; }
   .mascate .of-t b { font-size: max(15px, 1.1 * var(--u)); }
   .mascate .of-t small { font-size: max(12px, .78 * var(--u)); }
   .mascate .oferta .bt { width: 100%; font-size: max(15px, 1.1 * var(--u)); }
-  .mascate .oferta.pergunta { background: none; box-shadow: none; }
-  .mascate .oferta.pergunta .of-b { filter: drop-shadow(0 0 7px #ffc65c) drop-shadow(0 0 3px #ffc65c); }
-  .mascate .oferta.pergunta .of-e { box-shadow: 0 0 0 calc(.3 * var(--u)) #ffc65c; border-radius: 6px; }
-  .ms-baixo { grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: calc(2.4 * var(--u)); margin: 0 24vw 3dvh 0; padding: calc(var(--bp) + .4 * var(--u)) calc(var(--bp) + 1.2 * var(--u)); }
-  .mascate h2 { margin: 0 0 calc(.4 * var(--u)); font-size: max(14px, .95 * var(--u)); }
-  .mascate .tamps { min-height: 0; gap: calc(.8 * var(--u)); }
-  .mascate .tamps .tamp { width: calc(3.3 * var(--u)); height: calc(3.3 * var(--u)); min-width: 44px; min-height: 44px; font-size: calc(1.5 * var(--u)); }
-  .minha { align-self: center; font-size: max(14px, .95 * var(--u)); }
+  .mascate .oferta .bt.txt { font-size: max(12px, .85 * var(--u)); }
+  .mascate .tamps { width: 100%; }
+  .ms-baixo { grid-area: 2; grid-template-rows: auto; align-content: start; justify-items: start; width: var(--tw); margin: 0 0 0 3vw; gap: calc(.6 * var(--u)); }
+  .ms-suas { width: 100%; gap: calc(.4 * var(--u)); }
+  .mascate h2 { margin: 0; font-size: max(15px, 1.05 * var(--u)); }
+  .minha { align-self: start; width: 100%; font-size: max(14px, .95 * var(--u)); }
   .mascate .minha .bt.conf { font-size: inherit; }
-  .moldes { margin-top: calc(.5 * var(--u)); font-size: max(13px, .8 * var(--u)); }
-  .mascate > footer { grid-area: 3 / 2 / 4 / 3; justify-self: end; align-self: stretch; grid-template: minmax(0, 1fr) minmax(0, 1.5fr) / 1fr; gap: 1.2dvh; width: 22vw; padding: 0 0 3dvh; z-index: 2; }
+  .moldes { font-size: max(13px, .8 * var(--u)); }
+  .mascate > footer { grid-area: 3 / 2 / 4 / 3; justify-self: end; align-self: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.6fr); gap: 1.4vw; width: 27vw; padding: 0 0 3dvh; z-index: 2; }
   .mascate footer .bt { min-height: 0; }
-  .mascate footer .tabuleta { font-size: max(15px, 1.5 * var(--u)); }
-  .mascate footer .letreiro.letreiro { --l: calc(2.2 * var(--u)); font-size: calc(2.6 * var(--u)); }
+  .mascate footer .tabuleta { padding: 0 8%; letter-spacing: 0; align-self: end; height: auto; aspect-ratio: 305 / 190; font-size: max(13px, .85 * var(--u)); }
+  .mascate footer .letreiro.letreiro { align-self: end; height: auto; max-height: 100%; aspect-ratio: 470 / 290; --l: calc(1.8 * var(--u)); font-size: calc(2 * var(--u)); }
 }
-/* computador mais estreito: as Trapaças e o texto da escolhida empilham */
-@media (min-width: 900px) and (max-width: 1279px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .mascate { --bp: calc(1.9 * var(--u)); }
-  .ms-baixo { grid-template-columns: minmax(0, 1fr); align-content: center; gap: calc(.6 * var(--u)); }
-  .minha { min-height: 44px; }
+@media (min-width: 900px) and (max-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mascate footer .tabuleta { font-size: max(12px, 1.15 * var(--u)); }
 }

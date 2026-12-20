@@ -2022,7 +2022,7 @@ Each one must be recognized by her silhouette alone. Muted colors only: no brigh
 No text, no letters, no numbers on watches or rulers, no logo, no watermark anywhere.
 ```
 
-**22b. Os seis retratos, um por imagem.** Só depois de escolher a 22a. Anexe, nesta ordem: a 22a escolhida e `v2_campo2_pc.jpg`. Rode o mesmo texto seis vezes, trocando só a linha `CHARACTER`.
+**22b. Os seis retratos, um por imagem.** **Recebidos e no jogo em 20/12/2026** (`v2_velha_*.jpg`). Só depois de escolher a 22a. Anexe, nesta ordem: a 22a escolhida e `v2_campo2_pc.jpg`. Rode o mesmo texto seis vezes, trocando só a linha `CHARACTER`.
 
 ```text
 The FIRST attached image is the approved line-up of six characters: keep the face, hair, clothes, skin tone and colors of the chosen character EXACTLY the same. The SECOND is an approved screen of the same game: use it for the ink line, the lantern light and the mood. Paint a portrait of ONE of the characters.
@@ -2087,7 +2087,7 @@ Do NOT draw: any person, any face, any bird, any hand, any playing card, any coi
 No text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
-**22d. Parede dos Desafios no celular, Full HD em pé.** Só depois de escolher a 22c. Anexe, nesta ordem: a 22c escolhida e `v2_escolha_celular.jpg`.
+**22d. Parede dos Desafios no celular, Full HD em pé.** **Recebida em 20/12/2026** (`v2_desafios_celular.jpg`). Só depois de escolher a 22c. Anexe, nesta ordem: a 22c escolhida e `v2_escolha_celular.jpg`.
 
 ```text
 The FIRST attached image is the approved wall screen of the game. The SECOND is an approved phone screen of the same game: use it only for how the lantern and the light look in portrait. Paint the SAME wall in PORTRAIT: same wood, same six frames with the same carvings, same paper, same bulb sign, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
@@ -2109,7 +2109,7 @@ Do NOT draw: any person, any face, any bird, any hand, any playing card, any coi
 No text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
-**22e. Mãos na borda da mesa, uma por imagem.** É como a Velha aparece durante a partida (§16.7). Só depois dos retratos. Anexe, nesta ordem: o retrato dela e `v2_campo2_pc.jpg`. O fundo é magenta, para não brigar com o verde da Mão-Leve; na Penumbra, troque `#FF00FF` por verde `#33CC33`, por causa do roxo dela.
+**22e. Mãos na borda da mesa, uma por imagem.** **Recebidas em 20/12/2026** (`v2_maos_*.jpg`), todas sobre magenta. É como a Velha aparece durante a partida (§16.7). Só depois dos retratos. Anexe, nesta ordem: o retrato dela e `v2_campo2_pc.jpg`. O fundo é magenta, para não brigar com o verde da Mão-Leve; na Penumbra, troque `#FF00FF` por verde `#33CC33`, por causa do roxo dela.
 
 ```text
 The FIRST attached image is the approved portrait of a character. The SECOND is the table where the player faces her, seen straight from above. Draw only her two forearms and hands resting on the far edge of that table, as the player sees them from above.
@@ -2132,6 +2132,38 @@ As linhas:
 5. THIEF: big coat cuffs with mismatched buttons, the ring of keys under the left hand, two fingers of the right hand holding one plain brass bottle cap.
 6. FADED: rolled sleeves, wet hands, two wooden clothespins held in the left hand and a pale cloth in the right.
 ```
+
+**23. Tampinhas das Trapaças.** Hoje a tampinha mostra um sinal de texto. Cada Trapaça ganha o objeto da §8.1. Prumo, Sino e Dominó já existem (item 11f); faltam 22, em quatro folhas. Anexe sempre `v2_peca_tampinhas.jpg` e troque só a linha `OBJECTS`.
+
+```text
+The attached image shows approved brass bottle caps from a card game. Draw NEW caps of the same set: exactly the same cap, same shape, same crimped edge, same size, same brass color, same thick black outline, same warm light from the top-left. Only the drawing in the center changes.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. Six caps in a grid of 2 rows and 3 columns, all the same size, seen straight from above, centered in equal cells, with wide empty space between them, nothing cut off. Background: one flat plain green #33CC33, perfectly uniform, no shadows, no glow.
+
+DRAWINGS: each cap has ONE object in the center, drawn like the bell and the plumb bob of the attached image: thick black ink outline, few inner lines, light hatching on one side, filled with the same brass color of the cap. No other colors. Each object fills about 65% of the flat center, never touches the crimped edge, and must be recognized when the whole cap is only 44 pixels wide: big simple silhouette, no small details.
+
+OBJECTS, from left to right, top row first:
+[OBJECTS]
+
+No text, no letters, no numbers, no card suits, no extra objects, no watermark.
+```
+
+As quatro folhas:
+
+```text
+A) 1. small abacus with three rows of beads. 2. square patch of cloth with a diamond harlequin pattern. 3. round wax seal with a plain star pressed in it. 4. open scissors, blades pointing up. 5. ring-shaped doughnut. 6. blank playing card with one folded corner.
+```
+```text
+B) 1. claw hammer, tilted. 2. pair of cherries joined by the stems. 3. triangular set square with a hole in the middle. 4. spinning top wearing a small crown. 5. L-shaped brass corner bracket with three screws. 6. rope-soled canvas espadrille shoe, side view.
+```
+```text
+C) 1. short spyglass, tilted. 2. round clay piggy bank, side view. 3. hand-cranked gramophone with a big horn. 4. trouser pocket with a stitched patch. 5. small closed notebook tied with a string. 6. pair of gloves, one over the other.
+```
+```text
+D) 1. accordion bellows, half open. 2. round water canteen with a strap. 3. folded checkered tablecloth. 4. Y-shaped slingshot with its rubber band. 5. one thick arrow pointing up, made of wood. 6. the same cap, completely blank in the center.
+```
+
+Ordem dos ids: A `plus, arco, mono, sym, zero, igual`; B `tee, trio, diag, centro, canto, chao`; C `torre, cofre, repete, bolso, agio, reembolso`; D `mv, dc, big, mult`, a seta dos Moldes no Mascate e a tampinha lisa.
 
 ### 16.10 Como manter tudo combinando
 
