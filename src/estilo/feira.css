@@ -37,16 +37,15 @@
 .mapa > footer { display: flex; justify-content: center; padding: 8px 0 0; }
 .mapa > footer .tabuleta { flex: none; width: 170px; min-height: 56px; font-size: 15px; }
 
-.rua-f { display: flex; flex-direction: column; border: 24px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 24px stretch; color: var(--tinta); text-shadow: none; }
-.rua { flex: none; overflow: hidden; }
+.rua-f { position: relative; display: flex; flex-direction: column; border: 24px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 24px stretch; color: var(--tinta); text-shadow: none; }
+.rua { position: relative; flex: none; overflow: hidden; }
 .rua-in { position: relative; height: calc(var(--n, 8) * 84px); }
 .rua[data-longa] { max-height: 56dvh; overflow-y: auto; scrollbar-width: none; }
 .rua[data-longa]::-webkit-scrollbar { display: none; }
-.legenda { margin: 8px 0 0; font-size: 13px; font-weight: 700; }
-/* a noite: UMA camada, do claro (entrada) ao azul-noite (fim da rua); da 9ª paragem em diante fica no tom mais escuro. Na direção da descida */
-.noite { --d: to bottom; --o: 5%; --k: 92%; position: absolute; inset: -3%; pointer-events: none; mix-blend-mode: multiply;
-  background: linear-gradient(var(--d), transparent calc(var(--o) + var(--k) * 2 / var(--n, 8)), rgba(130, 112, 196, .45) calc(var(--o) + var(--k) * 5 / var(--n, 8)), rgb(112, 96, 186) calc(var(--o) + var(--k) * 8.5 / var(--n, 8)));
-  mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent), linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-composite: intersect; }
+.legenda { position: relative; margin: 8px 0 0; font-size: 13px; font-weight: 700; }
+/* a noite: um degradê só sobre a folha, do papel claro (entrada) ao azul-acinzentado (fim da rua), na direção da descida. Na Feira sem fim já é noite na folha toda */
+.rua-f::before { content: ""; position: absolute; inset: -14px; pointer-events: none; mix-blend-mode: multiply; --d: to bottom; background: linear-gradient(var(--d), transparent 20%, rgb(168, 172, 190)); mask-image: linear-gradient(transparent, #000 36px, #000 calc(100% - 36px), transparent), linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-composite: intersect; }
+.rua-f:has([data-longa])::before { background: rgb(160, 165, 186); }
 .trecho[data-de="0"] { left: 8px; top: 8px; transform: none; }
 .trecho { position: absolute; left: 50%; top: calc(var(--a) * .92% + 5%); z-index: 1; transform: translate(-50%, -50%); padding: 1px 8px; background: rgba(255, 250, 238, .78); border: 1.5px solid var(--tinta); border-radius: 4px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
 .cam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -114,13 +113,13 @@
   .rua { flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .rua::-webkit-scrollbar { display: none; }
   .rua[data-longa] { max-height: none; overflow-y: hidden; }
-  .noite { --d: to right; --o: 0%; --k: 100%; }
+  .rua-f::before { --d: to right; }
   .trecho, .trecho[data-de="0"] { left: calc(var(--a) * 1% + .6%); top: 0; transform: none; font-size: max(12px, .85 * var(--u)); }
   .cam-h { display: block; } .cam-v { display: none; }
   .trilha li { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
   .trilha li > b { width: max(44px, 2.9 * var(--u)); height: max(44px, 2.9 * var(--u)); font-size: max(18px, 1.35 * var(--u)); }
   .ops { font-size: max(14px, .95 * var(--u)); }
   .trilha .atual::after { right: calc(50% + max(44px, 2.9 * var(--u)) / 2 + 4px); width: calc(4.4 * var(--u)); height: calc(3.7 * var(--u)); }
-  .rua-f { position: relative; border-width: calc(1.8 * var(--u)); border-image-width: calc(1.8 * var(--u)); }
+  .rua-f { border-width: calc(1.8 * var(--u)); border-image-width: calc(1.8 * var(--u)); }
   .legenda { position: absolute; left: calc(2.2 * var(--u)); bottom: calc(1.6 * var(--u)); margin: 0; font-size: max(13px, .85 * var(--u)); }
 }
