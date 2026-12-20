@@ -9,12 +9,11 @@ html.rola { background: var(--fundo); }
 .bt.forte, .abas .bt[aria-pressed="true"], .seguir { background: var(--texto); }
 
 /* poses da gralha: na folha ela olha para a esquerda; aqui, para o tabuleiro */
-.ave, .fim-g { display: block; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); }
+.ave { display: block; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); }
 .ave.g-dica { background-image: url(../arte/mesa/gralha-dica.webp); }
-.ave.g-asas, .venceu .fim-g { background-image: url(../arte/mesa/gralha-asas.webp); }
+.ave.g-asas { background-image: url(../arte/mesa/gralha-asas.webp); }
 .ave.g-velha { background-image: url(../arte/mesa/gralha-velha.webp); }
 .ave.g-loja { background-image: url(../arte/mesa/gralha-loja.webp); }
-.perdeu .fim-g { background-image: url(../arte/mesa/gralha-triste.webp); }
 
 /* partida */
 .partida .tabuleiro { --borda: var(--giz); }
@@ -83,13 +82,6 @@ html.rola { background: var(--fundo); }
 .ajuda .menu-g { grid-template-columns: 1fr 1fr; }
 
 .legenda { font-size: 14px; text-align: center; }
-.fim { align-content: center; overflow-y: auto; }
-.fim .bloco { width: 100%; margin: 0; text-align: left; }
-.fim ul.bloco { padding-left: 28px; }
-.fim .bt { width: 100%; min-height: 52px; }
-.fim h1 { text-shadow: 0 2px 0 #000; }
-.fim-g { width: 190px; height: 170px; background-position: center bottom; }
-.fim .fala::after { display: none; }
 /* abertura: cada quadro mostra uma peça já aprovada */
 .tela .ab-q { width: 100%; height: 44dvh; border: 0; background: center / contain no-repeat; }
 .tela .ab-1 { background-image: url(../arte/mesa/campo-pc.webp); }
@@ -99,7 +91,5 @@ html.rola { background: var(--fundo); }
 @media (min-width: 900px) {
   .mini { width: 84px; }
   .baralhos-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .fim { max-width: 560px; }
-  .fim-g { width: 300px; height: 230px; }
 }
 .baralho .chapa > span { font-size: 11px; }

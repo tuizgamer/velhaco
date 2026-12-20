@@ -1,4 +1,4 @@
-// Caderno em blocos cinza: História, Números, Conquistas e Compêndio. Só lê o perfil; nada aqui muda regra.
+// Caderno aberto: História, Números, Conquistas e Compêndio. Cada aba devolve duas metades (página esquerda e direita); no celular elas ficam empilhadas. Só lê o perfil; nada aqui muda regra.
 import { shapeName, SPECIALS } from '../engine/index.js';
 import { ACH, TIERS } from '../content/conquistas.js';
 import { BOSSES, bossById } from '../content/bosses.js';
@@ -19,6 +19,10 @@ import { snd } from '../som/efeitos.js';
 const LETRAS = [['V', 'gelo'], ['E', 'reta'], ['L', 'eclipse'], ['H', 'pressa'], ['A', 'ladra'], ['C', 'desbotada'], ['O', 'risca']];
 const ABAS = ['hist', 'num', 'ach', 'cmp'], SUBS = ['card', 'shape', 'mod', 'boss', 'deck'];
 const TEMPO = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)}h ${m % 60}min`; };
+const RETRATO = ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']; // as Velhas que já têm retrato pintado
+const retrato = id => RETRATO.includes(id) ? `<span class="ret ret-${id}" aria-hidden="true"></span>` : '';
+// divide a lista em duas metades na ordem de leitura; um título nunca fica sozinho no fim da esquerda
+const metades = itens => { let i = Math.ceil(itens.length / 2); if (itens[i - 1]?.startsWith('<h2')) i--; return [itens.slice(0, i).join(''), itens.slice(i).join('')]; };
 const linha = (nome, valor) => `<div class="bloco linha"><span>${esc(nome)}</span><b>${esc(valor)}</b></div>`;
 // lista "nome: texto" só do que tem valor; vazia vira s.none
 const lista = (nome, itens) => `<div class="bloco"><b>${esc(nome)}</b>${itens.length ? itens.map(i => `<p>${esc(i)}</p>`).join('') : `<p>${esc(t('s.none'))}</p>`}</div>`;
@@ -29,10 +33,10 @@ function historia() {
   const folha = LETRAS.map(([l, id]) => tem(id) ? `<b>${l}</b>` : `<b role="img" aria-label="${esc(t('hist.miss'))}">_</b>`).join(' ');
   const paginas = LETRAS.map(([l, id]) => {
     const nome = id === 'risca' ? t('hist.risca.n') : bossById(id).name;
-    if (tem(id)) return `<div class="bloco pagina"><h2>${l}, ${esc(nome)}</h2><p>${esc(t('hist.' + id))}</p></div>`;
-    return `<div class="bloco pagina branca"><h2>${l}</h2><p>${esc(id === 'risca' ? t('hist.risca.blank') : t('hist.blank', { name: nome }))}</p></div>`;
-  }).join('');
-  return `<p class="folha" aria-label="${esc(t('nb.tab.hist'))}">${folha}</p>${paginas}`;
+    if (tem(id)) return `<div class="bloco pagina">${retrato(id)}<div><h2>${l}, ${esc(nome)}</h2><p>${esc(t('hist.' + id))}</p></div></div>`;
+    return `<div class="bloco pagina branca"><div><h2>${l}</h2><p>${esc(id === 'risca' ? t('hist.risca.blank') : t('hist.blank', { name: nome }))}</p></div></div>`;
+  });
+  return [`<p class="folha" aria-label="${esc(t('nb.tab.hist'))}">${folha}</p>` + paginas.slice(0, 3).join(''), paginas.slice(3).join('')];
 }
 
 function numerosAba(conf) {
@@ -55,64 +59,71 @@ function numerosAba(conf) {
   const apagar = conf
     ? `<div class="bloco"><p>${esc(t('nb.cf'))}</p><div class="duas">${botao(t('cf.yes'), { a: 'sim' })}${botao(t('cf.no'), { a: 'nao', cls: 'forte' })}</div></div>`
     : botao(t('nb.erase'), { a: 'apagar' });
-  return grupo('nb.g.g', l(geral)) + grupo('nb.g.rec', l(rec) + lista(t('s.ladh'), degraus) + lista(t('s.inf'), sem))
-    + grupo('nb.g.play', l(jogo.slice(0, 2)) + lista(t('s.shapes'), formas) + lista(t('s.lossat'), perdas) + l(jogo.slice(2)))
-    + grupo('nb.g.ch', lista(t('s.decks'), porDeck) + lista(t('s.bosses'), porVelha) + lista(t('s.mods'), porMod) + l(esco))
-    + grupo('nb.g.eco', l(eco)) + `<p class="nota">${esc(t('nb.note'))}</p>` + apagar;
+  return [grupo('nb.g.g', l(geral)) + grupo('nb.g.rec', l(rec) + lista(t('s.ladh'), degraus) + lista(t('s.inf'), sem))
+    + grupo('nb.g.play', l(jogo.slice(0, 2)) + lista(t('s.shapes'), formas) + lista(t('s.lossat'), perdas) + l(jogo.slice(2))),
+  grupo('nb.g.ch', lista(t('s.decks'), porDeck) + lista(t('s.bosses'), porVelha) + lista(t('s.mods'), porMod) + l(esco))
+    + grupo('nb.g.eco', l(eco)) + `<p class="nota">${esc(t('nb.note'))}</p>` + apagar];
 }
 
 function conquistas() {
   const col = colecao(), nv = velhas().length;
   const linhas = ACH.map(a => {
     const ganha = col.ach.includes(a.id), prem = a.verso ? t('ach.reward.v', { n: TIERS[a.tier], name: t('arm.t.' + a.verso) }) : t('ach.reward', { n: TIERS[a.tier] });
-    return `<div class="bloco"><b>${esc(t(`ach.${a.id}.n`))}</b> <small>${esc(t('ach.tier.' + a.tier))} · ${esc(t(ganha ? 'ach.done' : 'ach.todo'))}</small><p>${esc(t(`ach.${a.id}.d`))}</p>`
-      + (a.prog ? `<p>${esc(t('ach.prog', { n: Math.min(nv, a.prog), max: a.prog }))}</p>` : '') + `<small>${esc(prem)}</small></div>`;
-  }).join('');
-  return `<h2>${esc(t('ach.count', { n: col.ach.length, max: ACH.length }))}</h2>${linhas}<p class="nota">${esc(t('ach.note'))}</p>`;
+    return `<div class="bloco ach n${['comum', 'media', 'dificil'].indexOf(a.tier) + 1}${ganha ? '' : ' off'}"><span class="medalha" aria-hidden="true"></span><div><b>${esc(t(`ach.${a.id}.n`))}</b> <small>${esc(t('ach.tier.' + a.tier))} · ${esc(t(ganha ? 'ach.done' : 'ach.todo'))}</small><p>${esc(t(`ach.${a.id}.d`))}</p>`
+      + (a.prog ? `<p>${esc(t('ach.prog', { n: Math.min(nv, a.prog), max: a.prog }))}</p>` : '') + `<small>${esc(prem)}</small></div></div>`;
+  });
+  const [e, d] = metades(linhas);
+  return [`<h2>${esc(t('ach.count', { n: col.ach.length, max: ACH.length }))}</h2>${e}`, `${d}<p class="nota">${esc(t('ach.note'))}</p>`];
 }
 
 // uma entrada do Compêndio: vista (peça + nome + texto) ou "?" com a dica
 const entrada = (visto, { peca = '', nome, desc, dica, trava }) => visto
-  ? `<div class="bloco cp">${peca ? `<span class="mini">${peca}</span>` : ''}<div><b>${esc(nome)}</b><p>${rico(desc)}</p></div></div>`
-  : `<div class="bloco cp"><span class="mini vazio">?</span><div><b>${esc(t(trava ? 'cp.locked' : 'cp.unseen'))}</b><p>${esc(trava ? t('unl.' + trava) : t(dica))}</p></div></div>`;
+  ? `<div class="bloco cp${peca ? '' : ' sem'}">${peca ? `<span class="mini">${peca}</span>` : ''}<div><b>${esc(nome)}</b><p>${rico(desc)}</p></div></div>`
+  : `<div class="bloco cp"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t(trava ? 'cp.locked' : 'cp.unseen'))}</b><p>${esc(trava ? t('unl.' + trava) : t(dica))}</p></div></div>`;
 
 function compendio(sub) {
   const visto = numeros().seen[sub], tem = id => visto.includes(id), total = NUM.SEEN[sub].length;
   const fam = { s: 'b', n: 7 };
-  let corpo = '';
+  let itens;
   if (sub === 'card') {
-    const grupo = (titulo, fim) => `<h2>${esc(t('cp.sub.' + titulo))}</h2>${fim}`;
+    const grupo = (titulo, fim) => [`<h2>${esc(t('cp.sub.' + titulo))}</h2>`, ...fim];
     const comuns = ['R', 'Y', 'G', 'B'].map(c => entrada(tem(c), { peca: carta({ c, ...fam }), nome: nomeCor(c), desc: t('cp.d.fam'), dica: 'cp.h.card' }));
     const acoes = [['skip', 'R'], ['p2', 'R'], ['wild', 'W'], ['clear', 'W']].map(([a, c]) => entrada(tem(a), { peca: carta({ c, a }), nome: t('act.' + a), desc: t('cp.d.' + a), dica: 'cp.h.action' }));
     const esp = SPECIALS.map(e => entrada(tem(e), { peca: carta(e === 'pedra' ? { a: 'pedra' } : { c: 'R', ...fam, e }), nome: t('card.' + e), desc: t('hint.' + e), dica: 'cp.h.special' }));
-    corpo = grupo('common', comuns.join('')) + grupo('action', acoes.join('')) + grupo('special', esp.join(''));
+    itens = [...grupo('common', comuns), ...grupo('action', acoes), ...grupo('special', esp)];
   } else if (sub === 'shape') {
-    corpo = NUM.SHAPES.map(k => entrada(tem(k), { nome: shapeName(k), desc: t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: k.slice(9) }), dica: 'cp.h.shape' })).join('');
+    itens = NUM.SHAPES.map(k => entrada(tem(k), { nome: shapeName(k), desc: t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: k.slice(9) }), dica: 'cp.h.shape' }));
   } else if (sub === 'mod') {
-    corpo = MODS.map(m => entrada(tem(m.id), { peca: tampaArte(m.id), nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id })).join('');
+    itens = MODS.map(m => entrada(tem(m.id), { peca: tampaArte(m.id), nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id }));
   } else if (sub === 'boss') {
-    corpo = BOSSES.map(b => entrada(tem(b.id), { nome: b.name, desc: b.rule, dica: 'cp.h.boss' })).join('');
+    itens = BOSSES.map(b => entrada(tem(b.id), { peca: retrato(b.id), nome: b.name, desc: b.rule, dica: 'cp.h.boss' }));
   } else {
-    corpo = Object.keys(DECKS).map(id => entrada(tem(id), { nome: t(`deck.${id}.name`), desc: t(`deck.${id}.rule`), dica: 'cp.h.deck' })).join('');
+    itens = Object.keys(DECKS).map(id => entrada(tem(id), { nome: t(`deck.${id}.name`), desc: t(`deck.${id}.rule`), dica: 'cp.h.deck' }));
   }
-  const subs = `<nav class="abas" aria-label="${esc(t('cp.tabs'))}">${SUBS.map(s => `<button class="bt" type="button" data-cabe data-sub="${s}" data-k="sub-${s}" aria-pressed="${s === sub}">${esc(t('cp.tab.' + s))}</button>`).join('')}</nav>`;
-  return `${subs}<h2>${esc(t('cp.count', { n: visto.length, max: total }))}</h2>${corpo}`;
+  const subs = `<nav class="abas sub" aria-label="${esc(t('cp.tabs'))}">${SUBS.map(s => `<button class="bt" type="button" data-cabe data-sub="${s}" data-k="sub-${s}" aria-pressed="${s === sub}">${esc(t('cp.tab.' + s))}</button>`).join('')}</nav>`;
+  const [e, d] = metades(itens);
+  return [`${subs}<h2>${esc(t('cp.count', { n: visto.length, max: total }))}</h2>${e}`, d];
 }
 
 export function montar(el, params, ir) {
-  let aba = ABAS.includes(params?.aba) ? params.aba : 'hist', sub = 'card', conf = false;
-  const html = () => quadro({
-    cls: 'caderno', titulo: t('m.nb'),
-    corpo: abas(ABAS.map(a => [a, t('nb.tab.' + a)]), aba, t('nb.tabs'))
-      + (aba === 'hist' ? historia() : aba === 'num' ? numerosAba(conf) : aba === 'ach' ? conquistas() : compendio(sub)),
-  });
+  let aba = ABAS.includes(params?.aba) ? params.aba : 'hist', sub = 'card', conf = false, topo = false;
+  const html = () => {
+    const [e, d] = aba === 'hist' ? historia() : aba === 'num' ? numerosAba(conf) : aba === 'ach' ? conquistas() : compendio(sub);
+    return quadro({
+      cls: 'balcao caderno', titulo: t('m.nb'),
+      topo: abas(ABAS.map(a => [a, t('nb.tab.' + a)]), aba, t('nb.tabs'), 'fich'),
+      corpo: `<div class="pg e" data-rola>${e}</div><div class="pg d" data-rola>${d}</div>`,
+    });
+  };
   const { soltar } = ligar(el, html, d => {
     if (d.a === 'voltar') return ir('menu');
-    if (d.aba || d.sub) snd('page');
+    if (d.aba || d.sub) { snd('page'); topo = true; }
     if (d.aba) { aba = d.aba; conf = false; } else if (d.sub) sub = d.sub;
     else if (d.a === 'apagar') conf = true;
     else if (d.a === 'nao') conf = false;
     else if (d.a === 'sim') { guardarNumeros(NUM.fresh()); conf = false; dizer(t('nb.erased')); }
+  }, e => { // trocar de aba volta ao topo das páginas
+    if (topo) { topo = false; e.querySelectorAll('.corpo, [data-rola]').forEach(x => x.scrollTo(0, 0)); }
   });
   return soltar;
 }

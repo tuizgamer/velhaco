@@ -19,8 +19,12 @@ export function montar(el, { run }, ir) {
     ...p.ach.map(id => { const v = achById(id).verso; return '★ ' + (v && EXCL[v] ? t('end.ach.v', { name: t(`ach.${id}.n`), n: coinsOf(id), v: t('arm.t.' + v) }) : t('end.ach.row', { name: t(`ach.${id}.n`), n: coinsOf(id) })); }),
     ...p.unl.map(id => '▲ ' + t('end.unl', { name: modById(id).name })), ...(p.caos ? [t('rw.caos')] : []),
   ];
-  const html = () => `<section class="fim ${venceu ? 'venceu' : 'perdeu'}"><span class="fim-g" aria-hidden="true"></span><h1>${esc(t(venceu ? 'end.vic' : 'end.lost'))}</h1><p class="fala">${esc(t(venceu ? 'fm.vence' : 'fm.perde'))}</p><div class="bloco">${linhas.map(l => `<p>${esc(l)}</p>`).join('')}</div>${premios.length ? `<ul class="bloco">${premios.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`
-    + (colecao().pend && !run.dev ? botao(t('rw.go'), { cls: 'forte', a: 'recompensa' }) : '') + botao(t(venceu ? 'end.new' : 'end.retry'), { cls: 'forte', a: 'de-novo' }) + botao(t('end.menu'), { a: 'menu' }) + '</section>';
+  // título, o # de giz, o Pitaco com a fala, a folha com as linhas e o letreiro com as tabuletas (fim.css)
+  const html = () => `<section class="fim ${venceu ? 'venceu' : 'perdeu'}"><h1>${esc(t(venceu ? 'end.vic' : 'end.lost'))}</h1><span class="fim-v" aria-hidden="true"></span>`
+    + `<div class="fim-c"><p class="fala">${esc(t(venceu ? 'fm.vence' : 'fm.perde'))}</p><span class="fim-g" aria-hidden="true"></span></div>`
+    + `<div class="fim-folha">${linhas.map(l => `<p>${esc(l)}</p>`).join('')}${premios.length ? `<ul>${premios.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`
+    + `<div class="fim-pe">${botao(t(venceu ? 'end.new' : 'end.retry'), { cls: 'letreiro', a: 'de-novo' })}<div class="fim-tab">`
+    + (colecao().pend && !run.dev ? botao(t('rw.go'), { cls: 'tabuleta', a: 'recompensa' }) : '') + botao(t('end.menu'), { cls: 'tabuleta', a: 'menu' }) + '</div></div></section>';
   const { soltar } = ligar(el, html, x => {
     if (x.a !== 'de-novo') return ir(x.a, {});
     if (run.dev) ir('partida', { velha: run.boss, baralho: run.deckId }); // partida de teste, pelo endereço

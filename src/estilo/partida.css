@@ -49,7 +49,3 @@ html.sem-carimbo .acoes { grid-template-columns: 1.6fr 1fr; }
 .dev .vozes { display: grid; grid-template-columns: repeat(5, 44px); } /* Voz da gralha: 10 botões */
 .dev .vozes button { padding: 0; border-left: 1px dotted #fff; }
 
-/* fim da partida */
-.fim { height: 100dvh; max-width: 430px; margin: 0 auto; padding: 24px; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
-.fim h1 { margin: 0; font-size: 32px; }
-.fim p { margin: 0; }
