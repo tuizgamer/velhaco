@@ -1,13 +1,13 @@
 // Opções: som, idioma e velocidade da animação.
 import { gravar, ler } from '../meta/perfil.js';
-import { t, getLang, setLang } from '../i18n.js';
+import { t, getLang, aplicarIdioma } from '../i18n.js';
+import { LANGS } from '../content/lang/index.js';
 import { esc } from '../pecas/esc.js';
 import { quadro, botao } from '../pecas/quadro.js';
 import { ligar } from './base.js';
 import { setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
 import { music, setMusicVol, syncMusic } from '../som/musica.js';
 
-const NOMES = { pt: 'Português', en: 'English', es: 'Español' };
 export function montar(el, _, ir) {
   const html = () => {
     const a = ler('velhaco.anim') ?? '1';
@@ -16,7 +16,7 @@ export function montar(el, _, ir) {
     return quadro({
       cls: 'opcoes', titulo: t('m.opt'),
       corpo: `<div class="bloco">${botao(t(sound.muted ? 'op.som.off' : 'op.som.on'), { a: 'som' })}${volume('sfx', t('cfg.sfx'), vol.sfx)}${volume('mus', t('cfg.mus'), music.vol)}</div>`
-        + grupo(t('cfg.lang'), Object.entries(NOMES).map(([l, n]) => ['l', l, n, l === getLang()]))
+        + grupo(t('cfg.lang'), Object.entries(LANGS).map(([l, { nome }]) => ['l', l, nome, l === getLang()]))
         + grupo(t('op.anim'), [['v', '1', '1×', a === '1'], ['v', '2', '2×', a === '2'], ['v', '0', t('m.skip'), a === '0']])
         + botao(t('aria.rules'), { a: 'ajuda' }) + botao(t('m.tut'), { a: 'tut' }) + botao(t('op.historia'), { a: 'abertura' }),
     });
@@ -28,7 +28,7 @@ export function montar(el, _, ir) {
   };
   el.addEventListener('input', regular);
   const { soltar } = ligar(el, html, d => {
-    if (NOMES[d.l]) { setLang(d.l); gravar('velhaco.lang', d.l); document.documentElement.lang = d.l; }
+    if (Object.hasOwn(LANGS, d.l)) { aplicarIdioma(d.l); gravar('velhaco.lang', d.l); }
     else if (d.v) gravar('velhaco.anim', d.v);
     else if (d.a === 'som') { toggleMute(); snd('sel'); }
     else if (d.a === 'ajuda') ir('ajuda', { volta: 'opcoes' });

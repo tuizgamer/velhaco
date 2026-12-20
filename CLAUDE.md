@@ -39,4 +39,4 @@ Roguelike de cartas sobre um tabuleiro de jogo da velha. Esta é a **reconstruç
 - **Marca:** nomes de outros jogos só nos docs, nunca no jogo, no código ou na arte.
 - **Arte:** tinta e cordel (PRD §16). **Não é pixel art.** Cores vivas só nas cartas e nos sinais de giz `+ × = ≠` (uma cor para cada), violeta só no carimbo, nada comunicado só pela cor.
 - **Regras:** nunca `Math.random` nem data dentro de `src/engine`. Mudou pontuação ou sorteio, sobe `ENGINE_VERSION`. Números de equilíbrio ficam em `src/content/`.
-- **Textos** sempre nos 3 idiomas (pt, en, es).
+- **Textos** sempre nos 3 idiomas (pt, en, es): um JSON por idioma em `src/content/lang/`, registrados em `index.js`; guia de tradução e plural ICU em `docs/TRADUCAO.md`.

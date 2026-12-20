@@ -754,7 +754,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 | **RN-15** | Partida abandonada conta como abandonada, não dá Tostões e não dá conquista |
 | **RN-16** | Todo número de equilíbrio fica em arquivo de conteúdo, nunca solto na regra nem na tela |
 | **RN-17** | Mudou a pontuação ou o sorteio, sobe a versão das regras. Rankings se separam por versão |
-| **RN-18** | Todo texto sai nos 3 idiomas. Nenhum texto dentro da arte, só o logo |
+| **RN-18** | Todo texto sai nos 3 idiomas. Nenhum texto dentro da arte, só o logo. Um JSON por idioma, registro único e plural ICU: `docs/TRADUCAO.md` |
 | **RN-19** | O menu de desenvolvedor nunca entra na versão pública |
 | **RN-20** | Nome VELHACO: buscar no INPI (classes 9 e 41), nas lojas e nos domínios antes de registrar |
 

@@ -5,7 +5,7 @@ import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
 import { TUTORIAL, TUTORIAL_RUN } from '../content/tutorial.js';
 import { TARGETS, MAX_MODS } from '../content/rules.js';
-import { t, getLang } from '../i18n.js';
+import { t, num } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { carta, nomeCarta, nomeCor, vestir } from '../pecas/carta.js';
 import { casa } from '../pecas/casa.js';
@@ -50,7 +50,7 @@ function ligacoes(B, n, { noDiag, dull }) {
 }
 // a conta de uma ou mais formas: [{ k, chips, mult, pts }]
 const conta = l => (l.length > 1 ? t('pt.formas', { n: l.length, pts: l.reduce((a, x) => a + x.pts, 0) })
-  : t('pt.conta', { k: shapeName(l[0].k), chips: l[0].chips, mult: l[0].mult.toLocaleString(getLang(), { maximumFractionDigits: 2 }), pts: l[0].pts }));
+  : t('pt.conta', { k: shapeName(l[0].k), chips: l[0].chips, mult: num(l[0].mult, { maximumFractionDigits: 2 }), pts: l[0].pts }));
 const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreShape(B, n, sh, 0, mods, rules).pts, 0);
 
 export function montar(el, params, ir) {

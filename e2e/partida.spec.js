@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { LANGS } from '../src/content/lang/index.js';
 
 const shot = (page, nome, info) => page.screenshot({ path: `test-results/screens/${nome}-${info.project.name}.png` });
 const vigiar = page => {
@@ -118,7 +119,7 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   expect(erros).toEqual([]);
 });
 
-for (const lang of ['pt', 'en', 'es'])
+for (const lang of Object.keys(LANGS))
   test(`o Mascate cabe nas telas pequenas (${lang})`, async ({ page }, info) => {
     await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
     await abrir(page);
@@ -201,7 +202,7 @@ for (const [w, h] of [[360, 640], [390, 844]])
     });
 
 for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
-  for (const lang of w === 1920 ? ['pt'] : ['pt', 'en', 'es'])
+  for (const lang of w === 1920 ? ['pt'] : Object.keys(LANGS))
     test(`computador ${w}x${h}${velha ? ' com Velha' : ''} (${lang})`, async ({ page }, info) => {
       await page.setViewportSize({ width: w, height: h });
       await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
@@ -251,7 +252,7 @@ test('joga uma carta só com o teclado', async ({ page }) => {
   await expect(page.locator('.casa[data-i="1"]')).toBeFocused(); // o foco não se perde ao redesenhar
 });
 
-for (const lang of ['pt', 'en', 'es'])
+for (const lang of Object.keys(LANGS))
   test(`nenhum texto da partida estoura em 360 (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
