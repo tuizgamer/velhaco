@@ -5,6 +5,7 @@ import { MAX_MODS, MOLDES, REROLL_BASE } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { oferta } from '../pecas/oferta.js';
+import { saldoT } from '../pecas/quadro.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { gralha } from '../pecas/mesa.js';
 import { guardarPartida, ver } from '../meta/perfil.js';
@@ -30,7 +31,7 @@ export function montar(el, { run }, ir) {
     const k = el.contains(document.activeElement) ? document.activeElement.dataset.k : null, rolou = el.querySelector('.ms-corpo')?.scrollTop;
     const custo = REROLL_BASE + run.rerolls, semRer = run.bought || run.coins < custo;
     if (!run.dev) ver('mod', run.offer.flatMap(o => o.id || []));
-    el.innerHTML = `<section class="mascate"><header><h1>${esc(t('shop.title'))}</h1><b data-cabe aria-label="${esc(t('shop.wallet', { n: run.coins }))}">T$${esc(run.coins)}</b></header>`
+    el.innerHTML = `<section class="mascate"><header><h1>${esc(t('shop.title'))}</h1>${saldoT(run.coins, t('shop.wallet', { n: run.coins }))}</header>`
       + `<div class="ms-corpo">${gralha(fala(), 'loja')}`
       + `<div class="ofertas">${run.offer.map((o, i) => oferta(o, i, run)).join('')}</div>`
       + `<h2>${esc(t('shop.owned', { n: run.mods.length, max: MAX_MODS }))}</h2>`

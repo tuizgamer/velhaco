@@ -8,8 +8,7 @@
 .pag .bt.forte { font-size: 1.35em; text-decoration: underline #b9762a .16em; text-underline-offset: .2em; }
 .pag .bt:hover { background: rgba(201, 138, 58, .28); }
 .pag .bt:focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
-.saldo-m { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 800; }
-.saldo-m::before { content: ""; width: 24px; height: 24px; background: url(../arte/mesa/tampa.webp) center / contain no-repeat; }
+.menu .saldo { --t: 170px; justify-self: center; }
 .menu .gralha { display: none; }
 /* pisca: a pose de olho fechado aparece por cima, a cada 5 s */
 .menu .ave::after { content: ""; position: absolute; inset: 0; background: url(../arte/mesa/gralha-pisca.webp) center bottom / contain no-repeat; opacity: 0; animation: pisca 5s step-end infinite; }
@@ -31,11 +30,16 @@
   .esq { top: calc(56.5 * var(--p)); }
   .dir { position: static; grid-template-columns: 1fr 1fr; width: auto; }
   .dir .bt:last-child { grid-column: 1 / -1; }
-  .saldo-m { order: 1; min-height: calc(7 * var(--p)); }
+  .menu .saldo { --t: calc(38 * var(--p)); order: 1; }
   .esq, .dir { gap: 0 4px; }
   .menu .gralha { display: block; }
   .menu .fala { display: none; }
   .menu .ave { position: absolute; left: calc(59 * var(--p)); top: calc(29.4 * var(--p)); width: calc(24 * var(--p)); height: calc(24 * var(--p)); background-position: center bottom; transform: none; }
+}
+/* celular baixo: a placa divide a última linha com Opções, para não passar da página */
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  .dir .bt:last-child { grid-column: 1; }
+  .menu .saldo { --t: 104px; justify-self: end; margin-top: -46px; }
 }
 /* computador: duas páginas, e a gralha de pé à direita */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
@@ -48,7 +52,7 @@
   .pag .bt.forte { font-size: max(22px, 2.3 * var(--p)); }
   .esq { left: calc(30.4 * var(--p)); width: calc(18 * var(--p)); }
   .dir { left: calc(22.6 * var(--p)); top: 0; width: calc(16.6 * var(--p)); } /* dentro da esquerda */
-  .saldo-m { font-size: max(14px, 1.1 * var(--p)); }
+  .menu .saldo { --t: calc(14.5 * var(--p)); }
   .menu .gralha { --dir: calc(50vw - 25.4 * var(--p)); position: absolute; right: 1.5vw; bottom: 3dvh; display: grid; justify-items: center; gap: calc(1.2 * var(--p)); width: min(calc(19 * var(--p)), calc(var(--dir) - 3vw)); }
   .menu .fala { font-size: max(14px, 1.1 * var(--p)); padding: 10px 14px; }
   .menu .fala::after { left: 45%; }

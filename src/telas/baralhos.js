@@ -23,7 +23,7 @@ export function montar(el, params, ir) {
     lad = Math.min(lad, max);
     const montes = DECK_IDS.map(id => {
       const nome = t('dk.name.' + id), f = tranca(id);
-      return `<button class="monte${f ? ' fora' : ''}" type="button" data-id="${id}" data-k="d-${id}" aria-pressed="${id === visto}" aria-label="${esc(t('dk.tile.aria', { name: nome, rule: limpo(t(`deck.${id}.rule`)) }) + (f ? ' ' + t('dk.tile.lock', { why: f }) : ''))}"><span class="pilha">${verso(col.backs.eq).repeat(2)}<span class="uma d-${id}" aria-hidden="true">${carta(DECKS[id].sample)}</span></span><b>${esc(nome)}</b><small>${esc(f || (id === visto ? '✓ ' + t('dk.tile.sel') : ''))}</small></button>`;
+      return `<button class="monte${f ? ' fora' : ''}" type="button" data-id="${id}" data-k="d-${id}" aria-pressed="${id === visto}" aria-label="${esc(t('dk.tile.aria', { name: nome, rule: limpo(t(`deck.${id}.rule`)) }) + (f ? ' ' + t('dk.tile.lock', { why: f }) : ''))}"><span class="bandeja"><span class="pilha">${verso(col.backs.eq).repeat(2)}<span class="uma d-${id}" aria-hidden="true">${carta(DECKS[id].sample)}</span></span></span><b>${esc(nome)}</b></button>`;
     }).join('');
     const degraus = modo === 'normal' && max
       ? `<div class="bloco"><b>${esc(t('lad.title'))}</b><div class="degraus">${Array.from({ length: max + 1 }, (_, n) => `<button class="bt" type="button" data-lad="${n}" data-k="l${n}" aria-pressed="${n === lad}" aria-label="${esc(t('lad.btn.aria', { n }))}">${n}</button>`).join('')}</div>${lad ? `<ul>${ladRules(lad).map(i => `<li>${esc(t('lad.r.' + i, { p: DEGREES[i - 1].tgt }))}</li>`).join('')}</ul>` : `<p>${esc(t('lad.0'))}</p>`}</div>` : '';
@@ -31,13 +31,13 @@ export function montar(el, params, ir) {
     return quadro({
       cls: 'balcao baralhos', titulo: t(modo === 'infinita' ? 'dk.title.inf' : 'dk.title'),
       topo: `<div class="montes">${montes}</div>`,
-      corpo: `<div class="previa-b">${leque(visto)}</div><h2>${esc(t('dk.name.' + visto))}</h2><p>${esc(limpo(t(`deck.${visto}.rule`)))}</p>`
+      corpo: `<div class="lado"><div class="previa-b">${leque(visto)}</div>${desafio || !ladOpen(col) ? '' : botao(modo === 'infinita' ? t('bk.normal') : t('m.inf'), { a: 'modo' })}</div><h2>${esc(t('dk.name.' + visto))}</h2><p>${esc(limpo(t(`deck.${visto}.rule`)))}</p>`
         + (fora
           ? `<div class="bloco linha"><b>${esc(fora)}</b>${ECO.DECK_PRICE[visto] ? botao(t('m.arm'), { a: 'armazem' }) : ''}</div>`
           : `<div class="bloco linha"><div>${esc(t('dk.slots', { n: col.decks[visto].slots.length, max: ECO.SLOTS }))}</div>${botao(t('dk.build'), { a: 'mesa' })}</div>`)
         + (b ? `<p class="bloco"><b>${esc(b.icon + ' ' + b.name)}</b>: ${esc(b.rule)}</p>` : '')
         + degraus + (modo === 'infinita' ? `<p class="bloco">${esc(t('dk.inf'))}</p>` : '')
-        + (desafio ? '' : ladOpen(col) ? botao(modo === 'infinita' ? t('bk.normal') : t('m.inf'), { a: 'modo' }) : `<p class="bloco"><b>${esc(t('m.inf'))}</b>: ${esc(t('inf.lock'))}</p>`)
+        + (desafio || ladOpen(col) ? '' : `<p class="bloco"><b>${esc(t('m.inf'))}</b>: ${esc(t('inf.lock'))}</p>`)
         + (salva ? `<p class="bloco">⚠ ${esc(t('bk.troca'))}</p>` : ''),
       pe: botao(t('dk.play'), { a: 'jogar', off: !!fora }),
     });

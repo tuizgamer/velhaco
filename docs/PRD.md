@@ -1692,7 +1692,7 @@ Each object must be recognized at a glance even when shown very small, about 60 
 No people, no hands, no birds, no dice, no coins, no text, no letters, no numbers, no labels, no watermark.
 ```
 
-**16. Monte de Tostões com ardósia.** Hoje o saldo do Armazém usa um monte montado por código com as tampinhas aprovadas. Esta é a versão pintada. Anexe, nesta ordem: `v2_peca_tampinhas.jpg` e `v2_peca_plaquinha.jpg`.
+**16. Monte de Tostões com ardósia.** Hoje o saldo do Armazém usa um monte montado por código com as tampinhas aprovadas. Esta é a versão pintada. **Recebida e no jogo em 19/12/2026** (`v2_tostoes_banco.jpg`): placa de madeira com ardósia, uma peça só (`saldoT`), em toda tela em que se gasta (Armazém, mesa de montagem, Mascate, eventos e mapa) e dentro do Caderno, no menu. O "T$ 9.999" pintado foi apagado, e o código escreve o saldo. Anexe, nesta ordem: `v2_peca_tampinhas.jpg` e `v2_peca_plaquinha.jpg`.
 
 ```text
 The FIRST attached image shows the approved bottle caps that are the money of a card game. The SECOND shows the approved black slate signs of the same game. Draw ONE new object that joins them: a generous pile of these bottle caps with a blank slate sign resting in the middle of it. Same thick loose black outline, same woodcut hatching, same flat two-tone cel shading, same warm light from the top-left.
@@ -1709,7 +1709,7 @@ The caps that are face up are plain, with no symbol. Avoid any green on the obje
 No people, no hands, no real coins, no bank notes, no text, no letters, no numbers, no watermark.
 ```
 
-**17. Escolha do baralho.** É a mesa onde o jogador pega o baralho antes de entrar na partida. A tela já está no jogo com as peças prontas; esta arte dá lugar próprio a cada coisa: 5 bandejas vazias, onde o código põe os montes de cartas, a folha da prévia e a tabuleta do JOGAR.
+**17. Escolha do baralho.** É a mesa onde o jogador pega o baralho antes de entrar na partida. A tela já está no jogo com as peças prontas; esta arte dá lugar próprio a cada coisa: 5 bandejas vazias, onde o código põe os montes de cartas, a folha da prévia e a tabuleta do JOGAR. **Recebidas e no jogo em 19/12/2026** (`v2_escolha_pc.jpg`, `v2_escolha_celular.jpg`, `v2_escolha_pecas.jpg`). O letreiro é montado lâmpada por lâmpada, para servir a qualquer largura, e apaga quando o baralho está trancado. O cadeado aberto ficou guardado.
 
 **17a. Escolha do baralho no computador, 2K.** Anexe, nesta ordem: `v2_armazem_pc.jpg` e `v2_peca_caixote.jpg`.
 
@@ -1774,6 +1774,79 @@ BOTTOM RIGHT: exactly the same sign, same size and same position of every bulb, 
 
 The padlock must be recognized at a glance even when shown very small, about 24 pixels: clear silhouette, few details. Avoid any green on the objects.
 No people, no hands, no birds, no cards, no coins, no text, no letters, no numbers, no watermark.
+```
+
+**18. Cartas do Numerólogo.** Hoje o baralho usa a arte do Inicial. O estilo é de caderno de aritmética: papel quadriculado, moldura de régua e os quatro objetos da feira desenhados como exercício de geometria. Só há cartas numeradas, então uma folha basta. Número e símbolo são escritos pelo jogo, por isso o canto vem vazio. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
+
+```text
+The FIRST attached image shows the approved cards of the basic deck of a card game. The SECOND shows another deck of the same game, with the same four objects redrawn in another style. Draw a NEW deck for the same game: THE NUMEROLOGIST, a deck of pure arithmetic. Keep the same card layout and the same four objects, so that the player recognizes them at once, but redraw everything as if it came from an old school geometry notebook.
+
+STYLE: hand-inked woodcut line with thick loose dark ink #17131F, flat colors, light hatching, subtle paper grain, exactly like the attached cards. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+SHEET: LANDSCAPE 4:3, highest resolution. A perfectly regular grid of 16 cards, 4 columns and 4 rows, all exactly the same size, perfectly straight, portrait cards with proportion 3:4 and slightly rounded corners, the same gap between all of them, seen flat from the front. Background: one flat plain dark indigo #1E1B45, no shadows, no glow, no texture.
+
+ROWS are the color of the frame: row 1 RED #D8343F, row 2 YELLOW #F2A71B, row 3 GREEN #3E9B4F, row 4 BLUE #2477C9. Only the frame and the colored parts of the drawing change from one row to another.
+COLUMNS are the object: column 1 a TAMBOURINE (its shape reads as a circle), column 2 a striped FAIR TENT (reads as a triangle), column 3 a decorated square TILE (reads as a square), column 4 a diamond KITE with a short tail (reads as a diamond). The drawing in one column is exactly the same in the 4 rows.
+
+THE SAME LAYOUT ON ALL CARDS: the colored frame takes 11% of the card width on every side, and has the same thickness on all cards. Inside it, the window. The object sits at the BOTTOM RIGHT of the window and takes about 60% of it. The TOP LEFT corner of the window, 35% of its width and 45% of its height, is completely EMPTY: the number and the suit symbol will be written there later.
+
+WHAT MAKES THIS DECK SPECIAL:
+- WINDOW: cream graph paper #F3E3C3 with thin pale blue-grey squares, the same on all 16 cards. The lines are very light, so that a dark number written on them reads perfectly.
+- FRAME: a wooden school RULER painted in the color of the row, going around the card, with small dark measuring ticks along the inner edge: short ticks, and one longer tick every five. To tell the colors apart without seeing color, each row also has its own pattern on the ruler: RED has thin diagonal stripes, YELLOW has small dots, GREEN has a diagonal grid, BLUE has thin horizontal lines.
+- OBJECTS: drawn in ink like a geometry exercise, with clean confident lines, one or two thin construction lines that pass a little beyond the edges, one small compass arc and flat color of the row in a few parts. The shape of each object stays bold and simple.
+- The mood is neat, exact and clever. Nothing messy.
+
+No text, no letters, no numbers, no suit symbols, no birds, no people, no logo, no watermark anywhere. The ruler has ticks only, never digits.
+```
+
+**19a. Cartas do Caos: as numeradas.** O estilo é azulejo quebrado: a carta parece ter caído no chão e sido colada de novo, torta. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
+
+```text
+The FIRST attached image shows the approved cards of the basic deck of a card game. The SECOND shows another deck of the same game, with the same four objects redrawn in another style. Draw a NEW deck for the same game: CHAOS, a deck of broken tiles. Keep the same card layout and the same four objects, so that the player recognizes them at once, but redraw everything as glazed Brazilian tiles that fell, broke and were glued back together crooked.
+
+STYLE: hand-inked woodcut line with thick loose dark ink #17131F, flat colors, light hatching, subtle paper grain, exactly like the attached cards. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+SHEET: LANDSCAPE 4:3, highest resolution. A perfectly regular grid of 16 cards, 4 columns and 4 rows, all exactly the same size, perfectly straight, portrait cards with proportion 3:4 and slightly rounded corners, the same gap between all of them, seen flat from the front. Background: one flat plain dark indigo #1E1B45, no shadows, no glow, no texture.
+
+ROWS are the color of the frame: row 1 RED #D8343F, row 2 YELLOW #F2A71B, row 3 GREEN #3E9B4F, row 4 BLUE #2477C9. Only the frame and the colored parts of the drawing change from one row to another.
+COLUMNS are the object: column 1 a TAMBOURINE (its shape reads as a circle), column 2 a striped FAIR TENT (reads as a triangle), column 3 a decorated square TILE (reads as a square), column 4 a diamond KITE with a short tail (reads as a diamond). The drawing in one column is exactly the same in the 4 rows.
+
+THE SAME LAYOUT ON ALL CARDS: the colored frame takes 11% of the card width on every side, and has the same thickness on all cards. Inside it, the window. The object sits at the BOTTOM RIGHT of the window and takes about 60% of it. The TOP LEFT corner of the window, 35% of its width and 45% of its height, is completely EMPTY: the number and the suit symbol will be written there later.
+
+WHAT MAKES THIS DECK SPECIAL:
+- WINDOW: cream glazed ceramic #F3E3C3 with two or three thin dark cracks that start at the edges. The cracks never cross the empty top left corner.
+- FRAME: a border made of broken pieces of glazed tile in the color of the row, of different sizes, slightly crooked, with thin dark gaps between them and one or two small missing chips. The OUTER edge of the card stays perfectly straight and complete, with slightly rounded corners. To tell the colors apart without seeing color, the pieces of each row have their own painted pattern: RED has diagonal stripes, YELLOW has dots, GREEN has a diagonal grid, BLUE has waves.
+- OBJECTS: each object is a mosaic of 6 to 9 large shards that do not fit perfectly: one piece is a little turned, one is a little out of place. The whole shape is still recognized at a glance. Flat color of the row in some shards, cream and dark ink in the others.
+- The mood is mischievous and lively, never violent or sad. No blood, no weapons, no sharp objects pointed at the viewer.
+
+No text, no letters, no numbers, no suit symbols, no birds, no people, no logo, no watermark anywhere.
+```
+
+**19b. Cartas do Caos: as de ação.** O Caos vive de Coringas e de Limpar. Só depois de escolher a 19a. Anexe, nesta ordem: a 19a escolhida e `v2_folha2_especiais.jpg`.
+
+```text
+The FIRST attached image shows the approved numbered cards of the CHAOS deck: use it as the exact reference for the style, the broken tile frame, the cracks, the card size and the colors. The SECOND shows the approved special cards of the basic deck: use it only to know what each special card shows. Draw the special cards of the CHAOS deck.
+
+STYLE: hand-inked woodcut line with thick loose dark ink #17131F, flat colors, light hatching, subtle paper grain, exactly like the attached cards. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+SHEET: LANDSCAPE 16:9, highest resolution. A perfectly regular grid of 12 cards, 6 columns and 2 rows, all exactly the same size, perfectly straight, portrait cards with proportion 3:4 and slightly rounded corners, the same gap between all of them, seen flat from the front. Background: one flat plain dark indigo #1E1B45, no shadows, no glow, no texture.
+
+ROW 1, from left to right:
+1. WILD: the same black, white and brown jay of the second image, standing with its small wooden box, on a background of four broken tile areas in red, yellow, green and blue. Frame of mixed shards of the four colors.
+2. WILD, variation: the same jay with open wings, the four colored areas more scattered.
+3. CLEAR: the straw broom sweeping away small tile shards, on cream cracked ceramic. Frame of grey shards.
+4. CLEAR, variation: the same broom, with a faded chalk tic-tac-toe grid being swept away.
+5. STONE: three stacked rocks with a small plant, on cream cracked ceramic. Frame of dark grey shards.
+6. STONE, variation: one single cracked rock.
+
+ROW 2, from left to right:
+1 to 4. SKIP: a jumping frog made of mosaic shards, centered, in cream and dark ink, on a full background of the frame color. The same drawing on four cards: RED, YELLOW, GREEN and BLUE, each with the frame pattern of its color.
+5. DRAW TWO: a hand holding two small blank cards, made of mosaic shards, in cream and dark ink, on a full RED background. The top left corner is empty.
+6. DRAW TWO, variation: only two small blank crooked cards, without the hand, on a full RED background. The top left corner is empty.
+
+The jay keeps the same design, the same proportions and the same colors of the second image. Only the world around it is broken.
+The mood is mischievous and lively, never violent or sad.
+No text, no letters, no numbers, no suit symbols, no people except the hand, no logo, no watermark anywhere.
 ```
 
 ### 16.10 Como manter tudo combinando

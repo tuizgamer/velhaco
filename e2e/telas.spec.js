@@ -155,6 +155,8 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   await a(page, 'baralhos').click();
   await monte('mono').click();
   await expect(page.locator('.previa-b .d-mono .carta')).toHaveCount(6);
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'baralho-escolhido', info);
   await monte('num').click();
   await expect(page.locator('.corpo h2')).toHaveText('Numerólogo');
   await expect(a(page, 'jogar')).toHaveAttribute('aria-disabled', 'true');
