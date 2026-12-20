@@ -14,6 +14,6 @@ export function oferta(o, i, { coins, mods, bought, lv }, conf = false) {
   const texto = trava || (conf ? t('ms.cf') : `T$${o.price}`);
   const aria = trava ? `${nome}. ${trava}` : conf ? t('ms.pergunta', { name: nome, p: o.price }) : `${nome}. ${t('shop.buy', { p: o.price })}`;
   return `<article class="oferta${o.ok ? ' tem' : ''}${conf ? ' pergunta' : ''}"><span class="of-b" aria-hidden="true"><span class="tamp">${esc(m ? m.icon : '⬆')}</span></span>`
-    + `<div class="of-e"><div class="of-t"><b>${esc(nome)}</b><small>${esc(tipo)}</small><p>${esc(m ? m.desc : t('molde.desc', { chips, xis }))}</p>${fin ? `<p class="of-fin">✦ ${esc(fin)}</p>` : ''}</div>`
-    + `<button class="bt" type="button" data-cabe data-o="${i}" data-k="o${i}" aria-disabled="${!!trava}" aria-label="${esc(aria)}">${esc(texto)}</button></div></article>`;
+    + `<div class="of-e"><div class="of-t"><span class="of-n"><b>${esc(nome)}</b><small>${esc(tipo)}</small></span><p>${esc(m ? m.desc : t('molde.desc', { chips, xis }))}</p>${fin ? `<p class="of-fin">✦ ${esc(fin)}</p>` : ''}</div>`
+    + `<button class="bt${trava || conf ? ' txt' : ''}" type="button" data-cabe data-o="${i}" data-k="o${i}" aria-disabled="${!!trava}" aria-label="${esc(aria)}">${esc(texto)}</button></div></article>`;
 }

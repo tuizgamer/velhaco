@@ -1,34 +1,38 @@
 /* Mascate (v2_mascate_*): a gralha com a caixinha aberta. A oferta é uma peça solta (galeria): em pé, uma linha na folha; no computador, bandeja de madeira e etiqueta de papel.
    O cabeçalho, a lamparina, a folha e as tabuletas vêm de armazem.css e feira.css. */
-.oferta { display: grid; grid-template-columns: 48px minmax(0, 1fr) 98px; align-items: center; gap: 10px; padding: 6px 6px; border-bottom: 2px dashed rgba(23, 19, 31, .28); border-radius: 6px; }
+.of-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.oferta { display: grid; grid-template-columns: 44px minmax(0, 1fr) 88px; align-items: center; gap: 10px; padding: 6px 6px; border-bottom: 2px dashed rgba(23, 19, 31, .28); border-radius: 6px; }
 .ofertas > .oferta:last-child { border-bottom: 0; }
 .of-b { display: grid; place-items: center; }
 .oferta .tamp { width: 44px; height: 44px; font-size: 22px; }
 .of-e { display: contents; }
-.of-t { display: grid; gap: 1px; font-size: 14px; line-height: 1.25; }
+.of-t { display: grid; gap: 1px; font-size: 13px; line-height: 1.22; }
 .of-t p { margin: 0; }
 .of-t small { font-size: 12px; font-weight: 700; color: #51404a; }
 .of-fin { font-weight: 700; }
 .oferta .bt { padding: 0 2px; font-size: 15px; }
+.oferta .bt.txt { font-size: 11px; line-height: 1.1; letter-spacing: 0; }
 .oferta.pergunta { background: rgba(255, 198, 92, .38); box-shadow: 0 0 0 3px #ffc65c; }
-.oferta.pergunta .bt, .minha .bt.conf { background: var(--tinta); color: #fff3dc; font-size: 14px; }
+.oferta.pergunta .bt, .minha .bt.conf { background: var(--tinta); color: #fff3dc; }
+.minha .bt.conf { font-size: 12px; }
 
 /* a tela, em pé: gralha com a fala, a folha com as ofertas e as Trapaças, e a tabuleta com o letreiro embaixo */
 .mascate .gralha { grid-area: 2 / 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0 4px 8px; z-index: 1; }
 .mascate .ave { order: -1; width: 64px; height: 56px; background-position: center bottom; }
-.mascate .fala { padding: 8px 10px; font-size: 14px; line-height: 1.25; }
+.mascate .fala { padding: 6px 9px; font-size: 13px; line-height: 1.22; }
 .mascate .fala::after { display: none; }
 .mascate::before { grid-area: 3 / 1 / 4 / 2; }
-.mascate .ms-corpo { grid-area: 3 / 1; margin: 8px 12px 10px; padding-bottom: 10px; }
-.ms-baixo { display: grid; gap: 4px; }
-.mascate h2 { margin: 6px 0 2px; font-size: 14px; }
+.mascate .ms-corpo { grid-area: 3 / 1; margin: 2px 4px 4px; padding-bottom: 6px; }
+.mascate::before { border-width: 20px; border-image-width: 22px; }
+.ms-baixo { display: grid; gap: 2px; }
+.mascate h2 { margin: 4px 0 0; font-size: 14px; }
 .mascate .tamps { height: auto; min-height: 48px; justify-content: flex-start; }
 .mascate .tamp.vazia { border-color: rgba(23, 19, 31, .45); }
 .mascate .tamp.sel { outline: 3px solid var(--tinta); outline-offset: 1px; }
-.minha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; line-height: 1.3; }
+.minha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 13px; line-height: 1.25; }
 .minha p { margin: 0; }
 .minha .bt { min-width: 84px; padding: 0 6px; }
-.moldes { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 2px 0 0; font-size: 13px; }
+.moldes { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; font-size: 12px; }
 .mascate > footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 10px; padding: 8px 4px 0; }
 .mascate footer .bt { min-height: clamp(66px, 10dvh, 88px); }
 
@@ -40,6 +44,7 @@
 }
 
 .galeria .item > .oferta { background: #efe3c8; color: var(--tinta); }
+.galeria .item > .oferta:not(.pergunta) .bt { background: rgba(255, 250, 238, .55); border-color: var(--tinta); color: var(--tinta); }
 
 /* computador: nas medidas da imagem. Gralha à esquerda no pé da tela, a caixa com 4 ofertas, embaixo as Trapaças na folha e os botões */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
@@ -57,6 +62,7 @@
   .mascate .oferta .tamp { position: absolute; left: 24.5%; top: 29%; width: 48%; height: auto; aspect-ratio: 1; font-size: 24cqw; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
   .mascate .of-e { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: calc(.5 * var(--u)); width: 100%; min-height: 0; margin-top: -3%; padding: 0 calc(.4 * var(--u)) calc(.3 * var(--u)); border: calc(1.2 * var(--u)) solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / calc(1.2 * var(--u)) stretch; color: var(--tinta); text-align: center; }
   .mascate .of-t { align-content: start; gap: calc(.2 * var(--u)); font-size: max(12.5px, .88 * var(--u)); }
+  .mascate .of-n { display: grid; justify-items: center; gap: calc(.2 * var(--u)); }
   .mascate .of-t b { font-size: max(15px, 1.1 * var(--u)); }
   .mascate .of-t small { font-size: max(12px, .78 * var(--u)); }
   .mascate .oferta .bt { width: 100%; font-size: max(15px, 1.1 * var(--u)); }
@@ -68,6 +74,7 @@
   .mascate .tamps { min-height: 0; gap: calc(.8 * var(--u)); }
   .mascate .tamps .tamp { width: calc(3.3 * var(--u)); height: calc(3.3 * var(--u)); min-width: 44px; min-height: 44px; font-size: calc(1.5 * var(--u)); }
   .minha { align-self: center; font-size: max(14px, .95 * var(--u)); }
+  .mascate .minha .bt.conf { font-size: inherit; }
   .moldes { margin-top: calc(.5 * var(--u)); font-size: max(13px, .8 * var(--u)); }
   .mascate > footer { grid-area: 3 / 2 / 4 / 3; justify-self: end; align-self: stretch; grid-template: minmax(0, 1fr) minmax(0, 1.5fr) / 1fr; gap: 1.2dvh; width: 22vw; padding: 0 0 3dvh; z-index: 2; }
   .mascate footer .bt { min-height: 0; }
