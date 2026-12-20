@@ -15,6 +15,7 @@ import './estilo/menu.css';
 import './estilo/feira.css';
 import './estilo/mascate.css';
 import './estilo/folhas.css';
+import './estilo/titulo.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';
@@ -35,6 +36,7 @@ import { montar as recompensa } from './telas/recompensa.js';
 import { montar as caderno } from './telas/caderno.js';
 import { montar as ajuda } from './telas/ajuda.js';
 import { montar as abertura } from './telas/abertura.js';
+import { montar as titulo } from './telas/titulo.js';
 
 let salvo = null;
 try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
@@ -47,8 +49,12 @@ for (const ev of ['click', 'keydown']) {
   addEventListener(ev, tocar);
 }
 document.addEventListener('visibilitychange', tocar);
-const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura, final: (el, p, ir) => abertura(el, { ...p, final: true }, ir) }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
+const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura, titulo, final: (el, p, ir) => abertura(el, { ...p, final: true }, ir) }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
 const q = Object.fromEntries(new URLSearchParams(location.search));
 if (q.semente || q.velha || q.baralho) ir('partida', q); // partida de teste, que não conta no progresso
-else ir(ler('velhaco.abertura') === '1' ? 'menu' : 'abertura');
+else {
+  let visto = false;
+  try { visto = sessionStorage.getItem('velhaco.titulo') === '1'; } catch { /* armazenamento bloqueado */ }
+  ir(!visto ? 'titulo' : ler('velhaco.abertura') === '1' ? 'menu' : 'abertura');
+}
 if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js');

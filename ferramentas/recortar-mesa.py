@@ -73,9 +73,8 @@ yy, xx = np.mgrid[0:h, 0:w]
 r = np.sqrt(((xx - w * .5) / (w * .5)) ** 2 + (np.maximum(yy - h * .42, 0) / (h * .58)) ** 2)
 l.putalpha(Image.fromarray((np.clip((1 - r) / .22, 0, 1) * 255).astype('uint8')))
 salvar(l, 'lamparina', 420)
-# a abertura mostra o campo inteiro
-# menu: as duas cenas com o Caderno, e o logo sem o verde
-for nome, lado in (('menu_pc', 2560), ('menu_celular', 1920)):
+# menu e título: as duas cenas de cada um, e o logo sem o verde
+for nome, lado in (('menu_pc', 2560), ('menu_celular', 1920), ('titulo_pc', 2560), ('titulo_celular', 1920)):
     salvar(Image.open(REF / f'v2_{nome}.jpg').convert('RGB'), nome.replace('_', '-'), lado, 78)
 
 
@@ -604,3 +603,16 @@ for nome in ('troca', 'ourives', 'afiador', 'banco'):
     v = np.pad(ler(f'v2_evento_{nome}.jpg'), ((0, 4), (0, 0), (0, 0)), mode='edge')
     im = sem_verde(v)
     salvar(im.crop((0, 0, im.width, im.height - 4)), f'pessoa-{nome}', 1000, 80)
+
+# bloco de gelo da Velha do Gelo: inteiro e rachado, na mesma escala, sem o magenta
+v = ler('v2_gelo.jpg').astype('float32')
+m = np.minimum(v[..., 0], v[..., 2]) - v[..., 1]  # 255 no magenta puro; o azul do gelo e a tinta ficam perto de zero
+a = cv2.erode((1 - np.clip((m - 25) / 60, 0, 1)).astype('float32'), np.ones((3, 3), 'uint8'))
+v[..., 0] = np.minimum(v[..., 0], np.maximum(v[..., 1], 43))  # tira a franja rosada do contorno
+meio, caixas = v.shape[1] // 2, []
+for x0 in (0, meio):
+    ys, xs = np.nonzero(a[:, x0:x0 + meio] > .5)
+    caixas.append((x0 + (xs.min() + xs.max()) // 2, (ys.min() + ys.max()) // 2, max(np.ptp(xs), np.ptp(ys)) // 2 + 4))
+r = max(c[2] for c in caixas)
+for (cx, cy, _), nome in zip(caixas, ('gelo', 'gelo-rachado')):
+    salvar(Image.fromarray(np.dstack([v, a * 255]).astype('uint8')[cy - r:cy + r, cx - r:cx + r], 'RGBA'), nome, 360, 82)

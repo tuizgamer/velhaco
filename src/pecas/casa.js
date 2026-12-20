@@ -5,7 +5,7 @@ import { giz } from './giz.js';
 import { carta, nomeCarta } from './carta.js';
 
 export function casa({ i, n, c, foco, alvo, fant, pronta, ctr, dica, clr, caiu, pop, ligs = [] }) {
-  const cls = ['casa', c ? '' : 'vazia', (i % n) + 1 === n ? 'fc' : '', ((i / n) | 0) + 1 === n ? 'fl' : '', alvo ? 'alvo' : '', pronta ? 'pronta' : '', dica ? 'dica' : '', clr ? 'clr' : '', caiu ? 'caiu' + Math.min(caiu, 3) : '', c && c.x ? (c.a === 'pedra' ? 'pedra' : 'gelo') : ''];
+  const cls = ['casa', c ? '' : 'vazia', (i % n) + 1 === n ? 'fc' : '', ((i / n) | 0) + 1 === n ? 'fl' : '', alvo ? 'alvo' : '', pronta ? 'pronta' : '', dica ? 'dica' : '', clr ? 'clr' : '', caiu ? 'caiu' + Math.min(caiu, 3) : '', c && c.x ? (c.a === 'pedra' ? 'pedra' : 'gelo') : '', c?.q ? 'rachado' : ''];
   const dentro = !c ? '' : c.x && !c.a ? '<span class="gelo-b" aria-hidden="true"></span>' : carta(c);
   const sinais = fant ? fant.s + (fant.ctr ? '≠' : '') : '';
   const prev = fant ? `<span class="fantbox">${sinais ? `<span class="fant" data-cabe>${giz(sinais)}</span>` : ''}${fant.pts ? `<span class="fpts" data-cabe>${giz('+' + fant.pts)}</span>` : ''}</span>` : '';

@@ -282,6 +282,7 @@ Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito
 
 A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página da letra O (frases aprovadas em 20/12/2026):
 - **Apagar o risco:** "Apaguei o risco. A madeira ficou limpa, e a rua continuou acesa."
+- Ao rever o final pelo Caderno, a escolha guardada fica, e o quadro 4 só traz "Voltar ao Caderno".
 - **Ficar com o giz:** "Fiquei com o giz. Agora, quando dá velha, é pra mim que olham."
 
 ### 5.4 Páginas do Caderno (texto pronto para revisar)
@@ -917,6 +918,8 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 
 **Arte do celular,** pela imagem `v2_campo2_celular.jpg` (19/12/2026): tabuleiro em giz, chapas de ardósia nos botões, marcas em giz e mão em leque leve. O tabuleiro segue com 88% da largura, e não 74%. A lamparina e a gralha pousada na plaquinha só entram em telas com 800 px de altura ou mais; nas outras, o espaço é do jogo. O varal ficou de fora: as jogadas já estão contadas em cima da mão.
 
+**Celular deitado** (menos de 600 px de altura; decidido em 20/12/2026): o tabuleiro fica à esquerda, com quase toda a altura, e o resto vai numa coluna à direita, na mesma ordem do celular em pé. As mãos da Velha não aparecem, por falta de espaço.
+
 ### 15.3 Computador (16:9)
 
 ```
@@ -986,7 +989,7 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 | **Opções** | Contracapa do Caderno | Som, música, idioma, animação, vibração, contraste, tutorial |
 | **Ajuda** | Folha solta | Regras com desenho, não só texto |
 
-**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. Falta a tela de Título. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
+**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. A tela de Título também entrou: com ela, toda a lista tem arte final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
 **Tutorial:** 10 passos curtos com a gralha, em `src/content/tutorial.js`. Começa sozinho depois da abertura, na primeira vez.
 
@@ -2455,7 +2458,7 @@ STYLE: flat woodcut print, hand-inked, NOT photorealistic, NOT 3D, NOT pixel art
 No text, no letters, no numbers, no card suits, no people, no hands, no logo, no watermark.
 ```
 
-**30. Bloco de gelo.** Pedido em 20/12/2026. É a casa travada da Velha do Gelo. Até chegar, o jogo usa um gelo feito em CSS. Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_velha_gelo.jpg`.
+**30. Bloco de gelo.** Pedido e recebido em 20/12/2026 (`v2_gelo.jpg`), no jogo. É a casa travada da Velha do Gelo: o inteiro fica na casa, e o rachado aparece por um instante quando o Limpar tira o bloco. Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_velha_gelo.jpg`.
 
 ```text
 The FIRST attached image is an approved screen of a card game, played on a wooden table seen straight from above. The SECOND is the approved portrait of the old woman of ice. Use both only as the exact reference for the STYLE: ink line, flat colors, hatching and lantern light. Draw TWO blocks of ice that lie on that table and lock one square of the board.
@@ -2470,6 +2473,42 @@ It must read as "this square is locked" even at 60 pixels wide and in black and 
 STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
 Colors: pale blue, white and dark blue ink only. No magenta inside the blocks.
 No table, no cards, no hands, no text, no letters, no numbers, no logo, no watermark.
+```
+
+**31. Tela de Título.** Pedido e recebido em 20/12/2026 (`v2_titulo_pc.jpg` e `v2_titulo_celular.jpg`), no jogo. Aparece uma vez por visita, antes do menu ou da abertura. O baú fechado, com a luz da Feira escapando pela fresta, e a lamparina acesa. O logo e "Toque para começar" não vêm na pintura: o código os põe por cima. O mesmo baú da abertura.
+
+**31a. Título no computador, 2K.** Anexe, nesta ordem: `v2_abertura_4.jpg` e `v2_menu_pc.jpg`.
+
+```text
+The FIRST attached image shows the approved wooden trunk of a card game, open. The SECOND is the approved menu screen of the same game: use it as the exact reference for the STYLE, the dark wood, the lantern and the light. Paint the TITLE SCREEN of this game: the SAME trunk, now CLOSED, standing on the same old wooden table at night.
+
+FORMAT: LANDSCAPE 16:9, 2560x1440 pixels, painted edge to edge. No frame, no border.
+
+COMPOSITION: seen from the front and slightly from above, perfectly centered and symmetrical. The closed trunk is the only hero: exactly the same wood, brass corners, brass locks, wooden straps and leather handle as in the first image. It takes 46% of the image width and stands between 46% and 84% of the image height. The top 40% of the image, above the trunk, is calm, dark and empty, because the logo will be placed there by the game. The lowest 12% is only the calm dark wood of the table, because a line of text will be placed there.
+
+THE SECRET: the lid is closed but not locked. Along the whole thin gap under the lid, warm golden light leaks out, with a few tiny sparks of white chalk dust floating up from it, as if a whole night fair were alive inside. The light falls softly on the front of the trunk and on the table.
+
+AROUND: the same brass oil lantern of the second image, lit, stands on the table on the far left, smaller than the trunk and never touching it. On the far right, only two or three brass bottle caps and a small stub of white chalk lie on the table. On the table, in front of the trunk, a very faint, half-erased tic-tac-toe grid in white chalk. Behind everything, a deep indigo night with low mist and nothing else.
+
+LIGHT: warm amber from the lantern and from the gap of the lid, deep indigo in the corners. The trunk is the brightest area of the image.
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two or three tones, light woodcut hatching, exactly like the attached images. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+COLORS: browns, amber, brass, cream, black and indigo only. The chalk is white.
+MOOD: mysterious, warm and inviting. It makes you want to open the trunk. Never scary.
+No people, no hands, no animals, no playing cards, no book, no text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**31b. Título no celular, Full HD em pé.** Só depois de escolher a 31a. Anexe, nesta ordem: a 31a escolhida e `v2_menu_celular.jpg`.
+
+```text
+The FIRST attached image is the approved landscape TITLE SCREEN of a card game. The SECOND is an approved phone screen of the same game. Repaint the first image for a phone held upright: the same closed trunk, the same light leaking under the lid, the same lantern, the same table, the same night, the same style and colors.
+
+FORMAT: PORTRAIT 9:16, 1080x1920 pixels, painted edge to edge. No frame, no border.
+
+COMPOSITION: seen from the front and slightly from above. The closed trunk is centered, takes 84% of the image width and stands between 44% and 72% of the image height, complete, nothing cut. The lantern is lit in the upper left corner, partly cut by the edges, exactly like in the second image, and stays above 16% of the height. The area from 17% to 41% of the height is calm, dark and empty, because the logo will be placed there by the game. The lowest 22% is only the calm dark wood of the table, with at most two brass bottle caps and a small stub of white chalk near the bottom corners, because a line of text will be placed in the center.
+
+STYLE: exactly the same as the first image: thick loose dark ink lines, flat cel shading, light woodcut hatching. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+No people, no hands, no animals, no playing cards, no book, no text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
 ### 16.10 Como manter tudo combinando

@@ -99,11 +99,9 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .casa.clr { background: var(--texto); }
 .casa.clr .carta { opacity: .5; }
 .casa:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-/* shortcut: gelo em CSS, trocar por gelo.webp quando a arte chegar. Bloco de gelo travado: translúcido, contorno de tinta torto, brilho e hachura; o floco em tinta lê "travada" sem cor */
-.gelo-b { container-type: inline-size; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 4px solid var(--tinta); border-radius: 8% 15% 10% 17% / 14% 9% 16% 8%; 
-  background: linear-gradient(118deg, transparent 0 14%, rgba(255, 255, 255, .85) 14% 19%, transparent 19% 24%, rgba(255, 255, 255, .6) 24% 26%, transparent 26%), repeating-linear-gradient(-38deg, rgba(40, 100, 160, .2) 0 1px, transparent 1px 8px), linear-gradient(160deg, rgba(240, 250, 255, .88), rgba(186, 222, 244, .72));
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .6), inset -6px -8px 0 rgba(110, 168, 210, .4), 0 2px 5px rgba(23, 19, 31, .5); }
-.gelo-b::before { content: "\2744\fe0e"; color: #14335a; font-size: 56cqw; font-weight: 900; line-height: 1; text-shadow: 0 0 .06em #14335a; }
+/* bloco de gelo pintado (gelo.webp); rachado, por 350 ms, quando o jogador usa Limpar nele */
+.gelo-b { display: block; width: 100%; aspect-ratio: 1; background: url(../arte/mesa/gelo.webp) center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(23, 19, 31, .5)); }
+.rachado .gelo-b { background-image: url(../arte/mesa/gelo-rachado.webp); }
 .fantbox { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 2px; pointer-events: none; }
 .fant, .fpts { max-width: 100%; overflow: hidden; }
 .fantbox { container-type: inline-size; }

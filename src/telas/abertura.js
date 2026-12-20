@@ -10,17 +10,18 @@ import { snd } from '../som/efeitos.js';
 const MAX = 4, NOME = 'VELHACO';
 
 export function montar(el, params, ir) {
-  const final = params?.final === true, P = final ? 'fin' : 'ab', Q = final ? 'fi' : 'ab';
+  const final = params?.final === true, revisto = final && ['apagar', 'giz'].includes(ler('velhaco.final')), P = final ? 'fin' : 'ab', Q = final ? 'fi' : 'ab';
   let n = 1;
   const html = () => quadro({
     cls: final ? 'abertura final' : 'abertura', voltar: false, titulo: t('ab.n', { n, max: MAX }),
     corpo: `<${final && n === MAX ? 'div' : 'button type="button" data-cabe data-a="prox" data-k="prox"'} class="bt ab-toque"><div class="ab-q ${Q}-${n}">${final && n === 2 ? `<span class="fi-letras" role="img" aria-label="${NOME}">${[...NOME].map(l => `<i aria-hidden="true">${l}</i>`).join('')}</span>` : ''}</div><span class="bloco">${esc(t(`${P}.${n}`))}</span></${final && n === MAX ? 'div' : 'button'}>`,
-    pe: final && n === MAX ? botao(t('fin.apagar'), { a: 'apagar' }) + botao(t('fin.giz'), { a: 'giz' }) : botao(t('m.skip'), { a: 'pular' }),
+    pe: final && n === MAX ? (revisto ? botao(t('fin.volta'), { a: 'volta' }) : botao(t('fin.apagar'), { a: 'apagar' }) + botao(t('fin.giz'), { a: 'giz' })) : botao(t('m.skip'), { a: 'pular' }),
   });
   const fim = () => { gravar('velhaco.abertura', '1'); ir(...(ler('velhaco.tutdone') !== '1' ? ['partida', { tutorial: true }] : ['menu'])); };
   const { soltar } = ligar(el, html, d => {
     snd('page');
-    if (d.a === 'apagar' || d.a === 'giz') { gravar('velhaco.final', d.a); ir('caderno', { aba: 'hist' }); }
+    if (d.a === 'volta') ir('caderno', { aba: 'hist' });
+    else if (d.a === 'apagar' || d.a === 'giz') { gravar('velhaco.final', d.a); ir('caderno', { aba: 'hist' }); }
     else if (final) n = d.a === 'pular' ? MAX : n + 1;
     else if (d.a === 'prox' && n < MAX) n++;
     else fim();

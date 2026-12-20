@@ -13,7 +13,7 @@ import { contador } from '../pecas/contador.js';
 import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { tampinha } from '../pecas/tampinha.js';
-import { encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
+import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
 import { ondeVai } from './base.js';
 import { falar, snd, sound, toggleMute } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
@@ -63,6 +63,7 @@ export function montar(el, params, ir) {
     : treino ? Object.assign(createRun('TREINO', { specials: [] }), structuredClone(TUTORIAL_RUN))
       : Object.assign(createRun(sem, { boss: velha, deck: baralho }), { dev: true }); // não conta no progresso
   const dona = run.boss === 'risca'; // Dona Risca: cada fase com a regra de uma Velha (bossOf)
+  const eq = colecao().backs.eq; // verso equipado no Armazém
   const cores = DECKS[run.deckId].comp.cols, veloz = { 1: 1, 2: 0.5, 0: 0 }[ler('velhaco.anim')] ?? 1;
   let passo = 0; // do treino
   let sel = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
@@ -137,14 +138,14 @@ export function montar(el, params, ir) {
     const bid = bossOf(run), b = bid && bossById(bid);
     const nm = Math.max(5, Math.min(8, run.hand.length));
     const dc = ativa && sel != null && run.disc > 0;
-    const L = licao(), regra = b ? `${b.name}: ${b.rule}` + (run.dull ? ` (${nomeCor(run.dull)})` : '') : '';
+    const L = licao(), regra = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
     const vem = chega && b ? `<div class="risca-chega" aria-hidden="true"><i class="ret-${esc(b.id)}"></i><i class="ret-risca"></i></div>` : '';
     chega = false;
     const acoes = L?.ler && !anim
       ? `<div class="fasefim treino">${L.fim ? '' : `<button class="bt" data-a="formar" data-k="formar">${esc(t('m.skip'))}</button>`}<button class="bt forte" data-a="${L.fim ? 'formar' : 'licao'}" data-k="licao">${esc(t(L.fim ? 'tut.go' : 'shop.next'))}</button></div>`
       : !anim && run.phase !== 'play'
       ? `<div class="fasefim"><div class="fp"><b>${esc(ganho())}</b>${parcelas()}</div><button class="bt forte letreiro" data-cabe data-a="prox" data-k="prox">${esc(t(run.phase === 'map' ? 'end.map' : 'ms.ir'))}</button></div>`
-      : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
+      : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('tut', treino);
     tela.classList.toggle('anim', !!anim);
@@ -230,11 +231,12 @@ export function montar(el, params, ir) {
     if (run.phase !== 'play') return desenhar();
     if (sel == null) { snd('bad'); previa = t(cheio() ? 'pt.cheio' : 'msg.start'); return desenhar(); }
     if (treino && licao().go?.[1] !== i) { snd('bad'); previa = t('msg.tuthint'); return desenhar(); }
-    const c = run.hand[sel], antes = run.score, res = apply(run, { t: 'place', h: sel, i, wc: c.a === 'wild' ? wc : undefined });
+    const c = run.hand[sel], antes = run.score, pre = run.board.slice(), res = apply(run, { t: 'place', h: sel, i, wc: c.a === 'wild' ? wc : undefined });
     if (!res) { snd('bad'); previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
     previa = '';
     snd('place');
+    if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes, wait: 350 }); // o gelo racha antes de sumir
     resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));
   }
   function descartar() {

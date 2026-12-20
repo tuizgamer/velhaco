@@ -10,7 +10,7 @@ const vigiar = page => {
   return erros;
 };
 // aparelho de quem já viu a abertura e o treino; `mais` acrescenta chaves
-const voltar = (page, mais = {}) => page.addInitScript(g => { for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
+const voltar = (page, mais = {}) => page.addInitScript(g => { sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
 const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
 const a = (page, v) => page.locator(`[data-a="${v}"]`);
 
@@ -18,6 +18,9 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
   const erros = vigiar(page);
   await page.addInitScript(() => { if (!localStorage.getItem('velhaco.lang')) localStorage.setItem('velhaco.lang', 'pt'); });
   await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Toque para começar' })).toBeVisible();
+  await shot(page, 'titulo', info);
+  await page.getByRole('button', { name: 'Toque para começar' }).click();
   await shot(page, 'abertura', info);
   await page.getByRole('button', { name: 'PULAR' }).click();
   await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
@@ -188,6 +191,13 @@ test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o par�
   await a(page, 'giz').click();
   await expect(page.locator('.pagina', { hasText: 'Fiquei com o giz' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('velhaco.final'))).toBe('giz');
+  await a(page, 'final').click(); // rever: não pede a escolha de novo
+  for (let k = 1; k < 4; k++) await page.locator('.ab-toque').click();
+  await expect(a(page, 'giz')).toHaveCount(0);
+  await shot(page, 'final-4-rever', info);
+  await a(page, 'volta').click();
+  await expect(page.locator('.pagina', { hasText: 'Fiquei com o giz' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('velhaco.final'))).toBe('giz');
   expect(erros).toEqual([]);
 });
 
@@ -289,3 +299,18 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
     expect(erros).toEqual([]);
   });
+
+test('celular deitado: tabuleiro de um lado, coluna do outro, 9 casas de 44px sem cobrir a mão nem rolar', async ({ page }) => {
+  await voltar(page);
+  for (const [width, height] of [[740, 360], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?semente=ABC');
+    await expect(page.locator('.casa')).toHaveCount(9);
+    const r = await page.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), x = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
+      const casas = [...document.querySelectorAll('.casa')].map(R), mao = [...document.querySelectorAll('.mao .carta')].map(R), de = document.documentElement;
+      return { pequenas: casas.filter(c => c.width < 43.9 || c.height < 43.9).length, cobre: casas.some(c => mao.some(m => x(c, m))), rola: de.scrollHeight > innerHeight || de.scrollWidth > innerWidth, aoLado: casas.every(c => c.right <= innerWidth / 2 + 120) };
+    });
+    expect(r, `${width}x${height}`).toEqual({ pequenas: 0, cobre: false, rola: false, aoLado: true });
+  }
+});

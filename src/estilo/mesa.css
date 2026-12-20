@@ -103,3 +103,5 @@ html.rola { background: var(--fundo); }
   .baralhos-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 .baralho .chapa > span { font-size: 11px; }
+/* verso equipado por cima da carta pintada do caixote (carta em x 18,33%, largura 70,56%, y 8,26%, altura 78,04% da arte 360x460) */
+.baralho > .verso { position: absolute; aspect-ratio: auto; filter: none; }
