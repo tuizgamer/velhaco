@@ -268,8 +268,17 @@ A última letra é o **O** de propósito: é a Bola, a marca que falta para fech
 2. **A rua se abre.** Da 2ª partida em diante, mapa, Mascate e Armazém.
 3. **As seis letras.** Cada Desafio da Velha vencido devolve uma letra. Ela aparece na folha de rosto do Caderno: `V _ L _ _ C _`.
 4. **A mesa de Dona Risca.** Com as 6 letras, abre o desafio final.
-5. **O nome.** Com a 7ª letra, o jogador lê o que juntou: não é o nome antigo. É **VELHACO**. "Aquele nome se perdeu no empate. Este você ganhou." O papel da caixinha do Pitaco, enfim, tem algo escrito.
+5. **O nome.** Com a 7ª letra, o jogador lê o que juntou: não é o nome antigo. É **VELHACO**. "Uotro'nome se perdeu no empate. Esse você ganhou." O papel da caixinha do Pitaco, enfim, tem algo escrito.
 6. **Depois.** Dona Risca oferece o giz. O jogador escolhe **apagar o risco** ou **ficar com o giz**. A escolha só muda a última página do Caderno. A rua continua, e é a Feira sem fim.
+
+### 5.3.1 Final
+
+Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito: não corrigir.
+
+1. *(Dona Risca olha a linha fechada)* "Faz tempo que ninguém chega'qui."
+2. *(Sete faíscas de giz pousam nas páginas em branco)* "Uotro'nome se perdeu no empate. Esse você ganhou."
+3. *(O Pitaco olha o papel da caixinha)* "O Pitaco não passa mais em branco."
+4. *(Dona Risca oferece o giz)* "O giz agora ta na sua mão."
 
 ### 5.4 Páginas do Caderno (texto pronto para revisar)
 
@@ -2379,7 +2388,7 @@ ABERTURA 3. An open old notebook with blank cream pages. Seven small scraps of i
 ABERTURA 4. The bird mascot, with its small wooden box, has just landed on the edge of an open trunk, wings still half open, head tilted, looking at the viewer with an ironic look. In front of it, an old brown leather notebook lies open with two blank cream pages. Behind it, the blurred lights of a night fair street.
 ```
 
-As quatro cenas do final (tiradas da §5.3; frases propostas, a aprovar):
+As quatro cenas do final (frases da §5.3.1):
 
 ```text
 FINAL 1. The old woman sits behind her wooden table, seen from the front. On the table, between her and the viewer, a tic-tac-toe grid in white chalk has three crosses in a diagonal, crossed by one bold chalk stroke, with chalk dust still in the air. She looks down at the finished line with quiet, surprised tenderness, not angry.
