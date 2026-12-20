@@ -13,7 +13,7 @@ import { falar, snd } from '../som/efeitos.js';
 export function montar(el, { run }, ir) {
   const venceu = run.phase === 'victory', p = encerrar(run), d = defeatTip(run), n = run.blind + 1;
   const linhas = venceu ? [t('end.won', { n }), t('end.total', { score: run.score, target: run.target })]
-    : [run.endless ? t('end.inf', { n }) : t('end.lost.s', { score: run.score, target: run.target, n }), d.miss === 1 ? t('end.miss1') : t('end.miss', { n: d.miss }), d.tip];
+    : [run.endless ? t('end.inf', { n }) : t('end.lost.s', { score: run.score, target: run.target, n }), t('end.miss', { n: d.miss }), d.tip];
   const premios = [
     ...(p.guardou ? [t('fm.guardou', { n: p.guardou })] : []),
     ...p.ach.map(id => { const v = achById(id).verso; return '★ ' + (v && EXCL[v] ? t('end.ach.v', { name: t(`ach.${id}.n`), n: coinsOf(id), v: t('arm.t.' + v) }) : t('end.ach.row', { name: t(`ach.${id}.n`), n: coinsOf(id) })); }),

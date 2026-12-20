@@ -11,7 +11,7 @@ import './estilo/campo.css';
 import './estilo/menu.css';
 import './estilo/feira.css';
 import './estilo/mascate.css';
-import { setLang } from './i18n.js';
+import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
@@ -32,18 +32,9 @@ import { montar as caderno } from './telas/caderno.js';
 import { montar as ajuda } from './telas/ajuda.js';
 import { montar as abertura } from './telas/abertura.js';
 
-const IDIOMAS = ['pt', 'en', 'es'];
-function idioma() {
-  let v = null;
-  try { v = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
-  if (IDIOMAS.includes(v)) return v;
-  const n = (navigator.language || '').slice(0, 2).toLowerCase();
-  return IDIOMAS.includes(n) ? n : 'en';
-}
-
-const lang = idioma();
-setLang(lang);
-document.documentElement.lang = lang;
+let salvo = null;
+try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
+aplicarIdioma(escolherIdioma(salvo, navigator.languages?.length ? navigator.languages : [navigator.language]));
 // música: a da partida, silêncio no fim e a calma, do Mascate, no resto
 let tela;
 const tocar = () => syncMusic(tela === 'partida' ? 'play' : tela === 'fim' ? null : 'shop');

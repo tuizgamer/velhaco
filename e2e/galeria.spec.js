@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { LANGS } from '../src/content/lang/index.js';
 
 // A galeria só existe no build de teste (porta 4174). O build público (4173) não a traz.
 const GALERIA = 'http://localhost:4174/galeria.html';
@@ -13,7 +14,7 @@ test('a galeria abre sem erro', async ({ page }, info) => {
   expect(erros).toEqual([]);
 });
 
-for (const l of ['pt', 'en', 'es'])
+for (const l of Object.keys(LANGS))
   test(`nenhum texto de peça estoura a caixa em ${l}`, async ({ page }) => {
     await page.goto(GALERIA);
     await page.locator(`[data-lang="${l}"]`).click();

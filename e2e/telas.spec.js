@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { LANGS } from '../src/content/lang/index.js';
 import { ENGINE_VERSION, createRun, apply } from '../src/engine/index.js';
 
 const shot = (page, nome, info) => page.screenshot({ path: `test-results/screens/${nome}-${info.project.name}.png` });
@@ -175,7 +176,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
 
 // toda tela, em cada idioma e tamanho: sem erro, sem rolagem lateral, alvos de 44 px e texto dentro da caixa
 const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'] };
-for (const lang of ['pt', 'en', 'es'])
+for (const lang of Object.keys(LANGS))
   test(`todas as telas cabem (${lang})`, async ({ page }, info) => {
     test.setTimeout(120_000);
     const erros = vigiar(page);

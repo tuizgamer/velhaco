@@ -6,7 +6,8 @@ import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/mascate.css';
 import './estilo/mesa.css';
-import { setLang, getLang, t } from './i18n.js';
+import { aplicarIdioma, getLang, t } from './i18n.js';
+import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
 import { MODS } from './content/mods.js';
 import { DECKS } from './content/decks.js';
@@ -63,13 +64,12 @@ const blocos = () => [
 
 const raiz = document.getElementById('galeria');
 function render() {
-  raiz.innerHTML = `<header><h1>Galeria</h1>${['pt', 'en', 'es'].map(l => `<button class="bt" data-lang="${l}" aria-pressed="${l === getLang()}">${l.toUpperCase()}</button>`).join('')}</header>${blocos()}`;
+  raiz.innerHTML = `<header><h1>Galeria</h1>${Object.keys(LANGS).map(l => `<button class="bt" data-lang="${l}" aria-pressed="${l === getLang()}">${l.toUpperCase()}</button>`).join('')}</header>${blocos()}`;
 }
 raiz.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]');
   if (!b) return;
-  setLang(b.dataset.lang);
-  document.documentElement.lang = b.dataset.lang;
+  aplicarIdioma(b.dataset.lang);
   render();
 });
 render();
