@@ -1,12 +1,12 @@
 // Caderno aberto: História, Números, Conquistas e Compêndio. Cada aba devolve duas metades (página esquerda e direita); no celular elas ficam empilhadas. Só lê o perfil; nada aqui muda regra.
 import { shapeName, SPECIALS } from '../engine/index.js';
 import { ACH, TIERS } from '../content/conquistas.js';
-import { BOSSES, bossById } from '../content/bosses.js';
+import { VELHAS, bossById } from '../content/bosses.js';
 import { MODS } from '../content/mods.js';
 import { DECKS } from '../content/decks.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
-import { colecao, numeros, guardarNumeros, velhas } from '../meta/perfil.js';
+import { colecao, numeros, guardarNumeros, velhas, ler } from '../meta/perfil.js';
 import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
 import { botao, quadro, abas } from '../pecas/quadro.js';
@@ -15,11 +15,11 @@ import { tampaArte } from '../pecas/tampinha.js';
 import { ligar, dizer } from './base.js';
 import { snd } from '../som/efeitos.js';
 
-// as 7 letras de VELHACO e a Velha que devolve cada uma (a 7ª ainda não existe no jogo)
+// as 7 letras de VELHACO e a Velha que devolve cada uma
 const LETRAS = [['V', 'gelo'], ['E', 'reta'], ['L', 'eclipse'], ['H', 'pressa'], ['A', 'ladra'], ['C', 'desbotada'], ['O', 'risca']];
 const ABAS = ['hist', 'num', 'ach', 'cmp'], SUBS = ['card', 'shape', 'mod', 'boss', 'deck'];
 const TEMPO = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)}h ${m % 60}min`; };
-const RETRATO = ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']; // as Velhas que já têm retrato pintado
+const RETRATO = ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']; // as Velhas que já têm retrato pintado
 const retrato = id => RETRATO.includes(id) ? `<span class="ret ret-${id}" aria-hidden="true"></span>` : '';
 // divide a lista em duas metades na ordem de leitura; um título nunca fica sozinho no fim da esquerda
 const metades = itens => { let i = Math.ceil(itens.length / 2); if (itens[i - 1]?.startsWith('<h2')) i--; return [itens.slice(0, i).join(''), itens.slice(i).join('')]; };
@@ -32,8 +32,8 @@ function historia() {
   const tem = id => ganhas.includes(id);
   const folha = LETRAS.map(([l, id]) => tem(id) ? `<b>${l}</b>` : `<b role="img" aria-label="${esc(t('hist.miss'))}">_</b>`).join(' ');
   const paginas = LETRAS.map(([l, id]) => {
-    const nome = id === 'risca' ? t('hist.risca.n') : bossById(id).name;
-    if (tem(id)) return `<div class="bloco pagina">${retrato(id)}<div><h2>${l}, ${esc(nome)}</h2><p>${esc(t('hist.' + id))}</p></div></div>`;
+    const nome = bossById(id).name, fim = id === 'risca' && ler('velhaco.final'); // a escolha do final: 'apagar' ou 'giz'
+    if (tem(id)) return `<div class="bloco pagina">${retrato(id)}<div><h2>${l}, ${esc(nome)}</h2><p>${esc(t('hist.' + id))}</p>${fim === 'apagar' || fim === 'giz' ? `<p>${esc(t('hist.fim.' + fim))}</p>` : ''}${id === 'risca' ? botao(t('fin.ver'), { a: 'final' }) : ''}</div></div>`;
     return `<div class="bloco pagina branca"><div><h2>${l}</h2><p>${esc(id === 'risca' ? t('hist.risca.blank') : t('hist.blank', { name: nome }))}</p></div></div>`;
   });
   return [`<p class="folha" aria-label="${esc(t('nb.tab.hist'))}">${folha}</p>` + paginas.slice(0, 3).join(''), paginas.slice(3).join('')];
@@ -52,7 +52,7 @@ function numerosAba(conf) {
   const formas = NUM.SHAPES.filter(k => n.sh[k]).map(k => `${shapeName(k)}: ${n.sh[k]}`);
   const perdas = n.lossAt.flatMap((v, i) => v ? [`${t('s.ph', { n: i + 1 })}: ${v}`] : []);
   const porDeck = ids.filter(id => n.decks[id].p).map(id => `${nome(id)}: ${t('s.deck', n.decks[id])}`);
-  const porVelha = BOSSES.filter(b => n.bosses[b.id].a).map(b => `${b.name}: ${t('s.boss', n.bosses[b.id])}`);
+  const porVelha = VELHAS.filter(b => n.bosses[b.id].a).map(b => `${b.name}: ${t('s.boss', n.bosses[b.id])}`);
   const porMod = MODS.filter(m => n.mods[m.id].b).map(m => `${m.name}: ${t('s.mod', n.mods[m.id])}`);
   const degraus = ids.filter(id => n.decks[id].lad).map(id => `${nome(id)}: ${t('s.lad', { n: n.decks[id].lad })}`);
   const sem = ids.filter(id => n.inf[id]).map(id => `${nome(id)}: ${t('s.ph', { n: n.inf[id] })}`);
@@ -96,7 +96,7 @@ function compendio(sub) {
   } else if (sub === 'mod') {
     itens = MODS.map(m => entrada(tem(m.id), { peca: tampaArte(m.id), nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id }));
   } else if (sub === 'boss') {
-    itens = BOSSES.map(b => entrada(tem(b.id), { peca: retrato(b.id), nome: b.name, desc: b.rule, dica: 'cp.h.boss' }));
+    itens = VELHAS.map(b => entrada(tem(b.id), { peca: retrato(b.id), nome: b.name, desc: b.rule, dica: 'cp.h.boss' }));
   } else {
     itens = Object.keys(DECKS).map(id => entrada(tem(id), { nome: t(`deck.${id}.name`), desc: t(`deck.${id}.rule`), dica: 'cp.h.deck' }));
   }
@@ -117,6 +117,7 @@ export function montar(el, params, ir) {
   };
   const { soltar } = ligar(el, html, d => {
     if (d.a === 'voltar') return ir('menu');
+    if (d.a === 'final') return ir('final');
     if (d.aba || d.sub) { snd('page'); topo = true; }
     if (d.aba) { aba = d.aba; conf = false; } else if (d.sub) sub = d.sub;
     else if (d.a === 'apagar') conf = true;

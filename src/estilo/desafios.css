@@ -18,6 +18,13 @@
 .moldura[data-id="pressa"] { --m: url(../arte/mesa/moldura-pressa.webp); --r: url(../arte/mesa/velha-pressa.webp); }
 .moldura[data-id="ladra"] { --m: url(../arte/mesa/moldura-ladra.webp); --r: url(../arte/mesa/velha-ladra.webp); }
 .moldura[data-id="desbotada"] { --m: url(../arte/mesa/moldura-desbotada.webp); --r: url(../arte/mesa/velha-desbotada.webp); }
+/* Dona Risca: o retrato dela no lugar das seis molduras (borda de tinta e fio de latão) e o botão da mesa dela na folha */
+.molduras.solo { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; }
+.v-grande { display: block; width: min(100%, calc(38dvh * 3 / 4)); aspect-ratio: 3 / 4; background: url(../arte/mesa/velha-risca.webp) center top / cover, #1e1b45; border: 3px solid var(--tinta); border-radius: 6px; box-shadow: 0 0 0 2px #c0922f, 2px 5px 6px rgba(20, 12, 10, .5); }
+.velhas .mesa-risca, .velhas .mesa-seis { justify-self: stretch; margin: 4px 0; }
+.velhas .mesa-risca { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px; text-align: left; }
+.mesa-risca::before { content: ""; width: 36px; aspect-ratio: 3 / 4; background: url(../arte/mesa/velha-risca.webp) center top / cover, #1e1b45; border: 2px solid var(--tinta); border-radius: 3px; }
+.mesa-risca[aria-disabled="true"]::before { filter: grayscale(1) brightness(.6); }
 /* a folha termina antes do letreiro */
 .velhas::before { grid-area: 3 / 1 / 4 / 2; }
 .velhas .corpo { gap: 4px; }
@@ -33,6 +40,7 @@
   .velhas::before { grid-area: 2 / 2; }
   .velhas > header { grid-area: 1 / 1 / 2 / 3; padding-right: 220px; }
   .velhas .molduras { grid-area: 2 / 1; align-content: center; gap: 6px; padding: 0; }
+  .velhas .v-grande { width: min(100%, calc((100dvh - 80px) * 3 / 4)); }
   .velhas .moldura { width: min(100%, calc((100dvh - 80px) / 2 * 372 / 531)); }
   .velhas .corpo { grid-area: 2 / 2; }
   .velhas > footer { grid-area: 1 / 2; justify-self: end; width: 200px; padding: 4px 0; }
@@ -45,6 +53,8 @@
   .velhas > header { grid-area: 1 / 2 / 3 / 3; align-self: end; padding: 0 0 calc(.8 * var(--u)) calc(8.9 * var(--u)); }
   .velhas .molduras { grid-area: 3 / 2 / 6 / 3; align-content: start; grid-template-columns: repeat(3, calc(13.84 * var(--u))); justify-content: space-between; gap: calc(.8 * var(--u)) 0; padding: 0; }
   .velhas .moldura { width: 100%; }
+  .velhas .molduras.solo { grid-template-columns: minmax(0, 1fr); justify-content: center; }
+  .velhas .v-grande { width: auto; height: calc(38 * var(--u)); }
   .velhas .v-rot { display: block; }
   .velhas .corpo { grid-area: 2 / 4 / 4 / 5; margin: calc(2.6 * var(--u)) calc(2.6 * var(--u)) calc(1.4 * var(--u)); padding: 0 6px 18px; font-size: max(15px, 1.15 * var(--u)); }
   .velhas .corpo h2 { font-size: max(18px, 1.5 * var(--u)); }

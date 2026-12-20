@@ -157,13 +157,14 @@ for f, (lin, cols) in FAUNA.items():
         im = folha3(x + 27, y + 27, x + 160, y + 211)
         salvar(im.resize((im.width * 3 // 2, im.height * 3 // 2), Image.LANCZOS), f'fauna-{f}{n}', 330)
 
-# ---- Versos (folha 2, linha do meio). O Luto vem de folha própria (v2_versos_luto_risco.jpg); o Risco, ao lado dele, espera Dona Risca
-for k, nome in enumerate(('classico', 'noite', 'cordel', 'azulejo', 'roda', 'cume', 'luto')):
+# ---- Versos (folha 2, linha do meio). Luto e Risco vêm de folha própria (v2_versos_luto_risco.jpg)
+PROPRIOS = {'luto': (257, 117, 1247, 1332), 'risco': (1329, 117, 2319, 1332)}
+for k, nome in enumerate(('classico', 'noite', 'cordel', 'azulejo', 'roda', 'cume', 'luto', 'risco')):
     x = 204 + 368 * k
-    im = (abrir('v2_versos_luto_risco.jpg')(257, 117, 1247, 1332) if nome == 'luto' else folha2(x, 535, x + 328, 917)).convert('RGBA')
+    im = (abrir('v2_versos_luto_risco.jpg')(*PROPRIOS[nome]) if nome in PROPRIOS else folha2(x, 535, x + 328, 917)).convert('RGBA')
     w, h = im.size
     m = Image.new('L', (w * 4, h * 4), 0)
-    ImageDraw.Draw(m).rounded_rectangle((6, 6, w * 4 - 7, h * 4 - 7), (60 if nome == 'luto' else 22) * 4, fill=255)
+    ImageDraw.Draw(m).rounded_rectangle((6, 6, w * 4 - 7, h * 4 - 7), (60 if nome in PROPRIOS else 22) * 4, fill=255)
     im.putalpha(m.resize((w, h), Image.LANCZOS))
     salvar(im, f'verso-{nome}', 400)
 

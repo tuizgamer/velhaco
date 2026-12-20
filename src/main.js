@@ -46,7 +46,7 @@ for (const ev of ['click', 'keydown']) {
   addEventListener(ev, tocar);
 }
 document.addEventListener('visibilitychange', tocar);
-const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
+const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura, final: (el, p, ir) => abertura(el, { ...p, final: true }, ir) }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
 const q = Object.fromEntries(new URLSearchParams(location.search));
 if (q.semente || q.velha || q.baralho) ir('partida', q); // partida de teste, que não conta no progresso
 else ir(ler('velhaco.abertura') === '1' ? 'menu' : 'abertura');

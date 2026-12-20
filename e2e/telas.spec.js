@@ -167,6 +167,30 @@ test('desafios da Velha: tocar na moldura troca a folha e JOGAR leva à escolha 
   expect(erros).toEqual([]);
 });
 
+const SETE = JSON.stringify(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']);
+test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o parágrafo na página dela', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.bosses': SETE });
+  await page.goto('/');
+  await a(page, 'caderno').click();
+  await a(page, 'final').click();
+  for (let k = 1; k <= 3; k++) {
+    await expect(page.locator(`.ab-q.fi-${k}`)).toBeVisible();
+    if (k === 2) await expect(page.locator('.fi-letras')).toHaveAttribute('aria-label', 'VELHACO');
+    await page.waitForLoadState('networkidle');
+    await shot(page, `final-${k}`, info);
+    await page.locator('.ab-toque').click();
+  }
+  await expect(page.locator('.ab-q.fi-4')).toBeVisible();
+  await page.locator('.ab-toque').click({ force: true }); // tocar no último quadro não faz nada
+  await expect(a(page, 'pular')).toHaveCount(0);
+  await shot(page, 'final-4', info);
+  await a(page, 'giz').click();
+  await expect(page.locator('.pagina', { hasText: 'Fiquei com o giz' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('velhaco.final'))).toBe('giz');
+  expect(erros).toEqual([]);
+});
+
 test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o escolhido', async ({ page }, info) => {
   const erros = vigiar(page), monte = id => page.locator(`.monte[data-id="${id}"]`);
   await voltar(page, RICO);
@@ -221,6 +245,12 @@ for (const lang of Object.keys(LANGS))
     await a(page, 'armazem').click();
     await a(page, 'mesa').click();
     await medir('mesa');
+    await page.evaluate(v => localStorage.setItem('velhaco.bosses', v), SETE); // com as 7: Desafios abre na mesa de Dona Risca
+    await page.goto('/');
+    await a(page, 'desafios').click();
+    await expect(page.locator('.v-grande')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await medir('risca');
     expect(erros).toEqual([]);
   });
 

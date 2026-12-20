@@ -20,7 +20,7 @@ export const sellValue = (run, m) => (has(run, 'reembolso') ? m.paid : Math.floo
 
 // Velhas (content/bosses.js): contexto de regra que findShapes/scoreShape precisam; a UI usa o mesmo nos previews
 // Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
-export const bossOf = run => run.boss || run.pboss;
+export const bossOf = run => run.pboss || run.boss; // Dona Risca (run.boss) tem a regra da Velha da fase (run.pboss)
 const deckRules = run => DECKS[run.deckId || 'inicial'].rules;
 export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq });
 // meta de uma fase no baralho da partida (Caos: +15 %)
@@ -67,7 +67,7 @@ function fill(run) {
 }
 
 function startBlind(run, node) {
-  run.pboss = (node && node.boss) || null;
+  run.pboss = (node && node.boss) || run.ordem?.[run.blind] || null;
   run.hard = !!node && node.k === 'dificil';
   const bs = bossOf(run), nd = run.map ? run.map.nd : 0;
   if (run.map) run.map.nd = 0;
@@ -110,11 +110,14 @@ export function createRun(seed, opts = {}) {
   };
   if (run.pool && !run.pool.length) run.pool = null;
   run.deck = mkDeck(run);
+  if (run.boss === 'risca') run.ordem = mkOrdem(run); // só Dona Risca gasta RNG aqui: as outras partidas seguem iguais
   if ((opts.map || run.endless) && !opts.boss) run.map = mkMap(run); // a Feira sem fim sempre tem mapa (as Velhas vêm dele)
   startBlind(run, run.map && run.map.phases[0][0]);
   return run;
 }
 
+// Dona Risca: 8 fases sem mapa, cada uma com a regra de uma Velha. As 6 primeiras são todas, em ordem sorteada; a 7ª e a 8ª repetem duas diferentes entre si
+const mkOrdem = run => { const ids = BOSSES.map(b => b.id); return [...shuffle(run, [...ids]), ...shuffle(run, ids).slice(0, 2)]; };
 // Mapa (opts.map): 8 andares de fase + 7 intervalos com 2 paradas. Tudo sorteado no RNG da partida (replay reproduz).
 const bossId = run => BOSSES[int(run, BOSSES.length)].id;
 // andar do mapa: normal ou, do 3º em diante, 1 em 2 com uma opção difícil

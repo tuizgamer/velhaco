@@ -136,9 +136,9 @@ for _i, _id in enumerate(VELHAS):
     salvar(Image.fromarray(np.dstack([_p.astype('uint8'), _a])), f'moldura-{_id}', 514, 80)
 
 # retratos: v2_velha_<id>.jpg (1728x2304, pintados até a borda), uma caixa 3:4 por retrato (x, y, altura em px reais): rosto com ~1/3 da altura, cabeça e objeto inteiros
-_CAIXAS = {'gelo': (390, 80, 1400), 'reta': (394, 380, 1320), 'eclipse': (288, 320, 1520), 'pressa': (310, 340, 1600), 'ladra': (408, 260, 1600), 'desbotada': (416, 280, 1520)}
+_CAIXAS = {'gelo': (390, 80, 1400), 'reta': (394, 380, 1320), 'eclipse': (288, 320, 1520), 'pressa': (310, 340, 1600), 'ladra': (408, 260, 1600), 'desbotada': (416, 280, 1520), 'risca': (185, 200, 1840)}
 for _id, (_x, _y, _h) in _CAIXAS.items():
-    _im = Image.open(REF / f'v2_velha_{"apressada" if _id == "pressa" else _id}.jpg').convert('RGB')
+    _im = Image.open(REF / ('v2_risca_retrato.jpg' if _id == 'risca' else f'v2_velha_{"apressada" if _id == "pressa" else _id}.jpg')).convert('RGB')
     salvar(_im.crop((_x, _y, _x + _h * 3 // 4, _y + _h)), f'velha-{_id}', 480, 80)
 
 # Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image)
@@ -427,7 +427,7 @@ def maos_velha(nome):
         c.save(SAI / f'maos-{nome}-{lado}.webp', quality=82, alpha_quality=90, method=6)
 
 
-for _n in ('gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada'):
+for _n in ('gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca'):
     maos_velha(_n)
 
 # mapa pintado da Feira: só a folha de papel de cada pintura, com o contorno de tinta e sem a madeira
@@ -594,9 +594,10 @@ def aba():
 
 aba()
 
-# abertura: quatro quadros 4:3; o essencial fica no quadrado do meio
-for i in range(1, 5):
-    salvar(Image.open(REF / f'v2_abertura_{i}.jpg').convert('RGB'), f'abertura-{i}', 1440, 76)
+# abertura e final: quatro quadros 4:3 cada; o essencial fica no quadrado do meio
+for parte in ('abertura', 'final'):
+    for i in range(1, 5):
+        salvar(Image.open(REF / f'v2_{parte}_{i}.jpg').convert('RGB'), f'{parte}-{i}', 1440, 76)
 
 # quem atende nos eventos e no Banco da praça, sem o verde; o corpo termina reto na borda de baixo
 for nome in ('troca', 'ourives', 'afiador', 'banco'):

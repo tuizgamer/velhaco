@@ -38,7 +38,7 @@
 .caderno .mini.vazio { border-color: rgba(23, 19, 31, .45); }
 .caderno .bloco.cp.sem { grid-template-columns: minmax(0, 1fr); }
 .caderno .bloco.cp { align-items: start; }
-.folha { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px dashed rgba(23, 19, 31, .28); font-size: 2.1em; letter-spacing: .2em; text-align: center; }
+.folha { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px dashed rgba(23, 19, 31, .28); font-size: 1.5em; letter-spacing: .12em; text-align: center; white-space: nowrap; }
 .folha b[role="img"] { opacity: .45; }
 .pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 .pagina:has(> .ret) { grid-template-columns: 56px minmax(0, 1fr); }
@@ -48,7 +48,7 @@
 .ret { display: block; width: 56px; aspect-ratio: 3 / 4; background: var(--r) center top / cover, #1e1b45; border: 2px solid var(--tinta); border-radius: 4px; }
 .mini .ret { width: 100%; }
 .ret-gelo { --r: url(../arte/mesa/velha-gelo.webp); } .ret-reta { --r: url(../arte/mesa/velha-reta.webp); } .ret-eclipse { --r: url(../arte/mesa/velha-eclipse.webp); }
-.ret-pressa { --r: url(../arte/mesa/velha-pressa.webp); } .ret-ladra { --r: url(../arte/mesa/velha-ladra.webp); } .ret-desbotada { --r: url(../arte/mesa/velha-desbotada.webp); }
+.ret-risca { --r: url(../arte/mesa/velha-risca.webp); } .ret-pressa { --r: url(../arte/mesa/velha-pressa.webp); } .ret-ladra { --r: url(../arte/mesa/velha-ladra.webp); } .ret-desbotada { --r: url(../arte/mesa/velha-desbotada.webp); }
 /* selo da conquista: o mesmo disco nos três níveis (as fitas do 3 descem); a não ganha fica apagada e o texto do estado continua escrito */
 .ach { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: start; }
 .medalha { width: 44px; height: 56px; background: var(--s) center top / 100% auto no-repeat; }
@@ -91,6 +91,7 @@
   .caderno .corpo { position: relative; z-index: 1; grid-area: 3 / 1; justify-self: center; align-self: start; display: block; width: var(--w); aspect-ratio: 2280 / 1067; margin: 0; padding: 0; overflow: visible; background: url(../arte/mesa/livro.webp) 0 0 / 100% 100% no-repeat; mask-image: none; }
   .caderno .pg { position: absolute; top: 7.3%; height: 74.4%; overflow-y: auto; scrollbar-width: none; padding: 0 1.2% 2.4em 0; font-size: clamp(14px, calc(var(--w) * .0122), 18px); mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); }
   .caderno .pg::-webkit-scrollbar { display: none; }
+  .folha { font-size: 2.1em; letter-spacing: .2em; }
   .caderno .pg.e { left: 6.6%; width: 41%; }
   .caderno .pg.d { left: 54%; width: 39.4%; }
   .caderno .pg + .pg { margin-top: 0; }

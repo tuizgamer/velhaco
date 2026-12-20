@@ -47,7 +47,7 @@
 .uma, .verso { display: block; width: var(--cw); }
 .uma .carta { width: 100%; box-shadow: 0 2px 5px rgba(23, 19, 31, .45); }
 .verso { aspect-ratio: 328 / 382; background: var(--vs) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgba(23, 19, 31, .45)); }
-.vs-classico { --vs: url(../arte/cartas/verso-classico.webp); } .vs-luto { --vs: url(../arte/cartas/verso-luto.webp); }
+.vs-classico { --vs: url(../arte/cartas/verso-classico.webp); } .vs-luto { --vs: url(../arte/cartas/verso-luto.webp); } .vs-risco { --vs: url(../arte/cartas/verso-risco.webp); }
 .vs-noite { --vs: url(../arte/cartas/verso-noite.webp); } .vs-cordel { --vs: url(../arte/cartas/verso-cordel.webp); } .vs-azulejo { --vs: url(../arte/cartas/verso-azulejo.webp); }
 .vs-roda { --vs: url(../arte/cartas/verso-roda.webp); } .vs-cume { --vs: url(../arte/cartas/verso-cume.webp); }
 /* leque: --cw é a largura da carta; --n, de -2.5 a 2.5, a posição */
