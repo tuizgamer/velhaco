@@ -74,7 +74,6 @@ r = np.sqrt(((xx - w * .5) / (w * .5)) ** 2 + (np.maximum(yy - h * .42, 0) / (h 
 l.putalpha(Image.fromarray((np.clip((1 - r) / .22, 0, 1) * 255).astype('uint8')))
 salvar(l, 'lamparina', 420)
 # a abertura mostra o campo inteiro
-salvar(Image.open(REF / 'v2_campo_pc.jpg').convert('RGB'), 'campo-pc', 1920, 68)
 # menu: as duas cenas com o Caderno, e o logo sem o verde
 for nome, lado in (('menu_pc', 2560), ('menu_celular', 1920)):
     salvar(Image.open(REF / f'v2_{nome}.jpg').convert('RGB'), nome.replace('_', '-'), lado, 78)
@@ -533,8 +532,7 @@ def novo_caderno():
     v[..., 3] = np.minimum(v[..., 3], 255 * (1 - np.clip((verde - 12) / 100, 0, 1)))
     v[..., 1] = np.minimum(v[..., 1], np.maximum(v[..., 0], v[..., 2]))
     ach[2] = Image.fromarray(v.astype('uint8'), 'RGBA')
-    for im, nome in zip(ach[:3], ('aba', 'aba-aberta', 'folha-solta')):
-        salvar(im, nome, 520, 82)
+    salvar(ach[2], 'folha-solta', 520, 82)  # as duas abas da folha saíram: a aba agora é do papel do livro
     for i, im in enumerate(ach[3:], 1):  # o mesmo fator nos três: o disco tem o mesmo diâmetro
         f = 140 / 410
         im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS).save(SAI / f'selo-{i}.webp', quality=85, alpha_quality=85, method=6)
@@ -572,3 +570,36 @@ def velha_empate():
 
 livro_celular()
 velha_empate()
+
+
+def aba():
+    """Aba do Caderno (ideia em v2_caderno_abas_ideia.png): o papel da própria pintura do livro, sem as pautas, com o contorno de tinta. Embaixo fica aberta: entra atrás da página."""
+    w, h, e = 520, 190, 3
+    papel = ler('v2_caderno_pc.jpg')[round(480 * k):, round(480 * k):][:h, :w]
+    papel = cv2.GaussianBlur(cv2.morphologyEx(papel, cv2.MORPH_CLOSE, np.ones((13, 1), 'uint8')), (3, 3), 0)  # a pauta é mais escura que o papel
+    def curva(a, b, c, n=16):
+        return [tuple((1 - u) ** 2 * np.array(a) + 2 * u * (1 - u) * np.array(b) + u * u * np.array(c)) for u in np.linspace(0, 1, n)]
+    lado = [(6, h + 8), (10, 120)] + curva((10, 120), (24, 60), (34, 34)) + curva((34, 34), (43, 8), (74, 9))
+    topo = [(200, 6), (330, 10)]
+    forma = np.array([(x * e, y * e) for x, y in lado + topo + [(w - x, y + 1) for x, y in lado[::-1]]], np.int32)
+    m, t = np.zeros((h * e, w * e), 'uint8'), np.zeros((h * e, w * e), 'uint8')
+    cv2.fillPoly(m, [forma], 255)
+    cv2.polylines(t, [forma], False, 255, 5 * e, cv2.LINE_AA)
+    for x0, y0, x1, y1 in ((52, 40, 70, 22), (60, 46, 84, 22), (446, 24, 464, 44), (440, 30, 452, 44)):  # hachura dos cantos, como na página
+        cv2.line(t, (x0 * e, y0 * e), (x1 * e, y1 * e), 150, 2 * e, cv2.LINE_AA)
+    m, t = (cv2.resize(v, (w, h), interpolation=cv2.INTER_AREA).astype('float32') / 255 for v in (np.maximum(m, t), t))
+    cor = papel * (1 - t[..., None]) + np.array([43, 23, 18]) * t[..., None]
+    Image.fromarray(np.dstack([cor, m * 255]).astype('uint8'), 'RGBA').save(SAI / 'aba.webp', quality=85, method=6)
+
+
+aba()
+
+# abertura: quatro quadros 4:3; o essencial fica no quadrado do meio
+for i in range(1, 5):
+    salvar(Image.open(REF / f'v2_abertura_{i}.jpg').convert('RGB'), f'abertura-{i}', 1440, 76)
+
+# quem atende nos eventos e no Banco da praça, sem o verde; o corpo termina reto na borda de baixo
+for nome in ('troca', 'ourives', 'afiador', 'banco'):
+    v = np.pad(ler(f'v2_evento_{nome}.jpg'), ((0, 4), (0, 0), (0, 0)), mode='edge')
+    im = sem_verde(v)
+    salvar(im.crop((0, 0, im.width, im.height - 4)), f'pessoa-{nome}', 1000, 80)
