@@ -72,3 +72,58 @@
 .d-fauna .fR.v7 .desenho { background-image: url(../arte/cartas/fauna-R7.webp); }
 .d-fauna .fR.v8 .desenho { background-image: url(../arte/cartas/fauna-R8.webp); }
 .d-fauna .fR.v9 .desenho { background-image: url(../arte/cartas/fauna-R9.webp); }
+
+/* ---- Numerólogo: moldura de régua; a janela de papel quadriculado, com o desenho, ocupa a carta (como na Fauna) ---- */
+.d-num .fR { --moldura: url(../arte/cartas/moldura-num-R.webp); }
+.d-num .fY { --moldura: url(../arte/cartas/moldura-num-Y.webp); }
+.d-num .fG { --moldura: url(../arte/cartas/moldura-num-G.webp); }
+.d-num .fB { --moldura: url(../arte/cartas/moldura-num-B.webp); }
+.d-num .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center; }
+.d-num .canto { z-index: 2; }
+.d-num .vidro .miolo::before { z-index: 1; background: linear-gradient(rgba(150,205,220,.25), rgba(150,205,220,.25)), linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 31% 42%, transparent 43% 50%, rgba(255,255,255,.75) 51% 55%, transparent 56%); }
+.d-num .fR.sa .desenho { background-image: url(../arte/cartas/num-a-R.webp); }
+.d-num .fR.sb .desenho { background-image: url(../arte/cartas/num-b-R.webp); }
+.d-num .fR.sc .desenho { background-image: url(../arte/cartas/num-c-R.webp); }
+.d-num .fR.sd .desenho { background-image: url(../arte/cartas/num-d-R.webp); }
+.d-num .fY.sa .desenho { background-image: url(../arte/cartas/num-a-Y.webp); }
+.d-num .fY.sb .desenho { background-image: url(../arte/cartas/num-b-Y.webp); }
+.d-num .fY.sc .desenho { background-image: url(../arte/cartas/num-c-Y.webp); }
+.d-num .fY.sd .desenho { background-image: url(../arte/cartas/num-d-Y.webp); }
+.d-num .fG.sa .desenho { background-image: url(../arte/cartas/num-a-G.webp); }
+.d-num .fG.sb .desenho { background-image: url(../arte/cartas/num-b-G.webp); }
+.d-num .fG.sc .desenho { background-image: url(../arte/cartas/num-c-G.webp); }
+.d-num .fG.sd .desenho { background-image: url(../arte/cartas/num-d-G.webp); }
+.d-num .fB.sa .desenho { background-image: url(../arte/cartas/num-a-B.webp); }
+.d-num .fB.sb .desenho { background-image: url(../arte/cartas/num-b-B.webp); }
+.d-num .fB.sc .desenho { background-image: url(../arte/cartas/num-c-B.webp); }
+.d-num .fB.sd .desenho { background-image: url(../arte/cartas/num-d-B.webp); }
+
+/* ---- Caos: azulejo quebrado. Desenhos recoloridos pelas Famílias; especiais com a moldura própria ---- */
+.d-caos .fR { --moldura: url(../arte/cartas/moldura-caos-R.webp); }
+.d-caos .fY { --moldura: url(../arte/cartas/moldura-caos-Y.webp); }
+.d-caos .fG { --moldura: url(../arte/cartas/moldura-caos-G.webp); }
+.d-caos .fB { --moldura: url(../arte/cartas/moldura-caos-B.webp); }
+.d-caos .fR.sa .desenho { background-image: url(../arte/cartas/caos-a-R.webp); }
+.d-caos .fR.sb .desenho { background-image: url(../arte/cartas/caos-b-R.webp); }
+.d-caos .fR.sc .desenho { background-image: url(../arte/cartas/caos-c-R.webp); }
+.d-caos .fR.sd .desenho { background-image: url(../arte/cartas/caos-d-R.webp); }
+.d-caos .fY.sa .desenho { background-image: url(../arte/cartas/caos-a-Y.webp); }
+.d-caos .fY.sb .desenho { background-image: url(../arte/cartas/caos-b-Y.webp); }
+.d-caos .fY.sc .desenho { background-image: url(../arte/cartas/caos-c-Y.webp); }
+.d-caos .fY.sd .desenho { background-image: url(../arte/cartas/caos-d-Y.webp); }
+.d-caos .fG.sa .desenho { background-image: url(../arte/cartas/caos-a-G.webp); }
+.d-caos .fG.sb .desenho { background-image: url(../arte/cartas/caos-b-G.webp); }
+.d-caos .fG.sc .desenho { background-image: url(../arte/cartas/caos-c-G.webp); }
+.d-caos .fG.sd .desenho { background-image: url(../arte/cartas/caos-d-G.webp); }
+.d-caos .fB.sa .desenho { background-image: url(../arte/cartas/caos-a-B.webp); }
+.d-caos .fB.sb .desenho { background-image: url(../arte/cartas/caos-b-B.webp); }
+.d-caos .fB.sc .desenho { background-image: url(../arte/cartas/caos-c-B.webp); }
+.d-caos .fB.sd .desenho { background-image: url(../arte/cartas/caos-d-B.webp); }
+.d-caos .a-skip .desenho { background-image: url(../arte/cartas/caos-skip.webp); }
+.d-caos .a-p2 .desenho { background-image: url(../arte/cartas/caos-p2.webp); }
+.d-caos .a-wild .desenho { background-image: url(../arte/cartas/caos-wild.webp); }
+.d-caos .a-clear .desenho { inset: 0; background-image: url(../arte/cartas/caos-clear.webp); background-size: cover; }
+.d-caos .a-pedra .desenho { inset: 0; background-image: url(../arte/cartas/caos-pedra.webp); background-size: cover; }
+.d-caos .a-wild.fW { --moldura: url(../arte/cartas/moldura-caos-wild.webp); }
+.d-caos .a-clear { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-clear.webp); }
+.d-caos .a-pedra { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-pedra.webp); }
