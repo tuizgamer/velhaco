@@ -634,7 +634,7 @@
   "dk.name.fauna": "Wildlife",
   "deck.fauna.rule": "<b>Wildlife</b>: 40 animals from Brazil and 54 fixed cards. The color is where the animal lives, and the symbol is what it eats.",
   "dk.lock.fauna": "Coming soon",
-  "tut.0": "Hi. I'm Draw. Here tic-tac-toe is played with cards, and I teach the cheating. Don't tell anyone.",
+  "tut.0": "Hi. I'm Pitaco. Here tic-tac-toe is played with cards, and I teach the cheating. Don't tell anyone.",
   "tut.1": "Card, cell. Tap the card that blinks, then the cell that blinks. Bottom row, on the left.",
   "tut.2": "Now another of the same color, right next to it. Same color links with + and adds its number.",
   "tut.3": "Three in a row with something in common make a shape. Place the last one and watch the math.",
@@ -647,6 +647,9 @@
   "bk.troca": "Starting another game abandons the one in progress.",
   "bk.normal": "NORMAL GAME",
   "ds.letra": "Keeps a letter of your name",
+  "ds.pend": "not defeated yet",
+  "ds.nenhuma": "none",
+  "ds.prog.aria": "Your name: {n} of 6 letters won ({l})",
   "op.som.on": "Sound: on",
   "op.som.off": "Sound: off",
   "op.anim": "Animation",
@@ -659,9 +662,5 @@
   "ms.cf": "CONFIRM",
   "ms.pergunta": "Take {name} for T${p}? Tap again to confirm.",
   "ms.pergunta.v": "Sell {name} for T${p}? Tap again to confirm.",
-  "mp.t.0": "Entrance",
-  "mp.t.1": "Midway",
-  "mp.t.2": "End of the street",
-  "mp.t.3": "Beyond the end",
   "mp.rua": "The fair street, stop by stop"
 }

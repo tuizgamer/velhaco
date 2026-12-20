@@ -1,0 +1,53 @@
+/* Desafios da Velha (v2_desafios_pc.jpg): seis molduras com os retratos atrás, a folha com a regra e o letreiro JOGAR. Depois de escolha.css.
+   Moldura: caixa de 372x531 (o entalhe de cima sobe acima do corpo); o miolo vazio mostra o retrato (.v-ret). --u como em armazem.css. */
+.molduras { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; padding: 4px 0 10px; }
+.moldura { --m: none; --r: none; container-type: inline-size; position: relative; display: block; justify-self: center; width: min(100%, calc(20dvh * 372 / 531)); min-height: 44px; aspect-ratio: 372 / 531; padding: 0; background: none; border: 0; border-radius: 8px; color: #fff3dc; transition: transform .12s; }
+.moldura::after { content: ""; position: absolute; inset: 0; background: var(--m) center / 100% 100% no-repeat; filter: drop-shadow(2px 4px 3px rgba(20, 12, 10, .5)); pointer-events: none; }
+.v-ret { position: absolute; left: 17.5%; top: 23.5%; width: 68.8%; height: 64.3%; background: var(--r) center top / cover, #1e1b45; }
+.v-rot { position: absolute; left: 18%; bottom: 13%; z-index: 1; display: none; width: 67.7%; padding: 18% 4% 3%; background: linear-gradient(transparent, rgba(20, 16, 50, .9) 55%); font-size: max(12px, 7.4cqw); font-weight: 800; line-height: 1.1; text-align: center; text-shadow: 0 1px 3px #000; pointer-events: none; }
+/* selo de latão com a letra ganha: a vitória não depende da cor */
+.v-selo { position: absolute; right: 1%; top: 10%; z-index: 1; display: grid; place-items: center; width: max(24px, 21%); aspect-ratio: 1; border: 2px solid #2b1d08; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f6dc94, #c0922f 60%, #7c5718); box-shadow: 0 2px 4px rgba(0, 0, 0, .6); color: #2b1d08; font-size: max(13px, 10cqw); font-weight: 800; line-height: 1; pointer-events: none; }
+.moldura[aria-pressed="true"] { transform: translateY(-2%) scale(1.04); z-index: 1; }
+.moldura[aria-pressed="true"] { filter: drop-shadow(0 0 5px #ffc65c) drop-shadow(0 0 2px #ffc65c); } /* no botão inteiro: na moldura vazada o brilho cairia sobre o retrato */
+.moldura[aria-pressed="true"] .v-rot { text-decoration: underline .12em; text-underline-offset: .2em; }
+.moldura:hover { transform: translateY(-2%); }
+.moldura:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.moldura[data-id="gelo"] { --m: url(../arte/mesa/moldura-gelo.webp); --r: url(../arte/mesa/velha-gelo.webp); }
+.moldura[data-id="reta"] { --m: url(../arte/mesa/moldura-reta.webp); --r: url(../arte/mesa/velha-reta.webp); }
+.moldura[data-id="eclipse"] { --m: url(../arte/mesa/moldura-eclipse.webp); --r: url(../arte/mesa/velha-eclipse.webp); }
+.moldura[data-id="pressa"] { --m: url(../arte/mesa/moldura-pressa.webp); --r: url(../arte/mesa/velha-pressa.webp); }
+.moldura[data-id="ladra"] { --m: url(../arte/mesa/moldura-ladra.webp); --r: url(../arte/mesa/velha-ladra.webp); }
+.moldura[data-id="desbotada"] { --m: url(../arte/mesa/moldura-desbotada.webp); --r: url(../arte/mesa/velha-desbotada.webp); }
+/* a folha termina antes do letreiro */
+.velhas::before { grid-area: 3 / 1 / 4 / 2; }
+.velhas .corpo { gap: 4px; }
+.velhas .corpo h2 { margin: 6px 0 2px; font-size: 1.35em; }
+.velhas .estado { font-weight: 700; }
+.velhas .nome { display: flex; gap: .3em; margin: 6px 0 8px; font-size: 1.3em; font-weight: 800; }
+.velhas .nome i { display: grid; place-items: center; min-width: 1.4em; height: 1.5em; border-bottom: 3px solid var(--tinta); font-style: normal; }
+.velhas .hist { margin-top: 6px; padding-top: 10px; border-top: 2px dashed rgba(23, 19, 31, .28); font-style: italic; line-height: 1.4; }
+.velhas > header { gap: 12px; }
+.velhas > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(88%, 420px); padding: 10px 0 2px; }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .velhas { grid-template: 58px minmax(0, 1fr) / 36vw minmax(0, 1fr); column-gap: 14px; }
+  .velhas::before { grid-area: 2 / 2; }
+  .velhas > header { grid-area: 1 / 1 / 2 / 3; padding-right: 220px; }
+  .velhas .molduras { grid-area: 2 / 1; align-content: center; gap: 6px; padding: 0; }
+  .velhas .moldura { width: min(100%, calc((100dvh - 80px) / 2 * 372 / 531)); }
+  .velhas .corpo { grid-area: 2 / 2; }
+  .velhas > footer { grid-area: 1 / 2; justify-self: end; width: 200px; padding: 4px 0; }
+  .velhas > footer .bt.bt { --l: 12px; min-height: 50px; font-size: 18px; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .velhas { grid-template: calc(4.27 * var(--u)) calc(7.93 * var(--u)) calc(20 * var(--u)) calc(2.5 * var(--u)) calc(17.9 * var(--u)) / calc(9.86 * var(--u)) calc(46.74 * var(--u)) calc(5.1 * var(--u)) calc(28.4 * var(--u)) minmax(0, 1fr); width: calc(100 * var(--u)); padding: 0; column-gap: 0; row-gap: 0; }
+  .velhas::before { grid-area: 2 / 4 / 4 / 5; border-image-width: calc(3 * var(--u)); }
+  .velhas::after { left: calc(2.3 * var(--u)); }
+  .velhas > header { grid-area: 1 / 2 / 3 / 3; align-self: end; padding: 0 0 calc(.8 * var(--u)) calc(8.9 * var(--u)); }
+  .velhas .molduras { grid-area: 3 / 2 / 6 / 3; align-content: start; grid-template-columns: repeat(3, calc(13.84 * var(--u))); justify-content: space-between; gap: calc(.8 * var(--u)) 0; padding: 0; }
+  .velhas .moldura { width: 100%; }
+  .velhas .v-rot { display: block; }
+  .velhas .corpo { grid-area: 2 / 4 / 4 / 5; margin: calc(2.6 * var(--u)) calc(2.6 * var(--u)) calc(1.4 * var(--u)); padding: 0 6px 18px; font-size: max(15px, 1.15 * var(--u)); }
+  .velhas .corpo h2 { font-size: max(18px, 1.5 * var(--u)); }
+  .velhas > footer { grid-area: 5 / 4; align-self: stretch; justify-self: stretch; width: auto; padding: 0; }
+  .velhas > footer .bt.bt { --l: calc(2.5 * var(--u)); min-height: 0; font-size: calc(3.6 * var(--u)); }
+}

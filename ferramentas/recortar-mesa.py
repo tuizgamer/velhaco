@@ -93,6 +93,56 @@ def sem_verde(p):
 
 salvar(sem_verde(ler('v2_logo.jpg')), 'logo', 1400, 82)
 
+# Desafios da Velha: seis molduras (v2_desafios_pc.jpg) e seis retratos (v2_velha_<id>.jpg)
+VELHAS = ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']
+# medidas em px reais da pintura (2688x1512): bordas esquerdas por linha/coluna, topo e base de cada linha
+_E, _T, _B, _W = [[272, 714, 1157], [271, 713, 1157]], [390, 943], [852, 1406], 358
+_PX, _UP, _DN = 7, 62, 7  # margens do quadro: lados, acima (o entalhe sobe), abaixo
+_pm = ler('v2_desafios_pc.jpg').astype(int)
+_tinta = (_pm.max(-1) < 80).astype('uint8')
+for _i, _id in enumerate(VELHAS):
+    _r, _c = divmod(_i, 3)
+    _L, _Tp, _Bp = _E[_r][_c], _T[_r], _B[_r]
+    _x0, _x1, _y0, _y1 = _L - _PX, _L + _W + _PX, _Tp - _UP, _Bp + _DN
+    _y1 = _y0 + 531  # a linha de baixo mede 1 px a mais: mesmo quadro nas seis
+    _p = _pm[_y0:_y1, _x0:_x1]
+    _h, _w = _p.shape[:2]
+    _m = np.zeros((_h, _w), 'uint8')
+    _bx0, _bx1, _by0, _by1 = _L - _x0 - 1, _L + _W - _x0 + 2, _Tp - _y0 - 1, _Bp - _y0 + 2
+    _m[_by0:_by1, _bx0:_bx1] = 1
+    # o entalhe de cima: o que a tinta fecha acima do corpo da moldura
+    _sh = _Tp - _y0 + 4
+    _s = cv2.dilate(_tinta[_y0:_y0 + _sh, _x0:_x1], np.ones((3, 3), 'uint8'))
+    _, _rot = cv2.connectedComponents(1 - _s, connectivity=4)
+    _fora = np.isin(_rot, np.unique(np.concatenate([_rot[0], _rot[:, 0], _rot[:, -1]]))) & (_s == 0)
+    _fg = cv2.morphologyEx((~_fora).astype('uint8'), cv2.MORPH_OPEN, np.ones((11, 11), 'uint8'))
+    _fg[:, :_bx0] = 0
+    _fg[:, _bx1:] = 0
+    _n, _lab, _st, _ = cv2.connectedComponentsWithStats(_fg)
+    for _j in range(1, _n):
+        if _st[_j, 1] + _st[_j, 3] >= _sh - 3:
+            _m[:_sh][_lab == _j] = 1
+    # o miolo (índigo) fica vazio: o retrato aparece atrás
+    _az = ((_p[..., 2] >= _p[..., 0] - 6) & (_p.max(-1) > 35)).astype('uint8')
+    _az[:_by0 + 20] = 0
+    _az[_by1 - 20:] = 0
+    _az[:, :_bx0 + 20] = 0
+    _az[:, _bx1 - 20:] = 0
+    _az = cv2.morphologyEx(_az, cv2.MORPH_OPEN, np.ones((9, 9), 'uint8'))
+    _n, _lab, _st, _ = cv2.connectedComponentsWithStats(_az)
+    _casco = cv2.convexHull(cv2.findNonZero((_lab == 1 + _st[1:, 4].argmax()).astype('uint8')))
+    _mi = np.zeros_like(_m)
+    cv2.fillConvexPoly(_mi, _casco, 1)
+    _m[cv2.erode(_mi, np.ones((3, 3), 'uint8')) > 0] = 0  # deixa a linha de tinta de dentro
+    _a = cv2.GaussianBlur(_m * 255, (3, 3), 0)
+    salvar(Image.fromarray(np.dstack([_p.astype('uint8'), _a])), f'moldura-{_id}', 514, 80)
+
+# retratos: v2_velha_<id>.jpg (1728x2304, pintados até a borda), uma caixa 3:4 por retrato (x, y, altura em px reais): rosto com ~1/3 da altura, cabeça e objeto inteiros
+_CAIXAS = {'gelo': (390, 80, 1400), 'reta': (394, 380, 1320), 'eclipse': (288, 320, 1520), 'pressa': (310, 340, 1600), 'ladra': (408, 260, 1600), 'desbotada': (416, 280, 1520)}
+for _id, (_x, _y, _h) in _CAIXAS.items():
+    _im = Image.open(REF / f'v2_velha_{_id}.jpg').convert('RGB')
+    salvar(_im.crop((_x, _y, _x + _h * 3 // 4, _y + _h)), f'velha-{_id}', 480, 80)
+
 # Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image)
 f = ler('v2_armazem_ferramentas.jpg')
 cortes = [round(f.shape[1] * x) for x in (0, .27, .505, .735, 1)]
@@ -354,3 +404,45 @@ for s in range(4):
     for v in range(3):
         tira[v * C:(v + 1) * C, (10 + s) * C:(11 + s) * C] = glifo(sinais, 4, 3, s, v, 345)
 Image.fromarray(np.dstack([np.full(tira.shape + (3,), (239, 230, 214), 'uint8'), tira]), 'RGBA').save(SAI / 'giz.webp', quality=80, method=6)
+
+# mapa pintado da Feira: só a folha de papel de cada pintura, com o contorno de tinta e sem a madeira
+def folha_mapa(arq, caixa, larg, nome):
+    """Recorta a folha (máscara por brilho, maior componente, preenchida por dentro). Devolve a caixa exata do recorte, em pixels da pintura."""
+    im, pad = ler(arq), 8
+    x0, y0, x1, y1 = (round(v * 2688 / 2576) for v in caixa)
+    x0 = max(x0 - pad, 0)  # em cima não sobra margem: a madeira ali tem veios claros
+    p = im[y0:y1 + pad, x0:x1 + pad]
+    m = cv2.morphologyEx((p.min(-1) > 90).astype('uint8'), cv2.MORPH_CLOSE, np.ones((25, 25), 'uint8'))
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((31, 31), 'uint8'))  # corta as frestas claras da madeira que encostam na folha
+    _, rot, st, _ = cv2.connectedComponentsWithStats(m)
+    m = (rot == 1 + st[1:, 4].argmax()).astype('uint8')
+    fora = np.pad(1 - m, 1, constant_values=1).astype('uint8')
+    cv2.floodFill(fora, np.zeros((fora.shape[0] + 2, fora.shape[1] + 2), 'uint8'), (0, 0), 2)
+    m = (fora[1:-1, 1:-1] != 2).astype('uint8')  # o que não é fora é papel: o desenho escuro não fura
+    m = cv2.dilate(m, np.ones((13, 13), 'uint8'))  # devolve o contorno de tinta
+    q = p.astype(int)
+    madeira = (q.max(-1) > 66) & (q.max(-1) - q.min(-1) > .36 * q.max(-1)) & (q.min(-1) < 125)  # castanho, mais saturado que o papel: madeira, não tinta
+    m = m & ~(madeira & (m - cv2.erode(m, np.ones((31, 31), 'uint8'))).astype(bool)).astype('uint8')  # só na faixa junto à borda
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
+    ys, xs = np.nonzero(m)
+    ya, yb, xa, xb = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    a = cv2.GaussianBlur(m * 255, (3, 3), 0)
+    im = Image.fromarray(np.dstack([p, a])[ya:yb, xa:xb], 'RGBA')
+    salvar(im, nome, round(larg * max(1, im.height / im.width)), 80)  # a largura é que manda
+    return x0 + xa, y0 + ya, xb - xa, yb - ya
+
+
+for arq, caixa, larg, nome in (('v2_mapa_pc.jpg', (198, 355, 2380, 1095), 2000, 'mapa-pc'), ('v2_mapa_celular.jpg', (100, 938, 1350, 2488), 1100, 'mapa-celular')):
+    print(nome, 'caixa (x, y, w, h):', folha_mapa(arq, caixa, larg, nome))
+
+# as 8 marcas, em grade 4x2 sobre verde
+marcas = ler('v2_mapa_marcas.jpg')
+for i, nome in enumerate(('mascate', 'evento', 'banco', 'tesouro', 'normal', 'dificil', 'velha', 'feita')):
+    h, w = marcas.shape[0] // 2, marcas.shape[1] // 4
+    c = marcas[i // 4 * h:(i // 4 + 1) * h, i % 4 * w:(i % 4 + 1) * w].astype('float32')
+    verde = c[..., 1] - np.maximum(c[..., 0], c[..., 2])
+    a = 1 - np.clip((verde - 4) / 40, 0, 1) ** .7  # corte mais seco que o sem_verde: o halo das lanternas e a sombra da relva não deixam mancha verde
+    a = np.clip(cv2.erode(a, np.ones((3, 3), 'uint8')), 0, 1)
+    c[..., 1] = np.minimum(c[..., 1], np.maximum(c[..., 0], c[..., 2]) - 4 * (1 - a))
+    ys, xs = np.nonzero(a > .5)
+    salvar(Image.fromarray(np.dstack([c, a * 255]).astype('uint8')[ys.min() - 4:ys.max() + 4, xs.min() - 4:xs.max() + 4], 'RGBA'), f'marca-{nome}', 200)

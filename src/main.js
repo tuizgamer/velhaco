@@ -5,6 +5,7 @@ import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/armazem.css';
 import './estilo/escolha.css';
+import './estilo/desafios.css';
 import './estilo/caderno.css';
 import './estilo/mesa.css';
 import './estilo/campo.css';
