@@ -10,6 +10,7 @@
 .bloco.cp, .bloco.forma { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; }
 .mini { display: block; width: 56px; }
 .mini .carta { width: 100%; }
+.mini .tamp { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
 .mini.vazio { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--borda); border-radius: 6px; font-size: 24px; font-weight: 700; }
 /* mini tabuleiro 3×3 das regras: cheia = quadrado sólido, vazia = só contorno */
 .formas { display: grid; gap: 8px; }

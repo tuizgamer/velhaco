@@ -11,6 +11,7 @@ import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
 import { botao, quadro, abas } from '../pecas/quadro.js';
 import { carta, nomeCor } from '../pecas/carta.js';
+import { tampaArte } from '../pecas/tampinha.js';
 import { ligar, dizer } from './base.js';
 import { snd } from '../som/efeitos.js';
 
@@ -88,7 +89,7 @@ function compendio(sub) {
   } else if (sub === 'shape') {
     corpo = NUM.SHAPES.map(k => entrada(tem(k), { nome: shapeName(k), desc: t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: k.slice(9) }), dica: 'cp.h.shape' })).join('');
   } else if (sub === 'mod') {
-    corpo = MODS.map(m => entrada(tem(m.id), { nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id })).join('');
+    corpo = MODS.map(m => entrada(tem(m.id), { peca: tampaArte(m.id), nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id })).join('');
   } else if (sub === 'boss') {
     corpo = BOSSES.map(b => entrada(tem(b.id), { nome: b.name, desc: b.rule, dica: 'cp.h.boss' })).join('');
   } else {

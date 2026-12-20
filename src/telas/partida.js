@@ -139,7 +139,9 @@ export function montar(el, params, ir) {
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('tut', treino);
     tela.classList.toggle('anim', !!anim);
-    return `<header class="barra"><span data-cabe>${esc(t('in.phase', { n: run.blind + 1, max: TARGETS.length }).replace(run.endless ? /\/\d+$/ : '', ''))}</span><b data-cabe>T$${esc(run.coins)}</b><button class="aj" data-a="ajuda" data-k="ajuda" aria-label="${esc(t('aria.rules'))}">?</button></header>`
+    // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
+    return (b && !treino ? `<i class="maos e" data-v="${esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${esc(b.id)}" aria-hidden="true"></i>` : '')
+      + `<header class="barra"><span data-cabe>${esc(t('in.phase', { n: run.blind + 1, max: TARGETS.length }).replace(run.endless ? /\/\d+$/ : '', ''))}</span><b data-cabe>T$${esc(run.coins)}</b><button class="aj" data-a="ajuda" data-k="ajuda" aria-label="${esc(t('aria.rules'))}">?</button></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
       + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(b.icon)}</span><span>${esc(regra)}</span></div>` : '')
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i)).join('')}</div>`

@@ -2133,7 +2133,7 @@ As linhas:
 6. FADED: rolled sleeves, wet hands, two wooden clothespins held in the left hand and a pale cloth in the right.
 ```
 
-**23. Tampinhas das Trapaças.** Hoje a tampinha mostra um sinal de texto. Cada Trapaça ganha o objeto da §8.1. Prumo, Sino e Dominó já existem (item 11f); faltam 22, em quatro folhas. Anexe sempre `v2_peca_tampinhas.jpg` e troque só a linha `OBJECTS`.
+**23. Tampinhas das Trapaças.** Hoje a tampinha mostra um sinal de texto. Cada Trapaça ganha o objeto da §8.1. Prumo, Sino e Dominó já existem (item 11f); faltam 22, em quatro folhas. **Recebidas em 20/12/2026** (`v2_tampinhas_a.jpg` a `_d.jpg`). Anexe sempre `v2_peca_tampinhas.jpg` e troque só a linha `OBJECTS`.
 
 ```text
 The attached image shows approved brass bottle caps from a card game. Draw NEW caps of the same set: exactly the same cap, same shape, same crimped edge, same size, same brass color, same thick black outline, same warm light from the top-left. Only the drawing in the center changes.
@@ -2164,6 +2164,151 @@ D) 1. accordion bellows, half open. 2. round water canteen with a strap. 3. fold
 ```
 
 Ordem dos ids: A `plus, arco, mono, sym, zero, igual`; B `tee, trio, diag, centro, canto, chao`; C `torre, cofre, repete, bolso, agio, reembolso`; D `mv, dc, big, mult`, a seta dos Moldes no Mascate e a tampinha lisa.
+
+**24. Caderno.** Pedido em 20/12/2026. É o mesmo Caderno do menu, agora aberto na tela inteira, com História, Números, Conquistas e Compêndio. As páginas vêm vazias: o código escreve tudo e rola o texto por dentro. As abas, os selos e a folha solta vêm à parte (24c), para crescer com o idioma.
+
+**24a. Caderno no computador, 2K.** **Recebida em 20/12/2026** (`v2_caderno_pc.jpg`). Anexe, nesta ordem: `v2_menu_pc.jpg` e `v2_desafios_pc.jpg`.
+
+```text
+The FIRST attached image is the approved main menu of a card game: use its open notebook, wood, lantern, ink line, light and colors as the exact reference. The SECOND is another approved screen of the same game: use it for the mood. Paint a new finished background: the SAME notebook, much closer, filling the screen.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- BACKGROUND: the same dark wooden planks.
+- LANTERN: the same lit oil lantern, same size and same place, cut by the top-left corner.
+- TITLE AREA: from 20% to 80% of the width and from 2% to 13% of the height, only calm dark wood, nothing on it.
+- NOTEBOOK: the same open notebook, perfectly straight, from 9% to 91% of the width and from 22% to 97% of the height. Two big cream pages #F3E3C3 of the same size, with very faint ruled lines, a soft fold in the middle, slightly worn corners and the same dark leather cover showing as a thin edge. Both pages are completely BLANK and calm. The ribbon bookmark lies in the fold and comes out at the bottom.
+- STRIP from 13% to 22% of the height, above the notebook: only wood. Paper tabs will be placed there later.
+
+LIGHT: one warm light from the lantern at the top-left. Deep indigo night on the right and at the bottom corners. The two pages stay evenly lit and easy to read, with no dark shadow across them.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any coin, any button, any icon, any pencil, any tab, any writing or drawing on the pages.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**24b. Caderno no celular, Full HD em pé.** Só depois de escolher a 24a. Anexe, nesta ordem: a 24a escolhida e `v2_menu_celular.jpg`.
+
+```text
+The FIRST attached image is the approved notebook screen of the game. The SECOND is the approved phone menu of the same game: use it only for how the notebook, the lantern and the light look in portrait. Paint the SAME notebook screen in PORTRAIT: same wood, same paper, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat.
+
+LAYOUT (percent of the image):
+- LANTERN: the same lit oil lantern, smaller, cut by the top-left corner, from 0% to 20% of the width and from 0% to 10% of the height.
+- TITLE AREA: from 24% to 96% of the width and from 1% to 10% of the height, only calm dark wood.
+- STRIP from 10% to 20% of the height: only wood. Paper tabs will be placed there later.
+- NOTEBOOK: ONE single tall page, perfectly straight, from 4% to 96% of the width and from 20% to 98% of the height. Cream paper #F3E3C3 with very faint ruled lines, the dark leather cover showing as a thin edge around it, the spine on the left side. Completely BLANK and calm.
+
+LIGHT: the warm lantern light covers only the top quarter and fades softly. The page stays evenly lit, with no dark shadow across it.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any bird, any person, any hand, any playing card, any coin, any button, any icon, any pencil, any tab, any writing on the page.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**24c. Peças do Caderno.** **Recebida em 20/12/2026** (`v2_caderno_pecas.jpg`). Abas, folha da fase completa e selos das conquistas (fácil, média e difícil se distinguem pelo número de estrelas, nunca só pela cor). Pode gerar junto com a 24a. Anexe, nesta ordem: `v2_peca_caderninho.jpg` e `v2_peca_tampinhas.jpg`.
+
+```text
+The FIRST attached image is the approved notebook of a card game, the SECOND its approved brass bottle caps. Draw NEW small objects of the same set: same thick loose black outline, same flat two-tone shading, same light woodcut hatching, same paper, same brass, same warm light from the top-left.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. Six separate objects in a grid of 2 rows and 3 columns, each centered in its own cell, with wide empty space between them, nothing cut off, nothing overlapping. Background: one flat plain green #33CC33, perfectly uniform, no shadows, no glow.
+
+OBJECTS, from left to right, top row first:
+1. A wide horizontal paper index tab, like the tab of a file folder: straight flat bottom, rounded top corners, three times wider than tall, in darker aged kraft paper. Completely blank.
+2. The same tab, same shape and size, in light cream paper #F3E3C3, with one thin line of brass along the top. Completely blank.
+3. One loose sheet torn from the notebook, portrait 3:4, cream, very faint ruled lines, torn rough top edge, one softly folded bottom corner. Completely blank.
+4. A round brass medal seal with a scalloped edge and ONE plain star in the center.
+5. The same seal with TWO plain stars side by side.
+6. The same seal, a little more ornate, with THREE plain stars in a triangle and two short indigo ribbon ends under it.
+Seals seen straight from above, all the same size, big simple shapes that read when only 40 pixels wide.
+
+No text, no letters, no numbers, no extra objects, no watermark.
+```
+
+**25. Fim de partida.** Pedido em 20/12/2026. Vitória e derrota são a mesma mesa em dois momentos: o `#` conta o resultado. A folha recebe os pontos, a dica e os prêmios, e o letreiro é o botão de jogar de novo. O Pitaco entra por cima, com as poses aprovadas. A fase completa não tem tela própria: é a folha solta da 24c, por cima da mesa, com a marca do carimbo já aprovada.
+
+**25a. Vitória no computador, 2K.** **Recebida em 20/12/2026** (`v2_vitoria_pc.jpg`). Do quadro sai o `#` de giz; folha, letreiro, bandeirinhas e lamparina já são peças do jogo. Anexe, nesta ordem: `v2_desafios_pc.jpg` e `v2_campo2_pc.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game: use its wood, blank paper, light bulb sign, lantern, ink line and colors as the exact reference. The SECOND is the approved game table: use it as the exact reference for the white CHALK lines. Paint a new finished background: the table just after the player WON.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat, no perspective, no table edge visible.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- BACKGROUND: the same dark wooden planks.
+- LANTERN: the same lit oil lantern, same size and same place, cut by the top-left corner, burning strong.
+- TITLE AREA: from 22% to 60% of the width and from 2% to 17% of the height, only calm dark wood.
+- CHALK GAME: one big tic-tac-toe grid drawn in white chalk, from 7% to 37% of the width and from 32% to 88% of the height. Chalk crosses in the top-left, center and bottom-right cells. Chalk circles in the top-center and bottom-left cells. The other cells are empty. One bold, confident chalk stroke crosses the three crosses in a straight diagonal line, with chalk dust bursting around it.
+- EMPTY WOOD: from 39% to 53% of the width and from 40% to 98% of the height. A character will stand there later.
+- PAPER: one blank sheet of cream paper #F3E3C3, perfectly straight, from 55% to 95% of the width and from 12% to 72% of the height, held by two brass tacks. Completely BLANK.
+- BIG SIGN: one blank wooden signboard with small lit fairground bulbs around the edge, from 58% to 92% of the width and from 77% to 95% of the height.
+- A short rope with small cream and dark indigo pennants, cut by the top-right corner.
+
+LIGHT: warm and generous, golden, from the lantern, reaching the chalk game and the paper. Deep indigo only at the far corners. No dark shadow across the paper.
+
+COLORS: browns, amber, cream, brass and indigo only. The chalk is white.
+
+Do NOT draw: any person, any bird, any hand, any playing card, any coin, any trophy, any confetti, any button, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**25b. Derrota no computador, 2K.** Só depois de escolher a 25a. Anexe só a 25a escolhida.
+
+```text
+The attached image is the approved VICTORY screen of a card game. Paint the SAME table, from the same point of view, after the game ended in a TIE. Keep the wood, the grid, the paper, the bulb sign and every position and size EXACTLY the same. Same format: LANDSCAPE 16:9, 2K, 2560x1440 pixels, same ink style.
+
+CHANGE ONLY THIS:
+- CHALK GAME: the same grid, now completely full and with NO winning line. Top row: cross, circle, cross. Middle row: cross, circle, circle. Bottom row: circle, cross, cross. No stroke across them. The chalk is a little smudged, as if a sleeve passed over it.
+- LANTERN: the flame is very low, almost out, with one thin curl of smoke.
+- LIGHT: the warm light is now small and stays near the lantern; the calm blue indigo night covers more of the wood. The paper and the sign remain clearly lit and easy to read.
+- ROPE: the pennants hang still and loose.
+
+The mood is quiet and a little funny, never sad, never scary.
+Do NOT draw: any person, any bird, any hand, any playing card, any coin, any button, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**25c. Vitória no celular, Full HD em pé.** **Dispensada:** a tela em pé é montada com as peças. Só depois de escolher a 25a. Anexe, nesta ordem: a 25a escolhida e `v2_desafios_celular.jpg`.
+
+```text
+The FIRST attached image is the approved victory screen of the game. The SECOND is an approved phone screen of the same game: use it only for how the lantern, the paper and the sign look in portrait. Paint the SAME victory scene in PORTRAIT: same wood, same chalk game, same paper, same bulb sign, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. Seen from directly above, perfectly flat.
+
+LAYOUT (percent of the image):
+- LANTERN: the same lit oil lantern, smaller, cut by the top-left corner, from 0% to 20% of the width and from 0% to 10% of the height.
+- TITLE AREA: from 24% to 96% of the width and from 1% to 11% of the height, only calm dark wood.
+- CHALK GAME: the same grid with the same crosses, circles and diagonal stroke, from 8% to 56% of the width and from 13% to 39% of the height.
+- EMPTY WOOD: from 60% to 96% of the width and from 15% to 40% of the height. A character will stand there later.
+- PAPER: the same blank sheet, from 4% to 96% of the width and from 41% to 78% of the height. Completely BLANK.
+- BIG SIGN: the same blank signboard with small lit bulbs, from 12% to 88% of the width and from 80% to 90% of the height.
+- Below the sign: only wood.
+
+LIGHT: warm and golden on the top half, soft glow around the sign. No dark shadow across the paper.
+
+COLORS: browns, amber, cream, brass and indigo only. The chalk is white.
+
+Do NOT draw: any person, any bird, any hand, any playing card, any coin, any trophy, any confetti, any button, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**25d. Derrota no celular, Full HD em pé.** **Dispensada,** pelo mesmo motivo. Só depois da 25b e da 25c. Anexe, nesta ordem: a 25c escolhida e a 25b escolhida.
+
+```text
+The FIRST attached image is the approved phone VICTORY screen. The SECOND is the approved landscape TIE screen of the same game. Repaint the FIRST image with the mood and the chalk game of the SECOND: same format as the first (PORTRAIT 9:16, 1080x1920 pixels), and every position and size exactly like the first.
+
+CHANGE ONLY THIS, copying it from the second image: the full chalk grid with no winning line (top row cross, circle, cross; middle row cross, circle, circle; bottom row circle, cross, cross), the low lantern flame with its thin curl of smoke, and the calm indigo light. The paper and the sign remain clearly lit.
+
+No people, no birds, no hands, no playing cards, no coins, no buttons, no icons, no text, no letters, no numbers, no watermark anywhere.
+```
 
 ### 16.10 Como manter tudo combinando
 

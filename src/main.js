@@ -9,6 +9,7 @@ import './estilo/desafios.css';
 import './estilo/caderno.css';
 import './estilo/mesa.css';
 import './estilo/campo.css';
+import './estilo/maos.css';
 import './estilo/menu.css';
 import './estilo/feira.css';
 import './estilo/mascate.css';

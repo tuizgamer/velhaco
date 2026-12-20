@@ -22,9 +22,38 @@ html.rola { background: var(--fundo); }
 .placa { background: url(../arte/mesa/placa-baixa.webp) center / 100% 100% no-repeat; border: 0; padding: 0 22px; }
 .placa.perto, .placa.batida { background: url(../arte/mesa/placa-baixa-acesa.webp) center / 100% 100% no-repeat; }
 .prog { background: rgba(0, 0, 0, .5); }
-.tamp { background: url(../arte/mesa/tampa.webp) center / 100% 100% no-repeat; border: 0; color: var(--tinta); font-weight: 900; }
+.tamp { border: 0; color: var(--tinta); font-weight: 900; }
 .tamp.vazia { background: none; border: 2px dashed var(--giz); }
 .tamp.sel { outline: 3px solid #fff; border: 0; }
+/* tampinhas pintadas: uma folha (tampas.webp, 6 x 5) e uma posição por id. O ícone de texto fica só para leitor de tela. */
+.tamp[data-t] { background: url(../arte/mesa/tampas.webp) 0 0 / 600% 500% no-repeat; }
+.tamp[data-t] > span { visibility: hidden; }
+.tamp[data-t="plus"] { background-position: 0% 0%; }
+.tamp[data-t="arco"] { background-position: 20% 0%; }
+.tamp[data-t="mono"] { background-position: 40% 0%; }
+.tamp[data-t="sym"] { background-position: 60% 0%; }
+.tamp[data-t="zero"] { background-position: 80% 0%; }
+.tamp[data-t="igual"] { background-position: 100% 0%; }
+.tamp[data-t="tee"] { background-position: 0% 25%; }
+.tamp[data-t="trio"] { background-position: 20% 25%; }
+.tamp[data-t="diag"] { background-position: 40% 25%; }
+.tamp[data-t="centro"] { background-position: 60% 25%; }
+.tamp[data-t="canto"] { background-position: 80% 25%; }
+.tamp[data-t="chao"] { background-position: 100% 25%; }
+.tamp[data-t="torre"] { background-position: 0% 50%; }
+.tamp[data-t="cofre"] { background-position: 20% 50%; }
+.tamp[data-t="repete"] { background-position: 40% 50%; }
+.tamp[data-t="bolso"] { background-position: 60% 50%; }
+.tamp[data-t="agio"] { background-position: 80% 50%; }
+.tamp[data-t="reembolso"] { background-position: 100% 50%; }
+.tamp[data-t="mv"] { background-position: 0% 75%; }
+.tamp[data-t="dc"] { background-position: 20% 75%; }
+.tamp[data-t="big"] { background-position: 40% 75%; }
+.tamp[data-t="mult"] { background-position: 60% 75%; }
+.tamp[data-t="molde"] { background-position: 80% 75%; }
+.tamp[data-t="vert"] { background-position: 100% 75%; }
+.tamp[data-t="eco"] { background-position: 0% 100%; }
+.tamp[data-t="casc"] { background-position: 20% 100%; }
 .conts { text-shadow: 0 1px 2px #000; }
 .previa p, .barra span, .barra b { text-shadow: 0 1px 2px #000; }
 .baralho { background: url(../arte/mesa/caixote.webp) 6px center / auto 94% no-repeat, var(--chapa); border: 2px solid var(--borda); padding-left: 44px; }
