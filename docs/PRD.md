@@ -186,7 +186,7 @@ A saída é uma só: subir a rua, vencer as Velhas no jogo delas e juntar as let
 
 ## 4. Personagens 🆕
 
-### 4.1 Empate, a gralha
+### 4.1 Pitaco, a gralha
 
 **Decidido em 19/12/2026:** o corvo dá lugar a uma gralha brasileira (*Cyanocorax cyanopogon*, a gralha-cancã), que é **guia e Mascate ao mesmo tempo**. Crista e capuz pretos, nuca e barriga brancas, costas marrons, olho amarelo. Leva a tiracolo uma caixinha de madeira com as tampinhas.
 
@@ -194,6 +194,8 @@ A saída é uma só: subir a rua, vencer as Velhas no jogo delas e juntar as let
 - **Jeito:** seco, irônico, do seu lado. Nunca zomba de quem perdeu. Está sempre de saída, por isso vende 1 coisa por visita.
 - **Segredo** 🆕: foi o velhaco antes de você. Venceu as seis Velhas e empatou com Dona Risca. No fundo da caixinha guarda um papel em branco: o nome dele, que nunca voltou.
 - **Poses para a arte:** parado, piscando, cabeça inclinada (dica), asas abertas (jogada grande), cabeça embaixo da asa (derrota), olhando para trás (fase de chefe), oferecendo uma tampinha (loja), indo embora com a caixa fechada (fim da loja). As asas têm penas, e não mãos.
+- **Vozes:** as 10 variações ficam, aprovadas em 19/12/2026. A frase escolhe a voz: "?" usa Pergunta; "!" uma das animadas; o resto, uma das calmas.
+- **Nome:** Pitaco, escolhido em 19/12/2026. Antes era Empate. Igual nos 3 idiomas.
 - **Folha das 8 poses recebida em 19/12/2026**, e serve. Parado e piscando são idênticos fora o olho, prontos para animar. Retoques para a arte final: falta a caixinha em "asas abertas" e em "olhando para trás"; barriga amarelada em "olhando para trás" e em "oferecendo"; "indo embora" ainda olha para a frente. Prompt do retoque na §16.9, item 8. No computador, ela fica à esquerda e olha para a direita: o código espelha as poses.
 
 ### 4.2 As Velhas
@@ -248,7 +250,7 @@ A última letra é o **O** de propósito: é a Bola, a marca que falta para fech
 | Meio | Quando | Limite |
 |---|---|---|
 | Abertura | 1ª vez que abre o jogo | 4 quadros, 1 frase cada |
-| Falas do Empate | Início de fase, jogada grande, derrota, loja | 90 caracteres |
+| Falas do Pitaco | Início de fase, jogada grande, derrota, loja | 90 caracteres |
 | Fala da Velha | Ao entrar na fase dela e ao perder | 90 caracteres |
 | Página do Caderno | Ao ganhar cada letra | 3 a 4 frases, lidas quando quiser |
 | Final | Ao vencer Dona Risca | 4 quadros |
@@ -262,11 +264,11 @@ A última letra é o **O** de propósito: é a Bola, a marca que falta para fech
 
 ### 5.3 O arco
 
-1. **Chegada.** 1ª partida, em linha reta, com o Empate ensinando.
+1. **Chegada.** 1ª partida, em linha reta, com o Pitaco ensinando.
 2. **A rua se abre.** Da 2ª partida em diante, mapa, Mascate e Armazém.
 3. **As seis letras.** Cada Desafio da Velha vencido devolve uma letra. Ela aparece na folha de rosto do Caderno: `V _ L _ _ C _`.
 4. **A mesa de Dona Risca.** Com as 6 letras, abre o desafio final.
-5. **O nome.** Com a 7ª letra, o jogador lê o que juntou: não é o nome antigo. É **VELHACO**. "Aquele nome se perdeu no empate. Este você ganhou." O papel da caixinha do Empate, enfim, tem algo escrito.
+5. **O nome.** Com a 7ª letra, o jogador lê o que juntou: não é o nome antigo. É **VELHACO**. "Aquele nome se perdeu no empate. Este você ganhou." O papel da caixinha do Pitaco, enfim, tem algo escrito.
 6. **Depois.** Dona Risca oferece o giz. O jogador escolhe **apagar o risco** ou **ficar com o giz**. A escolha só muda a última página do Caderno. A rua continua, e é a Feira sem fim.
 
 ### 5.4 Páginas do Caderno (texto pronto para revisar)
@@ -285,15 +287,15 @@ A última letra é o **O** de propósito: é a Bola, a marca que falta para fech
 
 | Situação | Quem fala | Fala |
 |---|---|---|
-| Começo da fase 1 | Empate | "Carta, casa. O resto é malandragem." |
-| Primeira linha | Empate | "Três em linha. Isso você já sabia fazer." |
-| Cascata | Empate | "Deixa cair. Deixa cair." |
-| Jogada de 1.000 ou mais | Empate | "Essa eu vou anotar com caneta." |
-| Falta pouco para a meta | Empate | "Falta um tiquinho. Respira." |
-| Mascate | Empate | "Uma coisa só, que eu já estou indo." |
+| Começo da fase 1 | Pitaco | "Carta, casa. O resto é malandragem." |
+| Primeira linha | Pitaco | "Três em linha. Isso você já sabia fazer." |
+| Cascata | Pitaco | "Deixa cair. Deixa cair." |
+| Jogada de 1.000 ou mais | Pitaco | "Essa eu vou anotar com caneta." |
+| Falta pouco para a meta | Pitaco | "Falta um tiquinho. Respira." |
+| Mascate | Pitaco | "Uma coisa só, que eu já estou indo." |
 | Fase da Pressa | Dona Ligeira | "Uma carta. Rápido. Já era para ter sido." |
-| Derrota | Empate | "Deu velha. Acontece com os melhores. Aconteceu comigo." |
-| Vitória | Empate | "Ganhou. Finge costume." |
+| Derrota | Pitaco | "Deu velha. Acontece com os melhores. Aconteceu comigo." |
+| Vitória | Pitaco | "Ganhou. Finge costume." |
 
 ---
 
@@ -957,7 +959,7 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 | **Partida** | A mesa | §15.1 |
 | **Fase completa** | Página do Caderno carimbada | Ganhos linha a linha, ir ao mapa |
 | **Mapa** | A rua desenhada numa tira de papel | Onde estou, 2 paradas, próxima fase, meta e prêmio |
-| **Mascate** | Caixinha do Empate aberta | 4 ofertas, saldo, minhas Trapaças na ordem, Moldes, rerrolar, seguir |
+| **Mascate** | Caixinha do Pitaco aberta | 4 ofertas, saldo, minhas Trapaças na ordem, Moldes, rerrolar, seguir |
 | **Evento / Banco / Tesouro** | Personagem + balão | Custo e ganho de cada opção, seguir sem escolher |
 | **Vitória** | Letra ou linha fechada a giz | Pontos, conquistas, Trapaças liberadas |
 | **Derrota** | `#` empatado, "Deu velha!" | Quanto faltou, 1 dica, tentar de novo |
@@ -1258,7 +1260,7 @@ CHARACTER RULE: keep the same bird as the second image: black crest and hood, wh
 COLOR RULE: saturated red, yellow, green and blue only on the cards. Violet only on the stamp. No text, no letters, no numbers. No buttons, no panels, no phone or monitor frame.
 ```
 
-**4. As seis Velhas** (uma folha)
+**4. As seis Velhas** (uma folha). **Substituído pelo item 22.**
 
 ```text
 Character line-up, six elderly women who own stalls at a magical night fair, full body, standing side by side on a plain cream background, same scale. Style: exactly the attached approved style reference. They are elegant, powerful, witty and dignified; never ugly, never frail, never witches. Each one must be recognizable by silhouette alone:
@@ -1864,7 +1866,7 @@ The mood is mischievous and lively, never violent or sad.
 No text, no letters, no numbers, no suit symbols, no people except the hand, no logo, no watermark anywhere.
 ```
 
-**20. Mascate.** A gralha abre a caixinha e mostra 4 mercadorias. A tela já está no jogo com as peças prontas; a arte dá à caixa a cara dela. Tudo vem vazio: o código põe as tampinhas, os nomes e os preços, e a gralha é a peça já aprovada.
+**20. Mascate.** **20a e 20b recebidas em 19/12/2026** (`v2_mascate_pc.jpg`, `v2_mascate_celular.jpg`). A caixa entra em peças, e a etiqueta cresce com o texto. A gralha abre a caixinha e mostra 4 mercadorias. A tela já está no jogo com as peças prontas; a arte dá à caixa a cara dela. Tudo vem vazio: o código põe as tampinhas, os nomes e os preços, e a gralha é a peça já aprovada.
 
 **20a. Mascate no computador, 2K.** Anexe, nesta ordem: `v2_escolha_pc.jpg` e `v2_gralha_aprovada.jpg`.
 
@@ -1918,7 +1920,7 @@ Do NOT draw: any bird, any person, any hand, any playing card, any dice, any coi
 No text, no letters, no numbers, no prices, no logo, no watermark anywhere.
 ```
 
-**21. Descida da Feira (o mapa).** É a rua desenhada numa tira de papel, descendo da entrada até a mesa da Velha. A noite anda junto: entrada ao anoitecer, miolo na noite fechada, fim da rua na madrugada. As 8 paragens vêm vazias; o código escreve número, visto e tipo.
+**21. Descida da Feira (o mapa).** **21a, 21b e 21c recebidas e no jogo em 19/12/2026** (`v2_mapa_pc.jpg`, `v2_mapa_celular.jpg`, `v2_mapa_marcas.jpg`). É a rua desenhada numa tira de papel, descendo da entrada até a mesa da Velha. A noite anda junto: entrada ao anoitecer, miolo na noite fechada, fim da rua na madrugada. As 8 paragens vêm vazias; o código escreve número, visto e tipo.
 
 **21a. Descida no computador, 2K.** Anexe, nesta ordem: `v2_escolha_pc.jpg` e `v2_folha2_especiais.jpg`.
 
@@ -1993,6 +1995,142 @@ ROW 2, the phases:
 
 Each object must be recognized at a glance even when shown very small, about 32 pixels: clear silhouette, few details. Avoid any green on the objects.
 No people, no hands, no birds, no closed boxes, no gifts, no dice, no text, no letters, no numbers, no watermark.
+```
+
+**22. As Velhas dos Desafios.** Substitui o item 4. São quatro passos, e cada um usa o anterior como referência: elenco, retratos, parede dos Desafios e mãos na mesa. Os retratos têm cenário próprio e ocupam a imagem toda, porque as cores das Velhas (verde-garrafa, roxo) atrapalhariam o recorte sobre fundo liso.
+
+**22a. O elenco.** **Recebida em 19/12/2026** (`v2_velhas_elenco.jpg`). Uma folha com as seis, para aprovar rosto, roupa e silhueta. Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_gralha_aprovada.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game, the SECOND its approved mascot. Use both only as the exact reference for the STYLE: ink line, flat colors, hatching and warm lantern light. Draw a character line-up of six NEW characters from the same world: six elderly women who each own a stall at a magical Brazilian night fair.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. Six full-body figures side by side, same scale, well separated, nothing overlapping, nothing cut off, all feet on the same line. Background: one flat plain cream #F3E3C3, no scenery, no frames.
+
+STYLE: hand-inked illustration with thick loose dark ink lines of varying thickness, flat cel shading in two tones, light woodcut hatching, expressive faces. NOT photorealistic, NOT 3D, NOT pixel art, no blur, no soft gradients.
+
+WHO THEY ARE: Brazilian women between 65 and 85 years old, with different skin tones, face shapes and bodies. They are elegant, powerful, witty and dignified, like six champions of a board game. Natural wrinkles, drawn with care. Never ugly, never frail, never witches, no pointed hats, no magic.
+
+From left to right:
+1. THE ICE ONE: very tall, light brown skin, straight back, silver-white hair in a high bun held by one long needle, a pointed knitted shawl. She holds a cracked porcelain teapot. Polite cold smile. Accents: pale ice blue and white.
+2. THE STRAIGHT ONE: thin and angular, dark brown skin, square grey bun, round glasses, carpenter apron with a folding ruler in the pocket, a set square behind her ear. One eyebrow raised, measuring the viewer. Accents: light wood and graphite.
+3. THE ECLIPSE ONE: wide dark cloak that swallows the light, deep black skin, short white curly hair under the hood, only one eye visible, warm and mysterious half-smile. She holds a brass spyglass. Accents: very dark plum and silver.
+4. THE HURRIED ONE: small and wiry, tanned skin, leaning forward in the middle of a step, short messy grey hair, long scarf flying behind her, three pocket watches hanging from her vest. Wide impatient grin. Accents: burnt orange.
+5. THE THIEF ONE: short, light freckled skin, curly grey hair, big coat full of bulging pockets and mismatched buttons, a large ring of keys in one hand. Too friendly smile, eyes looking to the side. Accents: bottle green.
+6. THE FADED ONE: round, strong arms, medium brown skin, headscarf, rolled sleeves, a wash basin under one arm and wooden clothespins on her apron. The kindest and the saddest face. Accents: washed-out indigo.
+
+Each one must be recognized by her silhouette alone. Muted colors only: no bright red, yellow, green or blue.
+No text, no letters, no numbers on watches or rulers, no logo, no watermark anywhere.
+```
+
+**22b. Os seis retratos, um por imagem.** Só depois de escolher a 22a. Anexe, nesta ordem: a 22a escolhida e `v2_campo2_pc.jpg`. Rode o mesmo texto seis vezes, trocando só a linha `CHARACTER`.
+
+```text
+The FIRST attached image is the approved line-up of six characters: keep the face, hair, clothes, skin tone and colors of the chosen character EXACTLY the same. The SECOND is an approved screen of the same game: use it for the ink line, the lantern light and the mood. Paint a portrait of ONE of the characters.
+
+CHARACTER: [cole aqui uma das seis linhas]
+
+FORMAT: PORTRAIT 3:4, highest resolution, painted edge to edge. No frame, no border, no empty margin.
+
+COMPOSITION: she stands behind her stall counter, seen from the front, from the waist up, looking straight at the viewer. Her face is in the center of the width and at 35% of the height, and takes about one quarter of the image height. Her whole head and hair fit inside the image, with 8% of free space above. Her object is clearly visible at chest height. The lowest 12% of the image is only the dark wooden counter.
+
+LIGHT: one warm oil lantern from the upper left, deep indigo night behind her. The background is simple and darker than her, so that she is recognized even at 90 pixels wide.
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, exactly like the attached images. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+She is elegant, powerful and witty: never ugly, never frail, never a witch. Muted colors only: no bright red, yellow, green or blue.
+No other people, no animals, no playing cards, no text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+As seis linhas:
+
+```text
+1. Number 1 of the line-up, THE ICE ONE. She pours tea from the cracked porcelain teapot into a small cup, and the tea is frozen in the air. Behind her, a cold cupboard full of sealed blank envelopes, with frost on the edges.
+```
+```text
+2. Number 2 of the line-up, THE STRAIGHT ONE. She holds a wooden ruler perfectly level in front of her and checks the viewer with one eye. Behind her, straight planks, hanging set squares and two identical chairs facing each other.
+```
+```text
+3. Number 3 of the line-up, THE ECLIPSE ONE. She lowers the brass spyglass from her visible eye. Behind her, rows of candles, most of them off, and one thin crescent of light in the dark sky.
+```
+```text
+4. Number 4 of the line-up, THE HURRIED ONE. She is clearly an elderly WOMAN of about 75, with softer features and small earrings. The scarf ends in a plain knitted fringe, never in shapes like hands or fingers. She leans over the counter holding one open pocket watch toward the viewer, the scarf still flying. Behind her, many clocks without numbers, each with the hands in a different place, and half-finished knitting.
+```
+```text
+5. Number 5 of the line-up, THE THIEF ONE. She is clearly an elderly WOMAN of about 75, with small mismatched earrings. She dangles the big ring of keys with one finger, and the other hand hides something behind the counter. Behind her, shelves of lost objects: umbrellas, single gloves, hats, books.
+```
+```text
+6. Number 6 of the line-up, THE FADED ONE. She wrings a wet pale cloth over the basin with strong hands. Behind her, long clotheslines of cloths that lost their color, with only one that still keeps a little indigo.
+```
+
+**22c. Parede dos Desafios no computador, 2K.** **Recebida em 19/12/2026** (`v2_desafios_pc.jpg`). As molduras entram como peças soltas. É onde se escolhe contra qual Velha jogar: seis molduras, a folha com a regra dela e o letreiro JOGAR, do mesmo jeito da escolha do baralho. As molduras vêm vazias, porque o código põe o retrato, o visto e a letra ganha. Pode gerar junto com a 22a. Anexe, nesta ordem: `v2_escolha_pc.jpg` e `v2_menu_pc.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game: use it as the exact reference for the STYLE, the wood, the paper, the light bulb sign, the oil lantern, the light and the colors. The SECOND is the approved menu of the same game. Paint a new finished background for another screen: an old wooden wall at a night fair with six empty picture frames.
+
+FORMAT: LANDSCAPE 16:9, 2K, 2560x1440 pixels, sharp, filling the whole frame edge to edge. Seen straight from the front, perfectly flat, no perspective, no floor, no ceiling.
+
+STYLE: hand-inked illustration with loose ink lines of varying thickness, flat cel shading in two or three tones, light woodcut hatching, subtle paper grain, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+LAYOUT (percent of the image):
+- BACKGROUND: the same dark wooden planks, now as a wall.
+- LANTERN: the same lit oil lantern, same size and same place, cut by the top-left corner.
+- TITLE AREA: from 20% to 70% of the width and from 2% to 16% of the height, only calm dark wood, nothing on it.
+- SIX PICTURE FRAMES, in 2 rows of 3, all perfectly straight and exactly the same size, each 15% of the image width and 36% of the image height, portrait. Columns centered at 14%, 32% and 50% of the width. Rows centered at 37% and 78% of the height. Thick old carved frames in dark wood and worn brass, each with a small different carving at the top center: a snowflake, a set square, a crescent moon, a pocket watch, a key, a clothespin. Inside every frame: one flat plain dark indigo #1E1B45, completely EMPTY.
+- PAPER: one blank sheet of cream paper #F3E3C3, perfectly straight, from 62% to 96% of the width and from 19% to 72% of the height, held by two brass tacks. Completely BLANK.
+- BIG SIGN: one blank wooden signboard with small lit fairground bulbs around the edge, from 64% to 94% of the width and from 77% to 95% of the height.
+
+LIGHT: one warm light from the lantern at the top-left, plus a soft warm glow around the big sign. Deep indigo night on the right and at the bottom corners. No dark shadow across the paper.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any person, any face, any bird, any hand, any playing card, any coin, any button, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**22d. Parede dos Desafios no celular, Full HD em pé.** Só depois de escolher a 22c. Anexe, nesta ordem: a 22c escolhida e `v2_escolha_celular.jpg`.
+
+```text
+The FIRST attached image is the approved wall screen of the game. The SECOND is an approved phone screen of the same game: use it only for how the lantern and the light look in portrait. Paint the SAME wall in PORTRAIT: same wood, same six frames with the same carvings, same paper, same bulb sign, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
+
+FORMAT: PORTRAIT 9:16, Full HD, 1080x1920 pixels, sharp, filling the whole frame edge to edge. Seen straight from the front, perfectly flat.
+
+LAYOUT (percent of the image):
+- LANTERN: the same lit oil lantern, smaller, cut by the top-left corner, from 0% to 20% of the width and from 0% to 10% of the height.
+- TITLE AREA: from 24% to 96% of the width and from 1% to 11% of the height, only calm dark wood.
+- SIX PICTURE FRAMES, in 2 rows of 3, exactly the same size, each 29% of the image width and 22% of the image height. Columns centered at 18.5%, 50% and 81.5% of the width. Rows centered at 24% and 47.5% of the height. Inside every frame: one flat plain dark indigo #1E1B45, completely EMPTY.
+- PAPER: the same blank sheet, from 4% to 96% of the width and from 60.5% to 87% of the height. Completely BLANK.
+- BIG SIGN: the same blank signboard with small lit bulbs, from 12% to 88% of the width and from 89% to 98.5% of the height.
+
+LIGHT: the warm lantern light covers only the top quarter and fades softly, plus a soft warm glow around the big sign. No dark shadow across the paper.
+
+COLORS: browns, amber, cream, brass and indigo only.
+
+Do NOT draw: any person, any face, any bird, any hand, any playing card, any coin, any button, any icon.
+No text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**22e. Mãos na borda da mesa, uma por imagem.** É como a Velha aparece durante a partida (§16.7). Só depois dos retratos. Anexe, nesta ordem: o retrato dela e `v2_campo2_pc.jpg`. O fundo é magenta, para não brigar com o verde da Mão-Leve; na Penumbra, troque `#FF00FF` por verde `#33CC33`, por causa do roxo dela.
+
+```text
+The FIRST attached image is the approved portrait of a character. The SECOND is the table where the player faces her, seen straight from above. Draw only her two forearms and hands resting on the far edge of that table, as the player sees them from above.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. The forearms come in from the TOP edge of the image, cut by it, one on the left and one on the right, with the hands pointing DOWN. They stay inside the top 45% of the height. The center, from 40% to 60% of the width, is empty. Everything else is one flat plain magenta #FF00FF, perfectly uniform, no shadow, no table, no texture.
+
+HANDS: exactly two hands, five fingers each, elderly, strong and elegant, with the same skin tone and the same sleeves of the portrait. [cole aqui a linha dela]
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, warm light from the upper left, exactly like the attached images. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+No face, no body, no playing cards, no text, no letters, no numbers, no watermark anywhere.
+```
+
+As linhas:
+
+```text
+1. ICE: ends of the pointed shawl over the wrists, frost on the fingertips, one finger on the lid of a small cracked cup.
+2. STRAIGHT: carpenter cuffs, hands perfectly parallel, a wooden ruler without marks under the left hand.
+3. ECLIPSE: wide dark cloak sleeves that almost hide the hands, a closed spyglass under the right hand.
+4. HURRIED: orange scarf end, fingers drumming, one open pocket watch without numbers next to the left hand.
+5. THIEF: big coat cuffs with mismatched buttons, the ring of keys under the left hand, two fingers of the right hand holding one plain brass bottle cap.
+6. FADED: rolled sleeves, wet hands, two wooden clothespins held in the left hand and a pale cloth in the right.
 ```
 
 ### 16.10 Como manter tudo combinando
