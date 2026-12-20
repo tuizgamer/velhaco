@@ -23,11 +23,12 @@ export function montar(el, { run }, ir) {
   const html = () => `<section class="fim ${venceu ? 'venceu' : 'perdeu'}"><h1>${esc(t(venceu ? 'end.vic' : 'end.lost'))}</h1><span class="fim-v" aria-hidden="true"></span>`
     + `<div class="fim-c"><p class="fala">${esc(t(venceu ? 'fm.vence' : 'fm.perde'))}</p><span class="fim-g" aria-hidden="true"></span></div>`
     + `<div class="fim-folha">${linhas.map(l => `<p>${esc(l)}</p>`).join('')}${premios.length ? `<ul>${premios.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`
-    + `<div class="fim-pe">${botao(t(venceu ? 'end.new' : 'end.retry'), { cls: 'letreiro', a: 'de-novo' })}<div class="fim-tab">`
+    + `<div class="fim-pe">${botao(t(venceu && run.boss === 'risca' ? 'fin.ver' : venceu ? 'end.new' : 'end.retry'), { cls: 'letreiro', a: 'de-novo' })}<div class="fim-tab">`
     + (colecao().pend && !run.dev ? botao(t('rw.go'), { cls: 'tabuleta', a: 'recompensa' }) : '') + botao(t('end.menu'), { cls: 'tabuleta', a: 'menu' }) + '</div></div></section>';
   const { soltar } = ligar(el, html, x => {
     if (x.a !== 'de-novo') return ir(x.a, {});
-    if (run.dev) ir('partida', { velha: run.boss, baralho: run.deckId }); // partida de teste, pelo endereço
+    if (venceu && run.boss === 'risca') ir('final'); // Dona Risca vencida: o final do jogo
+    else if (run.dev) ir('partida', { velha: run.boss, baralho: run.deckId }); // partida de teste, pelo endereço
     else if (venceu) ir('baralhos', {});
     else ir('partida', { run: comecar(optsDe(run)) });
   });

@@ -1,4 +1,4 @@
-// Conquistas (docs/E4.md, seção Q): 20. Prêmio único em T$ por degrau (TIERS) e, nas 3 mais difíceis, um verso exclusivo.
+// Conquistas (docs/E4.md, seção Q): 21. Prêmio único em T$ por degrau (TIERS) e, nas 4 mais difíceis, um verso exclusivo.
 // ok(ctx) lê só o estado da partida que terminou (+ Velhas vencidas): ctx = { run, win, bosses }. ok = null: dada por outro evento (fundir no Armazém).
 // Texto: ach.<id>.n (nome) e ach.<id>.d (como ganhar). Versos exclusivos não estão à venda no Tipógrafo (ECO.BACK_PRICE).
 export const TIERS = { comum: 5, media: 10, dificil: 20 };
@@ -27,6 +27,7 @@ export const ACH = [
   // Velhas (Desafios vencidos, velhaco.bosses)
   { id: 'velhas3', tier: 'media', ok: c => c.bosses >= 3, prog: 3 },
   { id: 'velhas6', tier: 'dificil', ok: c => c.bosses >= 6, prog: 6, verso: 'luto' },
+  { id: 'risca', tier: 'dificil', ok: c => c.win && c.run.boss === 'risca', verso: 'risco' },
   // Ladeira (vitória normal naquele degrau)
   { id: 'lad4', tier: 'media', ok: c => normalWin(c) && (c.run.lad | 0) >= 4 },
   { id: 'lad8', tier: 'dificil', ok: c => normalWin(c) && (c.run.lad | 0) >= 8, verso: 'cume' },

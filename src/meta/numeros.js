@@ -4,13 +4,13 @@
 import { SPECIALS } from '../engine/run.js';
 import { DECK_IDS } from '../content/decks.js';
 import { MODS } from '../content/mods.js';
-import { BOSSES } from '../content/bosses.js';
+import { VELHAS } from '../content/bosses.js';
 import { TARGETS } from '../content/rules.js';
 
 export const NUM_KEY = 'velhaco.num';
 export const SHAPES = ['Linha de 3', 'Linha de 4', 'Linha de 5', 'T', 'Quadrado', 'Z', 'Contraste']; // nomes internos (sh.k do engine)
 export const CARDS = ['R', 'Y', 'G', 'B', 'skip', 'p2', 'wild', 'clear', ...SPECIALS]; // comuns (por Família), ações e especiais
-export const SEEN = { card: CARDS, shape: SHAPES, mod: MODS.map(m => m.id), boss: BOSSES.map(b => b.id), deck: DECK_IDS };
+export const SEEN = { card: CARDS, shape: SHAPES, mod: MODS.map(m => m.id), boss: VELHAS.map(b => b.id), deck: DECK_IDS };
 const MAXN = 1e9, MAX_MS = 6 * 3600e3, MAX_LAD = 8, MAX_INF = 999;
 const nat = (x, max = MAXN) => (Number.isInteger(x) && x >= 0 ? Math.min(x, max) : 0);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

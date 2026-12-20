@@ -1,7 +1,7 @@
 // Escolha do baralho, com a Ladeira e a Feira sem fim. Tocar num monte trancado mostra a prévia e como conseguir. params.modo: 'normal', 'infinita' ou o id de uma Velha (Desafio).
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { ECO } from '../content/economy.js';
-import { BOSSES, bossById } from '../content/bosses.js';
+import { bossById } from '../content/bosses.js';
 import { DEGREES, ladRules } from '../content/ladeira.js';
 import { ownsDeck, pickDeck, ladOpen, ladMax } from '../meta/colecao.js';
 import { colecao, guardarColecao, novaPartida, partidaSalva, velhas } from '../meta/perfil.js';
@@ -14,7 +14,7 @@ import { ligar, ondeVai } from './base.js';
 
 const limpo = s => s.replace(/<[^>]+>/g, ''); // os textos do dicionário trazem <b>
 export function montar(el, params, ir) {
-  const desafio = BOSSES.some(b => b.id === params.modo) ? params.modo : null, salva = !!partidaSalva();
+  const desafio = bossById(params.modo) ? params.modo : null, salva = !!partidaSalva();
   let modo = desafio || (params.modo === 'infinita' && ladOpen(colecao()) ? 'infinita' : 'normal'), lad = 0, visto = colecao().sel; // visto = baralho na folha; só vira o escolhido se for do jogador
   const tranca = id => (ownsDeck(colecao(), id) ? '' : id === 'caos' ? t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }) : id === 'fauna' ? t('dk.lock.fauna') : t('dk.lock.shop'));
 

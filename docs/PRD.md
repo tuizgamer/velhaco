@@ -280,6 +280,11 @@ Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito
 3. *(O Pitaco olha o papel da caixinha)* "O Pitaco não passa mais em branco."
 4. *(Dona Risca oferece o giz)* "O giz agora ta na sua mão."
 
+A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página da letra O (frases aprovadas em 20/12/2026):
+- **Apagar o risco:** "Apaguei o risco. A madeira ficou limpa, e a rua continuou acesa."
+- Ao rever o final pelo Caderno, a escolha guardada fica, e o quadro 4 só traz "Voltar ao Caderno".
+- **Ficar com o giz:** "Fiquei com o giz. Agora, quando dá velha, é pra mim que olham."
+
 ### 5.4 Páginas do Caderno (texto pronto para revisar)
 
 | Letra | Página |
@@ -620,7 +625,9 @@ O Contraste não tem Molde.
 - **1ª vitória contra cada Velha:** 1 carta especial, à escolha entre 3, e 🆕 uma letra do nome.
 - **3 Velhas vencidas** liberam o baralho Caos.
 
-### 9.3 Dona Risca, a Velha final 🆕
+### 9.3 Dona Risca, a Velha final
+
+**Feito em 20/12/2026 (VEL-63).** Fica nos Desafios, na folha, e o retrato toma o lugar das seis molduras. O verso vem pela conquista "Dona Risca" (difícil, T$20), como os outros exclusivos. Não dá carta especial.
 
 - Abre com as 6 letras.
 - 8 fases, sem mapa. **Cada fase usa a regra de uma das seis Velhas**, em ordem sorteada. As fases 7 e 8 repetem duas regras sorteadas.
@@ -716,7 +723,7 @@ Os degraus se somam. Vencer um abre o próximo **naquele baralho**.
 - Acaba na 1ª derrota. O recorde é a fase mais longe, por baralho.
 - Não dá Tostões e não usa a Ladeira.
 
-### 11.4 Conquistas (20) ✅
+### 11.4 Conquistas (21) ✅
 
 Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na hora, no Armazém.
 
@@ -724,7 +731,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 |---|---|
 | **Comum, T$5** | Contraste · Cascata 3 · Vencer as 8 fases · Fundir uma carta |
 | **Média, T$10** | Linha de 4 · Arco-íris (4 Famílias numa forma) · Z em cascata · 1.000 numa jogada · Vencer com Monocromo · Vencer com Numerólogo · Vencer sem descartar · Vencer sem comprar Trapaça · 3 Velhas · Degrau 4 |
-| **Difícil, T$20** | Cascata 5 · 10.000 numa jogada · Vencer com Caos · As 6 Velhas (verso Luto) · Degrau 8 (verso Cume) · Fase 12 na Feira sem fim (verso Roda-gigante) |
+| **Difícil, T$20** | Cascata 5 · 10.000 numa jogada · Vencer com Caos · As 6 Velhas (verso Luto) · Dona Risca (verso Risco) · Degrau 8 (verso Cume) · Fase 12 na Feira sem fim (verso Roda-gigante) |
 
 ### 11.5 Armazém ✅
 
@@ -911,6 +918,8 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 
 **Arte do celular,** pela imagem `v2_campo2_celular.jpg` (19/12/2026): tabuleiro em giz, chapas de ardósia nos botões, marcas em giz e mão em leque leve. O tabuleiro segue com 88% da largura, e não 74%. A lamparina e a gralha pousada na plaquinha só entram em telas com 800 px de altura ou mais; nas outras, o espaço é do jogo. O varal ficou de fora: as jogadas já estão contadas em cima da mão.
 
+**Celular deitado** (menos de 600 px de altura; decidido em 20/12/2026): o tabuleiro fica à esquerda, com quase toda a altura, e o resto vai numa coluna à direita, na mesma ordem do celular em pé. As mãos da Velha não aparecem, por falta de espaço.
+
 ### 15.3 Computador (16:9)
 
 ```
@@ -980,7 +989,7 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 | **Opções** | Contracapa do Caderno | Som, música, idioma, animação, vibração, contraste, tutorial |
 | **Ajuda** | Folha solta | Regras com desenho, não só texto |
 
-**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). Faltam a arte das Velhas, Dona Risca e o final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
+**Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. A tela de Título também entrou: com ela, toda a lista tem arte final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
 **Tutorial:** 10 passos curtos com a gralha, em `src/content/tutorial.js`. Começa sozinho depois da abertura, na primeira vez.
 
@@ -2319,7 +2328,7 @@ CHANGE ONLY THIS, copying it from the second image: the full chalk grid with no 
 No people, no birds, no hands, no playing cards, no coins, no buttons, no icons, no text, no letters, no numbers, no watermark anywhere.
 ```
 
-**26. Dona Risca.** Pedido em 20/12/2026. **Recebido no mesmo dia** (`v2_risca_retrato.jpg`, `v2_maos_risca.jpg`); entra no jogo com o desafio final (VEL-63). Substitui o item 5. Mesmo enquadramento dos retratos da 22b, para caber nas molduras e no Caderno.
+**26. Dona Risca.** Pedido em 20/12/2026. **Recebido no mesmo dia** (`v2_risca_retrato.jpg`, `v2_maos_risca.jpg`); no jogo com o desafio final (VEL-63). Substitui o item 5. Mesmo enquadramento dos retratos da 22b, para caber nas molduras e no Caderno.
 
 **26a. Retrato.** Anexe, nesta ordem: `v2_velhas_elenco.jpg` e `v2_campo2_pc.jpg`.
 
@@ -2353,7 +2362,7 @@ STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading
 No face, no body, no playing cards, no text, no letters, no numbers, no watermark anywhere.
 ```
 
-**27. Quadros da abertura e do final.** Pedido em 20/12/2026. **Recebidos no mesmo dia:** a abertura (`v2_abertura_1` a `4.jpg`) está no jogo; o final (`v2_final_1` a `4.jpg`) entra com Dona Risca. Oito imagens com o mesmo texto: troque só a linha `SCENE`. Uma imagem por quadro serve ao celular e ao computador, porque o essencial fica no quadrado do meio. Só depois da 26a. Anexe sempre, nesta ordem: `v2_campo2_pc.jpg`, a 26a escolhida e `v2_gralha_aprovada.jpg`. As letras nunca vêm na pintura: o código as escreve.
+**27. Quadros da abertura e do final.** Pedido em 20/12/2026. **Recebidos no mesmo dia:** a abertura (`v2_abertura_1` a `4.jpg`) está no jogo; o final (`v2_final_1` a `4.jpg`) também. Oito imagens com o mesmo texto: troque só a linha `SCENE`. Uma imagem por quadro serve ao celular e ao computador, porque o essencial fica no quadrado do meio. Só depois da 26a. Anexe sempre, nesta ordem: `v2_campo2_pc.jpg`, a 26a escolhida e `v2_gralha_aprovada.jpg`. As letras nunca vêm na pintura: o código as escreve.
 
 ```text
 The FIRST attached image is an approved screen of a card game: use it as the exact reference for the STYLE, the wood, the chalk, the lantern light and the colors. The SECOND is the approved portrait of the old woman: whenever she or her hands appear, keep her face, skin, white hair, black dress and chalk-white fingertips EXACTLY the same. The THIRD is the approved bird mascot: whenever the bird appears, keep its crest, colors, yellow eye and small wooden box EXACTLY the same. Paint one finished story illustration. Draw only the characters named in the scene.
@@ -2433,7 +2442,7 @@ As quatro pessoas:
 4. BANCO DA PRAÇA, Seu Domingos: a thin man of about 80, deep black skin, white mustache, old cream straw hat, neat indigo jacket with a button missing. He sits with a small wooden checkers board in front of him at waist height, with the pieces already in place, and one hand open toward the viewer, inviting them to play. Patient, kind smile, like someone who has waited for years.
 ```
 
-**29. Versos Luto e Risco.** Pedido em 20/12/2026. **Recebidos no mesmo dia** (`v2_versos_luto_risco.jpg`): o Luto está no jogo; o Risco entra com Dona Risca. Luto é o prêmio por vencer as seis Velhas; Risco, por vencer Dona Risca. Anexe só `v2_folha2_especiais.jpg`.
+**29. Versos Luto e Risco.** Pedido em 20/12/2026. **Recebidos no mesmo dia** (`v2_versos_luto_risco.jpg`): os dois estão no jogo. Luto é o prêmio por vencer as seis Velhas; Risco, por vencer Dona Risca. Anexe só `v2_folha2_especiais.jpg`.
 
 ```text
 The attached image is an approved sheet of a card game. Look ONLY at its MIDDLE ROW: six approved card backs. Draw TWO NEW card backs for the same set, with exactly the same card shape, proportions, rounded corners, plain cream outer border, hand-carved woodcut line and level of detail.
@@ -2447,6 +2456,59 @@ CARD 2, THE CHALK LINE: the area inside the cream border is dark brown wood #4A2
 Each card must be recognized even at 60 pixels wide: strong contrast and one big central shape.
 STYLE: flat woodcut print, hand-inked, NOT photorealistic, NOT 3D, NOT pixel art, no blur.
 No text, no letters, no numbers, no card suits, no people, no hands, no logo, no watermark.
+```
+
+**30. Bloco de gelo.** Pedido e recebido em 20/12/2026 (`v2_gelo.jpg`), no jogo. É a casa travada da Velha do Gelo: o inteiro fica na casa, e o rachado aparece por um instante quando o Limpar tira o bloco. Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_velha_gelo.jpg`.
+
+```text
+The FIRST attached image is an approved screen of a card game, played on a wooden table seen straight from above. The SECOND is the approved portrait of the old woman of ice. Use both only as the exact reference for the STYLE: ink line, flat colors, hatching and lantern light. Draw TWO blocks of ice that lie on that table and lock one square of the board.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. The two blocks side by side, same size, perfectly straight, seen exactly from above, each 75% of the image height, with wide empty space between and around them. Background: one flat plain magenta #FF00FF, perfectly uniform, no shadow, no glow, no texture.
+
+EACH BLOCK: a solid, thick, almost square slab of ice with slightly uneven edges and chipped corners, closed thick dark ink outline. Pale blue, almost white, opaque, with two or three long cracks, a few small trapped air bubbles and one broad diagonal highlight from the upper left. In the center, one large simple six-pointed snowflake carved into the ice in dark blue ink, the same simple shape as the carving on a wooden frame, taking 50% of the block. A thin white frost grows inward from the edges.
+
+BLOCK 1: whole. BLOCK 2: the same block, the same size and the same position, with the snowflake split by one bold crack and a few chips missing from the edges.
+
+It must read as "this square is locked" even at 60 pixels wide and in black and white.
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+Colors: pale blue, white and dark blue ink only. No magenta inside the blocks.
+No table, no cards, no hands, no text, no letters, no numbers, no logo, no watermark.
+```
+
+**31. Tela de Título.** Pedido e recebido em 20/12/2026 (`v2_titulo_pc.jpg` e `v2_titulo_celular.jpg`), no jogo. Aparece uma vez por visita, antes do menu ou da abertura. O baú fechado, com a luz da Feira escapando pela fresta, e a lamparina acesa. O logo e "Toque para começar" não vêm na pintura: o código os põe por cima. O mesmo baú da abertura.
+
+**31a. Título no computador, 2K.** Anexe, nesta ordem: `v2_abertura_4.jpg` e `v2_menu_pc.jpg`.
+
+```text
+The FIRST attached image shows the approved wooden trunk of a card game, open. The SECOND is the approved menu screen of the same game: use it as the exact reference for the STYLE, the dark wood, the lantern and the light. Paint the TITLE SCREEN of this game: the SAME trunk, now CLOSED, standing on the same old wooden table at night.
+
+FORMAT: LANDSCAPE 16:9, 2560x1440 pixels, painted edge to edge. No frame, no border.
+
+COMPOSITION: seen from the front and slightly from above, perfectly centered and symmetrical. The closed trunk is the only hero: exactly the same wood, brass corners, brass locks, wooden straps and leather handle as in the first image. It takes 46% of the image width and stands between 46% and 84% of the image height. The top 40% of the image, above the trunk, is calm, dark and empty, because the logo will be placed there by the game. The lowest 12% is only the calm dark wood of the table, because a line of text will be placed there.
+
+THE SECRET: the lid is closed but not locked. Along the whole thin gap under the lid, warm golden light leaks out, with a few tiny sparks of white chalk dust floating up from it, as if a whole night fair were alive inside. The light falls softly on the front of the trunk and on the table.
+
+AROUND: the same brass oil lantern of the second image, lit, stands on the table on the far left, smaller than the trunk and never touching it. On the far right, only two or three brass bottle caps and a small stub of white chalk lie on the table. On the table, in front of the trunk, a very faint, half-erased tic-tac-toe grid in white chalk. Behind everything, a deep indigo night with low mist and nothing else.
+
+LIGHT: warm amber from the lantern and from the gap of the lid, deep indigo in the corners. The trunk is the brightest area of the image.
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two or three tones, light woodcut hatching, exactly like the attached images. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+COLORS: browns, amber, brass, cream, black and indigo only. The chalk is white.
+MOOD: mysterious, warm and inviting. It makes you want to open the trunk. Never scary.
+No people, no hands, no animals, no playing cards, no book, no text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**31b. Título no celular, Full HD em pé.** Só depois de escolher a 31a. Anexe, nesta ordem: a 31a escolhida e `v2_menu_celular.jpg`.
+
+```text
+The FIRST attached image is the approved landscape TITLE SCREEN of a card game. The SECOND is an approved phone screen of the same game. Repaint the first image for a phone held upright: the same closed trunk, the same light leaking under the lid, the same lantern, the same table, the same night, the same style and colors.
+
+FORMAT: PORTRAIT 9:16, 1080x1920 pixels, painted edge to edge. No frame, no border.
+
+COMPOSITION: seen from the front and slightly from above. The closed trunk is centered, takes 84% of the image width and stands between 44% and 72% of the image height, complete, nothing cut. The lantern is lit in the upper left corner, partly cut by the edges, exactly like in the second image, and stays above 16% of the height. The area from 17% to 41% of the height is calm, dark and empty, because the logo will be placed there by the game. The lowest 22% is only the calm dark wood of the table, with at most two brass bottle caps and a small stub of white chalk near the bottom corners, because a line of text will be placed in the center.
+
+STYLE: exactly the same as the first image: thick loose dark ink lines, flat cel shading, light woodcut hatching. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+No people, no hands, no animals, no playing cards, no book, no text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
 ### 16.10 Como manter tudo combinando

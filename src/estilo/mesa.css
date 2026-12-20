@@ -79,20 +79,29 @@ html.rola { background: var(--fundo); }
   .partida.tut .previa:not(.agora) .msg { display: none; }
 }
 .fasefim.treino { grid-template-columns: 1fr 1.6fr; }
-.ajuda .menu-g { grid-template-columns: 1fr 1fr; }
 
 .legenda { font-size: 14px; text-align: center; }
 /* abertura: os quatro quadros (v2_abertura_<n>.jpg, 4:3). Em pé aparece só o quadrado do meio, onde está o essencial */
-.tela .ab-q { --p: 1; justify-self: center; align-self: center; width: min(100%, calc((100dvh - 260px) * var(--p))); aspect-ratio: var(--p); background: center / cover no-repeat; border: 2px solid var(--tinta); border-radius: 6px; }
+.tela .ab-q { --p: 1; position: relative; container-type: inline-size; justify-self: center; align-self: center; width: min(100%, calc((100dvh - 260px) * var(--p))); aspect-ratio: var(--p); background: center / cover no-repeat; border: 2px solid var(--tinta); border-radius: 6px; }
 @media (min-aspect-ratio: 1/1) { .tela .ab-q { --p: 4 / 3; } }
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) { .tela .ab-q { width: calc((100dvh - 140px) * 4 / 3); } }
 .tela .ab-1 { background-image: url(../arte/mesa/abertura-1.webp); }
 .tela .ab-2 { background-image: url(../arte/mesa/abertura-2.webp); }
 .tela .ab-3 { background-image: url(../arte/mesa/abertura-3.webp); }
 .tela .ab-4 { background-image: url(../arte/mesa/abertura-4.webp); }
-.abertura { background-image: url(../arte/mesa/abertura-1.webp), url(../arte/mesa/abertura-2.webp), url(../arte/mesa/abertura-3.webp), url(../arte/mesa/abertura-4.webp); background-size: 0 0; background-repeat: no-repeat; } /* carrega os quatro de uma vez: trocar de quadro não pisca */
+.tela .fi-1 { background-image: url(../arte/mesa/final-1.webp); }
+.tela .fi-2 { background-image: url(../arte/mesa/final-2.webp); }
+.tela .fi-3 { background-image: url(../arte/mesa/final-3.webp); }
+.tela .fi-4 { background-image: url(../arte/mesa/final-4.webp); }
+/* final, quadro 2: as 7 letras logo acima das 7 faíscas (y 50%, x 26,4% a 73,4% da pintura 4:3, passo 7,83%). Em pé a pintura é cortada no quadrado do meio: a fileira cresce 4/3 */
+.fi-letras { position: absolute; left: 50%; bottom: 53%; display: grid; grid-template-columns: repeat(7, 1fr); width: calc(54.8% * 4 / 3); transform: translateX(-50%); color: var(--tinta); font-size: 8cqw; font-weight: 800; line-height: 1; text-align: center; text-shadow: 0 0 .2em rgba(239, 230, 214, .85); pointer-events: none; }
+.fi-letras i { font-style: normal; }
+@media (min-aspect-ratio: 1/1) { .fi-letras { width: 54.8%; font-size: 6cqw; } }
+.abertura:not(.final) { background-image: url(../arte/mesa/abertura-1.webp), url(../arte/mesa/abertura-2.webp), url(../arte/mesa/abertura-3.webp), url(../arte/mesa/abertura-4.webp); background-size: 0 0; background-repeat: no-repeat; } /* carrega os quatro de uma vez: trocar de quadro não pisca */
+.final { background-image: url(../arte/mesa/final-1.webp), url(../arte/mesa/final-2.webp), url(../arte/mesa/final-3.webp), url(../arte/mesa/final-4.webp); background-size: 0 0; background-repeat: no-repeat; }
 @media (min-width: 900px) {
-  .mini { width: 84px; }
   .baralhos-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 .baralho .chapa > span { font-size: 11px; }
+/* verso equipado por cima da carta pintada do caixote (carta em x 18,33%, largura 70,56%, y 8,26%, altura 78,04% da arte 360x460) */
+.baralho > .verso { position: absolute; aspect-ratio: auto; filter: none; }

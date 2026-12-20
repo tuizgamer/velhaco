@@ -1,7 +1,7 @@
 // Perfil do jogador no aparelho: coleção, Números, Banco, Velhas vencidas e a partida em curso. É o único lugar que junta tudo e grava.
 // As chaves são as da v0.15.0 (velhaco.*), para o progresso antigo continuar valendo. A partida salva é nova: semente + opções + ações.
 import { ENGINE_VERSION, createRun, replay, isOver } from '../engine/index.js';
-import { BOSSES } from '../content/bosses.js';
+import { BOSSES, bossById } from '../content/bosses.js';
 import * as COL from './colecao.js';
 import * as NUM from './numeros.js';
 import * as CON from './conquistas.js';
@@ -24,7 +24,10 @@ let saldo = Number(ler(BANCO));
 saldo = Number.isSafeInteger(saldo) && saldo > 0 ? saldo : 0;
 export const banco = () => saldo;
 export function guardarBanco(n) { saldo = Math.max(0, n); gravar(BANCO, String(saldo)); }
-export const velhas = () => { const a = json(VELHAS); return Array.isArray(a) ? BOSSES.map(b => b.id).filter(id => a.includes(id)) : []; }; // só ids conhecidos
+export const velhas = () => { // só ids conhecidos; Dona Risca só vale com as 6 Velhas ganhas
+  const a = json(VELHAS), l = Array.isArray(a) ? BOSSES.map(b => b.id).filter(id => a.includes(id)) : [];
+  return l.length === BOSSES.length && a.includes('risca') ? [...l, 'risca'] : l;
+};
 export const jogou = () => ler(JOGOU) === '1';
 
 // ---- partida ----
@@ -59,7 +62,7 @@ export function partidaSalva() {
   const p = json(PARTIDA);
   if (!p || p.v !== ENGINE_VERSION || typeof p.seed !== 'string' || !Array.isArray(p.actions) || !p.opts || typeof p.opts !== 'object') return null;
   try {
-    const o = p.opts, run = replay(p.seed.slice(0, 40), p.actions, { ...o, boss: BOSSES.some(b => b.id === o.boss) ? o.boss : null, specials: Array.isArray(o.specials) ? o.specials : [] });
+    const o = p.opts, run = replay(p.seed.slice(0, 40), p.actions, { ...o, boss: bossById(o.boss) ? o.boss : null, specials: Array.isArray(o.specials) ? o.specials : [] });
     if (isOver(run)) return null;
     t0 = Date.now();
     antes = Number.isSafeInteger(p.ms) && p.ms > 0 ? p.ms : 0;
@@ -79,7 +82,7 @@ export function encerrar(run) {
   let caos = false;
   if (venceu && run.boss && !velhas().includes(run.boss)) {
     gravar(VELHAS, JSON.stringify([...velhas(), run.boss]));
-    guardarColecao(ARM.setPending(col, run.boss, run.seed));
+    if (run.boss !== 'risca') guardarColecao(ARM.setPending(col, run.boss, run.seed)); // a Risca não dá carta especial
     const u = COL.unlockDecks(col, velhas().length);
     caos = u !== col;
     guardarColecao(u);

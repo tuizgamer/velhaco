@@ -50,6 +50,24 @@ describe('perfil: fim da partida', () => {
     expect(P.banco()).toBe(saldo);
     expect(P.partidaSalva()).toBeNull();
   });
+  it('vence Dona Risca: grava a Velha, mas não deixa carta pendente', () => {
+    guarda.set('velhaco.bosses', JSON.stringify(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']));
+    const r = vencer(P.novaPartida('risca'));
+    expect(r.boss).toBe('risca');
+    P.encerrar(r);
+    expect(P.velhas()).toEqual(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']);
+    expect(P.colecao().pend).toBeNull();
+    expect(P.colecao().ach).toEqual(expect.arrayContaining(['velhas6', 'risca']));
+    expect(P.partidaSalva()).toBeNull();
+  });
+  it('"risca" sem as 6 Velhas não conta, e uma partida salva dela volta', () => {
+    guarda.set('velhaco.bosses', JSON.stringify(['gelo', 'risca']));
+    expect(P.velhas()).toEqual(['gelo']);
+    guarda.set('velhaco.bosses', JSON.stringify(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'risca']));
+    expect(P.velhas()).toHaveLength(5);
+    const r = P.novaPartida('risca');
+    expect(P.partidaSalva()).toEqual(r);
+  });
   it('vitória normal abre a Ladeira, e a próxima partida tem mapa', () => {
     P.encerrar(vencer(P.novaPartida('normal')));
     expect(P.colecao().nw).toBe(1);

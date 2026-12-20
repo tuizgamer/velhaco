@@ -54,17 +54,18 @@ const A = {
   semtrap: [[mk(), true], [mk({}, { mb: { plus: 1 } }), true]],
   velhas3: [[mk(), false, 3], [mk(), false, 2]],
   velhas6: [[mk(), false, 6], [mk(), false, 5]],
+  risca: [[mk({ boss: 'risca' }), true], [mk({ boss: 'risca' }), false]],
   lad4: [[mk({ lad: 4 }), true], [mk({ lad: 3 }), true]],
   lad8: [[mk({ lad: 8 }), true], [mk({ lad: 7 }), true]],
   inf12: [[mk({ endless: true, blind: 11 })], [mk({ endless: true, blind: 10 })]],
 };
 
-describe('conquistas: 20, degraus, condições', () => {
-  it('são 20, com ids únicos, só 3 com verso exclusivo e T$ 5/10/20', () => {
-    expect(ACH.length).toBe(20);
-    expect(new Set(ACH.map(a => a.id)).size).toBe(20);
+describe('conquistas: 21, degraus, condições', () => {
+  it('são 21, com ids únicos, só 4 com verso exclusivo e T$ 5/10/20', () => {
+    expect(ACH.length).toBe(21);
+    expect(new Set(ACH.map(a => a.id)).size).toBe(21);
     expect(TIERS).toEqual({ comum: 5, media: 10, dificil: 20 });
-    expect(Object.keys(EXCL).sort()).toEqual(['cume', 'luto', 'roda']);
+    expect(Object.keys(EXCL).sort()).toEqual(['cume', 'luto', 'risco', 'roda']);
     expect(ACH.every(a => TIERS[a.tier])).toBe(true);
     for (const a of ACH) { expect(t(`ach.${a.id}.n`)).not.toBe(`ach.${a.id}.n`); expect(t(`ach.${a.id}.d`)).not.toBe(`ach.${a.id}.d`); }
   });
@@ -75,6 +76,14 @@ describe('conquistas: 20, degraus, condições', () => {
       expect(a.ok(ctx(r2, win2, b2))).toBe(false);
     });
   }
+  it('Dona Risca: só a vitória contra ela vale, e dá o verso Risco', () => {
+    const a = ACH.find(x => x.id === 'risca');
+    expect(a.ok(ctx(mk({ boss: 'gelo' }), true))).toBe(false);
+    expect(a.ok(ctx(mk(), true))).toBe(false);
+    const g = CON.finish(COL.fresh(), mk({ boss: 'risca', phase: 'victory' }), 'win', 7);
+    expect(g.ach.sort()).toEqual(['risca', 'velhas3', 'velhas6']);
+    expect(g.st.backs.own).toEqual(['luto', 'risco']);
+  });
   it('Desafio vencido não conta como vitória normal; Feira sem fim não vence', () => {
     for (const id of ['win8', 'vmono', 'semdesc', 'semtrap', 'lad4']) expect(ACH.find(a => a.id === id).ok(ctx(mk({ boss: 'gelo', deckId: 'mono', lad: 8 }), true))).toBe(false);
   });
@@ -173,7 +182,7 @@ describe('finish / grant: uma vez só, só partida terminada', () => {
 
 describe('versos exclusivos', () => {
   it('não estão à venda, mas depois de ganhos podem ser equipados', () => {
-    for (const id of ['cume', 'luto', 'roda']) {
+    for (const id of ['cume', 'luto', 'risco', 'roda']) {
       expect(ECO.BACK_PRICE[id]).toBeUndefined();
       expect(ARM.buyBack(COL.fresh(), id, 9999)).toEqual({ why: 'nosale' });
     }

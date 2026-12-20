@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, endTurn, replay, findShapes, scoreShape, links, rulesOf, ENGINE_VERSION } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, findShapes, scoreShape, links, rulesOf, bossOf, targetOf, ENGINE_VERSION } from '../src/engine/index.js';
 import { descer } from '../src/engine/board.js';
-import { BOSSES } from '../src/content/bosses.js';
+import { BOSSES, VELHAS, bossById } from '../src/content/bosses.js';
 
 const K = (c, s, n) => ({ c, s, n });
 const X = { x: 1 };
@@ -51,6 +51,15 @@ describe('Velhas', () => {
   it('lista com 6 Velhas com nome e regra', () => {
     expect(BOSSES.map(b => b.id)).toEqual(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']);
     BOSSES.forEach(b => { expect(b.name).not.toMatch(/^boss\./); expect(b.rule).not.toMatch(/^boss\./); });
+  });
+  it('Dona Risca é a 7ª Velha, fora do sorteio (BOSSES)', () => {
+    expect(VELHAS.map(b => b.id)).toEqual([...BOSSES.map(b => b.id), 'risca']);
+    expect(bossById('risca').name).not.toMatch(/^boss\./);
+    expect(BOSSES.some(b => b.id === 'risca')).toBe(false);
+    for (let i = 0; i < 60; i++) {
+      const m = createRun('N' + i, { map: true }).map, e = createRun('N' + i, { endless: true }).map;
+      for (const mp of [m, e]) expect(mp.phases.flat().every(n => n.boss !== 'risca')).toBe(true);
+    }
   });
   it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.14.0'));
   it('gelo: 2 blocos em cada fase, o anterior some, determinístico', () => {
@@ -123,5 +132,56 @@ describe('Velhas', () => {
     const u = replay('R2', [{ t: 'discard', h: 0 }], { boss: 'gelo' });
     expect(u.boss).toBe(g.boss);
     expect(u.board.filter(c => c && c.x)).toHaveLength(2);
+  });
+});
+
+describe('Dona Risca', () => {
+  const ids = BOSSES.map(b => b.id);
+  const avancar = r => { r.score = r.target; endTurn(r); if (r.phase === 'shop') apply(r, { t: 'next' }); };
+  it('ordem: 8 fases, as 6 primeiras são todas as Velhas e a 7ª e a 8ª diferem', () => {
+    for (let i = 0; i < 80; i++) {
+      const o = createRun('O' + i, { boss: 'risca' }).ordem;
+      expect(o).toHaveLength(8);
+      expect(o.slice(0, 6).sort()).toEqual([...ids].sort());
+      expect(ids).toContain(o[6]);
+      expect(ids).toContain(o[7]);
+      expect(o[6]).not.toBe(o[7]);
+    }
+  });
+  it('ordem determinística pela semente, mas varia entre sementes', () => {
+    const o = s => createRun(s, { boss: 'risca' }).ordem;
+    expect(o('ABC')).toEqual(o('ABC'));
+    expect(new Set(Array.from({ length: 20 }, (_, i) => o('V' + i).join())).size).toBeGreaterThan(1);
+  });
+  it('em cada fase vale a regra da Velha da ordem; o gelo some ao sair dela', () => {
+    const r = createRun('EF1', { boss: 'risca' }), base = createRun('EF1').moves;
+    for (let k = 0; k < 8; k++) {
+      const v = r.ordem[k], gelo = r.board.filter(c => c && c.x && !c.a).length;
+      expect(r.blind).toBe(k);
+      expect(r.pboss).toBe(v);
+      expect(bossOf(r)).toBe(v);
+      expect(rulesOf(r).noDiag).toBe(v === 'reta');
+      expect(rulesOf(r).eclipse).toBe(v === 'eclipse');
+      expect(r.moves).toBe(v === 'pressa' ? base / 2 : base);
+      expect(!!r.dull).toBe(v === 'desbotada');
+      expect(gelo).toBe(v === 'gelo' ? 2 : 0);
+      if (k < 7) avancar(r); else { r.score = r.target; endTurn(r); expect(r.phase).toBe('victory'); }
+    }
+  });
+  it('pular várias fases de uma vez cai na regra da fase em que se joga', () => {
+    const r = createRun('EF2', { boss: 'risca' });
+    r.score = targetOf(r, 3);
+    endTurn(r);
+    expect(r.phase).toBe('shop');
+    while (r.phase === 'shop') apply(r, { t: 'next' });
+    expect(r.blind).toBe(4);
+    expect(bossOf(r)).toBe(r.ordem[4]);
+  });
+  it('replay refaz a mesma partida; as outras partidas não têm ordem', () => {
+    const a = [{ t: 'discard', h: 0 }], r = replay('RP1', a, { boss: 'risca' });
+    expect(r.ordem).toEqual(createRun('RP1', { boss: 'risca' }).ordem);
+    expect(replay('RP1', a, { boss: 'risca' })).toEqual(r);
+    for (const o of [{}, { boss: 'gelo' }, { map: true }]) expect(createRun('RP1', o).ordem).toBeUndefined();
+    expect(bossOf(createRun('RP1', { boss: 'gelo' }))).toBe('gelo');
   });
 });

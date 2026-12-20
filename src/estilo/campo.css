@@ -94,6 +94,7 @@
   .partida .acoes .bt.desc { left: 72.4vw; top: 66.6dvh; width: calc(10.9 * var(--u)); height: calc(14 * var(--u)); display: grid; place-items: end center; padding: 0 0 calc(1.2 * var(--u)); border: 0; background: url(../arte/mesa/saco-fitas.webp) center / contain no-repeat; font-size: var(--txt); text-shadow: 0 1px 3px #000, 0 0 6px #000; }
   .partida .acoes .bt.desc[aria-disabled="true"] { opacity: .75; }
   .partida .baralho { right: 3.6vw; top: 61.6dvh; width: calc(11.4 * var(--u)); height: calc(14.9 * var(--u)); padding: 0; border: 0; background: url(../arte/mesa/caixote.webp) center / contain no-repeat; font-size: var(--txt); }
+  .partida .baralho > .verso { left: 18.33%; width: 70.56%; top: calc(1.37 * var(--u)); height: calc(11.37 * var(--u)); }
   /* descartes contados em giz em cima do saco; o baralho, na chapinha do caixote */
   .partida .cont.desc { left: calc(72.4vw + 5.45 * var(--u)); top: calc(66.6dvh - .3 * var(--u)); transform: translate(-50%, -100%); gap: calc(.35 * var(--u)); white-space: nowrap; }
   .partida .desc .m { width: 4px; height: 1.2em; border: 0; border-radius: 2px; background: rgba(239, 230, 214, .25); transform: rotate(8deg); }
@@ -133,6 +134,7 @@
   .partida .acoes .bt.desc::before, .partida .baralho::before, .partida .carimbo::before { content: ""; position: absolute; background: url(../arte/mesa/saco-fitas.webp) center / contain no-repeat; }
   .partida .acoes .bt.desc::before { left: 8px; top: 6px; bottom: 6px; width: 34px; }
   .partida .baralho::before { left: 5px; top: 6px; bottom: 6px; width: 30px; background-image: url(../arte/mesa/caixote.webp); }
+  .partida .baralho > .verso { left: 10.5px; width: 21.2px; top: calc(50% - 16px); height: 29.9px; } /* a carta pintada do ícone de 30px */
   .partida .carimbo, .partida .carimbo.bate { position: relative; background: none; }
   .partida .carimbo::before { right: 6px; top: -4px; width: 50px; height: 54px; background-image: url(../arte/mesa/carimbo.webp); }
   .partida .carimbo.bate::before { top: 2px; background-image: url(../arte/mesa/carimbo-bate.webp); }
@@ -148,7 +150,7 @@
   .partida.tut:has(.treino) { padding-bottom: calc(var(--h-acoes) + env(safe-area-inset-bottom, 0px)); }
   .partida.tut > .fasefim.treino { position: absolute; left: 88px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + var(--h-barra) + var(--h-placa) + var(--h-tamp) - 4px); height: 46px; padding: 0; }
 }
-.fasefim.treino .bt { min-height: 44px; background: #fff; border-color: var(--tinta); color: var(--tinta); }
+.fasefim.treino .bt { min-height: 44px; background: #fffaee; border-color: var(--tinta); color: var(--tinta); }
 .fasefim.treino .bt.forte { background: var(--tinta); color: #fff; }
 /* menu DEV: sem a ajuda de campo, a mesa não mostra onde cabe nem quanto vai dar. O treino continua guiado */
 .sem-ajuda .partida:not(.tut) .fantbox { display: none; }
@@ -198,4 +200,57 @@
   .fasefim:not(.treino) .fp > b { font-size: max(15px, 1.15 * var(--u)); }
   .fasefim:not(.treino) .fp li { font-size: max(14px, 1.05 * var(--u)); }
   .fasefim:not(.treino) .letreiro.letreiro { min-height: clamp(56px, 8dvh, 80px); font-size: max(18px, 1.5 * var(--u)); }
+}
+
+/* celular deitado (aprovado pelo usuário): o tabuleiro à esquerda, quase na altura toda; à direita, uma coluna com fase/T$ e plaquinha, regra da Velha, tampinhas, conta, contadores, mão e ações.
+   A largura do tabuleiro vem da altura (e de 42vw, para a coluna e uma mão de 8 cartas caberem); a coluna tem até 460px e o conjunto fica centrado. As mãos da Velha somem: não há vão. */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  :root { --h-barra: 44px; --h-placa: 44px; --h-velha: 30px; --h-tamp: 44px; --h-previa: 44px; --h-cont: 28px; --h-mao: 74px; --h-acoes: 44px; }
+  .partida {
+    --larg: min(100dvh - 8px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 42vw);
+    display: grid; grid-template-columns: var(--larg) auto minmax(0, 1fr) 44px; grid-template-rows: repeat(7, auto); align-content: center; column-gap: 12px;
+    width: min(100%, calc(var(--larg) + 472px + 16px)); max-width: none; padding: max(4px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  }
+  .partida > * { grid-column: 2 / -1; min-width: 0; }
+  .partida > .maos, .partida > .gralha { display: none; }
+  .partida > .area { grid-column: 1; grid-row: 1 / 8; align-self: center; display: block; position: relative; height: 0; } /* o tabuleiro não puxa a altura das linhas da coluna */
+  .partida .tabuleiro { position: absolute; left: 0; top: calc(var(--larg) / -2); }
+  .partida .barra { display: contents; }
+  .partida .barra span, .partida .barra b { grid-column: 2; grid-row: 1; padding: 0; font-size: 14px; line-height: 16px; }
+  .partida .barra span { align-self: start; margin-top: 5px; }
+  .partida .barra b { align-self: end; margin-bottom: 5px; }
+  .partida .aj { grid-column: 4; grid-row: 1; }
+  .partida > .placa { grid-column: 3; grid-row: 1; margin: 0 6px; padding: 0 12px; }
+  .partida .placa .num { font-size: 16px; }
+  .partida .placa .tag { font-size: 11px; }
+  .partida > .velha-l { grid-row: 2; line-height: 13px; }
+  .partida .velha-l span + span { -webkit-line-clamp: 2; }
+  .partida > .tamps { grid-row: 3; }
+  .partida > .previa { grid-row: 4; }
+  .partida .pk { font-size: 12px; line-height: 13px; }
+  .partida .fams { gap: 4px; }
+  .partida > .conts { grid-row: 5; }
+  .partida > .mao { grid-row: 6; }
+  .partida > .acoes, .partida > .fasefim { grid-row: 7; }
+  .partida .acoes { grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; padding: 0; }
+  html.sem-carimbo .partida .acoes { grid-template-columns: 1.3fr 1fr; }
+  .partida .acoes > * { height: 44px; }
+  .partida .baralho::before { top: 3px; bottom: 3px; }
+  .partida .carimbo::before, .partida .carimbo.bate::before { top: 0; width: 40px; height: 44px; }
+  @media (max-width: 700px) { .partida .placa .tag { display: none; } } /* sem lugar para a etiqueta; a placa acesa e o letreiro da fase dizem o resto */
+  /* treino: o balão (com a gralha pequena) na linha das tampinhas; Pular e Seguir logo abaixo, onde fica a conta */
+  .partida.tut, .partida.tut:has(.treino) { --h-tamp: 44px; padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
+  .partida.tut:has(> .fasefim.treino) > .previa { display: none; }
+  .partida.tut > .gralha { grid-row: 3; height: auto; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; padding: 0; }
+  .partida.tut > .gralha .ave { height: 56px; }
+  .partida.tut .fala { padding: 6px 10px; font-size: 13px; line-height: 1.2; }
+  .partida.tut > .fasefim.treino { position: static; grid-row: 4; z-index: auto; padding: 0; }
+  .partida.tut > .fasefim.treino .bt:only-child { grid-column: 1 / -1; }
+  /* fase completa: a folha e o letreiro tomam a coluna (o resto some dela); o tabuleiro fica livre */
+  .partida:has(> .fasefim:not(.treino)) :is(.velha-l, .tamps, .previa, .conts, .mao) { display: none; }
+  .partida > .fasefim:not(.treino) { position: static; grid-row: 2 / 8; align-self: center; }
+  .fasefim:not(.treino) .fp { max-height: none; border-width: 20px 30px 26px 12px; border-image-width: 20px 30px 26px 12px; }
+  .fasefim:not(.treino) .fp > b { font-size: 14px; }
+  .fasefim:not(.treino) .fp li { padding: 1px 0; font-size: 13px; }
+  .fasefim:not(.treino) .letreiro.letreiro { min-height: 44px; font-size: 17px; }
 }

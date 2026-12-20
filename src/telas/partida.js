@@ -1,6 +1,6 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
 import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf } from '../engine/index.js';
-import { BOSSES, bossById } from '../content/bosses.js';
+import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
 import { TUTORIAL, TUTORIAL_RUN } from '../content/tutorial.js';
@@ -13,7 +13,7 @@ import { contador } from '../pecas/contador.js';
 import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { tampinha } from '../pecas/tampinha.js';
-import { encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
+import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
 import { ondeVai } from './base.js';
 import { falar, snd, sound, toggleMute } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
@@ -54,7 +54,7 @@ const conta = l => (l.length > 1 ? t('pt.formas', { n: l.length, pts: l.reduce((
 const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreShape(B, n, sh, 0, mods, rules).pts, 0);
 
 export function montar(el, params, ir) {
-  const velha = typeof params.velha === 'string' && BOSSES.some(b => b.id === params.velha) ? params.velha : null;
+  const velha = typeof params.velha === 'string' && bossById(params.velha) ? params.velha : null;
   const baralho = typeof params.baralho === 'string' && DECK_IDS.includes(params.baralho) ? params.baralho : undefined;
   const sem = typeof params.semente === 'string' && /^[A-Za-z0-9]{1,12}$/.test(params.semente) ? params.semente : semente();
   // params.run: partida em curso. Sem ela, é o treino ou uma partida de teste pelo endereço (texto do endereço não passa por objeto nem por `true`)
@@ -62,6 +62,8 @@ export function montar(el, params, ir) {
   const run = params.run && typeof params.run === 'object' ? params.run
     : treino ? Object.assign(createRun('TREINO', { specials: [] }), structuredClone(TUTORIAL_RUN))
       : Object.assign(createRun(sem, { boss: velha, deck: baralho }), { dev: true }); // não conta no progresso
+  const dona = run.boss === 'risca'; // Dona Risca: cada fase com a regra de uma Velha (bossOf)
+  const eq = colecao().backs.eq; // verso equipado no Armazém
   const cores = DECKS[run.deckId].comp.cols, veloz = { 1: 1, 2: 0.5, 0: 0 }[ler('velhaco.anim')] ?? 1;
   let passo = 0; // do treino
   let sel = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
@@ -73,6 +75,7 @@ export function montar(el, params, ir) {
   };
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let chega = dona && !treino && !reduz; // a Velha da regra aparece atrás de Dona Risca só no 1º desenho da fase (sem movimento, nem aparece)
   vestir(run.deckId);
   const licao = () => (treino ? TUTORIAL[passo] : null);
   function lecionar(k) { // entra no passo k do treino
@@ -135,27 +138,29 @@ export function montar(el, params, ir) {
     const bid = bossOf(run), b = bid && bossById(bid);
     const nm = Math.max(5, Math.min(8, run.hand.length));
     const dc = ativa && sel != null && run.disc > 0;
-    const L = licao(), regra = b ? `${b.name}: ${b.rule}${run.dull ? ` (${nomeCor(run.dull)})` : ''}` : '';
+    const L = licao(), regra = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
+    const vem = chega && b ? `<div class="risca-chega" aria-hidden="true"><i class="ret-${esc(b.id)}"></i><i class="ret-risca"></i></div>` : '';
+    chega = false;
     const acoes = L?.ler && !anim
       ? `<div class="fasefim treino">${L.fim ? '' : `<button class="bt" data-a="formar" data-k="formar">${esc(t('m.skip'))}</button>`}<button class="bt forte" data-a="${L.fim ? 'formar' : 'licao'}" data-k="licao">${esc(t(L.fim ? 'tut.go' : 'shop.next'))}</button></div>`
       : !anim && run.phase !== 'play'
       ? `<div class="fasefim"><div class="fp"><b>${esc(ganho())}</b>${parcelas()}</div><button class="bt forte letreiro" data-cabe data-a="prox" data-k="prox">${esc(t(run.phase === 'map' ? 'end.map' : 'ms.ir'))}</button></div>`
-      : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
+      : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('tut', treino);
     tela.classList.toggle('anim', !!anim);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
-    return (b && !treino ? `<i class="maos e" data-v="${esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${esc(b.id)}" aria-hidden="true"></i>` : '')
+    return (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
       + `<header class="barra"><span data-cabe>${esc(t('in.phase', { n: run.blind + 1, max: TARGETS.length }).replace(run.endless ? /\/\d+$/ : '', ''))}</span><b data-cabe>T$${esc(run.coins)}</b><button class="aj" data-a="ajuda" data-k="ajuda" aria-label="${esc(t('aria.rules'))}">?</button></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
-      + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(b.icon)}</span><span>${esc(regra)}</span></div>` : '')
+      + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span>${esc(regra)}</span></div>` : '')
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i)).join('')}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}"><span class="tit">${esc(t('pt.conta.tit'))}</span>${pv}</div>`
       + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '')
       + `<div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: run.moves, max: maxJ })}${contador({ tipo: 'desc', label: t('hud.dc'), left: run.disc, max: maxD })}</div>`
       + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || !!licao()?.ler || (semUso(x) && !run.disc), dica: ativa && sel == null && (licao()?.go?.[0] === h || !!licao()?.ds) })).join('')}</div>`
-      + acoes;
+      + acoes + vem;
   }
 
   // refaz a tela e devolve o foco ao mesmo controle (ou à casa do foco, se ele sumiu)
@@ -226,11 +231,12 @@ export function montar(el, params, ir) {
     if (run.phase !== 'play') return desenhar();
     if (sel == null) { snd('bad'); previa = t(cheio() ? 'pt.cheio' : 'msg.start'); return desenhar(); }
     if (treino && licao().go?.[1] !== i) { snd('bad'); previa = t('msg.tuthint'); return desenhar(); }
-    const c = run.hand[sel], antes = run.score, res = apply(run, { t: 'place', h: sel, i, wc: c.a === 'wild' ? wc : undefined });
+    const c = run.hand[sel], antes = run.score, pre = run.board.slice(), res = apply(run, { t: 'place', h: sel, i, wc: c.a === 'wild' ? wc : undefined });
     if (!res) { snd('bad'); previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
     previa = '';
     snd('place');
+    if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes, wait: 350 }); // o gelo racha antes de sumir
     resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));
   }
   function descartar() {
@@ -287,9 +293,9 @@ export function montar(el, params, ir) {
   document.addEventListener('keydown', tecla);
 
   if (treino) lecionar(0);
-  else { registrar([]); if (!run.dev) { ver('deck', [run.deckId]); if (bossOf(run)) ver('boss', [bossOf(run)]); } }
+  else { registrar([]); if (!run.dev) { ver('deck', [run.deckId]); if (bossOf(run)) ver('boss', dona ? [bossOf(run), 'risca'] : [bossOf(run)]); } }
   perto();
   desenhar();
-  say(treino ? msg : bossOf(run) ? bossById(bossOf(run)).rule : '');
+  say(treino ? msg : bossOf(run) ? (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule : '');
   return () => { music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
 }
