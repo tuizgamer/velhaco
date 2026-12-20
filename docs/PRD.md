@@ -1059,7 +1059,7 @@ Vence a que ganhar em 1 a 3. A pergunta 4 só desempata.
 5. **Primeiro a silhueta.** Se o objeto não é reconhecido todo preto e pequeno, redesenhe.
 6. **Texto é do código.** A arte tem caixas vazias, com o tamanho definido pelo layout.
 
-**7. Giz é o jogo falando** (decidido em 19/12/2026). O que é de tinta é objeto; o que é de giz é informação: o `#`, os sinais `+ × =`, o risco por cima da forma fechada, a conta escrita na madeira e o alvo da carta. Rabisco de enfeite fica bem apagado e só nas bordas.
+**7. Giz é o jogo falando** (decidido em 19/12/2026). O que é de tinta é objeto; o que é de giz é informação: o `#`, os sinais `+ × =`, o risco por cima da forma fechada, a conta escrita na madeira e o alvo da carta. Rabisco de enfeite fica bem apagado e só nas bordas. **Cada sinal tem a sua cor de giz** (pedido do usuário, 19/12/2026, pela foto `v2_giz_cores_ref.png`): `+` azul-céu `#79C8F2`, `×` rosa `#FF86AD`, `=` amarelo-limão `#E6EC62`, `≠` laranja `#FFA45C`. São tons claros, para não parecer cor de Família, e não há violeta, que é do carimbo. Sem fundo atrás: só um contorno escuro fino. O desenho do sinal continua dizendo tudo a quem não vê a cor. Números e linhas do tabuleiro seguem brancos.
 
 ### 16.4 Paleta
 

@@ -49,6 +49,12 @@ test('menu DEV tira e devolve o carimbo, e não existe no build público', async
   await casas.nth(4).click();
   await carta.click();
   await expect(page.locator('.fantbox').first()).toBeVisible();
+  // cada sinal de giz tem a sua cor, e nenhum é branco como os números
+  const cores = await page.evaluate(() => ['mais', 'vezes', 'igual', 'dif', '1'].map(g => {
+    const p = document.createElement('span'); p.className = g === '1' ? '' : 'lig'; p.innerHTML = `<i class="gz g-${g}"></i>`;
+    document.body.append(p); const c = getComputedStyle(p.firstChild).backgroundColor; p.remove(); return c;
+  }));
+  expect(new Set(cores).size).toBe(5);
   await page.locator('[data-dev="ajuda"]').click();
   await expect(page.locator('[data-dev="ajuda"]')).toHaveText('Ajuda de campo: não');
   await expect(page.locator('.fantbox').first()).toBeHidden();

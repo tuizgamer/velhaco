@@ -37,6 +37,6 @@ Roguelike de cartas sobre um tabuleiro de jogo da velha. Esta é a **reconstruç
 - **Segurança:** nunca peça nem aceite tokens (Cloudflare, SpacetimeDB, API). CSP rígida: nada de `style="..."` nem script dentro do HTML, e todo valor inserido no HTML é escapado. Tudo o que vem do `localStorage` é validado. O `build:test` nunca vai para produção.
 - **Público 13+ (LGPD, ECA Digital):** nada de recompensa aleatória paga, aposta, chat, dados pessoais ou notificação insistente. Estatística fica no aparelho.
 - **Marca:** nomes de outros jogos só nos docs, nunca no jogo, no código ou na arte.
-- **Arte:** tinta e cordel (PRD §16). **Não é pixel art.** Cores vivas só nas cartas, violeta só no carimbo, nada comunicado só pela cor.
+- **Arte:** tinta e cordel (PRD §16). **Não é pixel art.** Cores vivas só nas cartas e nos sinais de giz `+ × = ≠` (uma cor para cada), violeta só no carimbo, nada comunicado só pela cor.
 - **Regras:** nunca `Math.random` nem data dentro de `src/engine`. Mudou pontuação ou sorteio, sobe `ENGINE_VERSION`. Números de equilíbrio ficam em `src/content/`.
 - **Textos** sempre nos 3 idiomas (pt, en, es).
