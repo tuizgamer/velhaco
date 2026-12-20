@@ -2167,7 +2167,7 @@ Ordem dos ids: A `plus, arco, mono, sym, zero, igual`; B `tee, trio, diag, centr
 
 **24. Caderno.** Pedido em 20/12/2026. É o mesmo Caderno do menu, agora aberto na tela inteira, com História, Números, Conquistas e Compêndio. As páginas vêm vazias: o código escreve tudo e rola o texto por dentro. As abas, os selos e a folha solta vêm à parte (24c), para crescer com o idioma.
 
-**24a. Caderno no computador, 2K.** Anexe, nesta ordem: `v2_menu_pc.jpg` e `v2_desafios_pc.jpg`.
+**24a. Caderno no computador, 2K.** **Recebida em 20/12/2026** (`v2_caderno_pc.jpg`). Anexe, nesta ordem: `v2_menu_pc.jpg` e `v2_desafios_pc.jpg`.
 
 ```text
 The FIRST attached image is the approved main menu of a card game: use its open notebook, wood, lantern, ink line, light and colors as the exact reference. The SECOND is another approved screen of the same game: use it for the mood. Paint a new finished background: the SAME notebook, much closer, filling the screen.
@@ -2212,7 +2212,7 @@ Do NOT draw: any bird, any person, any hand, any playing card, any coin, any but
 No text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
-**24c. Peças do Caderno.** Abas, folha da fase completa e selos das conquistas (fácil, média e difícil se distinguem pelo número de estrelas, nunca só pela cor). Pode gerar junto com a 24a. Anexe, nesta ordem: `v2_peca_caderninho.jpg` e `v2_peca_tampinhas.jpg`.
+**24c. Peças do Caderno.** **Recebida em 20/12/2026** (`v2_caderno_pecas.jpg`). Abas, folha da fase completa e selos das conquistas (fácil, média e difícil se distinguem pelo número de estrelas, nunca só pela cor). Pode gerar junto com a 24a. Anexe, nesta ordem: `v2_peca_caderninho.jpg` e `v2_peca_tampinhas.jpg`.
 
 ```text
 The FIRST attached image is the approved notebook of a card game, the SECOND its approved brass bottle caps. Draw NEW small objects of the same set: same thick loose black outline, same flat two-tone shading, same light woodcut hatching, same paper, same brass, same warm light from the top-left.
@@ -2233,7 +2233,7 @@ No text, no letters, no numbers, no extra objects, no watermark.
 
 **25. Fim de partida.** Pedido em 20/12/2026. Vitória e derrota são a mesma mesa em dois momentos: o `#` conta o resultado. A folha recebe os pontos, a dica e os prêmios, e o letreiro é o botão de jogar de novo. O Pitaco entra por cima, com as poses aprovadas. A fase completa não tem tela própria: é a folha solta da 24c, por cima da mesa, com a marca do carimbo já aprovada.
 
-**25a. Vitória no computador, 2K.** Anexe, nesta ordem: `v2_desafios_pc.jpg` e `v2_campo2_pc.jpg`.
+**25a. Vitória no computador, 2K.** **Recebida em 20/12/2026** (`v2_vitoria_pc.jpg`). Do quadro sai o `#` de giz; folha, letreiro, bandeirinhas e lamparina já são peças do jogo. Anexe, nesta ordem: `v2_desafios_pc.jpg` e `v2_campo2_pc.jpg`.
 
 ```text
 The FIRST attached image is an approved screen of a card game: use its wood, blank paper, light bulb sign, lantern, ink line and colors as the exact reference. The SECOND is the approved game table: use it as the exact reference for the white CHALK lines. Paint a new finished background: the table just after the player WON.
@@ -2276,7 +2276,7 @@ Do NOT draw: any person, any bird, any hand, any playing card, any coin, any but
 No text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
-**25c. Vitória no celular, Full HD em pé.** Só depois de escolher a 25a. Anexe, nesta ordem: a 25a escolhida e `v2_desafios_celular.jpg`.
+**25c. Vitória no celular, Full HD em pé.** **Dispensada:** a tela em pé é montada com as peças. Só depois de escolher a 25a. Anexe, nesta ordem: a 25a escolhida e `v2_desafios_celular.jpg`.
 
 ```text
 The FIRST attached image is the approved victory screen of the game. The SECOND is an approved phone screen of the same game: use it only for how the lantern, the paper and the sign look in portrait. Paint the SAME victory scene in PORTRAIT: same wood, same chalk game, same paper, same bulb sign, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
@@ -2300,7 +2300,7 @@ Do NOT draw: any person, any bird, any hand, any playing card, any coin, any tro
 No text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
-**25d. Derrota no celular, Full HD em pé.** Só depois da 25b e da 25c. Anexe, nesta ordem: a 25c escolhida e a 25b escolhida.
+**25d. Derrota no celular, Full HD em pé.** **Dispensada,** pelo mesmo motivo. Só depois da 25b e da 25c. Anexe, nesta ordem: a 25c escolhida e a 25b escolhida.
 
 ```text
 The FIRST attached image is the approved phone VICTORY screen. The SECOND is the approved landscape TIE screen of the same game. Repaint the FIRST image with the mood and the chalk game of the SECOND: same format as the first (PORTRAIT 9:16, 1080x1920 pixels), and every position and size exactly like the first.
