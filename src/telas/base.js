@@ -8,9 +8,9 @@ export const dizer = s => { document.getElementById('aviso').textContent = s; };
 export function ligar(el, html, agir, depois) {
   let vivo = true;
   const desenhar = () => {
-    const k = el.contains(document.activeElement) ? document.activeElement.dataset.k : null, rolou = el.querySelector('.corpo')?.scrollTop;
+    const k = el.contains(document.activeElement) ? document.activeElement.dataset.k : null, rolou = [...el.querySelectorAll('.corpo, [data-rola]')].map(x => x.scrollTop);
     el.innerHTML = html();
-    if (rolou) el.querySelector('.corpo')?.scrollTo(0, rolou);
+    el.querySelectorAll('.corpo, [data-rola]').forEach((x, i) => rolou[i] && x.scrollTo(0, rolou[i]));
     if (k) el.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
     depois?.(el);
   };

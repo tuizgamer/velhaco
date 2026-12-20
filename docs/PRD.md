@@ -1273,7 +1273,7 @@ Character line-up, six elderly women who own stalls at a magical night fair, ful
 No text, no letters, no numbers.
 ```
 
-**5. Dona Risca**
+**5. Dona Risca** **Substituído pelo item 26.**
 
 ```text
 Character concept, one small elderly woman sitting perfectly upright at a wooden table, seen from across the table at eye level. Black dress, white hair in a simple low knot, calm knowing half-smile, fingertips white with chalk, holding a small stub of chalk over a half-drawn tic-tac-toe grid. A single oil lantern lights her from the upper left; the night fair is only a blur of small lights behind her. She looks like someone who has already seen how this game ends. Style: exactly the attached approved style reference. No text, no letters, no numbers.
@@ -2191,7 +2191,7 @@ Do NOT draw: any bird, any person, any hand, any playing card, any coin, any but
 No text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
-**24b. Caderno no celular, Full HD em pé.** Só depois de escolher a 24a. Anexe, nesta ordem: a 24a escolhida e `v2_menu_celular.jpg`.
+**24b. Caderno no celular, Full HD em pé.** **Recebida em 20/12/2026** (`v2_caderno_celular.jpg`). Só depois de escolher a 24a. Anexe, nesta ordem: a 24a escolhida e `v2_menu_celular.jpg`.
 
 ```text
 The FIRST attached image is the approved notebook screen of the game. The SECOND is the approved phone menu of the same game: use it only for how the notebook, the lantern and the light look in portrait. Paint the SAME notebook screen in PORTRAIT: same wood, same paper, same ink line, same colors. Do not crop, rotate or stretch the first image: repaint it for this format.
@@ -2260,7 +2260,7 @@ Do NOT draw: any person, any bird, any hand, any playing card, any coin, any tro
 No text, no letters, no numbers, no logo, no watermark anywhere.
 ```
 
-**25b. Derrota no computador, 2K.** Só depois de escolher a 25a. Anexe só a 25a escolhida.
+**25b. Derrota no computador, 2K.** **Recebida em 20/12/2026** (`v2_derrota_pc.jpg`; o `#` empatado virou `velha-empate.webp`). Só depois de escolher a 25a. Anexe só a 25a escolhida.
 
 ```text
 The attached image is the approved VICTORY screen of a card game. Paint the SAME table, from the same point of view, after the game ended in a TIE. Keep the wood, the grid, the paper, the bulb sign and every position and size EXACTLY the same. Same format: LANDSCAPE 16:9, 2K, 2560x1440 pixels, same ink style.
@@ -2308,6 +2308,136 @@ The FIRST attached image is the approved phone VICTORY screen. The SECOND is the
 CHANGE ONLY THIS, copying it from the second image: the full chalk grid with no winning line (top row cross, circle, cross; middle row cross, circle, circle; bottom row circle, cross, cross), the low lantern flame with its thin curl of smoke, and the calm indigo light. The paper and the sign remain clearly lit.
 
 No people, no birds, no hands, no playing cards, no coins, no buttons, no icons, no text, no letters, no numbers, no watermark anywhere.
+```
+
+**26. Dona Risca.** Pedido em 20/12/2026. Substitui o item 5. Mesmo enquadramento dos retratos da 22b, para caber nas molduras e no Caderno.
+
+**26a. Retrato.** Anexe, nesta ordem: `v2_velhas_elenco.jpg` e `v2_campo2_pc.jpg`.
+
+```text
+The FIRST attached image is the approved line-up of six elderly champions of a card game. The SECOND is an approved screen of the same game. Use both only as the exact reference for the STYLE: ink line, flat colors, hatching and lantern light. Paint a portrait of a NEW, seventh woman, the oldest one and the owner of the whole night fair. She must NOT look like any of the six.
+
+CHARACTER: a small Brazilian woman of about 85, warm reddish-brown skin, high cheekbones, deep natural wrinkles, pure white hair parted in the middle in a simple low knot. Plain black dress with a small cream collar, no jewelry. She sits perfectly upright, completely calm, with a knowing half-smile, like someone who has already seen how this game ends. Her fingertips are white with chalk, and her raised right hand holds a small stub of white chalk at chest height.
+
+FORMAT: PORTRAIT 3:4, highest resolution, painted edge to edge. No frame, no border, no empty margin.
+
+COMPOSITION: seen from the front, from the waist up, sitting behind a dark wooden table, looking straight at the viewer. Her face is in the center of the width and at 35% of the height, and takes about one quarter of the image height. Her whole head fits inside the image, with 8% of free space above. The lowest 12% of the image is only the dark wooden table.
+
+LIGHT: one warm oil lantern from the upper left, deep indigo night behind her. Background: low mist and a few tiny blurred fair lights far away, simple and darker than her, so that she is recognized even at 90 pixels wide.
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, exactly like the attached images. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+She is elegant, powerful and dignified: never ugly, never frail, never a witch, not scary. Colors: black, cream, browns, amber and indigo only.
+No other people, no animals, no playing cards, no text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+**26b. Mãos na borda da mesa.** Só depois de escolher a 26a. Anexe, nesta ordem: a 26a escolhida e `v2_campo2_pc.jpg`.
+
+```text
+The FIRST attached image is the approved portrait of a character. The SECOND is the table where the player faces her, seen straight from above. Draw only her two forearms and hands resting on the far edge of that table, as the player sees them from above.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. The forearms come in from the TOP edge of the image, cut by it, one on the left and one on the right, with the hands pointing DOWN. They stay inside the top 45% of the height. The center, from 40% to 60% of the width, is empty. Everything else is one flat plain magenta #FF00FF, perfectly uniform, no shadow, no table, no texture.
+
+HANDS: exactly two hands, five fingers each, very old, strong and elegant, with the same skin tone and the same plain black sleeves of the portrait. All fingertips white with chalk. The left hand rests flat and still. The right hand holds a small stub of white chalk.
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, warm light from the upper left, exactly like the attached images. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+No face, no body, no playing cards, no text, no letters, no numbers, no watermark anywhere.
+```
+
+**27. Quadros da abertura e do final.** Pedido em 20/12/2026. Oito imagens com o mesmo texto: troque só a linha `SCENE`. Uma imagem por quadro serve ao celular e ao computador, porque o essencial fica no quadrado do meio. Só depois da 26a. Anexe sempre, nesta ordem: `v2_campo2_pc.jpg`, a 26a escolhida e `v2_gralha_aprovada.jpg`. As letras nunca vêm na pintura: o código as escreve.
+
+```text
+The FIRST attached image is an approved screen of a card game: use it as the exact reference for the STYLE, the wood, the chalk, the lantern light and the colors. The SECOND is the approved portrait of the old woman: whenever she or her hands appear, keep her face, skin, white hair, black dress and chalk-white fingertips EXACTLY the same. The THIRD is the approved bird mascot: whenever the bird appears, keep its crest, colors, yellow eye and small wooden box EXACTLY the same. Paint one finished story illustration. Draw only the characters named in the scene.
+
+SCENE: [SCENE]
+
+FORMAT: LANDSCAPE 4:3, highest resolution, painted edge to edge. No frame, no border, no panels, no speech balloons.
+
+COMPOSITION: one single clear idea, readable in two seconds on a phone. Everything important stays inside the central square of the image. The left and right sides have only calm background, because they may be cut.
+
+THE PLAYER: if the scene shows the player, show only one hand and a plain dark indigo sleeve, half in shadow. Never a face or a body.
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two or three tones, light woodcut hatching, exactly like the first image. NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+
+COLORS: browns, amber, cream, brass, black and indigo only. The chalk is white.
+MOOD: mysterious, warm and a little playful, never scary.
+No playing cards, no text, no letters, no numbers, no logo, no watermark anywhere.
+```
+
+As quatro cenas da abertura (frases da §5.2):
+
+```text
+ABERTURA 1. Seen from directly above: a dark wooden table with a tic-tac-toe grid in white chalk, all nine cells filled, and no line of three. Top row: cross, circle, cross. Middle row: cross, circle, circle. Bottom row: circle, cross, cross. The old woman's hand with chalk-white fingertips rests at the top edge. The player's hand rests at the bottom edge. Both hands are still.
+```
+```text
+ABERTURA 2. An old open wooden trunk with brass corners stands in front of a wooden table at night. The white chalk lines of a tic-tac-toe grid melt off the table edge and pour down like a thin stream of milk and dust into the trunk. Inside the trunk, very small and far below, the warm lights of a night fair street are glowing.
+```
+```text
+ABERTURA 3. An open old notebook with blank cream pages. Seven small scraps of ink-stained paper are torn away from the page and fly up in a curved line, each one with only a smeared shapeless ink blot. At the top, the old woman's open hand with chalk-white fingertips calmly waits to receive them.
+```
+```text
+ABERTURA 4. The bird mascot, with its small wooden box, has just landed on the edge of an open trunk, wings still half open, head tilted, looking at the viewer with an ironic look. In front of it, an old brown leather notebook lies open with two blank cream pages. Behind it, the blurred lights of a night fair street.
+```
+
+As quatro cenas do final (tiradas da §5.3; frases propostas, a aprovar):
+
+```text
+FINAL 1. The old woman sits behind her wooden table, seen from the front. On the table, between her and the viewer, a tic-tac-toe grid in white chalk has three crosses in a diagonal, crossed by one bold chalk stroke, with chalk dust still in the air. She looks down at the finished line with quiet, surprised tenderness, not angry.
+```
+```text
+FINAL 2. An open old notebook with two blank cream pages on a dark wooden table, seen from above. Seven small sparks of white chalk dust come from the corners and land in one straight horizontal row across the middle of the pages, each leaving a soft warm glow on the paper. The middle of the pages stays empty and clean.
+```
+```text
+FINAL 3. The bird mascot stands on the table beside its open wooden box and holds one small unfolded piece of old paper with its foot. We see only the BACK of the paper, blank, with warm light shining through it. The bird stares at the paper, crest raised, eye wide, moved for the first time.
+```
+```text
+FINAL 4. At dawn, the old woman leans over the table and offers a small stub of white chalk on her open palm, right in the center of the image. The player's hand comes from the bottom edge, open, almost touching the chalk. She smiles for real. Behind her, the fair street goes on and on, with the lanterns still lit and the first thin amber light in the indigo sky.
+```
+
+**28. Quem trabalha na Feira: os três eventos e o Banco da praça.** Pedido em 20/12/2026. Quatro imagens com o mesmo texto: troque só a linha `CHARACTER`. Cada um é recortado e fica atrás da folha com as opções, por isso o corpo termina reto embaixo. Anexe, nesta ordem: `v2_velhas_elenco.jpg` e `v2_campo2_pc.jpg`.
+
+```text
+The FIRST attached image is an approved character line-up from a card game. The SECOND is an approved screen of the same game. Use both only as the exact reference for the STYLE: ink line, flat colors, hatching and warm lantern light. Draw ONE NEW character from the same world, a magical Brazilian night fair. He or she must NOT look like any of the six women.
+
+CHARACTER: [CHARACTER]
+
+FORMAT: SQUARE 1:1, highest resolution. The character is seen from the front, from the waist up, in the center, and takes 80% of the image height. The body is cut straight by the BOTTOM edge of the image. The head, the arms and the objects fit completely inside the image, with 6% of free space above and on both sides. Everything else is one flat plain green #33CC33, perfectly uniform, no shadow, no scenery, no texture.
+
+STYLE: hand-inked illustration with thick loose dark ink lines, flat cel shading in two tones, light woodcut hatching, closed dark outline around the whole figure, warm light from the upper left. NOT photorealistic, NOT 3D, NOT pixel art, no blur, no glow.
+
+Friendly, witty and dignified, with a clear silhouette, recognized even at 120 pixels wide. Ordinary working clothes, no regional costume, no caricature. Muted colors only: browns, cream, brass, graphite, indigo. No green anywhere on the character.
+Exactly two hands, five fingers each. No other people, no animals, no playing cards, no coins, no text, no letters, no numbers, no logo, no watermark.
+```
+
+As quatro pessoas:
+
+```text
+1. TROCA, Zé Barganha: a wiry man of about 50, light brown skin, thin mustache, flat cap, worn brown vest over a cream shirt with rolled sleeves. He leans forward with one open hand extended, asking for something, and the other hand on his chest, pretending to be offended. Sly, charming smile.
+```
+```text
+2. OURIVES AMBULANTE, Faísca: an enthusiastic apprentice girl of about 16, dark brown skin, short curly hair tied with a cloth band, brass goggles on her forehead, scorched leather apron over a long-sleeved cream work shirt, and huge leather gloves clearly too big for her. She proudly holds up a small brass brush with both hands. Wide excited smile, a small soot mark on her cheek.
+```
+```text
+3. AFIADOR, Mestre Amola: a broad, strong man of about 60, medium brown skin, short grey beard, bald head, graphite apron over an indigo shirt. In front of him, at waist height, a round grinding stone on a small wooden frame, with one hand resting on its crank. The other hand holds a small pan flute near his mouth. Calm, proud look.
+```
+```text
+4. BANCO DA PRAÇA, Seu Domingos: a thin man of about 80, deep black skin, white mustache, old cream straw hat, neat indigo jacket with a button missing. He sits with a small wooden checkers board in front of him at waist height, with the pieces already in place, and one hand open toward the viewer, inviting them to play. Patient, kind smile, like someone who has waited for years.
+```
+
+**29. Versos Luto e Risco.** Pedido em 20/12/2026. Luto é o prêmio por vencer as seis Velhas; Risco, por vencer Dona Risca. Anexe só `v2_folha2_especiais.jpg`.
+
+```text
+The attached image is an approved sheet of a card game. Look ONLY at its MIDDLE ROW: six approved card backs. Draw TWO NEW card backs for the same set, with exactly the same card shape, proportions, rounded corners, plain cream outer border, hand-carved woodcut line and level of detail.
+
+FORMAT: LANDSCAPE 16:9, highest resolution. The two cards side by side, same size, perfectly straight, seen from the front, each 80% of the image height, with wide empty space between and around them. Background: one flat plain green #33CC33, perfectly uniform, no shadow, no glow.
+
+CARD 1, MOURNING: elegant black lace. The area inside the cream border is pure black #17131F, covered by a symmetrical cream lace pattern like an old mantilla. In the center, one big open rose carved in cream lines. Around the rose, in an oval, exactly six lit candles with small brass flames. Colors: black, cream and a little brass. Solemn and beautiful, not scary: no skulls, no crosses, no coffins.
+
+CARD 2, THE CHALK LINE: the area inside the cream border is dark brown wood #4A2A22 with fine carved grain. In the center, a tic-tac-toe grid drawn in rough white chalk, completely empty, crossed from the bottom-left corner to the top-right corner by one huge, bold white chalk stroke with chalk dust bursting around it. A thin frame of small alternating chalk crosses and circles runs along the inside of the border. Colors: dark brown, white and cream. No blue.
+
+Each card must be recognized even at 60 pixels wide: strong contrast and one big central shape.
+STYLE: flat woodcut print, hand-inked, NOT photorealistic, NOT 3D, NOT pixel art, no blur.
+No text, no letters, no numbers, no card suits, no people, no hands, no logo, no watermark.
 ```
 
 ### 16.10 Como manter tudo combinando

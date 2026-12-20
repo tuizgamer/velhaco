@@ -502,3 +502,73 @@ def tampas(grossa=True, lado=160, saida='tampas'):
 
 
 tampas()
+
+# Caderno e fim de partida: livro aberto, abas, folha solta, selos e o giz da vitória (k = 2688 / 2576, definido mais acima)
+# contorno do livro à mão, na escala 2576 (a cor da capa é a da madeira, então não dá para separar por cor)
+POLI = [(207, 495), (211, 477), (224, 470), (280, 468), (292, 457), (320, 452), (700, 444), (1200, 441), (1290, 447), (1335, 450), (1500, 442), (2000, 444), (2280, 457), (2310, 466), (2338, 472), (2355, 484), (2365, 505), (2366, 1300), (2352, 1326), (2332, 1334), (1349, 1334), (1362, 1380), (1376, 1410), (1377, 1433), (1350, 1414), (1323, 1428), (1318, 1400), (1308, 1360), (1304, 1334), (242, 1334), (222, 1324), (208, 1300)]
+def livro_recorte():
+    im = ler('v2_caderno_pc.jpg')
+    x0, y0, x1, y1 = (round(v * k) for v in (195, 425, 2380, 1447))
+    m = np.zeros(im.shape[:2], 'uint8')
+    cv2.fillPoly(m, [np.array([(round(x * k), round(y * k)) for x, y in POLI], np.int32)], 255)
+    m = cv2.dilate(m, np.ones((5, 5), 'uint8'))
+    a = cv2.GaussianBlur(m, (3, 3), 0)[y0:y1, x0:x1]
+    return np.dstack([im[y0:y1, x0:x1], a]), (x0, y0)
+def giz2(img, x0, y0, x1, y1):
+    c = img[round(y0 * k):round(y1 * k), round(x0 * k):round(x1 * k)].astype('float32')
+    luz, cor = c.mean(-1), c.max(-1) - c.min(-1)
+    madeira = cv2.medianBlur(luz.astype('uint8'), 151).astype('float32')
+    a = np.clip((luz - madeira - 22) / 95, 0, 1) * np.clip((95 - cor) / 35, 0, 1)
+    return np.dstack([np.full(c.shape, (239, 230, 214), 'uint8'), (a * 255).astype('uint8')])
+
+
+def novo_caderno():
+    r, _ = livro_recorte()
+    salvar(Image.fromarray(r, 'RGBA'), 'livro', 2000, 80)
+    ach = pecas('v2_caderno_pecas.jpg', 70)
+    assert len(ach) == 6, len(ach)
+    print([im.size for im in ach])
+    v = np.asarray(ach[2]).astype('float32')  # os furos de cima são buracos fechados: tira o verde também de dentro
+    verde = v[..., 1] - np.maximum(v[..., 0], v[..., 2])
+    v[..., 3] = np.minimum(v[..., 3], 255 * (1 - np.clip((verde - 12) / 100, 0, 1)))
+    v[..., 1] = np.minimum(v[..., 1], np.maximum(v[..., 0], v[..., 2]))
+    ach[2] = Image.fromarray(v.astype('uint8'), 'RGBA')
+    for im, nome in zip(ach[:3], ('aba', 'aba-aberta', 'folha-solta')):
+        salvar(im, nome, 520, 82)
+    for i, im in enumerate(ach[3:], 1):  # o mesmo fator nos três: o disco tem o mesmo diâmetro
+        f = 140 / 410
+        im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS).save(SAI / f'selo-{i}.webp', quality=85, alpha_quality=85, method=6)
+    vit = ler('v2_vitoria_pc.jpg')
+    Image.fromarray(giz2(vit, 220, 435, 1100, 1335), 'RGBA').save(SAI / 'velha-venceu.webp', quality=80, method=6)
+
+
+
+novo_caderno()
+
+
+# Caderno no celular e o # de giz da derrota
+def livro_celular():
+    """O caderno em pé da pintura (v2_caderno_celular.jpg, 1512x2688), só a capa e as folhas, para border-image (cantos e lombada ficam, o meio estica)."""
+    im = ler('v2_caderno_celular.jpg')
+    x0, y0, x1, y1 = 150, 765, 1360, 2625
+    m = np.zeros(im.shape[:2], 'uint8')
+    cv2.rectangle(m, (159, 777), (1349, 2610), 255, -1, cv2.LINE_AA)
+    r = 40  # cantos arredondados da capa
+    for cx, cy, sx, sy in ((159, 777, 1, 1), (1349, 777, -1, 1), (159, 2610, 1, -1), (1349, 2610, -1, -1)):
+        disco = np.zeros_like(m)
+        cv2.circle(disco, (cx + sx * r, cy + sy * r), r, 255, -1, cv2.LINE_AA)
+        canto = np.zeros_like(m)
+        cv2.rectangle(canto, (min(cx, cx + sx * r), min(cy, cy + sy * r)), (max(cx, cx + sx * r), max(cy, cy + sy * r)), 255, -1)
+        m = np.where((canto > 0) & (disco == 0), 0, m).astype('uint8')
+    a = cv2.GaussianBlur(m, (3, 3), 0)
+    c = np.dstack([im, a])[y0:y1, x0:x1]
+    salvar(Image.fromarray(c, 'RGBA'), 'livro-celular', 1200, 80)
+
+
+def velha_empate():
+    """O # empatado: o mesmo recorte e a mesma escala de velha-venceu, para as duas trocarem sem pulo."""
+    Image.fromarray(giz2(ler('v2_derrota_pc.jpg'), 220, 435, 1100, 1335), 'RGBA').save(SAI / 'velha-empate.webp', quality=80, method=6)
+
+
+livro_celular()
+velha_empate()

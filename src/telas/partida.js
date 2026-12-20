@@ -66,6 +66,11 @@ export function montar(el, params, ir) {
   let passo = 0; // do treino
   let sel = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
   // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
+  // as parcelas do ganho, uma por linha (só as que o motor guardou em run.gains e que valem alguma coisa)
+  const parcelas = () => {
+    const g = run.gains, l = [['pt.g.base', g.base], ['pt.g.moves', g.moves], ['pt.g.int', g.interest], ['pt.g.extra', g.extra], ['pt.g.bonus', g.bonus]].filter(([, n]) => n > 0);
+    return l.length ? `<ul>${l.map(([k, n]) => `<li><span>${esc(t(k))}</span><b>+T$${esc(n)}</b></li>`).join('')}</ul>` : '';
+  };
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   vestir(run.deckId);
@@ -134,7 +139,7 @@ export function montar(el, params, ir) {
     const acoes = L?.ler && !anim
       ? `<div class="fasefim treino">${L.fim ? '' : `<button class="bt" data-a="formar" data-k="formar">${esc(t('m.skip'))}</button>`}<button class="bt forte" data-a="${L.fim ? 'formar' : 'licao'}" data-k="licao">${esc(t(L.fim ? 'tut.go' : 'shop.next'))}</button></div>`
       : !anim && run.phase !== 'play'
-      ? `<div class="fasefim"><b>${esc(ganho())}</b><button class="bt forte" data-a="prox" data-k="prox">${esc(t(run.phase === 'map' ? 'end.map' : 'ms.ir'))}</button></div>`
+      ? `<div class="fasefim"><div class="fp"><b>${esc(ganho())}</b>${parcelas()}</div><button class="bt forte letreiro" data-cabe data-a="prox" data-k="prox">${esc(t(run.phase === 'map' ? 'end.map' : 'ms.ir'))}</button></div>`
       : `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(t('aria.disc'))}</button>${caixote(run.deck.length)}${carimbo(!!anim?.f.clr?.length)}</div>`;
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('tut', treino);
