@@ -14,7 +14,7 @@ import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
-import { ondeVai } from './base.js';
+import { agirTela, botaoTela, ondeVai } from './base.js';
 import { falar, snd, sound, toggleMute } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
 
@@ -103,7 +103,7 @@ export function montar(el, params, ir) {
   const textoSom = () => t(sound.muted ? 'op.som.off' : 'op.som.on');
   const say = s => { document.getElementById('aviso').textContent = s; };
 
-  el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<div class="menu-g"><button class="bt" type="button" data-a="menu">${esc(t('aria.menu'))}</button>${run.map ? `<button class="bt" type="button" data-a="mapa">${esc(t('mp.hud'))}</button>` : ''}${treino ? `<button class="bt" type="button" data-a="formar">${esc(t('m.skip'))}</button>` : ''}<button class="bt" type="button" data-a="som">${esc(textoSom())}</button><button class="bt forte" type="button" data-a="fechar">${esc(t('close'))}</button></div></dialog></div>`;
+  el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<div class="menu-g"><button class="bt" type="button" data-a="menu">${esc(t('aria.menu'))}</button>${run.map ? `<button class="bt" type="button" data-a="mapa">${esc(t('mp.hud'))}</button>` : ''}${treino ? `<button class="bt" type="button" data-a="formar">${esc(t('m.skip'))}</button>` : ''}${botaoTela('', true)}<button class="bt" type="button" data-a="som">${esc(textoSom())}</button><button class="bt forte" type="button" data-a="fechar">${esc(t('close'))}</button></div></dialog></div>`;
   const raiz = el.firstChild, tela = raiz.firstChild, dlg = raiz.lastChild;
 
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
@@ -263,6 +263,7 @@ export function montar(el, params, ir) {
     const d = b.dataset;
     if (d.h == null && d.i == null && d.a !== 'desc' && d.a !== 'som') snd(d.a === 'prox' ? 'coin' : 'sel'); // carta, casa e descarte tocam o próprio som
     if (d.a === 'fechar') return dlg.close();
+    if (d.a === 'tela') return agirTela(b);
     if (d.a === 'som') { toggleMute(); snd('sel'); b.textContent = textoSom(); }
     else if (d.a === 'ajuda') dlg.showModal();
     else if (d.h != null) escolher(+d.h);

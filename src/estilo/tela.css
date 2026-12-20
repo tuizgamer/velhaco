@@ -28,3 +28,12 @@
   .tela > footer { justify-content: flex-end; }
   .tela > footer .bt { flex: 0 1 260px; }
 }
+
+/* tela cheia: ícone de latão; pressionado (já em tela cheia), as setas para dentro */
+.bt.tela-cheia { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; background: none; border: 0; box-shadow: none; }
+.tela-cheia::before { content: ""; width: 34px; height: 34px; background: url(../arte/ui/ic-tela-abrir.webp) center / contain no-repeat; }
+.tela-cheia[aria-pressed="true"]::before { background-image: url(../arte/ui/ic-tela-sair.webp); }
+/* com nome: o botão comum da lista, com o ícone à esquerda */
+.bt.tela-cheia.rotulo { display: flex; justify-content: center; gap: 10px; width: auto; height: auto; padding: 0 12px; background: var(--caixa); border: 2px solid var(--borda); }
+.bt.tela-cheia.rotulo::before { width: 28px; height: 28px; }
+.dica-tela { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 1000; width: max-content; max-width: min(340px, 90vw); margin: 0; padding: 10px 14px; background: var(--miolo); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 6px; font-size: 14px; line-height: 1.3; }

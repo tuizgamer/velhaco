@@ -1,3 +1,4 @@
+import './estilo/fontes.css';
 import './estilo/base.css';
 import './estilo/pecas.css';
 import './estilo/baralhos.css';
@@ -20,6 +21,7 @@ import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
+import { guardarInstalacao, sincronizarTela } from './telas/base.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
 import { montar as mascate } from './telas/mascate.js';
@@ -49,6 +51,9 @@ for (const ev of ['click', 'keydown']) {
   addEventListener(ev, tocar);
 }
 document.addEventListener('visibilitychange', tocar);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, sincronizarTela);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); guardarInstalacao(e); });
+addEventListener('appinstalled', () => guardarInstalacao(null));
 const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura, titulo, final: (el, p, ir) => abertura(el, { ...p, final: true }, ir) }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
 const q = Object.fromEntries(new URLSearchParams(location.search));
 if (q.semente || q.velha || q.baralho) ir('partida', q); // partida de teste, que não conta no progresso

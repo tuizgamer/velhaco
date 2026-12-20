@@ -57,6 +57,8 @@ test('joga, volta ao menu e continua a mesma partida depois de recarregar', asyn
   await expect(page.locator('.cont.desc b')).toHaveText('2');
   const mao = await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join());
   await page.reload();
+  await expect(page.locator('.ui-selo')).toContainText('CAMPANHA ATUAL'); // com partida salva: selo, e JOGAR vira NOVA PARTIDA
+  await expect(a(page, 'baralhos')).toHaveText('NOVA PARTIDA');
   await a(page, 'cont').click();
   await expect(page.locator('.cont.desc b')).toHaveText('2');
   expect(await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join())).toBe(mao);
