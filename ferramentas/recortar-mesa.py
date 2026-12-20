@@ -93,6 +93,56 @@ def sem_verde(p):
 
 salvar(sem_verde(ler('v2_logo.jpg')), 'logo', 1400, 82)
 
+# Desafios da Velha: seis molduras (v2_desafios_pc.jpg) e seis retratos (v2_velha_<id>.jpg)
+VELHAS = ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']
+# medidas em px reais da pintura (2688x1512): bordas esquerdas por linha/coluna, topo e base de cada linha
+_E, _T, _B, _W = [[272, 714, 1157], [271, 713, 1157]], [390, 943], [852, 1406], 358
+_PX, _UP, _DN = 7, 62, 7  # margens do quadro: lados, acima (o entalhe sobe), abaixo
+_pm = ler('v2_desafios_pc.jpg').astype(int)
+_tinta = (_pm.max(-1) < 80).astype('uint8')
+for _i, _id in enumerate(VELHAS):
+    _r, _c = divmod(_i, 3)
+    _L, _Tp, _Bp = _E[_r][_c], _T[_r], _B[_r]
+    _x0, _x1, _y0, _y1 = _L - _PX, _L + _W + _PX, _Tp - _UP, _Bp + _DN
+    _y1 = _y0 + 531  # a linha de baixo mede 1 px a mais: mesmo quadro nas seis
+    _p = _pm[_y0:_y1, _x0:_x1]
+    _h, _w = _p.shape[:2]
+    _m = np.zeros((_h, _w), 'uint8')
+    _bx0, _bx1, _by0, _by1 = _L - _x0 - 1, _L + _W - _x0 + 2, _Tp - _y0 - 1, _Bp - _y0 + 2
+    _m[_by0:_by1, _bx0:_bx1] = 1
+    # o entalhe de cima: o que a tinta fecha acima do corpo da moldura
+    _sh = _Tp - _y0 + 4
+    _s = cv2.dilate(_tinta[_y0:_y0 + _sh, _x0:_x1], np.ones((3, 3), 'uint8'))
+    _, _rot = cv2.connectedComponents(1 - _s, connectivity=4)
+    _fora = np.isin(_rot, np.unique(np.concatenate([_rot[0], _rot[:, 0], _rot[:, -1]]))) & (_s == 0)
+    _fg = cv2.morphologyEx((~_fora).astype('uint8'), cv2.MORPH_OPEN, np.ones((11, 11), 'uint8'))
+    _fg[:, :_bx0] = 0
+    _fg[:, _bx1:] = 0
+    _n, _lab, _st, _ = cv2.connectedComponentsWithStats(_fg)
+    for _j in range(1, _n):
+        if _st[_j, 1] + _st[_j, 3] >= _sh - 3:
+            _m[:_sh][_lab == _j] = 1
+    # o miolo (índigo) fica vazio: o retrato aparece atrás
+    _az = ((_p[..., 2] >= _p[..., 0] - 6) & (_p.max(-1) > 35)).astype('uint8')
+    _az[:_by0 + 20] = 0
+    _az[_by1 - 20:] = 0
+    _az[:, :_bx0 + 20] = 0
+    _az[:, _bx1 - 20:] = 0
+    _az = cv2.morphologyEx(_az, cv2.MORPH_OPEN, np.ones((9, 9), 'uint8'))
+    _n, _lab, _st, _ = cv2.connectedComponentsWithStats(_az)
+    _casco = cv2.convexHull(cv2.findNonZero((_lab == 1 + _st[1:, 4].argmax()).astype('uint8')))
+    _mi = np.zeros_like(_m)
+    cv2.fillConvexPoly(_mi, _casco, 1)
+    _m[cv2.erode(_mi, np.ones((3, 3), 'uint8')) > 0] = 0  # deixa a linha de tinta de dentro
+    _a = cv2.GaussianBlur(_m * 255, (3, 3), 0)
+    salvar(Image.fromarray(np.dstack([_p.astype('uint8'), _a])), f'moldura-{_id}', 514, 80)
+
+# retratos: v2_velha_<id>.jpg (1728x2304, pintados até a borda), uma caixa 3:4 por retrato (x, y, altura em px reais): rosto com ~1/3 da altura, cabeça e objeto inteiros
+_CAIXAS = {'gelo': (390, 80, 1400), 'reta': (394, 380, 1320), 'eclipse': (288, 320, 1520), 'pressa': (310, 340, 1600), 'ladra': (408, 260, 1600), 'desbotada': (416, 280, 1520)}
+for _id, (_x, _y, _h) in _CAIXAS.items():
+    _im = Image.open(REF / f'v2_velha_{_id}.jpg').convert('RGB')
+    salvar(_im.crop((_x, _y, _x + _h * 3 // 4, _y + _h)), f'velha-{_id}', 480, 80)
+
 # Armazém: ferramentas dos 4 vendedores, placa, folha de preços (border-image)
 f = ler('v2_armazem_ferramentas.jpg')
 cortes = [round(f.shape[1] * x) for x in (0, .27, .505, .735, 1)]
