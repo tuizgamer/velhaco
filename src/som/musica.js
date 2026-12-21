@@ -4,7 +4,7 @@ import { sound, audioCtx, getVol } from './efeitos.js';
 
 // volume 0–10; sem velhaco.vol.mus salvo, o antigo velhaco.music === '0' (desligada) vira 0
 export const music = { vol: getVol('mus', ler('velhaco.music') === '0' ? 0 : 5), lvl: 0, near: false };
-const gain = () => 0.03 * music.vol / 10;
+const gain = () => 0.051 * music.vol / 10; // 1,7× o volume da v0.15.0
 export function setMusicVol(v) {
   music.vol = v;
   gravar('velhaco.vol.mus', v);

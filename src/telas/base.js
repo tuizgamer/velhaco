@@ -31,7 +31,8 @@ export function ligar(el, html, agir, depois) {
 
 // Tela cheia: instalado o app já abre assim ('app'); no navegador vale a Fullscreen API ('api'); no iPhone/iPad só a dica de instalar ('ios').
 export const modoTela = () => {
-  if (matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'app';
+  // a Fullscreen API também liga (display-mode: fullscreen): só conta como app instalado se não foi ela
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone || (matchMedia('(display-mode: fullscreen)').matches && !emTela())) return 'app';
   if (document.fullscreenEnabled || document.webkitFullscreenEnabled) return 'api';
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return 'ios';
   return null;

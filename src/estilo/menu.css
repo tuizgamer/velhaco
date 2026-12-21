@@ -34,8 +34,8 @@
   .dir .ui-cartao { height: 100%; }
   .pag .bt { font-size: max(13px, 3.1 * var(--p)); }
   .pag .bt.texto { font-size: max(14px, 3.6 * var(--p)); }
-  /* saldo e tela cheia: no canto do aparelho, e não da pintura, que pode passar dos lados */
-  .topo { position: fixed; top: calc(2.4 * var(--p)); right: calc(3 * var(--p)); z-index: 3; margin: 0; gap: calc(2 * var(--p)); }
+  /* saldo e tela cheia: no vão abaixo do logo, à esquerda da gralha */
+  .topo { position: absolute; left: calc(22 * var(--p)); top: calc(40 * var(--p)); width: calc(36 * var(--p)); justify-content: flex-start; z-index: 3; margin: 0; gap: calc(2 * var(--p)); }
   .menu .saldo { --t: calc(26 * var(--p)); }
   /* Opções e Som: tampinhas sobre a pintada (esq.) e na posição espelhada */
   .util { display: contents; }

@@ -29,7 +29,7 @@
 .ui-cartao:hover { filter: brightness(1.06) sepia(.1); }
 .ui-cartao:active { transform: translateY(1px) scale(.99); }
 .ui-cartao .ui-ic { flex: 0 1 calc(6 * var(--q)); width: calc(9 * var(--q)); min-height: 0; background: center / contain no-repeat; }
-.ui-cartao .ui-t1 { margin: 0 calc(-1.2 * var(--q)); font-weight: 800; -webkit-text-stroke: .4px currentColor; font-size: max(11.5px, calc(2.9 * var(--q))); line-height: 1.05; text-transform: uppercase; }
+.ui-cartao .ui-t1 { margin: 0 calc(-1.2 * var(--q)); font-family: var(--letra-titulo); font-weight: 700; color: #3b2615; font-size: max(10.5px, calc(2.5 * var(--q))); line-height: 1.05; text-transform: uppercase; }
 .ui-ic.ic-velha { background-image: url(../arte/ui/ic-velha.webp); }
 .ui-ic.ic-saco { background-image: url(../arte/ui/ic-saco.webp); }
 .ui-ic.ic-livro { background-image: url(../arte/ui/ic-livro.webp); }

@@ -30,7 +30,7 @@ function tone(f, d, ty, at) {
   const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
   o.type = ty;
   o.frequency.value = f;
-  g.gain.setValueAtTime(0.12 * vol.sfx / 10, t);
+  g.gain.setValueAtTime(0.204 * vol.sfx / 10, t); // 1,7× o volume da v0.15.0
   g.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(g);
   g.connect(AC.destination);
@@ -99,7 +99,7 @@ export function falar(texto, espera = 0.1, k) {
     voz?.gain.setTargetAtTime(0, AC.currentTime, 0.015); // uma fala por vez
     onda ??= AC.createPeriodicWave(new Float32Array(PARCIAIS.length), new Float32Array(PARCIAIS));
     voz = AC.createGain();
-    voz.gain.value = 0.1 * (v.vol ?? 1) * vol.sfx / 10;
+    voz.gain.value = 0.17 * (v.vol ?? 1) * vol.sfx / 10;
     const filtro = AC.createBiquadFilter(); // tira a aspereza do alto
     filtro.type = 'lowpass';
     filtro.frequency.value = v.filtro ?? 2400;
