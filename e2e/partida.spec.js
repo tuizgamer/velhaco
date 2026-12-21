@@ -151,7 +151,8 @@ test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça
   await expect(page.locator('.balao')).toHaveCount(0);
   await expect(tamp).toBeFocused();
   await tamp.click();
-  await page.locator('.tabuleiro').click({ position: { x: 4, y: 4 } }); // um toque fora também fecha
+  const caixa = await page.locator('.tabuleiro').boundingBox(); // o balão cobre o canto de cima: toca no de baixo
+  await page.locator('.tabuleiro').click({ position: { x: caixa.width - 4, y: caixa.height - 4 } }); // um toque fora também fecha
   await expect(page.locator('.balao')).toHaveCount(0);
   expect(erros).toEqual([]);
 });
@@ -170,7 +171,7 @@ for (const lang of Object.keys(LANGS))
         return {
           lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight,
           rola: corpo.scrollHeight > corpo.clientHeight + 1 || (matchMedia('(max-aspect-ratio: 4/5)').matches && ofertas.scrollHeight > ofertas.clientHeight + 1), // em pé, só a estante rola
-          pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width < 43.9 || r.height < 43.9).length,
+          pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.height && (r.width < 43.9 || r.height < 43.9)).length, // botão escondido (☰ no computador) não conta
           estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });

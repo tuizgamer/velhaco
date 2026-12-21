@@ -34,6 +34,7 @@ test('o build público não traz a galeria', async ({ page }) => {
 });
 
 test('o carimbo nasce desligado, o menu DEV liga, a escolha fica guardada, e no público ele está escondido', async ({ page }) => {
+  await page.addInitScript(() => { if (localStorage.getItem('velhaco.dicas') === null) localStorage.setItem('velhaco.dicas', '1'); }); // a prévia nas casas nasce desligada (Opções)
   await page.goto('http://localhost:4174/?semente=TESTE1');
   await expect(page.locator('.carimbo')).toBeHidden(); // desligado por padrão
   await page.locator('.dev summary').click();
@@ -51,6 +52,7 @@ test('o carimbo nasce desligado, o menu DEV liga, a escolha fica guardada, e no 
   await page.goto('http://localhost:4174/?semente=TESTE1');
   await page.locator('.dev summary').click();
   await page.locator('[data-dev="carimbo"]').click();
+  await page.locator('.dev summary').click(); // fecha o menu DEV: aberto, ele cobre o tabuleiro no celular
   // ajuda de campo: sem ela, a carta escolhida não mostra onde cabe nem o resultado, mas ainda joga
   const carta = page.locator('.mao .num').first(), casas = page.locator('.casa');
   await carta.click();
@@ -63,6 +65,7 @@ test('o carimbo nasce desligado, o menu DEV liga, a escolha fica guardada, e no 
     document.body.append(p); const c = getComputedStyle(p.firstChild).backgroundColor; p.remove(); return c;
   }));
   expect(new Set(cores).size).toBe(5);
+  await page.locator('.dev summary').click();
   await page.locator('[data-dev="ajuda"]').click();
   await expect(page.locator('[data-dev="ajuda"]')).toHaveText('Ajuda de campo: não');
   await expect(page.locator('.fantbox').first()).toBeHidden();
