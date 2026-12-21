@@ -23,7 +23,8 @@ export function montar(el, { run }, ir) {
     const o = run.offer[+pend.slice(1)];
     return t('ms.pergunta', { name: nomeOferta(o), p: o.price });
   };
-  const fala = () => (pend ? pergunta() : (run.bought ? t('ms.comprou') : cheio() ? t('shop.fullw', { n: run.mods.length, max: MAX_MODS }) : t('ms.regra'))
+  const comprou = () => { const o = run.offer.find(q => q.ok); return o?.molde ? t('ms.comprou.molde', { name: nomeOferta(o), lv: run.lv[o.molde] }) : t('ms.comprou'); }; // Molde sobe nível e não entra na bandeja: a fala diz isso
+  const fala = () => (pend ? pergunta() : (run.bought ? comprou() : cheio() ? t('shop.fullw', { n: run.mods.length, max: MAX_MODS }) : t('ms.regra'))
     + (run.rounds > 1 ? ' ' + t('ms.mais', { n: run.rounds - 1 }) : ''));
   el.innerHTML = '<div class="raiz"><div class="raiz"></div><dialog class="ui-folha" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>'; // a tela se refaz sozinha; os quadros ficam de fora dela
   const [host, dlg, dlgR] = el.firstChild.children;

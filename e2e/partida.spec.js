@@ -122,6 +122,19 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   expect(erros).toEqual([]);
 });
 
+test('Mascate: comprar o Molde gasta T$ mas não ocupa a bandeja, e a fala explica onde foi', async ({ page }, info) => {
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  const molde = page.locator('.oferta:last-child .bt[aria-disabled="false"]');
+  await molde.click();
+  await molde.click(); // 2º toque: compra
+  await expect(page.locator('.mascate header b')).not.toHaveText('T$17');
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0); // Molde não é Trapaça: nada entra na bandeja
+  await expect(page.locator('.fala')).toContainText(/Molde de \w+, agora Nv 1\. Molde não ocupa espaço de Trapaça/);
+  await shot(page, 'mascate-molde', info);
+});
+
 test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça aparece na partida', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'desenho só do celular em pé');
   const erros = vigiar(page);

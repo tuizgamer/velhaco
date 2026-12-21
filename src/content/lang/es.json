@@ -649,6 +649,7 @@
   "ms.proxima": "OTRA RONDA",
   "ms.regra": "Elige 1 compra por ronda, o sigue sin comprar.",
   "ms.comprou": "¡Comprado! Las otras ofertas se bloquearon.",
+  "ms.comprou.molde": "Comprado: {name}, ahora Nv {lv}. Un molde no ocupa espacio de Trampa: mira en TUS MOLDES. Las otras ofertas se bloquearon.",
   "ms.mais": "Rondas que faltan después: {n}.",
   "ms.toque": "Toca una Trampa tuya para ver qué hace y venderla.",
   "ms.vazio": "Todavía no tienes Trampas.",

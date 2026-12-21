@@ -649,6 +649,7 @@
   "ms.proxima": "NEXT PICK",
   "ms.regra": "Pick 1 purchase per round, or move on without buying.",
   "ms.comprou": "Bought! The other offers are locked.",
+  "ms.comprou.molde": "Bought: {name}, now Lv {lv}. A mold takes no Trick slot: see YOUR MOLDS. The other offers are locked.",
   "ms.mais": "Rounds left after this one: {n}.",
   "ms.toque": "Tap one of your Tricks to see what it does and sell it.",
   "ms.vazio": "You have no Tricks yet.",
