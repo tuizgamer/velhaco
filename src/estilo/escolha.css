@@ -90,7 +90,7 @@
   /* pedestal: o escolhido grande no centro, um vizinho de cada lado espiando; setas de latão dos lados, o nome na plaquinha da frente */
   .baralhos .ped { grid-area: 3 / 1; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 2px; }
   .ped-seta.vaz { visibility: hidden; }
-  .palco-b { --bwc: min(52vw, 21dvh); position: relative; overflow: hidden; height: calc(var(--bwc) * 1.04 + 8px); touch-action: pan-y; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .palco-b { --bwc: min(52vw, 21dvh); position: relative; margin-top: clamp(10px, 2.6dvh, 24px); overflow: hidden; height: calc(var(--bwc) * 1.04 + 8px); touch-action: pan-y; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
   .ped-i { position: absolute; top: 50%; left: 50%; display: block; width: var(--bw); margin: 0; padding: 0; background: none; border: 0; transform: translate(-50%, -50%); }
   .ped-i.cur { --bw: var(--bwc); z-index: 2; transform: translate(calc(-50% + var(--dx, 0px)), -50%); }
   .ped-i.ped-a, .ped-i.ped-p { --bw: calc(var(--bwc) * .6); z-index: 1; opacity: .8; filter: brightness(.8); }
