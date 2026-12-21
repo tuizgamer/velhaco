@@ -75,14 +75,14 @@ def traco(nome, junta=71):
 
 def salvar(im, nome, lado):
     im = im.copy()
-    if nome.startswith(('carimbo', 'arabesco', 'divisoria')):
+    if nome.startswith(('carimbo', 'arabesco', 'divisoria', 'slot-vazio')):
         im = Image.merge('RGBA', (*Image.new('RGB', im.size, TINTA).split(), im.getchannel('A')))
     im.thumbnail((lado, lado), Image.LANCZOS)
     im.save(SAI / f'{nome}.webp', quality=82, alpha_quality=80, method=6)
     print(f'  {nome}: {im.size}')
 
 
-GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg'}
+GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg', 'slot-vazio.jpg'}
 # folha, total de peças esperado (na prop-2 o quadro tracejado, de tinta quase magenta, não conta), {nome: posição na folha}, lado maior
 for folha, total, nomes, lado, junta in (
     ('ideia-prop-1.jpeg', 6, {'placa-madeira': 0, 'pergaminho': 1, 'botao-quadrado': 2, 'saldo': 4, 'ardosia': 5}, 900, 71),
@@ -99,6 +99,8 @@ for folha, total, nomes, lado, junta in (
     ('arabescos.jpg', 3, {'arabesco': 0, 'divisoria': 1, 'divisoria-fina': 2}, 1200, 71),
     ('pedestal.jpg', 3, {'pedestal': 0, 'pedestal-sel': 1, 'pedestal-off': 2}, 700, 71),
     ('setas-latao.jpg', 4, {'seta-esq': 0, 'seta-esq-b': 1, 'seta-dir': 2, 'seta-dir-b': 3}, 256, 71),
+    ('slot-vazio.jpg', 3, {'slot-vazio': 1}, 400, 71),
+    ('barras.jpg', 3, {'barra-vazia': 0, 'barra-meia': 1, 'barra-cheia': 2}, 1200, 71),
     ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
 ):
     achadas = (traco if folha in GIZ | TRACO else pecas)(folha, junta)

@@ -81,7 +81,7 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(antes + 3);
   await page.locator('[data-vol="sfx"]').fill('3');
   await a(page, 'som').click();
-  await expect(a(page, 'som')).toHaveText('Som: desligado');
+  await expect(a(page, 'som')).toHaveAttribute('aria-label', 'Som: desligado');
   const calado = await page.evaluate(() => window.notas);
   await a(page, 'voltar').click();
   await a(page, 'baralhos').click();

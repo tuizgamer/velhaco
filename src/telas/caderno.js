@@ -13,6 +13,7 @@ import { botao, quadro, abas } from '../pecas/quadro.js';
 import { carta, nomeCor } from '../pecas/carta.js';
 import { tampaArte } from '../pecas/tampinha.js';
 import { letra } from '../pecas/caderno.js';
+import { barra } from '../pecas/ui.js';
 import { ligar, dizer } from './base.js';
 import { snd } from '../som/efeitos.js';
 
@@ -79,7 +80,6 @@ function conquistas() {
 
 // uma entrada do Compêndio: vista (peça + nome + texto), compacta "#NN ???" (a dica fica no title) ou trancada com a condição escrita
 let seq = 0;
-const barra = (n, max, nome) => `<progress class="barra-tinta" value="${n}" max="${max}" aria-label="${esc(nome)}"></progress>`;
 const entrada = (visto, { peca = '', nome, desc, dica, trava }) => { const n = String(++seq).padStart(2, '0'); return visto
   ? `<div class="bloco cp${peca ? '' : ' sem'}">${peca ? `<span class="mini">${peca}</span>` : ''}<div><b>${esc(nome)}</b><p>${rico(desc)}</p></div></div>`
   : trava ? `<div class="bloco cp"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t('cp.locked'))}</b><p>${esc(t('unl.' + trava))}</p></div></div>`

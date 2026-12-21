@@ -199,3 +199,11 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 .galeria .conf-fundo .ui-folha { width: min(92vw, 420px); margin: 12px 0; }
 /* plaqueta de madeira e latão com o nome (src/pecas/ui.js, plaqueta); cada tela a encaixa no seu lugar */
 .ui-placa[aria-disabled="true"] { filter: saturate(.4) brightness(.75); }
+
+/* barra à tinta (peça `barra` e o volume das Opções): o trilho vazio e, por cima, a hachura recortada em --p/20 da largura (classe q0 a q20).
+   --th é a largura do pino no volume: a hachura chega ao centro dele. */
+.ui-barra { --p: 0; --th: 0px; position: relative; display: block; width: 100%; aspect-ratio: 1200 / 149; background: url(../arte/ui/barra-vazia.webp) center / 100% 100% no-repeat; }
+.ui-barra::before { content: ""; position: absolute; inset: 0; background: url(../arte/ui/barra-cheia.webp) center / 100% 100% no-repeat; clip-path: inset(0 calc(100% - var(--th) / 2 - (100% - var(--th)) * var(--p) / 20) 0 0); pointer-events: none; }
+.q0 { --p: 0; } .q1 { --p: 1; } .q2 { --p: 2; } .q3 { --p: 3; } .q4 { --p: 4; } .q5 { --p: 5; } .q6 { --p: 6; } .q7 { --p: 7; } .q8 { --p: 8; } .q9 { --p: 9; } .q10 { --p: 10; } .q11 { --p: 11; } .q12 { --p: 12; } .q13 { --p: 13; } .q14 { --p: 14; } .q15 { --p: 15; } .q16 { --p: 16; } .q17 { --p: 17; } .q18 { --p: 18; } .q19 { --p: 19; } .q20 { --p: 20; }
+/* etiqueta de papel de pontas recortadas, em 9 fatias (Desafios, mesa de montagem) */
+.etq { padding: 0 4px; border: solid transparent; border-width: 7px 9px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 7px 9px stretch; color: #3A2615; font: 600 13px/1.3 var(--letra-texto); }

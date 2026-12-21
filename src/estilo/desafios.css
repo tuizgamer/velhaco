@@ -34,7 +34,6 @@
 .velhas .corpo > * { flex-shrink: 0; }
 .cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .velhas .cab h2 { margin: 4px 0 2px; font: 700 1.4em/1.1 var(--letra-titulo); }
-.etq { padding: 0 4px; border: solid transparent; border-width: 7px 9px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 7px 9px stretch; color: #3A2615; font: 600 13px/1.3 var(--letra-texto); }
 /* a folha termina antes do letreiro */
 .velhas::before { grid-area: 3 / 1 / 4 / 2; }
 .velhas .estado { font-weight: 700; }

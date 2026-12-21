@@ -11,6 +11,7 @@ import './estilo/escolha.css';
 import './estilo/mesa.css';
 import './estilo/caderno.css';
 import './estilo/ui.css';
+import './estilo/folhas.css';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
@@ -24,7 +25,8 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta } from './pecas/ui.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra } from './pecas/ui.js';
+import { especial } from './pecas/amostra.js';
 import { bandeja } from './pecas/amostra.js';
 import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
@@ -90,7 +92,9 @@ const blocos = () => [
     + item('<div class="regua"><i></i><i class="on"></i></div>', 'régua (trilho, ponto e pino)')
     + item(botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }), 'voltar') + item(placa(t('dk.play'), '', { a: 'jogar' }), 'placa JOGAR') + item(placa(t('dk.play'), '', { a: 'jogar' }, true), 'placa apagada (baralho trancado)')
     + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('m.new'), nao: t('back') }), 'confirmação de nova partida')),
-  bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + item('<progress class="barra-tinta" value="5" max="13" aria-label="5/13"></progress>', 'barra de progresso à tinta')),
+  bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + [0, 5, 13].map(n => item(barra(n, 13, n + '/13'), `barra de progresso à tinta: ${n}/13`)).join('')),
+  bloco('Mesa de montagem (celular em pé): espaços e volume', item(`<div class="mesa-montagem"><div class="corpo"><div class="cartas"><button class="bt slot" type="button">${especial('ouro')}<b>${esc(t('card.ouro'))}</b><span class="etq">${esc(t('mt.swap', { fee: 1 }))}</span></button><button class="bt slot" type="button">${especial('vidro')}<b>${esc(t('card.vidro'))}</b><span class="etq sem">${esc(t('mt.nocoin'))}</span></button><span class="slot vazio"><span class="oco"><i aria-hidden="true">+</i><b>${esc(t('mt.vazio'))}</b></span><span class="etq tr">${esc(t('mt.fromcol'))}</span></span></div></div></div>`, 'carta com etiqueta de troca, etiqueta apagada (sem T$) e espaço vazio')
+    + item(`<div class="opcoes"><div class="corpo"><div><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>0%</output><span class="ui-barra vol q0"><input type="range" min="0" max="10" value="0"></span></label><label class="volume"><span class="vn">${esc(t('cfg.mus'))}</span><output>50%</output><span class="ui-barra vol q10"><input type="range" min="0" max="10" value="5"></span></label><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>100%</output><span class="ui-barra vol q20"><input type="range" min="0" max="10" value="10"></span></label></div></div></div>`, 'volume: 0%, 50% e 100% (trilho, hachura e pino)')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
 ].join('');
 

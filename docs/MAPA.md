@@ -111,10 +111,10 @@ flowchart LR
 | `titulo.js` | `titulo.css` | `tt.` | `mesa/titulo-pc`, `titulo-celular` |
 | `abertura.js` (História, 4 quadros) | `mesa.css` (`.ab-1` a `.ab-4`), `caderno.css` | `ab.`, `fin.`, `m.` | `mesa/abertura-1..4` |
 | `menu.js` (Caderno na mesa) | `menu.css`, `ui.css`, `titulo.css` | `m.`, `aria.`, `rw.` | `mesa/menu-pc`, `menu-celular`, `logo`, `gralha-pisca`; `ui/ic-*` |
-| `opcoes.js` | `folhas.css` | `op.`, `cfg.`, `m.` | (só CSS) |
+| `opcoes.js` | `folhas.css`, `ui.css` (`.ui-barra`) | `op.`, `cfg.`, `m.`, `tc.` | `ui/tampa-som`, `tampa-mudo`, `ic-tela-*`, `barra-vazia`, `barra-cheia` |
 | `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
 | `baralhos.js` (Escolha do baralho) | `escolha.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (balcão) | `dk.`, `lad.`, `inf.`, `m.` | `mesa/bandeja`, `cadeado`, `letreiro-*`, `tabua-*`; `ui/pedestal*`, `regua*`, `seta*`; `cartas/*` |
-| `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css` | `mt.`, `arm.`, `dk.` | (só CSS) |
+| `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css`, `ui.css` (`.etq`) | `mt.`, `arm.`, `dk.`, `hint.` | `ui/slot-vazio`, `etiqueta`, `placa-couro` |
 | `armazem.js` | `armazem.css` | `arm.` | `mesa/tabuleta`, `lamparina`, `vende-deck`, `folha`; `cartas/verso-*` |
 | `desafios.js` (Desafios da Velha) | `desafios.css` | `ds.`, `boss.` | `mesa/moldura-*`, `velha-*` |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
@@ -173,6 +173,7 @@ Pontos conferidos:
 |---|---|
 | Texto de botão ou título | `src/content/lang/pt.json`, `en.json`, `es.json` (mesma chave nos 3). A tela chama `t('chave')` em `src/telas/<tela>.js` |
 | Acrescentar idioma | `src/content/lang/` + uma linha em `src/content/lang/index.js`; guia em `docs/TRADUCAO.md` |
+| Barra à tinta (volume das Opções, progresso do Caderno) | `src/pecas/ui.js` função `barra` (e o `.ui-barra vol` do volume); `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
 | Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` ou `fim.css` |
 | Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
 | Cartão de pergaminho do menu | `src/pecas/ui.js` função `cartao`; `ui.css` (`.ui-cartao`); posição em `menu.css` |

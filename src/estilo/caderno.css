@@ -114,10 +114,7 @@
 .caderno .abas.sub { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; position: sticky; top: 0; z-index: 3; margin: 0 0 6px; padding: 2px 0 6px; background: linear-gradient(#f2e3c2 88%, rgba(242, 227, 194, 0)); }
 .caderno .abas.sub .bt { grid-column: span 2; min-height: 44px; padding: 0 4px; font: 800 13px/1.1 var(--letra-titulo); }
 .caderno .abas.sub .bt:nth-child(n+4) { grid-column: span 3; }
-.barra-tinta { display: block; appearance: none; width: 100%; height: 14px; margin: 4px 0 8px; border: 2px solid var(--tinta); border-radius: 8px; background: transparent; overflow: hidden; }
-.barra-tinta::-webkit-progress-bar { background: transparent; }
-.barra-tinta::-webkit-progress-value { background: repeating-linear-gradient(-45deg, #2b2330 0 3px, #5a4d5e 3px 6px); }
-.barra-tinta::-moz-progress-bar { background: repeating-linear-gradient(-45deg, #2b2330 0 3px, #5a4d5e 3px 6px); }
+.caderno .ui-barra { width: min(100%, 240px); margin: 4px 0 8px; }
 .caderno .pg:has(.nv) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
 .caderno .pg:has(.nv) > :not(.nv) { grid-column: 1 / -1; }
 .caderno .bloco.cp.nv { grid-template-columns: 34px minmax(0, 1fr); gap: 6px; align-items: center; }
