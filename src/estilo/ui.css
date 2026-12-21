@@ -198,5 +198,4 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 .galeria .conf-fundo { position: static; display: block; padding: 0; background: none; }
 .galeria .conf-fundo .ui-folha { width: min(92vw, 420px); margin: 12px 0; }
 /* plaqueta de madeira e latão com o nome (src/pecas/ui.js, plaqueta); cada tela a encaixa no seu lugar */
-.galeria .ui-plaqueta { display: grid; place-items: center; min-width: 200px; min-height: 46px; margin: 0; padding: 0; border: solid transparent; border-width: 7px 13px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; color: #F3D98B; font: 700 22px/1 var(--letra-titulo); letter-spacing: .02em; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); text-transform: uppercase; }
 .ui-placa[aria-disabled="true"] { filter: saturate(.4) brightness(.75); }

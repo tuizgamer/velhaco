@@ -86,7 +86,7 @@ GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg'}
 # folha, total de peças esperado (na prop-2 o quadro tracejado, de tinta quase magenta, não conta), {nome: posição na folha}, lado maior
 for folha, total, nomes, lado, junta in (
     ('ideia-prop-1.jpeg', 6, {'placa-madeira': 0, 'pergaminho': 1, 'botao-quadrado': 2, 'saldo': 4, 'ardosia': 5}, 900, 71),
-    ('ideia-prop-2.jpeg', 10, {'aba-on': 0, 'aba-off': 1, 'equipado': 6, 'trilho-on': 2, 'trilho-off': 3, 'pino-latao': 4, 'pino-estanho': 5, 'selo-cera': 7}, 256, 71),
+    ('ideia-prop-2.jpeg', 10, {'aba-on': 0, 'aba-off': 1, 'equipado': 6, 'alfinete': 8, 'trilho-on': 2, 'trilho-off': 3, 'pino-latao': 4, 'pino-estanho': 5, 'selo-cera': 7, 'carimbo-moldura': 9}, 256, 71),
     ('ideia-prop-4.jpeg', 12, {'ic-menu': 0, 'ic-voltar': 1, 'ic-play': 2, 'ic-porta': 3, 'ic-velha': 4, 'ic-saco': 5, 'ic-livro': 6, 'ic-pergaminho': 7, 'ic-dicas': 8, 'ic-musica': 9, 'ic-som': 10, 'ic-rapido': 11}, 256, 71),
     ('ideia-prop-5.jpeg', 12, {'aba-ic-deck': 0, 'aba-ic-gold': 1, 'aba-ic-type': 2, 'aba-ic-thrift': 3, 'ic-limpar': 4, 'ic-pular': 5, 'ic-trocar': 6}, 256, 71),
     ('tampinhas botoes.jpeg', 3, {'tampa-opcoes': 0, 'tampa-som': 1, 'tampa-mudo': 2}, 256, 15),
