@@ -1,0 +1,20 @@
+/* Título: a pintura (16:9 deitada, 9:16 em pé) é sempre mostrada na altura toda; o que sobra nos lados ou em cima/embaixo é a mesma pintura esticada e desfocada, com a mesa na mesma altura. Logo e frase moram na caixa da pintura (cqw/%), então acompanham ela. */
+.titulo { --pt: url(../arte/mesa/titulo-pc.webp); position: fixed; inset: 0; overflow: hidden; background: #141b29; }
+.titulo::before { content: ""; position: absolute; inset: -40px; background: var(--pt) center / 100% 100% no-repeat; filter: blur(28px); }
+.tt-btn { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; font-size: 0; color: transparent; }
+.tt-btn:focus-visible { outline: 4px solid #fff; outline-offset: -8px; }
+.tt-img {
+  --W: min(177.78dvh, 178vw); position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: var(--W); height: calc(var(--W) * .5625);
+  container-type: size; pointer-events: none; background: var(--pt) center / 100% 100% no-repeat;
+  mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; /* a borda some no fundo, sem emenda */
+}
+.tt-img .logo { position: absolute; left: 28%; top: 9%; width: 44%; }
+.tt-frase { position: absolute; left: 0; right: 0; top: 87%; height: 10%; display: grid; place-items: center; margin: 0; padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); color: #f3e3c3; font-size: max(16px, 2.2cqw); font-weight: 800; text-align: center; text-shadow: 0 2px 6px #000, 0 0 2px #000; animation: tt-pulsa 3s ease-in-out infinite; }
+@keyframes tt-pulsa { 50% { opacity: .45; } }
+/* em pé */
+@media (max-aspect-ratio: 99/100) {
+  .titulo { --pt: url(../arte/mesa/titulo-celular.webp); }
+  .tt-img { --W: min(103vw, 80.4dvh); height: calc(var(--W) * 1.7778); mask: linear-gradient(transparent, #000 7%, #000 93%, transparent); }
+  .tt-img .logo { left: 8%; top: 21%; width: 84%; }
+  .tt-frase { top: 75%; height: 8%; font-size: max(16px, 5.4cqw); }
+}

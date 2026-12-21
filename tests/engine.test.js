@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, isOver, findShapes, scoreShape } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, isOver, findShapes, scoreShape } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 import { TEACHING, modById } from '../src/content/mods.js';
 
@@ -18,7 +18,7 @@ function botGame(seed, maxSteps = 500) {
     for (let h = 0; h < run.hand.length && !done; h++)
       for (let i = 0; i < run.board.length && !done; i++)
         done = !!apply(run, { t: 'place', h, i, wc: 'R' });
-    if (!done && !apply(run, { t: 'end' })) apply(run, { t: 'discard', h: 0 });
+    if (!done) apply(run, { t: 'discard', h: 0 });
   }
   return run;
 }
@@ -113,8 +113,8 @@ describe('engine', () => {
     const run = createRun('SAVE');
     apply(run, { t: 'place', h: 0, i: 6, wc: 'R' });
     const loaded = JSON.parse(JSON.stringify(run));
-    apply(run, { t: 'end' });
-    apply(loaded, { t: 'end' });
+    apply(run, { t: 'discard', h: 0 });
+    apply(loaded, { t: 'discard', h: 0 });
     expect(loaded).toEqual(run);
   });
 
@@ -142,8 +142,7 @@ describe('1ª loja didática', () => {
     for (let k = 0; k < 40; k++) {
       const run = createRun('T' + k);
       run.score = run.target; // meta batida: o fim da jogada abre a loja
-      run.placed = 1;
-      apply(run, { t: 'end' });
+      endTurn(run);
       expect(run.phase).toBe('shop');
       expect(run.offer.length).toBe(R.SHOP_OFFERS + 1); // + o Molde
       expect(run.offer.some(o => o.id && TEACHING.includes(modById(o.id).arch))).toBe(true);
@@ -151,39 +150,29 @@ describe('1ª loja didática', () => {
   });
 });
 
-describe('undo', () => {
-  const withCard = pred => { for (let k = 0; ; k++) { const s = createRun('U' + k); const h = s.hand.findIndex(pred); if (h >= 0) return [s, h]; } };
-  it('restaura tabuleiro, mão e sorteios (inclusive +2)', () => {
-    for (const pred of [c => c.a === 'p2', c => !c.a, c => c.a === 'skip']) {
-      const [s, h] = withCard(pred), snap = JSON.stringify(s);
-      apply(s, { t: 'place', h, i: 4 });
-      expect(JSON.stringify(s)).not.toBe(snap);
-      expect(JSON.stringify(undo(s))).toBe(snap);
-    }
+describe('cada carta é uma jogada', () => {
+  it('gasta 1 jogada e completa a mão; Pular é de graça, mas pontua', () => {
+    const s = createRun('CAR');
+    expect(s.moves).toBe(12);
+    s.hand = [C('R', 'a', 5), { c: 'R', a: 'skip' }, C('R', 'c', 4), C('G', 'b', 2), C('B', 'd', 3)];
+    expect(apply(s, { t: 'place', h: 0, i: 6 }).resolved).toBe(true);
+    expect([s.moves, s.hand.length]).toEqual([11, 5]);
+    apply(s, { t: 'place', h: 1, i: 8 });
+    expect([s.moves, s.hand.length]).toEqual([10, 5]);
+    expect(apply(s, { t: 'place', h: 0, i: 7 }).frames.length).toBeGreaterThan(0);
+    expect([s.moves, s.hand.length, s.score]).toEqual([10, 5, 27]); // caso de ouro 16
   });
-  it('recusa depois que a jogada terminou', () => {
-    const s = createRun('END1');
-    apply(s, { t: 'place', h: 0, i: 0 });
-    apply(s, { t: 'end' });
-    expect(undo(s)).toBeNull();
-    const [t, h] = withCard(c => !c.a);
-    apply(t, { t: 'place', h, i: 0 });
-    apply(t, { t: 'place', h: t.hand.findIndex(c => !c.a), i: 1 }); // 2ª carta fecha a jogada
-    expect(undo(t)).toBeNull();
+  it('Limpar só limpa a casa: nada desce', () => {
+    const s = createRun('LIM');
+    s.hand[0] = { c: 'W', a: 'clear' };
+    s.board = [null, null, null, C('R', 'a', 1), null, null, C('G', 'b', 2), null, null];
+    apply(s, { t: 'place', h: 0, i: 6 });
+    expect([s.board[3], s.board[6], s.moves]).toEqual([C('R', 'a', 1), null, 11]);
   });
-  it('recusa Pular logo após encerrar, descarte, run.dev e fase fora de play', () => {
-    const [s, h] = withCard(c => c.a === 'skip');
-    apply(s, { t: 'place', h: 0, i: 0 });
-    apply(s, { t: 'end' });
-    const h2 = s.hand.findIndex(c => c.a === 'skip');
-    if (h2 >= 0) { apply(s, { t: 'place', h: h2, i: 1 }); expect(undo(s)).not.toBeNull(); }
-    const d = createRun('DEV1');
-    apply(d, { t: 'place', h: 0, i: 0 });
-    apply(d, { t: 'discard', h: 0 });
-    expect(undo(d)).toBeNull();
-    const e = createRun('DEV2');
-    apply(e, { t: 'place', h: 0, i: 0 });
-    e.dev = true;
-    expect(undo(e)).toBeNull();
+  it('não existe mais encerrar nem desfazer', () => {
+    const s = createRun('FIM');
+    apply(s, { t: 'place', h: 0, i: 0, wc: 'R' });
+    expect(apply(s, { t: 'end' })).toBeNull();
+    expect(apply(s, { t: 'undo' })).toBeNull();
   });
 });

@@ -1,0 +1,38 @@
+/* Mãos da Velha. Para desligar em todo lugar: class="sem-maos" no <html> de index.html e '0' em dev.js. */
+.maos { position: absolute; z-index: -1; display: block; pointer-events: none; background: no-repeat 0 0 / 100% 100%; filter: drop-shadow(0 calc(.4 * var(--u, 1vw)) calc(.5 * var(--u, 1vw)) rgba(0, 0, 0, .45)); width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); }
+html.sem-maos .maos { display: none; }
+.partida:has(.maos) { isolation: isolate; } /* z-index negativo: atrás de todas as peças, mas acima da madeira */
+.maos[data-v="gelo"].e { --w: 301; --h: 354; background-image: url(../arte/mesa/maos-gelo-e.webp); }
+.maos[data-v="gelo"].d { --w: 303; --h: 356; background-image: url(../arte/mesa/maos-gelo-d.webp); }
+.maos[data-v="reta"].e { --w: 304; --h: 378; background-image: url(../arte/mesa/maos-reta-e.webp); }
+.maos[data-v="reta"].d { --w: 201; --h: 378; background-image: url(../arte/mesa/maos-reta-d.webp); }
+.maos[data-v="eclipse"].e { --w: 298; --h: 416; background-image: url(../arte/mesa/maos-eclipse-e.webp); }
+.maos[data-v="eclipse"].d { --w: 335; --h: 424; background-image: url(../arte/mesa/maos-eclipse-d.webp); }
+.maos[data-v="pressa"].e { --w: 373; --h: 410; background-image: url(../arte/mesa/maos-pressa-e.webp); }
+.maos[data-v="pressa"].d { --w: 298; --h: 410; background-image: url(../arte/mesa/maos-pressa-d.webp); }
+.maos[data-v="ladra"].e { --w: 357; --h: 462; background-image: url(../arte/mesa/maos-ladra-e.webp); }
+.maos[data-v="ladra"].d { --w: 306; --h: 392; background-image: url(../arte/mesa/maos-ladra-d.webp); }
+.maos[data-v="desbotada"].e { --w: 254; --h: 477; background-image: url(../arte/mesa/maos-desbotada-e.webp); }
+.maos[data-v="desbotada"].d { --w: 249; --h: 470; background-image: url(../arte/mesa/maos-desbotada-d.webp); }
+.maos[data-v="risca"].e { --w: 262; --h: 400; background-image: url(../arte/mesa/maos-risca-e.webp); }
+.maos[data-v="risca"].d { --w: 277; --h: 365; background-image: url(../arte/mesa/maos-risca-d.webp); }
+/* Dona Risca chega: os dois retratos aparecem sobre a mesa, a Velha da regra mais escura e atrás, e somem sozinhos (partida.js só os desenha no 1º desenho da fase) */
+.risca-chega { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(10, 8, 16, .5); pointer-events: none; animation: risca-chega 1.8s ease-out forwards; }
+.risca-chega i { grid-area: 1 / 1; width: min(42vw, 30dvh); aspect-ratio: 3 / 4; background: var(--r) center top / cover, #1e1b45; border: 3px solid #17131f; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, .6); }
+.risca-chega i:first-child { transform: translate(-30%, -8%) scale(.88); filter: brightness(.65); }
+.risca-chega i:last-child { transform: translate(14%, 4%); }
+@keyframes risca-chega { 0%, 55% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* computador: no canto de cima à direita, o único vão livre sobre a mesa; o corpo fica fora da tela e a manga passa atrás do varal */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .maos { --k: calc(var(--u) * .034); top: min(0px, 17dvh - var(--h) * var(--k)); } /* a manga nunca se solta da borda de cima */
+  .maos.e { left: 72.3vw; }
+  .maos.d { left: calc(72.3vw + 11.5 * var(--u)); }
+}
+/* celular: nas laterais da fileira de tampinhas (252px no meio), com a manga atrás da barra da regra */
+@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .maos { --k: calc((min(100vw, 430px) - 252px) / 2 / 400); top: calc(env(safe-area-inset-top, 0px) + var(--h-barra) + var(--h-placa) + var(--h-velha) + var(--h-tamp) - var(--h) * var(--k)); }
+  .maos.e { left: max(2px, calc(50vw - 213px)); }
+  .maos.d { right: max(2px, calc(50vw - 213px)); }
+}
+/* abaixo de 380px de largura a lateral das tampinhas tem ~54px: a mão não caberia legível */
+@media (max-width: 379px) { .maos { display: none; } }

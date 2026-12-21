@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, openShop } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, openShop } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 import * as NUM from '../src/meta/numeros.js';
 
 const C = (c, s, n, e) => (e ? { c, s, n, e } : { c, s, n });
 const bottom = (a, b, c) => [null, null, null, null, null, null, a, b, c];
 const R3 = (e) => bottom(C('R', 'a', 5, e), C('R', 'b', 2), C('R', 'c', 4));
-const finish = r => { r.placed = 1; return apply(r, { t: 'end' }); };
+const finish = endTurn;
 
 describe('contadores do engine (run.st)', () => {
   it('começam zerados', () => {
@@ -29,7 +29,7 @@ describe('contadores do engine (run.st)', () => {
     for (let k = 0; k < 40 && r.phase === 'play'; k++) {
       if (k % 5 === 4 && apply(r, { t: 'discard', h: 0 })) { discards++; continue; }
       const h = r.hand.findIndex(c => !c.a), i = r.board.findIndex(c => !c);
-      if (h < 0 || i < 0) { if (!apply(r, { t: 'end' })) break; continue; }
+      if (h < 0 || i < 0) { if (!apply(r, { t: 'discard', h: 0 })) break; discards++; continue; }
       if (apply(r, { t: 'place', h, i })) places++;
     }
     expect(r.st.cards).toBe(places);
@@ -57,8 +57,8 @@ describe('contadores do engine (run.st)', () => {
   });
   it('mapa: paradas e escolhas de evento', () => {
     const r = createRun('ST4', { map: true });
-    r.score = r.target; r.placed = 1;
-    apply(r, { t: 'end' });
+    r.score = r.target;
+    endTurn(r);
     expect(r.phase).toBe('map');
     expect(apply(r, { t: 'go', no: 0 })).toBeTruthy();
     expect(r.st.stops).toBe(1);
@@ -70,11 +70,11 @@ const run = (o = {}) => ({ seed: 'X', deckId: 'inicial', boss: null, score: 500,
 
 describe('record', () => {
   it('vitória normal soma tudo', () => {
-    const s = NUM.record(NUM.fresh(), run(), 'win', { ms: 60000, day: '2026-12-06', undos: 2 });
+    const s = NUM.record(NUM.fresh(), run(), 'win', { ms: 60000, day: '2026-12-06' });
     expect(s.g).toMatchObject({ won: 1, streak: 1, best: 1, n: 1, ms: 60000, days: 1, last: '2026-12-06' });
     expect(s.rec).toEqual({ score: 500, play: 120, form: 4, casc: 3 });
     expect(s.sh['Linha de 3']).toBe(2);
-    expect(s).toMatchObject({ cards: 10, disc: 2, undo: 2, gold: 4, glass: 1, moldes: 1, trades: 3, rr: 2, stops: 1, evs: 1 });
+    expect(s).toMatchObject({ cards: 10, disc: 2, gold: 4, glass: 1, moldes: 1, trades: 3, rr: 2, stops: 1, evs: 1 });
     expect(s.decks.inicial).toMatchObject({ p: 1, w: 1 });
     expect(s.mods.plus).toEqual({ b: 1, w: 1 });
     expect(s.mods.sym).toEqual({ b: 2, w: 0 });

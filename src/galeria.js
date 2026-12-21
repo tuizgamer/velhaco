@@ -1,0 +1,111 @@
+// Galeria: todas as peças em todos os estados, nos 3 idiomas. Só existe no build de teste (vite.config.js).
+import './estilo/fontes.css';
+import './estilo/base.css';
+import './estilo/pecas.css';
+import './estilo/baralhos.css';
+import './estilo/tela.css';
+import './estilo/partida.css';
+import './estilo/mascate.css';
+import './estilo/armazem.css';
+import './estilo/escolha.css';
+import './estilo/mesa.css';
+import './estilo/caderno.css';
+import './estilo/ui.css';
+import './estilo/folhas.css';
+import { aplicarIdioma, getLang, t } from './i18n.js';
+import { LANGS } from './content/lang/index.js';
+import { COLORS, SYMBOLS } from './content/rules.js';
+import { MODS } from './content/mods.js';
+import { DECKS } from './content/decks.js';
+import { esc } from './pecas/esc.js';
+import { carta } from './pecas/carta.js';
+import { casa } from './pecas/casa.js';
+import { contador } from './pecas/contador.js';
+import { carimbo, caixote, gralha } from './pecas/mesa.js';
+import { oferta } from './pecas/oferta.js';
+import { plaquinha } from './pecas/plaquinha.js';
+import { tampinha } from './pecas/tampinha.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra } from './pecas/ui.js';
+import { especial } from './pecas/amostra.js';
+import { bandeja } from './pecas/amostra.js';
+import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
+import { saldoT } from './pecas/quadro.js';
+import { letra } from './pecas/caderno.js';
+
+const VALORES = [0, 9, 3, 7, 5, 1, 8, 2, 6, 4, 0, 9, 7, 3, 5, 1];
+const NUM = Array.from({ length: 16 }, (_, k) => ({ c: COLORS[k >> 2], s: SYMBOLS[k & 3], n: VALORES[k] }));
+const ACOES = [{ c: 'R', a: 'skip' }, { c: 'Y', a: 'p2' }, { c: 'W', a: 'wild' }, { c: 'W', a: 'clear' }, { a: 'pedra' }];
+const ESPECIAIS = ['ouro', 'ouro+', 'vidro', 'vidro+'].map((e, k) => ({ ...NUM[k * 5], e }));
+
+const item = (h, leg) => `<div class="item">${h}<span>${esc(leg)}</span></div>`;
+const bloco = (titulo, corpo) => `<section data-bloco><h2>${esc(titulo)}</h2><div class="bloco-g">${corpo}</div></section>`;
+const mao = (n, sel) => `<div class="col"><div class="mao n${Math.max(5, n)}${n > 5 ? ' leque' : ''}">${NUM.slice(0, n).map((c, h) => carta(c, { h, sel: h === sel })).join('')}</div></div>`;
+const unica = o => casa({ i: 0, n: 1, foco: false, ...o }); // casa solta: sem linhas do #
+
+const A = NUM[2], B = NUM[6], C = NUM[9];
+const TAB3 = [A, B, null, C, null, ACOES[1], null, { x: 1 }, { x: 1, a: 'pedra' }];
+const LIGS = { 0: [{ d: 'd', s: '+' }, { d: 'b', s: '×=' }, { d: 'db', s: '≠' }], 1: [{ d: 'be', s: '+×=' }] };
+const tab = (n, cartas) => `<div class="col"><div class="tabuleiro n${n}">${Array.from({ length: n * n }, (_, i) => casa({ i, n, c: cartas[i] ?? null, foco: i === 0, ligs: LIGS[i], fant: !cartas[i] && i % 2 ? { s: '+×=', ctr: true, pts: 1234 } : null })).join('')}</div></div>`;
+const par = (j, d) => `<div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: j[0], max: j[1] })}${contador({ tipo: 'desc', label: t('hud.dc'), left: d[0], max: d[1] })}</div>`;
+
+const blocos = () => [
+  bloco('Carta da mão: 4 Famílias × 4 Tipos', NUM.map((c, h) => item(carta(c, { h }), `${c.c} ${c.s} ${c.n}`)).join('')),
+  bloco('Carta da mão: ações', ACOES.map((c, h) => item(carta(c, { h }), c.a)).join('')),
+  bloco('Carta da mão: especiais', ESPECIAIS.map((c, h) => item(carta(c, { h }), c.e)).join('')),
+  bloco('Carta da mão: estados', item(carta(NUM[1], { h: 0 }), 'normal') + item(carta(NUM[1], { h: 0, sel: true }), 'escolhida') + item(carta(NUM[1], { h: 0, sem: true }), 'sem uso')),
+  bloco('Carta do tabuleiro', NUM.slice(0, 4).concat(ACOES.slice(0, 4), ESPECIAIS).map(c => item(unica({ c }), c.a || `${c.c} ${c.n}`)).join('')),
+  bloco('Baralho Monocromo', `<div class="d-mono bloco-g">${NUM.filter(c => c.c === 'R' || c.c === 'B').map((c, h) => item(carta(c, { h }), `${c.s} ${c.n}`)).join('')}${['R', 'B'].flatMap(c => ['skip', 'p2'].map(a => item(carta({ c, a }, { h: 0 }), a))).join('')}${ACOES.slice(2).map(c => item(carta(c, { h: 0 }), c.a)).join('')}${[NUM[1], NUM[13]].map(c => item(unica({ c }), 'na mesa')).join('')}${['ouro', 'vidro'].map(e => item(carta({ ...NUM[0], e }, { h: 0 }), e)).join('')}</div>`),
+  bloco('Baralho Fauna', `<div class="d-fauna bloco-g">${Object.entries(DECKS.fauna.comp.fixas).flatMap(([c, ss]) => [...ss].map((s, n) => item(carta({ c, s, n }, { h: 0 }), `${c} ${n}`))).join('')}${['G', 'B', 'Y', 'R'].map((c, k) => item(unica({ c: { c, s: 'a', n: k + 5 } }), 'na mesa')).join('')}</div>`),
+  bloco('Casa', [
+    ['vazia', {}], ['alvo', { alvo: true }], ['fantasma sem pontos', { fant: { s: '+×', pts: 0 } }], ['fantasma com pontos', { fant: { s: '+=', pts: 120 } }],
+    ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],
+    ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['coringa na mesa', { c: { c: 'G', a: 'wild' } }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
+  ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
+  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
+  bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
+  bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
+    + [1, 2, 3, 4, 5, 6].map(d => item(par([16, 16], [d, d]), `descartes ${d}`)).join('')
+    + item(par([0, 12], [0, 3]), 'zero') + item(par([1, 12], [1, 3]), '1 sobrando')),
+  bloco('Oferta do Mascate', [
+    ['dá para comprar', { id: 'diag', fin: 'base', price: 4, ok: 0 }, {}], ['com acabamento', { id: 'mono', fin: 'prisma', price: 14, ok: 0 }, {}], ['comprada', { id: 'plus', fin: 'base', price: 4, ok: 1 }, { bought: 1 }],
+    ['travada', { id: 'zero', fin: 'holo', price: 9, ok: 0 }, { bought: 1 }], ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['falta dinheiro', { id: 'repete', fin: 'brilho', price: 120, ok: 0 }, {}], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }, {}], ['pedindo confirmação', { id: 'diag', fin: 'base', price: 4, ok: 0 }, {}, true],
+  ].map(([l, o, r, conf]) => item(oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, conf), l)).join('')),
+  bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
+  bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
+    + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
+    + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
+    + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+  bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
+    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), sub: t('pa.dicas.d'), on: true, a: 'dicas' })}</div>`, 'interruptor ligado (com subtítulo)')
+    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor desligado')
+    + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('pa.sair'), 'ic-porta', { a: 'menu' })}</div>`, 'botões de pergaminho')
+    + item(`<div class="ui-folha estatica">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div>`, 'etiquetas de ligação')
+    + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros')),
+  bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), deck: t('deck.inicial.name'), meta: 90, velha: '', dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa')
+    + item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('shop.title'), ctx: t('deck.inicial.name'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa no Mascate')
+    + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
+    + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
+  bloco('Escolha do baralho (celular em pé): pedestal, setas, régua e confirmação', item(`<div class="monte">${bandeja('mono', '', { nome: t('dk.name.mono') })}</div>`, 'pedestal')
+    + item(`<div class="monte">${bandeja('inicial', '', { sel: true, nome: t('dk.name.inicial') })}</div>`, 'escolhido (borda acesa, cartas bagunçadas)') + item(`<div class="monte">${bandeja('num', '', { fora: true, nome: t('dk.name.num') })}</div>`, 'trancado')
+    + item(seta('ant', t('dk.ant')) + seta('prox', t('dk.prox')), 'setas de latão (esquerda e direita)')
+    + item('<div class="regua"><i></i><i class="on"></i></div>', 'régua (trilho, ponto e pino)')
+    + item(botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }), 'voltar') + item(placa(t('dk.play'), '', { a: 'jogar' }), 'placa JOGAR') + item(placa(t('dk.play'), '', { a: 'jogar' }, true), 'placa apagada (baralho trancado)')
+    + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('m.new'), nao: t('back') }), 'confirmação de nova partida')),
+  bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + [0, 5, 13].map(n => item(barra(n, 13, n + '/13'), `barra de progresso à tinta: ${n}/13`)).join('')),
+  bloco('Mesa de montagem (celular em pé): espaços e volume', item(`<div class="mesa-montagem"><div class="corpo"><div class="cartas"><button class="bt slot" type="button">${especial('ouro')}<b>${esc(t('card.ouro'))}</b><span class="etq">${esc(t('mt.swap', { fee: 1 }))}</span></button><button class="bt slot" type="button">${especial('vidro')}<b>${esc(t('card.vidro'))}</b><span class="etq sem">${esc(t('mt.nocoin'))}</span></button><span class="slot vazio"><span class="oco"><i aria-hidden="true">+</i><b>${esc(t('mt.vazio'))}</b></span><span class="etq tr">${esc(t('mt.fromcol'))}</span></span></div></div></div>`, 'carta com etiqueta de troca, etiqueta apagada (sem T$) e espaço vazio')
+    + item(`<div class="opcoes"><div class="corpo"><div><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>0%</output><span class="ui-barra vol q0"><input type="range" min="0" max="10" value="0"></span></label><label class="volume"><span class="vn">${esc(t('cfg.mus'))}</span><output>50%</output><span class="ui-barra vol q10"><input type="range" min="0" max="10" value="5"></span></label><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>100%</output><span class="ui-barra vol q20"><input type="range" min="0" max="10" value="10"></span></label></div></div></div>`, 'volume: 0%, 50% e 100% (trilho, hachura e pino)')),
+  bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
+].join('');
+
+const raiz = document.getElementById('galeria');
+function render() {
+  raiz.innerHTML = `<header><h1>Galeria</h1>${Object.keys(LANGS).map(l => `<button class="bt" data-lang="${l}" aria-pressed="${l === getLang()}">${l.toUpperCase()}</button>`).join('')}</header>${blocos()}`;
+}
+raiz.addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]');
+  if (!b) return;
+  aplicarIdioma(b.dataset.lang);
+  render();
+});
+render();

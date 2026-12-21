@@ -1,0 +1,150 @@
+/* Telas da Feira (Mascate, Caminho da Feira, eventos): o balcão do Armazém (armazem.css) com lamparina, saldo, folha e tabuletas. Depois de escolha.css. */
+.feira > header { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 0 10px; }
+.feira > header:has(.bt) { grid-template-columns: 44px minmax(0, 1fr); justify-items: stretch; }
+.feira > header .bt { grid-row: 1 / 3; align-self: center; }
+.feira > header > :not(.bt) { grid-column: -2 / -1; }
+.feira > header h1 { text-align: center; }
+.feira > header .saldo { --t: clamp(130px, 17dvh, 190px); justify-self: center; }
+.feira::before { grid-area: 3 / 1 / 4 / 2; }
+.feira::after { z-index: 3; }
+.feira > footer { grid-area: 4 / 1; z-index: 1; }
+/* tabuleta: o botão de madeira, com letra clara e sombra para ler sobre a veia da tábua */
+.balcao .tabuleta.tabuleta { background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; border: 0; border-radius: 6px; color: #fff3dc; font-weight: 800; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 3px rgba(0, 0, 0, .8); text-decoration: none; filter: brightness(.9); }
+.balcao .tabuleta.tabuleta:not([aria-disabled="true"]):hover { background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; color: #fff3dc; filter: brightness(1.05); }
+.balcao .tabuleta.tabuleta[aria-disabled="true"] { opacity: 1; filter: brightness(.55) saturate(.6); }
+.balcao .tabuleta:focus-visible { outline-color: #fff; }
+
+/* Evento e Banco: quem atende (.pessoa) fica atrás da folha com o texto e as opções; no celular em pé, em cima dela; deitado, ao lado. Seguir sem escolher é a tabuleta */
+.pessoa { background: var(--p) center bottom / contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); pointer-events: none; }
+.pessoa[data-p="troca"] { --p: url(../arte/mesa/pessoa-troca.webp); }
+.pessoa[data-p="ourives"] { --p: url(../arte/mesa/pessoa-ourives.webp); }
+.pessoa[data-p="afiador"] { --p: url(../arte/mesa/pessoa-afiador.webp); }
+.pessoa[data-p="banco"] { --p: url(../arte/mesa/pessoa-banco.webp); }
+.evento { display: flex; flex-direction: column; }
+.evento > header { flex: none; min-height: max(84px, 13dvh); }
+.evento .pessoa { flex: 1 1 0; min-height: 130px; max-height: 46dvh; margin: 0 0 -22px; background-position: center top; background-size: auto max(100%, 205px); } /* sem espaço, mostra do peito para cima */
+.evento::before { content: none; }
+.evento .corpo { flex: 0 1 auto; gap: 10px; min-height: 0; margin: 0 6px; padding: 6px 8px 10px; border: 30px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 30px stretch; mask-image: none; }
+.ev-texto { margin: 0; padding: 4px 0 6px; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.evento .parada { display: block; width: 100%; min-height: 56px; padding: 10px 14px; font-size: 15px; font-weight: 700; line-height: 1.3; text-align: left; }
+.evento > footer { flex: none; display: flex; justify-content: center; padding: 8px 0 0; }
+.evento > footer .tabuleta { flex: none; width: min(100%, 360px); min-height: clamp(56px, 8dvh, 72px); font-size: 15px; }
+
+/* Caminho da Feira: o mapa é a pintura (mapa-celular.webp em pé, mapa-pc.webp deitado) e as 8 paragens ficam em % dela, em cima dos pratos vazios. As escolhas vêm antes */
+.mapa::before { content: none; }
+.mapa .corpo { margin: 6px 4px 0; padding: 0 0 14px; color: #efe6d6; mask-image: none; text-shadow: 0 1px 3px #000; overflow-x: hidden; }
+.mapa .corpo, .mp-escolha { display: grid; gap: 10px; align-content: start; }
+.mp-escolha h2 { margin: 4px 0 0; font-size: 16px; }
+.mp-fala { margin: 0; font-size: 14px; line-height: 1.3; }
+.mapa .duas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.parada.tabuleta { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 88px; padding: 14px 11% 14px 12%; text-align: left; font-size: 14px; line-height: 1.25; }
+.p-i { width: 64px; height: 64px; }
+.p-t { display: grid; gap: 3px; }
+.p-t b { font-size: 15px; }
+.p-t span { font-weight: 600; }
+.mapa > footer { display: flex; justify-content: center; padding: 8px 0 0; }
+.mapa > footer .tabuleta { flex: none; width: 170px; min-height: 56px; font-size: 15px; }
+
+/* marcas pintadas (decorativas): o tipo da fase ou da parada escolhe a imagem. A folha que não está em uso não é baixada */
+.mk { display: block; background: center / contain no-repeat; }
+.mk[data-m="mascate"] { background-image: url(../arte/mesa/marca-mascate.webp); }
+.mk[data-m="evento"] { background-image: url(../arte/mesa/marca-evento.webp); }
+.mk[data-m="banco"] { background-image: url(../arte/mesa/marca-banco.webp); }
+.mk[data-m="tesouro"] { background-image: url(../arte/mesa/marca-tesouro.webp); }
+.mk[data-m="normal"] { background-image: url(../arte/mesa/marca-normal.webp); }
+.mk[data-m="dificil"] { background-image: url(../arte/mesa/marca-dificil.webp); }
+.mk[data-m="velha"] { background-image: url(../arte/mesa/marca-velha.webp); }
+.mk[data-m="feita"] { background-image: url(../arte/mesa/marca-feita.webp); }
+.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 0; font-size: 13px; font-weight: 700; }
+.lg { display: inline-flex; align-items: center; gap: 6px; }
+.lg .mk { width: 30px; height: 30px; }
+
+/* a folha: caixa com a proporção exata do recorte, que é o fundo. Em pé por padrão; --n é o selinho do número, --s a opção de reserva */
+.rua { --n: max(22px, 6cqw); --s: max(24px, 7.4cqw); position: relative; justify-self: center; width: min(var(--w, 100%), 640px); aspect-ratio: 1304 / 1625; container-type: inline-size; background: url(../arte/mesa/mapa-celular.webp) center / 100% 100% no-repeat; color: var(--tinta); text-shadow: none; }
+.trilha { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.trilha li { position: absolute; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: 12.4cqw; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+.op.g { position: absolute; inset: 12%; }
+.op .mk { width: 100%; height: 100%; }
+.op.p { position: absolute; right: -4%; bottom: -4%; z-index: 2; width: var(--s); height: var(--s); padding: 11%; box-sizing: border-box; background: #fff3dc; border: 2px solid var(--tinta); border-radius: 50%; }
+.trilha li .op.fora { opacity: 0; pointer-events: none; }
+.trilha li > b { position: absolute; left: 14.6%; top: 14.6%; z-index: 3; display: grid; place-items: center; min-width: var(--n); height: var(--n); padding: 0 4px; box-sizing: border-box; transform: translate(-50%, -50%); background: #fff3dc; border: 2px solid var(--tinta); border-radius: 999px; font-size: max(12px, calc(var(--n) * .55)); font-weight: 900; line-height: 1; }
+.trilha .feita .op { opacity: .3; }
+.trilha .ok { position: absolute; inset: 6%; z-index: 1; opacity: .92; }
+.trilha .atual { box-shadow: 0 0 0 max(3px, .55cqw) #ffc65c, 0 0 3cqw 1.2cqw rgba(255, 198, 92, .75); }
+.trilha .atual::after { content: ""; position: absolute; right: 94%; bottom: 6%; z-index: 4; width: 9cqw; height: 7.6cqw; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); pointer-events: none; }
+
+/* deitado e baixo */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .feira { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
+  .feira > header { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; }
+  .feira > header:has(.bt) { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .feira > header > :not(.bt) { grid-column: auto; }
+  .feira > header .bt { grid-row: auto; }
+  .feira > header .saldo { --t: 112px; justify-self: end; }
+  .feira .letreiro.letreiro { --l: 12px; font-size: 18px; }
+  .mapa .duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mapa .duas > .parada:only-child { grid-column: 1 / -1; justify-self: center; width: 50%; }
+  .parada.tabuleta { min-height: 76px; padding: 12px 9%; font-size: 13px; }
+  .p-i { width: 52px; height: 52px; }
+}
+
+/* celular deitado: quem atende ao lado da folha, e as opções rolam dentro dela */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .evento { display: grid; grid-template: 64px minmax(0, 1fr) auto / minmax(0, 30vw) minmax(0, 1fr); }
+  .evento > header { grid-area: 1 / 1 / 2 / 3; min-height: 0; }
+  .evento > header .saldo { --t: 124px; }
+  .evento .pessoa { grid-area: 2 / 1 / 4 / 2; max-height: none; margin: 0 0 calc(-10px - env(safe-area-inset-bottom, 0px)); background: var(--p) center bottom / contain no-repeat; }
+  .evento .corpo { grid-area: 2 / 2; align-self: center; max-height: 100%; padding: 0 8px; border-width: 20px; border-image-width: 24px; }
+  .evento > footer { grid-area: 3 / 2; padding-top: 4px; }
+  .evento > footer .tabuleta { min-height: 48px; }
+}
+
+/* computador */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .feira > header { grid-template-columns: max-content minmax(0, 1fr); column-gap: calc(1.2 * var(--u)); justify-items: start; align-content: center; }
+  .feira > header:has(.bt) { grid-template-columns: max-content minmax(0, 1fr); }
+  .feira > header .bt { grid-row: auto; }
+  .feira > header > :not(.bt) { grid-column: auto; }
+  .feira > header h1 { text-align: left; }
+  .feira > header .saldo { --t: calc(23.5 * var(--u)); position: absolute; right: 4vw; top: calc(1.1 * var(--u)); }
+  .feira .tabuleta.tabuleta { font-size: max(15px, 1.4 * var(--u)); }
+
+  .evento { display: grid; grid-template: 22dvh minmax(0, 1fr) auto / minmax(0, 36vw) minmax(0, 1fr); padding: 0 5vw 5dvh 3vw; }
+  .evento .pessoa { grid-area: 2 / 1 / 4 / 2; max-height: none; margin: -6dvh -3vw -5dvh 0; background: var(--p) center bottom / contain no-repeat; }
+  .evento > header { grid-area: 1 / 1 / 2 / 3; padding: 0 0 0 17vw; }
+  .evento .corpo { grid-area: 2 / 2; align-self: center; max-height: 100%; margin: 0; padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)); border-width: calc(3.8 * var(--u)); border-image-width: calc(3.8 * var(--u)); gap: calc(1 * var(--u)); min-height: min(100%, 40dvh); }
+  .ev-texto { font-size: max(18px, 1.5 * var(--u)); }
+  .evento .parada { min-height: calc(5.4 * var(--u)); padding: calc(1 * var(--u)) calc(1.6 * var(--u)); font-size: max(16px, 1.3 * var(--u)); }
+  .evento > footer { grid-area: 3 / 2; padding-top: 1.6dvh; }
+  .evento > footer .tabuleta { width: calc(30 * var(--u)); min-height: calc(5.6 * var(--u)); font-size: max(16px, 1.5 * var(--u)); }
+
+  .mapa { grid-template: 16dvh minmax(0, 1fr) auto / minmax(0, 1fr); padding: 0 5vw 1.6dvh; }
+  .mapa > header { grid-area: 1 / 1; padding: 0 0 0 17vw; }
+  .mapa > header .saldo { --t: calc(19.5 * var(--u)); }
+  /* o mapa cabe sempre: até 84% da largura e 50% da altura (menos o que as tabuletas pedem), na proporção da pintura */
+  .mapa .corpo { --h: min(48dvh, calc(84dvh - 270px)); --w: min(84vw, calc(var(--h) * 2.935)); grid-area: 2 / 1; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; gap: 1dvh; margin: 0; padding: 0; overflow: visible; }
+  .mapa.so-ver .corpo { --h: 64dvh; --w: min(88vw, calc(var(--h) * 2.935)); }
+  .mapa .rua { order: 1; }
+  .mapa .legenda { grid-area: 2 / 1; justify-self: center; align-self: start; justify-content: flex-end; width: calc(var(--w) * .92); }
+  .mp-escolha { order: 3; display: flex; flex-direction: column; gap: calc(.5 * var(--u)); width: max(calc(var(--w) * .92), min(84vw, calc(80 * var(--u)))); min-height: 0; }
+  .mapa.so-ver .mp-escolha { width: var(--w); }
+  .mp-escolha h2 { margin: 0; font-size: max(17px, 1.5 * var(--u)); }
+  .mp-fala { font-size: max(14px, 1.05 * var(--u)); }
+  .mapa .duas { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 2vw; flex: 1 1 0; min-height: 0; max-height: calc(14 * var(--u)); }
+  .mapa .duas > .parada:only-child { grid-column: 1 / -1; justify-self: center; width: 50%; }
+  .parada.tabuleta { min-height: 0; padding: calc(.8 * var(--u)) 8% calc(.8 * var(--u)) 9%; gap: calc(1.2 * var(--u)); line-height: 1.2; }
+  .feira .parada.tabuleta.tabuleta { font-size: max(14px, 1.05 * var(--u)); }
+  .p-i { width: calc(7 * var(--u)); height: auto; max-height: 100%; aspect-ratio: 1; }
+  .p-t b { font-size: max(15px, 1.2 * var(--u)); }
+  .mapa > footer { padding-top: 1dvh; }
+  .mapa > footer .tabuleta { width: calc(18 * var(--u)); min-height: 44px; }
+  .legenda { font-size: max(13px, .85 * var(--u)); }
+  .lg .mk { width: max(30px, 2.2 * var(--u)); height: max(30px, 2.2 * var(--u)); }
+}
+
+/* a pintura deitada (computador e celular deitado e baixo): a folha cresce com a tela sem cortar nem deformar */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .rua { --n: max(22px, 2.6cqw); --s: max(24px, 4.2cqw); width: var(--w, 100%); aspect-ratio: 2292 / 781; background-image: url(../arte/mesa/mapa-pc.webp); }
+  .trilha li { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 7.06cqw; }
+  .trilha .atual::after { right: auto; left: 40%; bottom: 84%; width: 5cqw; height: 4.2cqw; }
+}

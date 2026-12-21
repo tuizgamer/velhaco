@@ -1,0 +1,144 @@
+/* Regras (na folha, folhas.css) e Abertura (o Caderno é a seção seguinte) */
+.regras .bloco p { margin: 2px 0 0; }
+.nota { font-size: 12px; color: #d8d8d8; }
+/* peça pequena da carta no Compêndio */
+.bloco.cp, .bloco.forma { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; }
+.mini { display: block; width: 56px; }
+.mini .carta { width: 100%; }
+.mini .tamp { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
+.mini.vazio { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--borda); border-radius: 6px; font-size: 24px; font-weight: 700; }
+/* mini tabuleiro 3×3 das regras: cheia = quadrado de tinta, vazia = só contorno */
+.formas { display: grid; gap: 8px; }
+.mt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 56px; aspect-ratio: 1; }
+.q { display: grid; place-items: center; border: 2px solid var(--tinta); border-radius: 3px; font-size: 12px; font-style: normal; font-weight: 700; color: var(--tinta); }
+.q.on { background: var(--tinta); color: #fff3dc; }
+/* abertura: o quadro todo é o botão */
+.abertura { max-width: 1120px; }
+.ab-toque.bt { display: grid; align-content: center; gap: 10px; width: 100%; min-height: 60dvh; padding: 0; background: none; border: 0; font-weight: 400; }
+.ab-toque .bloco { justify-self: center; width: min(100%, 560px); padding: 4px 8px; background: none; border: 26px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 26px stretch; border-radius: 0; color: var(--tinta); font-size: 18px; font-weight: 600; line-height: 1.35; text-align: center; }
+@media (min-width: 900px) and (min-height: 900px) { .ab-toque .bloco { width: min(100%, 720px); font-size: 24px; } }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) { .ab-toque.bt { grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: 0; } } /* celular deitado: a frase ao lado do quadro */
+.abertura > footer { justify-content: center; }
+.abertura > footer .bt { background: rgba(24, 18, 22, .6); border-color: #efe6d6; color: #efe6d6; }
+@media (min-width: 900px) {
+  .formas { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Caderno (v2_caderno_pc.jpg): o livro aberto no computador, a folha de papel (.balcao) no celular. Duas metades por aba (.pg.e e .pg.d): páginas do livro lado a lado, ou empilhadas.
+   --w é a largura do livro; a pintura (2280 x 1067 sem a madeira) guarda as páginas em % dela. Depois de armazem.css. */
+.caderno .pg { display: grid; align-content: start; gap: 0; font-size: 15px; }
+.caderno .pg + .pg { margin-top: 4px; }
+.caderno .pg > h2:first-child { margin-top: 0; }
+.caderno .bloco { font-size: inherit; }
+.caderno .bloco small { font-size: .9em; }
+.caderno .bloco p { margin: 2px 0 0; }
+.caderno .nota { margin: 10px 0 0; color: #51404a; }
+.caderno .mini { width: 56px; }
+.caderno .mini.vazio { border-color: rgba(23, 19, 31, .45); }
+.caderno .bloco.cp.sem { grid-template-columns: minmax(0, 1fr); }
+.caderno .bloco.cp { align-items: start; }
+.pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
+.pagina:has(> .ret), .pagina:has(> .car) { grid-template-columns: 56px minmax(0, 1fr); }
+.pagina h2 { margin: 0 0 4px; }
+.pagina.branca { border-bottom-style: dotted; opacity: .85; }
+/* retrato pequeno da Velha vencida */
+.ret { display: block; width: 56px; aspect-ratio: 3 / 4; background: var(--r) center top / cover, #1e1b45; border: 2px solid var(--tinta); border-radius: 4px; }
+.mini .ret { width: 100%; }
+.ret-gelo { --r: url(../arte/mesa/velha-gelo.webp); } .ret-reta { --r: url(../arte/mesa/velha-reta.webp); } .ret-eclipse { --r: url(../arte/mesa/velha-eclipse.webp); }
+.ret-risca { --r: url(../arte/mesa/velha-risca.webp); } .ret-pressa { --r: url(../arte/mesa/velha-pressa.webp); } .ret-ladra { --r: url(../arte/mesa/velha-ladra.webp); } .ret-desbotada { --r: url(../arte/mesa/velha-desbotada.webp); }
+/* selo da conquista: o mesmo disco nos três níveis (as fitas do 3 descem); a não ganha fica apagada e o texto do estado continua escrito */
+.ach { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: start; }
+.medalha { width: 44px; height: 56px; background: var(--s) center top / 100% auto no-repeat; }
+.n1 { --s: url(../arte/mesa/selo-1.webp); } .n2 { --s: url(../arte/mesa/selo-2.webp); } .n3 { --s: url(../arte/mesa/selo-3.webp); }
+.ach.off .medalha { filter: grayscale(1); opacity: .4; }
+/* celular: a página em pé da pintura (v2_caderno_celular.jpg) no lugar da folha; cantos e lombada ficam, o meio estica. Para trocar o fundo, só esta regra */
+.caderno::before { border-width: 54px 40px 54px 56px; border-image: url(../arte/mesa/livro-celular.webp) 110 80 110 112 fill / 54px 40px 54px 56px stretch; }
+.caderno .corpo { margin: 24px 9.5% 22px 13%; padding-right: 2px; }
+/* as quatro abas de pergaminho saem de trás da página: a aberta é mais alta, clara e sublinhada */
+.caderno::before { z-index: 1; }
+.caderno .abas.fich { grid-area: 2 / 1; position: relative; z-index: 0; display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 1px; padding: 0 2% 0 5%; margin-bottom: -10px; }
+.caderno .abas.fich .bt.bt { flex: 1 1 auto; min-width: 0; min-height: 50px; padding: 2px 4px 10px; white-space: nowrap; background: url(../arte/mesa/aba.webp) center / 100% 100% no-repeat; border: 0; border-radius: 0; color: var(--tinta); font-size: 12px; font-weight: 800; line-height: 1.1; text-decoration: none; filter: brightness(.84) saturate(1.5); }
+.caderno .abas.fich .bt.bt[aria-pressed="true"] { min-height: 58px; filter: none; text-decoration: underline .14em; text-underline-offset: .2em; }
+.caderno .abas.fich .bt.bt:not([aria-pressed="true"]):hover { filter: brightness(.93); }
+.caderno .abas.fich .bt:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.caderno .abas.sub .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; text-decoration: none; }
+/* deitado e baixo: a folha por inteira, título e abas na mesma faixa, as duas metades lado a lado */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .caderno { grid-template: 54px minmax(0, 1fr) / auto minmax(0, 1fr); column-gap: 10px; }
+  .caderno::before { grid-area: 2 / 1 / 3 / 3; }
+  .caderno::after { width: 64px; height: 54px; }
+  .caderno > header { grid-area: 1 / 1; padding-left: 60px; }
+  .caderno .abas.fich { grid-area: 1 / 2; align-self: end; max-width: 520px; }
+  .caderno .corpo { grid-area: 2 / 1 / 3 / 3; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
+  .caderno .pg + .pg { margin-top: 0; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .caderno { --w: min(94vw, calc((100dvh - max(72px, 11dvh) - 84px) * 2.137)); grid-template-rows: max(72px, 11dvh) auto minmax(0, 1fr); padding: 0 3vw 6px; }
+  .caderno::before { display: none; }
+  .caderno { isolation: isolate; }
+  .caderno::after { z-index: -1; } /* a lamparina fica atrás das abas e do livro, como na pintura */
+  .caderno > header { padding-left: 17vw; }
+  /* duas abas em cada página, como na ideia aprovada (v2_caderno_abas_ideia.png) */
+  .caderno .abas.fich { justify-self: center; gap: calc(var(--w) * .01); width: var(--w); padding: 0 calc(var(--w) * .09) 0 calc(var(--w) * .1); margin-bottom: calc(var(--w) * -.018); }
+  .caderno .abas.fich .bt.bt { flex: 0 1 calc(var(--w) * .155); min-height: max(50px, calc(var(--w) * .05)); padding: 0 4px calc(var(--w) * .014); font-size: max(14px, calc(var(--w) * .0135)); }
+  .caderno .abas.fich .bt.bt:nth-child(3) { margin-left: auto; }
+  .caderno .abas.fich .bt.bt[aria-pressed="true"] { min-height: max(58px, calc(var(--w) * .057)); }
+  .caderno .corpo { position: relative; z-index: 1; grid-area: 3 / 1; justify-self: center; align-self: start; display: block; width: var(--w); aspect-ratio: 2280 / 1067; margin: 0; padding: 0; overflow: visible; background: url(../arte/mesa/livro.webp) 0 0 / 100% 100% no-repeat; mask-image: none; }
+  .caderno .pg { position: absolute; top: 7.3%; height: 74.4%; overflow-y: auto; scrollbar-width: none; padding: 0 1.2% 2.4em 0; font-size: clamp(14px, calc(var(--w) * .0122), 18px); mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); }
+  .caderno .pg::-webkit-scrollbar { display: none; }
+  .caderno .pg.e { left: 6.6%; width: 41%; }
+  .caderno .pg.d { left: 54%; width: 39.4%; }
+  .caderno .pg + .pg { margin-top: 0; }
+  .caderno .bloco { padding: .5em 0; }
+  .caderno .medalha { width: 48px; height: 61px; }
+  .caderno .ach { grid-template-columns: 48px minmax(0, 1fr); }
+}
+
+/* ---- Caderno renovado (caderno-novo-1/2.jpeg): barra única, VELHACO em quadros de carimbo, sub-abas 3+2 coladas no topo, "#NN ???" compacto, barras de progresso ---- */
+.caderno > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
+.caderno > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
+.caderno > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+.balcao.caderno { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
+.caderno::after { display: none; }
+@media (min-height: 760px) and (max-aspect-ratio: 5/4) {
+  .balcao.caderno { grid-template-rows: 112px auto minmax(0, 1fr) auto; }
+  .caderno::after { display: block; left: -8px; width: 70px; height: 56px; }
+}
+.caderno .abas.fich .bt.bt { font-family: var(--letra-titulo); font-size: 12.5px; }
+.folha { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 2px; font-size: clamp(18px, 6.4vw, 28px); }
+.car { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border: 2px dashed rgba(23, 19, 31, .4); border-radius: 7px; color: rgba(23, 19, 31, .38); font: 800 1em/1 var(--letra-titulo); }
+.car.on, .pagina > .car { border: 0; border-radius: 0; background: url(../arte/ui/carimbo-moldura.webp) center / 100% 100% no-repeat; color: var(--tinta); }
+.pagina > .car { width: 56px; font-size: 28px; color: rgba(23, 19, 31, .6); }
+.caderno .trava { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 700; font-size: .93em; }
+.caderno .trava .cadeado { flex: none; width: 16px; height: 24px; min-width: 0; min-height: 0; }
+.caderno .abas.sub { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; position: sticky; top: 0; z-index: 3; margin: 0 0 6px; padding: 2px 0 6px; background: linear-gradient(#f2e3c2 88%, rgba(242, 227, 194, 0)); }
+.caderno .abas.sub .bt { grid-column: span 2; min-height: 44px; padding: 0 4px; font: 800 13px/1.1 var(--letra-titulo); }
+.caderno .abas.sub .bt:nth-child(n+4) { grid-column: span 3; }
+.caderno .ui-barra { width: min(100%, 240px); margin: 4px 0 8px; }
+.caderno .pg:has(.nv) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+.caderno .pg:has(.nv) > :not(.nv) { grid-column: 1 / -1; }
+.caderno .bloco.cp.nv { grid-template-columns: 34px minmax(0, 1fr); gap: 6px; align-items: center; }
+.caderno .nv .mini { width: 34px; }
+.caderno .nv .mini.vazio { font-size: 18px; }
+.caderno .nv b { display: block; font: 800 .95em/1.1 var(--letra-numero); }
+.caderno .nv small { display: block; font-size: .78em; line-height: 1.15; }
+.caderno .bloco.linha b { color: #0b4f5c; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; }
+.caderno .ach small { font-weight: 700; }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .caderno > header { padding: 0 0 0 60px; min-height: 0; grid-template-columns: 48px auto auto; justify-content: start; }
+  .caderno > header .saldo { --t: 96px; }
+  .caderno > header h1 { font-size: 20px; }
+  .caderno .abas.fich { max-width: none; }
+  .caderno .abas.sub { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .caderno .abas.sub .bt, .caderno .abas.sub .bt:nth-child(n+4) { grid-column: auto; padding: 0; font-size: 11.5px; }
+  .caderno .abas.sub { gap: 3px; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .caderno > header { padding: 0 3vw 0 17vw; align-self: center; }
+  .caderno > header h1 { text-align: left; font-size: clamp(26px, 3.2vw, 40px); }
+  .caderno > header .saldo { --t: 150px; }
+  .caderno .abas.sub { background: linear-gradient(#f0e0bd 88%, rgba(240, 224, 189, 0)); }
+  .caderno .abas.sub .bt, .caderno .abas.sub .bt:nth-child(n+4) { grid-column: auto; }
+  .caderno .abas.sub { grid-template-columns: repeat(5, 1fr); }
+  .folha { font-size: clamp(22px, 2.4vw, 34px); gap: 8px; }
+}

@@ -1,18 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, targetOf, hardTarget, openShop } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, targetOf, hardTarget, openShop } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 import { DEGREES, ladFx, ladRules, clampLad, baseTarget, ENDLESS } from '../src/content/ladeira.js';
 import * as COL from '../src/meta/colecao.js';
 import * as NUM from '../src/meta/numeros.js';
 
-const win = run => { run.score = run.target; run.placed ||= 1; return apply(run, { t: 'end' }); };
+const win = run => { run.score = run.target; return endTurn(run); };
 const skip = r => { while (['map', 'event', 'shop'].includes(r.phase)) apply(r, r.phase === 'map' ? { t: 'go', no: 0 } : r.phase === 'event' ? { t: 'ev', o: -1 } : { t: 'next' }); };
 // robô guloso: joga de verdade a jogada que mais pontua (ações reais para o replay)
 const bot = r => {
   while (r.phase === 'play') {
     let best = null;
     r.hand.forEach((c, h) => { if (c.a && c.a !== 'pedra') return; r.board.forEach((b, i) => { if (b) return; const x = structuredClone(r); apply(x, { t: 'place', h, i }); const sc = x.score + (x.phase !== 'play' ? 1e6 : 0); if (!best || sc > best.sc) best = { h, i, sc }; }); });
-    if (!best) return apply(r, { t: 'end' }) || apply(r, { t: 'discard', h: 0 });
+    if (!best) { if (!apply(r, { t: 'discard', h: 0 })) return; continue; }
     apply(r, { t: 'place', h: best.h, i: best.i });
   }
 };
@@ -51,7 +51,7 @@ describe('Ladeira: tabela e opção lad', () => {
     expect(ladRules(5)).toEqual([2, 3, 4, 5]);
     expect(ladRules(8)).toEqual([2, 3, 4, 5, 6, 7, 8]);
     expect(DEGREES).toHaveLength(8);
-    expect(ladFx(8)).toMatchObject({ tgt: 30, interest: 0.5, disc: 1, moves: 1, shop: 1, hard: 1 });
+    expect(ladFx(8)).toMatchObject({ tgt: 30, interest: 0.5, disc: 1, moves: 2, shop: 1, hard: 1 });
   });
 });
 
@@ -71,14 +71,14 @@ describe('Ladeira: cada regra', () => {
     expect([...seen].some(b => !HARD_BOSSES.includes(b))).toBe(true);
     expect(createRun('V1', { lad: 3, map: true }).map).toEqual(createRun('V1', { lad: 3, map: true }).map); // sorteio com a seed
   });
-  it('4: -1 descarte; 8: -1 jogada (a partir do degrau, também nas fases seguintes)', () => {
+  it('4: -1 descarte; 8: -2 jogadas (a partir do degrau, também nas fases seguintes)', () => {
     expect(createRun('D', { lad: 3 }).disc).toBe(R.DISCARDS);
     expect(createRun('D', { lad: 4 }).disc).toBe(R.DISCARDS - 1);
     expect(createRun('D', { lad: 7 }).moves).toBe(R.MOVES);
-    expect(createRun('D', { lad: 8 }).moves).toBe(R.MOVES - 1);
+    expect(createRun('D', { lad: 8 }).moves).toBe(R.MOVES - 2);
     const r = createRun('D', { lad: 8, map: true });
     win(r); skip(r);
-    expect(r.moves).toBe(R.MOVES - 1);
+    expect(r.moves).toBe(R.MOVES - 2);
     expect(r.disc).toBe(R.DISCARDS - 1 + (r.map.nd | 0));
   });
   it('6: Mascate com 1 oferta a menos (o Molde continua)', () => {
@@ -102,7 +102,7 @@ describe('Ladeira: cada regra', () => {
 });
 
 describe('replay com {lad, endless}', () => {
-  it('replay e desfazer reproduzem partidas de degrau e da Feira sem fim', () => {
+  it('replay reproduz partidas de degrau e da Feira sem fim', () => {
     for (const o of [{ lad: 8, map: true }, { lad: 5, map: true, deck: 'caos' }, { endless: true }]) {
       const r = createRun('RP' + (o.lad || 0), o);
       bot(r);
@@ -112,14 +112,6 @@ describe('replay com {lad, endless}', () => {
       expect(p).toEqual(r);
       expect(replay(r.seed, r.actions, o).v).toBe(r.v);
     }
-    const r = createRun('UN', { lad: 6, map: true });
-    apply(r, { t: 'place', h: r.hand.findIndex(c => !c.a), i: 0 });
-    const u = undo(r);
-    expect(u && u.lad).toBe(6);
-    expect(u.actions).toEqual([]);
-    const e = createRun('UN', { endless: true });
-    apply(e, { t: 'place', h: e.hand.findIndex(c => !c.a), i: 0 });
-    expect(undo(e).endless).toBe(true);
   });
   it('estado guardado (JSON) volta igual e continua', () => {
     const r = createRun('JS', { endless: true });

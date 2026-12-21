@@ -1,0 +1,319 @@
+import { test, expect } from '@playwright/test';
+import { LANGS } from '../src/content/lang/index.js';
+import { ENGINE_VERSION, createRun, apply } from '../src/engine/index.js';
+
+const shot = (page, nome, info) => page.screenshot({ path: `test-results/screens/${nome}-${info.project.name}.png` });
+const vigiar = page => {
+  const erros = [];
+  page.on('pageerror', e => erros.push(e.message));
+  page.on('console', m => m.type() === 'error' && erros.push(m.text()));
+  return erros;
+};
+// aparelho de quem já viu a abertura e o treino; `mais` acrescenta chaves
+const voltar = (page, mais = {}) => page.addInitScript(g => { sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
+const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
+const a = (page, v) => page.locator(`[data-a="${v}"]`);
+
+test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await page.addInitScript(() => { if (!localStorage.getItem('velhaco.lang')) localStorage.setItem('velhaco.lang', 'pt'); });
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Toque para começar' })).toBeVisible();
+  await shot(page, 'titulo', info);
+  await page.getByRole('button', { name: 'Toque para começar' }).click();
+  await shot(page, 'abertura', info);
+  await page.getByRole('button', { name: 'PULAR' }).click();
+  await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
+  await shot(page, 'treino-0', info);
+  for (let k = 0; k < 10; k++) {
+    await expect(page.locator('.partida.anim')).toHaveCount(0);
+    const seguir = page.locator('[data-k="licao"]');
+    if (await seguir.count()) { // o botão fica junto do balão
+      const b = await seguir.boundingBox(), f = await page.locator('.fala').boundingBox();
+      expect(b.y - (f.y + f.height)).toBeLessThan(40);
+      expect(b.y).toBeGreaterThan(f.y);
+      await seguir.click();
+      continue;
+    }
+    await page.locator('.carta.dica').first().click();
+    if (k === 5) await shot(page, 'treino-5', info);
+    if (await page.locator('.casa.dica').count()) await page.locator('.casa.dica').click();
+    else await a(page, 'desc').click();
+  }
+  await expect(page.locator('.barra span')).toHaveText('FASE 1/8');
+  await expect(page.locator('.mao button.carta')).toHaveCount(5);
+  expect(await page.evaluate(() => localStorage.getItem('velhaco.tutdone'))).toBe('1');
+  expect(erros).toEqual([]);
+});
+
+test('joga, volta ao menu e continua a mesma partida depois de recarregar', async ({ page }) => {
+  await voltar(page);
+  await page.goto('/');
+  await a(page, 'baralhos').click();
+  await a(page, 'jogar').click();
+  await expect(page.locator('.cont.jog b')).toHaveText('12');
+  await page.locator('.mao button.carta').first().click();
+  await a(page, 'desc').click();
+  await expect(page.locator('.cont.desc b')).toHaveText('2');
+  const mao = await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join());
+  await page.reload();
+  await expect(page.locator('.ui-selo')).toContainText('CAMPANHA ATUAL'); // com partida salva: selo, e JOGAR vira NOVA PARTIDA
+  await expect(a(page, 'baralhos')).toHaveText('NOVA PARTIDA');
+  await a(page, 'cont').click();
+  await expect(page.locator('.cont.desc b')).toHaveText('2');
+  expect(await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join())).toBe(mao);
+});
+
+test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.addInitScript(() => {
+    window.notas = 0;
+    const criar = BaseAudioContext.prototype.createOscillator;
+    BaseAudioContext.prototype.createOscillator = function () { window.notas++; return criar.call(this); };
+  });
+  await voltar(page);
+  await page.goto('/');
+  expect(await page.evaluate(() => window.notas)).toBe(0);
+  await a(page, 'opcoes').click();
+  expect(await page.evaluate(() => window.notas)).toBeGreaterThan(0);
+  await page.locator('[data-vol="sfx"]').fill('0'); // sem efeitos, o que toca é a música
+  const antes = await page.evaluate(() => window.notas);
+  await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(antes + 3);
+  await page.locator('[data-vol="sfx"]').fill('3');
+  await a(page, 'som').click();
+  await expect(a(page, 'som')).toHaveAttribute('aria-label', 'Som: desligado');
+  const calado = await page.evaluate(() => window.notas);
+  await a(page, 'voltar').click();
+  await a(page, 'baralhos').click();
+  await a(page, 'jogar').click();
+  await page.locator('.mao button.carta').first().click();
+  expect(await page.evaluate(() => window.notas)).toBe(calado);
+  await a(page, 'pausa').click();
+  await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'false'); // mudo geral: Música e Efeitos aparecem desligados
+  await a(page, 'mus').click(); // liga de novo, no quadro de pausa (tira o mudo)
+  await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(calado);
+  await page.reload();
+  await a(page, 'opcoes').click();
+  await expect(page.locator('[data-vol="sfx"]')).toHaveValue('3');
+  expect(erros).toEqual([]);
+});
+
+for (const deck of ['mono', 'fauna', 'num', 'caos'])
+  test(`a partida veste o baralho ${deck}`, async ({ page }, info) => {
+    const erros = vigiar(page);
+    await page.goto(`/?semente=TESTE1&baralho=${deck}`);
+    for (let k = 0; k < 3; k++) {
+      await page.locator('.mao button.carta.num').first().click();
+      await page.locator('.casa.alvo').nth(k * 2).click();
+      await expect(page.locator('.partida.anim')).toHaveCount(0);
+    }
+    await page.waitForLoadState('networkidle');
+    await shot(page, `baralho-${deck}`, info);
+    expect(erros).toEqual([]);
+  });
+
+test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (RN-11)', async ({ page }, info) => {
+  const erros = vigiar(page), saldo = page.locator('.saldo'), ficha = page.locator('.ficha');
+  await voltar(page, { ...RICO, 'velhaco.bank': '100' });
+  await page.goto('/');
+  await a(page, 'armazem').click();
+  // baralho que ainda não dá para comprar também tem prévia, sem pergunta
+  await page.locator('[data-k="ver-caos"]').click();
+  await expect(ficha.locator('.leque .carta')).toHaveCount(6);
+  await expect(a(page, 'sim')).toHaveCount(0);
+  await shot(page, 'armazem-ficha', info);
+  await a(page, 'nao').click();
+  await expect(page.locator('[data-k="ver-caos"]')).toBeFocused();
+  await page.locator('[data-aba="type"]').click();
+  const compra = id => page.locator(`[data-a="verso-compra"][data-id="${id}"]`);
+  await expect(compra('noite')).toHaveText('T$40');
+  await compra('noite').click();
+  await expect(ficha.locator('.vs-noite')).toBeVisible();
+  await expect(a(page, 'nao')).toBeFocused(); // quem aperta Enter duas vezes não compra sem querer
+  await expect(saldo).toHaveText('T$100');
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'armazem-confirma', info);
+  await a(page, 'nao').click();
+  await compra('noite').click();
+  await a(page, 'sim').click();
+  await expect(ficha).toHaveCount(0);
+  await expect(saldo).toHaveText('T$60');
+  await expect(compra('noite')).toHaveCount(0);
+  await expect(compra('cordel')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('[data-aba="gold"]').click();
+  await a(page, 'carta').first().click();
+  await a(page, 'sim').click();
+  await expect(saldo).not.toHaveText('T$60');
+  await page.locator('[data-aba="thrift"]').click();
+  await page.locator('[data-a="vender"][data-id="vidro"]').click();
+  await a(page, 'sim').click();
+  await page.locator('[data-aba="gold"]').click();
+  await page.locator('[data-a="fundir"][data-id="vidro"]').click();
+  await a(page, 'sim').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).cards['vidro+'])).toBe(1);
+  expect(erros).toEqual([]);
+});
+
+test('desafios da Velha: tocar na moldura troca a folha e JOGAR leva à escolha do baralho', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo"]' });
+  await page.goto('/');
+  await a(page, 'desafios').click();
+  await expect(page.locator('.velhas .moldura')).toHaveCount(6);
+  await expect(page.locator('.corpo h2')).toHaveText('Velha Reta');
+  await page.locator('.moldura[data-id="eclipse"]').click();
+  await expect(page.locator('.moldura[data-id="eclipse"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.corpo h2')).toHaveText('Velha do Eclipse');
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'desafios-eclipse', info);
+  await a(page, 'jogar').click();
+  await expect(page.locator('.baralhos')).toBeVisible();
+  await expect(page.locator('.corpo')).toContainText('Velha do Eclipse');
+  expect(erros).toEqual([]);
+});
+
+const SETE = JSON.stringify(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']);
+test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o parágrafo na página dela', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.bosses': SETE });
+  await page.goto('/');
+  await a(page, 'caderno').click();
+  await a(page, 'final').click();
+  for (let k = 1; k <= 3; k++) {
+    await expect(page.locator(`.ab-q.fi-${k}`)).toBeVisible();
+    if (k === 2) await expect(page.locator('.fi-letras')).toHaveAttribute('aria-label', 'VELHACO');
+    await page.waitForLoadState('networkidle');
+    await shot(page, `final-${k}`, info);
+    await page.locator('.ab-toque').click();
+  }
+  await expect(page.locator('.ab-q.fi-4')).toBeVisible();
+  await page.locator('.ab-toque').click({ force: true }); // tocar no último quadro não faz nada
+  await expect(a(page, 'pular')).toHaveCount(0);
+  await shot(page, 'final-4', info);
+  await a(page, 'giz').click();
+  await expect(page.locator('.pagina', { hasText: 'Fiquei com o giz' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('velhaco.final'))).toBe('giz');
+  await a(page, 'final').click(); // rever: não pede a escolha de novo
+  for (let k = 1; k < 4; k++) await page.locator('.ab-toque').click();
+  await expect(a(page, 'giz')).toHaveCount(0);
+  await shot(page, 'final-4-rever', info);
+  await a(page, 'volta').click();
+  await expect(page.locator('.pagina', { hasText: 'Fiquei com o giz' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('velhaco.final'))).toBe('giz');
+  expect(erros).toEqual([]);
+});
+
+test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o escolhido', async ({ page }, info) => {
+  const erros = vigiar(page), monte = id => page.locator(`:is(.monte, .ped-a, .ped-p)[data-id="${id}"]:visible`); // no celular em pé o seletor é o pedestal, não a fileira
+  await voltar(page, RICO);
+  await page.goto('/');
+  await a(page, 'baralhos').click();
+  await monte('mono').click();
+  await expect(page.locator('.previa-b .d-mono .carta')).toHaveCount(6);
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'baralho-escolhido', info);
+  await monte('num').click();
+  await expect(page.locator('.corpo h2')).toHaveText('Numerólogo');
+  await expect(a(page, 'jogar')).toHaveAttribute('aria-disabled', 'true');
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'baralho-trancado', info);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).sel)).toBe('mono');
+  await a(page, 'armazem').click();
+  await expect(page.locator('.armazem')).toBeVisible();
+  await a(page, 'voltar').click();
+  await a(page, 'baralhos').click();
+  await expect(page.locator('.corpo h2')).toHaveText('Monocromo'); // o escolhido continua o mesmo
+  await a(page, 'jogar').click();
+  await expect(page.locator('html')).toHaveClass(/d-mono/);
+  expect(erros).toEqual([]);
+});
+
+// toda tela, em cada idioma e tamanho: sem erro, sem rolagem lateral, alvos de 44 px e texto dentro da caixa
+const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'] };
+for (const lang of Object.keys(LANGS))
+  test(`todas as telas cabem (${lang})`, async ({ page }, info) => {
+    test.setTimeout(120_000);
+    const erros = vigiar(page);
+    await voltar(page, { ...RICO, 'velhaco.lang': lang });
+    const medir = async nome => {
+      const r = await page.evaluate(() => ({
+        lado: document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.corpo')].some(c => c.scrollWidth > c.clientWidth + 1),
+        pequenos: [...document.querySelectorAll('#tela button')].map(b => [b.textContent.slice(0, 20), b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 43.9 || r.height < 43.9)).map(([x]) => x),
+        estouram: [...document.querySelectorAll('#tela [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 40)),
+      }));
+      expect.soft(r, nome).toEqual({ lado: false, pequenos: [], estouram: [] });
+      if (lang === 'pt') await shot(page, `tela-${nome}`, info);
+    };
+    await page.setViewportSize(info.project.name === 'phone' ? { width: 360, height: 740 } : { width: 1366, height: 768 });
+    for (const [nome, passos] of Object.entries(ROTAS)) {
+      await page.goto('/');
+      for (const p of passos) await a(page, p).click();
+      await page.waitForLoadState('networkidle');
+      await medir(nome);
+      const n = await page.locator('[data-aba]').count();
+      for (let k = 1; k < n; k++) { await page.locator('[data-aba]').nth(k).click(); await medir(`${nome}-${k}`); }
+    }
+    await page.goto('/');
+    await a(page, 'armazem').click();
+    await a(page, 'mesa').click();
+    await medir('mesa');
+    await page.evaluate(v => localStorage.setItem('velhaco.bosses', v), SETE); // com as 7: Desafios abre na mesa de Dona Risca
+    await page.goto('/');
+    await a(page, 'desafios').click();
+    await expect(page.locator('.v-grande')).toBeVisible();
+    await page.waitForLoadState('networkidle');
+    await medir('risca');
+    expect(erros).toEqual([]);
+  });
+
+// robô guloso: devolve uma partida salva que venceu a fase 1 e está no mapa, com a parada pedida
+function noMapa(parada) {
+  for (let k = 0; k < 500; k++) {
+    const opts = { deck: 'inicial', specials: [], map: true }, r = createRun('MAPA' + k, opts);
+    while (r.phase === 'play') {
+      let melhor = null;
+      r.hand.forEach((c, h) => { if (!c.a) r.board.forEach((b, i) => { if (b) return; const x = structuredClone(r); apply(x, { t: 'place', h, i }); if (!melhor || x.score > melhor.s) melhor = { h, i, s: x.score }; }); });
+      if (!apply(r, melhor ? { t: 'place', h: melhor.h, i: melhor.i } : { t: 'discard', h: 0 })) break;
+    }
+    if (r.phase === 'map' && r.map.step === 'stop' && r.map.stops[r.blind].includes(parada)) return { no: r.map.stops[r.blind].indexOf(parada), salva: JSON.stringify({ v: ENGINE_VERSION, seed: r.seed, opts, actions: r.actions, ms: 1000 }) };
+  }
+  throw new Error('nenhuma semente chegou ao mapa');
+}
+for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
+  test(`mapa: parada ${parada} e depois a próxima fase`, async ({ page }, info) => {
+    const erros = vigiar(page), { no, salva } = noMapa(parada);
+    await page.setViewportSize(info.project.name === 'phone' ? { width: 360, height: 740 } : { width: 1366, height: 768 });
+    await voltar(page, { 'velhaco.partida': salva });
+    await page.goto('/');
+    await a(page, 'cont').click();
+    await expect(page.locator('.trilha li')).toHaveCount(8);
+    await shot(page, `mapa-${parada}`, info);
+    await page.locator(`[data-no="${no}"]`).click();
+    if (parada === 'mascate') await page.locator('.seguir').click();
+    else if (parada !== 'tesouro') {
+      await shot(page, `parada-${parada}`, info);
+      await page.locator('[data-o][aria-disabled="false"]').first().or(page.locator('[data-o="-1"]')).first().click();
+    }
+    const m = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.corpo')].some(c => c.scrollWidth > c.clientWidth + 1));
+    expect(m).toBe(false);
+    await page.locator('[data-no="0"]').click();
+    await expect(page.locator('.cont.jog b')).toBeVisible();
+    await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
+    expect(erros).toEqual([]);
+  });
+
+test('celular deitado: tabuleiro de um lado, coluna do outro, 9 casas de 44px sem cobrir a mão nem rolar', async ({ page }) => {
+  await voltar(page);
+  for (const [width, height] of [[740, 360], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?semente=ABC');
+    await expect(page.locator('.casa')).toHaveCount(9);
+    const r = await page.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), x = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
+      const casas = [...document.querySelectorAll('.casa')].map(R), mao = [...document.querySelectorAll('.mao .carta')].map(R), de = document.documentElement;
+      return { pequenas: casas.filter(c => c.width < 43.9 || c.height < 43.9).length, cobre: casas.some(c => mao.some(m => x(c, m))), rola: de.scrollHeight > innerHeight || de.scrollWidth > innerWidth, aoLado: casas.every(c => c.right <= innerWidth / 2 + 120) };
+    });
+    expect(r, `${width}x${height}`).toEqual({ pequenas: 0, cobre: false, rola: false, aoLado: true });
+  }
+});

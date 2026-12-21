@@ -1,9 +1,16 @@
 name: CI
 
+# mudou só documentação: não roda. Push novo no mesmo PR cancela a rodada anterior
 on:
   pull_request:
+    paths-ignore: ['docs/**', '**/*.md']
   push:
-    branches: [main]
+    branches: [main, v2]
+    paths-ignore: ['docs/**', '**/*.md']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:

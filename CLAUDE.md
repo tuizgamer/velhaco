@@ -1,33 +1,43 @@
-# VELHACO: instruções para o Claude
+# VELHACO v2: instruções para o Claude
 
-Roguelike de cartas sobre um tabuleiro de jogo da velha. Vite 7 + JS puro, engine determinístico, servidor SpacetimeDB (E5), deploy no Cloudflare Pages (velhaco.pages.dev).
+Roguelike de cartas sobre um tabuleiro de jogo da velha. Esta é a **reconstrução da interface**: as regras, os textos e os testes vieram da v0.15.0, e a tela começa do zero. Vite 7 + JavaScript puro, regras determinísticas, site estático no Cloudflare Pages.
 
 ## Antes de começar
-Leia `docs/`: PRD.md (visão, backlog E0–E6, decisões no §14), ARCHITECTURE.md, MECANICAS.md, E3.md, E4.md, SPACETIMEDB.md. O histórico de conversa não passa entre máquinas: o contexto vive nesses arquivos.
+1. `docs/PRD.md` é a **fonte da verdade**: história, regras, telas, arte e plano. A §0 tem as decisões; a §19, os portões.
+2. `openboard tasks VEL --status todo` mostra o que fazer agora. As notas do projeto explicam o quadro.
+3. A arte aprovada está em `referencias-design/v2_*.jpg` (fora do git).
 
-## PRÓXIMO PASSO
-O usuário vai trazer **as respostas das perguntas de `docs/E5-decisoes.md`** no próximo chat. Comece por elas.
+## Branches: cuidado com a `main`
+- **`main` é o jogo antigo, no ar.** Todo merge nela publica o site (velhaco.pages.dev).
+- **`v2` é a base deste projeto.** Cada entrega sai de uma branch curta a partir da `v2`, com PR **para a `v2`**: `gh pr create --base v2`.
+- A `v2` só entra na `main` no lançamento, por decisão do usuário (ticket do P6). Aí ela substitui o jogo antigo por inteiro.
+- **Só o usuário faz merge.** Nunca rode `gh pr merge`, nem dê push direto na `main` ou na `v2`.
 
-## Estado atual (12/12/2026)
-- v0.15.0: menu "baú e caderno" no computador (PR #25): cena pintada com o código por cima. Spec em `docs/MENU.md`. O celular fica para depois (prompt da cena em pé em `docs/MENU-v2-decisoes.md`).
-- **Próximo: tela da partida** sobre a cena `M2_cena_jogo_limpa.jpeg`, com o carimbo e o saco como peças (ver `docs/MENU-v2-decisoes.md`). Começa pelas perguntas de design.
-- v0.14.1: E0 a E4 entregues.
-- **Próximo: E5.** As perguntas estão em `docs/E5-decisoes.md`, à espera das respostas do usuário. Quando estiverem respondidas, o conteúdo vira `docs/E5.md`, o PRD é atualizado (E5 e §14), `E5-decisoes.md` é apagado e a implementação começa na ordem decidida.
-- E6: P0 (nome, logo, ícone) e P1 (site no Pages) estão prontos; falta o domínio próprio. Já marcado no PRD.
-- E3 e E4 conferidos com o código em 07/12: diferenças confirmadas e 3 bugs corrigidos (ver o fim de cada um). As correções passaram no CI (PR #22), com a tag `v0.14.1`.
-- Pendência do E5: o servidor (`server/src/index.ts`) chama `replay(seed, list)` sem as opções da partida (boss, map, deck, specials, lad, endless, pool). Ele precisa recebê-las.
-
-## Como trabalhar (regras do usuário)
-- **Git:** cada entrega numa branch curta, com PR para `main`. O CI (`.github/workflows/ci.yml`: vitest, build, build:test e e2e com Playwright) tem de passar. **Só o usuário faz merge**: nunca rode `gh pr merge` e nunca dê push direto na `main`. Depois do merge, crie a tag `vX.Y.Z` na `main` (a versão está no package.json). Não sugira proteção de branch (o plano do GitHub é grátis).
-- **Testes no CI, não na máquina local:** não rode vitest, playwright nem servidor de dev para validar um PR. Faça push e leia o CI (`gh run view --log-failed`). Para revisar o visual, os testes e2e salvam capturas em `test-results/screens/`, enviadas como artefato `screens` (`gh run download <id> -n screens`). Abra e olhe as imagens antes de entregar.
-- **Decisões de design nunca vão em PR.** Quando precisar da opinião do usuário, crie um `.md` com as perguntas no topo, cada uma com uma recomendação, e repita as perguntas no chat. Quando estiverem respondidas, atualize PRD.md e os outros docs.
-- **Divisão de modelos:** Opus (esforço médio) para analisar e planejar. O código vai para subagentes Sonnet com uma especificação precisa; revise o diff e as capturas.
+## Como trabalhar
+- **Tickets no OpenBoard,** projeto VELHACOv2 (`VEL`). Pegue o ticket antes de começar, mova para "Aguardando validação" ao entregar e deixe o usuário concluir. Um ticket = um PR ou uma folha de arte.
+- **Testes no CI, não na máquina local.** Faça push e leia o CI (`gh run view --log-failed`). As capturas dos testes e2e saem no artefato `screens` (`gh run download <id> -n screens`): olhe as imagens antes de entregar.
+- **Decisão de design nunca vai em PR.** Pergunte no chat, com recomendação, e registre a resposta no PRD e no ticket.
+- **Nenhuma tela vira código sem** blocos cinza aprovados no celular, arte aprovada e peças na galeria.
+- **Arte:** o usuário gera as imagens a partir de prompts. Não monte arte por código sem pedido. Prompt bom = uma peça por imagem, com variações e o recorte original anexado.
+- Planejamento num modelo mais forte; código em subagentes, com especificação precisa e revisão do diff.
 - Commits e PRs em português.
 
+## Pastas
+- `src/engine/`, `src/content/`, `src/meta/`, `src/i18n.js`: regras, números, progresso e textos. Não dependem da tela.
+- `src/som/`: efeitos e música sintetizados, vindos da v0.15.0. A tela toca com `snd`; a música segue a tela, em `main.js`.
+- `src/telas/`: um arquivo por tela, mais o roteador (`rota.js`). Uma tela nunca importa outra: pede por `ir`.
+- `src/meta/perfil.js`: único lugar que junta e grava o progresso. `src/telas/base.js`: o que toda tela usa.
+- `ferramentas/`: recorte das folhas de arte aprovadas para `src/arte/`.
+- `src/pecas/`: funções puras que devolvem HTML, com todo valor passando por `esc`. Peça nova nasce na galeria.
+- `galeria.html`: todas as peças em todos os estados. Só existe no `pnpm dev` e no build de teste, nunca no público.
+- Para repetir uma partida: `?semente=ABC&velha=gelo&baralho=mono`.
+- `server/`: SpacetimeDB, só depois do lançamento. Nunca rodou, e chama `replay` sem as opções da partida.
+- `docs/MAPA.md`: mapa de onde mexer; leia antes de procurar.
+
 ## Regras fixas do produto
-- **Segurança:** nunca peça nem aceite tokens (Cloudflare, SpacetimeDB, API). A CSP é rígida: nada de `style="..."` nem de script inline no HTML gerado, e todo valor inserido no HTML é escapado. Valide tudo o que vem do localStorage (cada módulo de meta tem um `clamp`). O `build:test` inclui o menu DEV e **nunca** vai para produção.
-- **Público 13+ (LGPD art. 14, ECA Digital):** nada de recompensa aleatória ou paga, chat, dados pessoais ou notificação insistente. As estatísticas ficam no aparelho; o que for para o servidor vai agregado e anônimo.
-- **Marca:** nomes de outros jogos só aparecem nos docs, como referência de mecânica. Nunca no jogo, no código ou na arte.
-- **Arte:** pixel art com contorno de 1px, cor 32-bit, nítida em Full HD (escala inteira, vizinho mais próximo). Exceção (12/12/2026): as cenas pintadas de fundo do menu (`docs/MENU.md`) usam escala livre; o texto por cima continua em escala inteira. Logo: o "VELHACO" manuscrito em tinta azul com rabiscos (`F1_logo`, ver `docs/ARTE-UI.md`), que substituiu o Logo A em 12/12/2026; o verso padrão é o VERSO-1. Arte nova no código só em low-fi (CSS). O material de marca fica em `referencias-design/` (fora do git, nunca commitar).
-- **Fonte:** a fonte de texto desenha "5" parecido com "S" e "Z" parecido com "2". Números na UI usam o helper `dig()` (fonte de display).
-- Números de equilíbrio ficam em arquivos de conteúdo (`src/content/`), para serem ajustados depois pelo servidor (config remota do E5).
+- **Segurança:** nunca peça nem aceite tokens (Cloudflare, SpacetimeDB, API). CSP rígida: nada de `style="..."` nem script dentro do HTML, e todo valor inserido no HTML é escapado. Tudo o que vem do `localStorage` é validado. O `build:test` nunca vai para produção.
+- **Público 13+ (LGPD, ECA Digital):** nada de recompensa aleatória paga, aposta, chat, dados pessoais ou notificação insistente. Estatística fica no aparelho.
+- **Marca:** nomes de outros jogos só nos docs, nunca no jogo, no código ou na arte.
+- **Arte:** tinta e cordel (PRD §16). **Não é pixel art.** Cores vivas só nas cartas e nos sinais de giz `+ × = ≠` (uma cor para cada), violeta só no carimbo, nada comunicado só pela cor.
+- **Regras:** nunca `Math.random` nem data dentro de `src/engine`. Mudou pontuação ou sorteio, sobe `ENGINE_VERSION`. Números de equilíbrio ficam em `src/content/`.
+- **Textos** sempre nos 3 idiomas (pt, en, es): um JSON por idioma em `src/content/lang/`, registrados em `index.js`; guia de tradução e plural ICU em `docs/TRADUCAO.md`.

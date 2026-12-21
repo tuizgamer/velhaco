@@ -14,7 +14,7 @@ export const DEGREES = [
   { tgt: 30 },
   { shop: 1 },
   { hard: 1 },
-  { moves: 1 },
+  { moves: 2 },
 ];
 const BASE = { tgt: 0, interest: 1, finalBoss: null, disc: 0, moves: 0, shop: 0, hard: 0 };
 export const clampLad = x => (Number.isInteger(x) ? Math.min(LAD_MAX, Math.max(0, x)) : 0);

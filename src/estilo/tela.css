@@ -1,0 +1,39 @@
+/* Moldura das telas: cabeçalho e rodapé fixos, corpo rolável, blocos cinza sobre a madeira. */
+.tela { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; max-width: 430px; margin: 0 auto; padding: env(safe-area-inset-top, 0px) 8px env(safe-area-inset-bottom, 0px); }
+.tela > header { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.tela h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.1; }
+.tela h2 { margin: 4px 0 0; font-size: 15px; }
+/* banco de Tostões: --t é a largura da placa, e tudo nela acompanha */
+.saldo { --t: clamp(124px, 22dvh, 190px); flex: none; display: grid; align-items: center; width: var(--t); height: calc(.4535 * var(--t)); padding: calc(.15 * var(--t)) calc(.145 * var(--t)) calc(.184 * var(--t)) calc(.345 * var(--t)); background: url(../arte/mesa/banco.webp) center / 100% 100% no-repeat; color: #efe6d6; font-size: max(12px, .103 * var(--t)); font-weight: 800; line-height: 1; text-align: center; text-shadow: none; white-space: nowrap; }
+.corpo { display: grid; align-content: start; gap: 8px; overflow-y: auto; scrollbar-width: none; padding: 4px 2px 12px; }
+.corpo::-webkit-scrollbar, .ficha::-webkit-scrollbar { display: none; }
+.corpo p { margin: 0; }
+.tela > footer { display: flex; gap: 8px; padding: 8px 0; }
+.tela > footer .bt { flex: 1; min-height: 52px; }
+.bt.forte { background: var(--texto); color: var(--tinta); border-color: var(--texto); }
+/* bloco: caixa cinza comum; `linha` põe texto à esquerda e ação à direita */
+.bloco { padding: 10px; background: var(--caixa); border: 2px solid var(--borda); border-radius: 6px; font-size: 14px; line-height: 1.3; }
+.bloco.linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.bloco small { display: block; font-size: 12px; color: #d8d8d8; }
+.abas { display: flex; flex-wrap: wrap; gap: 4px; }
+.duas { display: grid; gap: 8px; }
+.abas .bt { flex: 1 0 auto; padding: 0 8px; font-size: 13px; }
+.abas .bt[aria-pressed="true"] { background: var(--texto); color: var(--tinta); text-decoration: underline; }
+@media (min-width: 900px) {
+  .tela { max-width: 1120px; padding-inline: 16px; }
+  .tela h1 { font-size: 24px; }
+  .corpo { gap: 12px; }
+  .corpo.duas, .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .bloco { font-size: 16px; }
+  .tela > footer { justify-content: flex-end; }
+  .tela > footer .bt { flex: 0 1 260px; }
+}
+
+/* tela cheia: ícone de latão; pressionado (já em tela cheia), as setas para dentro */
+.bt.tela-cheia { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; background: none; border: 0; box-shadow: none; }
+.tela-cheia::before { content: ""; width: 34px; height: 34px; background: url(../arte/ui/ic-tela-abrir.webp) center / contain no-repeat; }
+.tela-cheia[aria-pressed="true"]::before { background-image: url(../arte/ui/ic-tela-sair.webp); }
+/* com nome: o botão comum da lista, com o ícone à esquerda */
+.bt.tela-cheia.rotulo { display: flex; justify-content: center; gap: 10px; width: auto; height: auto; padding: 0 12px; background: var(--caixa); border: 2px solid var(--borda); }
+.bt.tela-cheia.rotulo::before { width: 28px; height: 28px; }
+.dica-tela { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 1000; width: max-content; max-width: min(340px, 90vw); margin: 0; padding: 10px 14px; background: var(--miolo); color: var(--tinta); border: 2px solid var(--tinta); border-radius: 6px; font-size: 14px; line-height: 1.3; }

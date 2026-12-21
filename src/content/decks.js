@@ -2,7 +2,7 @@
 //  comp  = composição das cartas comuns (cols = Famílias; rep = cartas numeradas por Família×Tipo; skip/p2 = por Família; wild/clear = Coringas e Limpar; extra = numeradas a mais)
 //  rules = o que o engine lê: monoX (Xis de forma de 1 Família só), eq (bônus do laço de Valor), tgt (multiplicador das metas)
 //  e a ficha de apresentação (sample/attrs); os textos (nome, onde olhar, conta) ficam em content/lang: deck.<id>.*.
-// Todos têm 62 cartas comuns (sem contar as especiais).
+// Os 4 primeiros têm 62 cartas comuns (sem contar as especiais).
 const ATTRS = [
   { nome: 'Família', sinal: '+' },
   { nome: 'Tipo', sinal: '×' },
@@ -29,6 +29,12 @@ export const DECKS = {
     sample: { c: 'G', s: 'd', n: 6 }, attrs: ATTRS,
     comp: { cols: ['R', 'Y', 'G', 'B'], rep: 2, skip: 1, p2: 1, wild: 6, clear: 6, extra: 10 },
     rules: { ...R, tgt: 1.15 },
+  },
+  fauna: { // 54 cartas fixas (PRD §20.1): cada Valor aparece uma vez em cada Família, com a dieta do animal no lugar do Tipo
+    sample: { c: 'G', s: 'b', n: 8 }, attrs: ATTRS,
+    // a = herbívoro, b = carnívoro, c = onívoro, d = insetívoro; a posição é o Valor
+    comp: { cols: ['R', 'Y', 'G', 'B'], fixas: { G: 'bdacbdacbd', B: 'acbdacbdac', Y: 'dbcadbcadb', R: 'cadbcadbca' }, rep: 0, skip: 1, p2: 1, wild: 2, clear: 2, pedra: 2, extra: 0 },
+    rules: R,
   },
 };
 export const DECK_IDS = Object.keys(DECKS);

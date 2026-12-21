@@ -28,4 +28,12 @@ self.addEventListener('fetch', e => {
   },
 });
 
-export default { plugins: [sw()], test: { exclude: ['e2e/**', '**/node_modules/**'] } }; // e2e/ roda no Playwright, não no vitest
+// prévias do Cloudflare (toda branch menos a main) também trazem o menu DEV; o Vite lê VITE_* daqui
+if (process.env.CF_PAGES_BRANCH && process.env.CF_PAGES_BRANCH !== 'main') process.env.VITE_DEV_MENU = '1';
+
+// galeria.html só entra no build de teste (nunca no público); sem `input`, o Vite usa só o index.html
+export default ({ mode }) => ({
+  plugins: [sw()],
+  build: mode === 'test' ? { rollupOptions: { input: { index: 'index.html', galeria: 'galeria.html' } } } : {},
+  test: { exclude: ['e2e/**', '**/node_modules/**'] }, // e2e/ roda no Playwright, não no vitest
+});

@@ -1,0 +1,107 @@
+/* Arte da mesa: a madeira e as peças aprovadas atrás, os blocos cinza por cima. Último a carregar. */
+:root { --chapa: rgba(38, 36, 40, .88); --caixa: rgba(64, 62, 66, .93); --giz: #efe6d6; }
+/* a luz da lamparina já vem pintada; o canto dela fica preso quando a tela corta a imagem */
+html { background: #4a3628 url(../arte/mesa/madeira-celular.webp) left top / cover no-repeat; }
+@media (min-aspect-ratio: 1/1) { html { background-image: url(../arte/mesa/madeira-pc.webp); } }
+html body { background: none; }
+html.rola { background: var(--fundo); }
+.bt { background: var(--caixa); }
+.bt.forte, .abas .bt[aria-pressed="true"], .seguir { background: var(--texto); }
+
+/* poses da gralha: na folha ela olha para a esquerda; aqui, para o tabuleiro */
+.ave { display: block; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); }
+.ave.g-dica { background-image: url(../arte/mesa/gralha-dica.webp); }
+.ave.g-asas { background-image: url(../arte/mesa/gralha-asas.webp); }
+.ave.g-velha { background-image: url(../arte/mesa/gralha-velha.webp); }
+.ave.g-loja { background-image: url(../arte/mesa/gralha-loja.webp); }
+
+/* partida */
+.partida .tabuleiro { --borda: var(--giz); }
+.partida .casa.alvo { background: rgba(24, 18, 22, .45); }
+.placa { background: url(../arte/mesa/placa-baixa.webp) center / 100% 100% no-repeat; border: 0; padding: 0 22px; }
+.placa.perto, .placa.batida { background: url(../arte/mesa/placa-baixa-acesa.webp) center / 100% 100% no-repeat; }
+.prog { background: rgba(0, 0, 0, .5); }
+.tamp { border: 0; color: var(--tinta); font-weight: 900; }
+.tamp.vazia { background: url(../arte/ui/tampa-giz.webp) center / contain no-repeat; border: 0; opacity: .85; } /* contorno de giz da tampinha */
+.tamp.sel { outline: 3px solid #fff; border: 0; }
+/* tampinhas pintadas: uma folha (tampas.webp, 6 x 5) e uma posição por id. O ícone de texto fica só para leitor de tela. */
+.tamp[data-t] { background: url(../arte/mesa/tampas.webp) 0 0 / 600% 500% no-repeat; }
+.tamp[data-t] > span { visibility: hidden; }
+.tamp[data-t="plus"] { background-position: 0% 0%; }
+.tamp[data-t="arco"] { background-position: 20% 0%; }
+.tamp[data-t="mono"] { background-position: 40% 0%; }
+.tamp[data-t="sym"] { background-position: 60% 0%; }
+.tamp[data-t="zero"] { background-position: 80% 0%; }
+.tamp[data-t="igual"] { background-position: 100% 0%; }
+.tamp[data-t="tee"] { background-position: 0% 25%; }
+.tamp[data-t="trio"] { background-position: 20% 25%; }
+.tamp[data-t="diag"] { background-position: 40% 25%; }
+.tamp[data-t="centro"] { background-position: 60% 25%; }
+.tamp[data-t="canto"] { background-position: 80% 25%; }
+.tamp[data-t="chao"] { background-position: 100% 25%; }
+.tamp[data-t="torre"] { background-position: 0% 50%; }
+.tamp[data-t="cofre"] { background-position: 20% 50%; }
+.tamp[data-t="repete"] { background-position: 40% 50%; }
+.tamp[data-t="bolso"] { background-position: 60% 50%; }
+.tamp[data-t="agio"] { background-position: 80% 50%; }
+.tamp[data-t="reembolso"] { background-position: 100% 50%; }
+.tamp[data-t="mv"] { background-position: 0% 75%; }
+.tamp[data-t="dc"] { background-position: 20% 75%; }
+.tamp[data-t="big"] { background-position: 40% 75%; }
+.tamp[data-t="mult"] { background-position: 60% 75%; }
+.tamp[data-t="molde"] { background-position: 80% 75%; }
+.tamp[data-t="vert"] { background-position: 100% 75%; }
+.tamp[data-t="eco"] { background-position: 0% 100%; }
+.tamp[data-t="casc"] { background-position: 20% 100%; }
+.conts { text-shadow: 0 1px 2px #000; }
+.previa p, .barra span, .barra b { text-shadow: 0 1px 2px #000; }
+.baralho { background: url(../arte/mesa/caixote.webp) 6px center / auto 94% no-repeat, var(--chapa); border: 2px solid var(--borda); padding-left: 44px; }
+.chapa { display: grid; justify-items: center; line-height: 1.1; }
+.carimbo { border: 0; background: url(../arte/mesa/carimbo.webp) center / contain no-repeat; align-items: end; }
+.carimbo span { padding: 0 4px; background: var(--chapa); color: #e8e4ee; border-radius: 3px; font-size: 12px; }
+.carimbo.bate { border: 0; background: url(../arte/mesa/carimbo-bate.webp) center / contain no-repeat, url(../arte/mesa/mancha.webp) center bottom / contain no-repeat; }
+.carimbo.bate span { background: var(--carimbo); color: #fff; }
+.acoes .bt.desc { background: url(../arte/mesa/saco-fitas.webp) 8px center / auto 92% no-repeat, var(--chapa); padding-left: 40px; font-size: 15px; }
+.fala { box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+
+/* treino: no celular, a gralha e a fala entram no lugar das tampinhas */
+.dica { animation: dica 1s ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
+.carta.dica::after, .casa.dica::after { content: "▼"; position: absolute; inset: auto 0 auto 0; top: -6px; width: auto; height: auto; background: none; color: #fff; font-size: 22px; line-height: 1; text-align: center; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+@keyframes dica { 50% { outline-color: #f2a71b; } }
+@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .partida.tut { --h-tamp: 116px; }
+  .partida.tut .tamps { display: none; }
+  .partida.tut > .gralha { order: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; height: var(--h-tamp); gap: 12px; padding: 0 4px; }
+  .partida.tut > .gralha .ave { order: -1; height: 100px; }
+  .partida.tut .fala { padding: 8px 10px; font-size: 14px; line-height: 1.22; }
+  .partida.tut .fala::after { display: none; }
+  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .mao, .partida.tut > .dock, .partida.tut > .fasefim { order: 1; }
+  .partida.tut .previa:not(.agora) .msg { display: none; }
+}
+.fasefim.treino { grid-template-columns: 1fr 1.6fr; }
+
+.legenda { font-size: 14px; text-align: center; }
+/* abertura: os quatro quadros (v2_abertura_<n>.jpg, 4:3). Em pé aparece só o quadrado do meio, onde está o essencial */
+.tela .ab-q { --p: 1; position: relative; container-type: inline-size; justify-self: center; align-self: center; width: min(100%, calc((100dvh - 260px) * var(--p))); aspect-ratio: var(--p); background: center / cover no-repeat; border: 2px solid var(--tinta); border-radius: 6px; }
+@media (min-aspect-ratio: 1/1) { .tela .ab-q { --p: 4 / 3; } }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) { .tela .ab-q { width: calc((100dvh - 140px) * 4 / 3); } }
+.tela .ab-1 { background-image: url(../arte/mesa/abertura-1.webp); }
+.tela .ab-2 { background-image: url(../arte/mesa/abertura-2.webp); }
+.tela .ab-3 { background-image: url(../arte/mesa/abertura-3.webp); }
+.tela .ab-4 { background-image: url(../arte/mesa/abertura-4.webp); }
+.tela .fi-1 { background-image: url(../arte/mesa/final-1.webp); }
+.tela .fi-2 { background-image: url(../arte/mesa/final-2.webp); }
+.tela .fi-3 { background-image: url(../arte/mesa/final-3.webp); }
+.tela .fi-4 { background-image: url(../arte/mesa/final-4.webp); }
+/* final, quadro 2: as 7 letras logo acima das 7 faíscas (y 50%, x 26,4% a 73,4% da pintura 4:3, passo 7,83%). Em pé a pintura é cortada no quadrado do meio: a fileira cresce 4/3 */
+.fi-letras { position: absolute; left: 50%; bottom: 53%; display: grid; grid-template-columns: repeat(7, 1fr); width: calc(54.8% * 4 / 3); transform: translateX(-50%); color: var(--tinta); font-size: 8cqw; font-weight: 800; line-height: 1; text-align: center; text-shadow: 0 0 .2em rgba(239, 230, 214, .85); pointer-events: none; }
+.fi-letras i { font-style: normal; }
+@media (min-aspect-ratio: 1/1) { .fi-letras { width: 54.8%; font-size: 6cqw; } }
+.abertura:not(.final) { background-image: url(../arte/mesa/abertura-1.webp), url(../arte/mesa/abertura-2.webp), url(../arte/mesa/abertura-3.webp), url(../arte/mesa/abertura-4.webp); background-size: 0 0; background-repeat: no-repeat; } /* carrega os quatro de uma vez: trocar de quadro não pisca */
+.final { background-image: url(../arte/mesa/final-1.webp), url(../arte/mesa/final-2.webp), url(../arte/mesa/final-3.webp), url(../arte/mesa/final-4.webp); background-size: 0 0; background-repeat: no-repeat; }
+@media (min-width: 900px) {
+  .baralhos-g { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.baralho .chapa > span { font-size: 11px; }
+/* verso equipado por cima da carta pintada do caixote (carta em x 18,33%, largura 70,56%, y 8,26%, altura 78,04% da arte 360x460) */
+.baralho > .verso { position: absolute; aspect-ratio: auto; filter: none; }

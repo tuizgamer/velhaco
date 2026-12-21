@@ -1,0 +1,353 @@
+import { test, expect } from '@playwright/test';
+import { LANGS } from '../src/content/lang/index.js';
+
+const shot = (page, nome, info) => page.screenshot({ path: `test-results/screens/${nome}-${info.project.name}.png` });
+const vigiar = page => {
+  const erros = [];
+  page.on('pageerror', e => erros.push(e.message));
+  page.on('console', m => m.type() === 'error' && erros.push(m.text()));
+  return erros;
+};
+const abrir = async (page, q = '?semente=TESTE1') => {
+  await page.addInitScript(() => { if (localStorage.getItem('velhaco.dicas') === null) localStorage.setItem('velhaco.dicas', '1'); }); // os testes leem a prévia nas casas
+  await page.goto('/' + q);
+  await expect(page.locator('.casa').first()).toBeVisible();
+};
+const mao = page => page.locator('.mao button.carta');
+const jogadas = page => page.locator('.cont.jog b');
+// escolhe a primeira carta numerada da mão e devolve o índice dela
+async function numerada(page) {
+  const h = await mao(page).evaluateAll(cs => cs.findIndex(c => c.classList.contains('num') && c.getAttribute('aria-disabled') !== 'true'));
+  expect(h).toBeGreaterThanOrEqual(0);
+  await mao(page).nth(h).click();
+  return h;
+}
+
+test('abre sem erro e mostra a mão cheia', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await expect(mao(page)).toHaveCount(5);
+  await shot(page, 'partida-inicio', info);
+  expect(erros).toEqual([]);
+});
+
+test('cada carta é uma jogada: gasta 1, a mão volta a 5 e não há desfazer', async ({ page }) => {
+  await abrir(page);
+  await expect(jogadas(page)).toHaveText('12');
+  await numerada(page);
+  await page.locator('.casa.alvo').first().click();
+  await expect(jogadas(page)).toHaveText('11');
+  await expect(mao(page)).toHaveCount(5);
+  await expect(page.locator('.casa .carta')).toHaveCount(1);
+  await expect(page.locator('[data-a="undo"], button.carimbo')).toHaveCount(0);
+});
+
+// joga até uma carta fechar uma forma; na semente TESTE1, isso dá 432 pontos e passa as fases 1 e 2
+async function pontuar(page) {
+  for (let k = 0; k < 12; k++) {
+    for (let h = 0; h < 5; h++) { // procura uma carta que pontue
+      await mao(page).nth(h).click();
+      const certa = page.locator('.casa.alvo:has(.fpts)');
+      if (await certa.count()) {
+        // guarda o instante da batida, que dura menos que uma espera do teste
+        await page.evaluate(() => new MutationObserver(() => { if (document.querySelector('.carimbo.bate')) window.bateu = document.querySelector('.previa .conta').textContent; }).observe(document.body, { childList: true, subtree: true }));
+        return certa.first().click();
+      }
+      await page.keyboard.press('Escape');
+    }
+    await numerada(page);
+    await page.locator('.casa.alvo').first().click();
+    await expect(page.locator('.partida.anim')).toHaveCount(0);
+  }
+  throw new Error('nenhuma carta fechou forma');
+}
+
+test('o carimbo bate sozinho, e os pontos passam 2 fases de uma vez', async ({ page }, info) => {
+  await abrir(page);
+  await pontuar(page);
+  await shot(page, 'partida-carimbo', info);
+  await expect(page.locator('.fasefim')).toContainText('Fases 1 a 2 completas');
+  expect(await page.evaluate(() => window.bateu)).toMatch(/= \d+/);
+  expect(await page.locator('.placa .num').evaluate(e => e.getClientRects().length === 1 && e.offsetHeight < parseFloat(getComputedStyle(e).fontSize) * 1.6)).toBe(true); // numa linha só, com META BATIDA
+  await shot(page, 'partida-duas-fases', info);
+});
+
+test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fase 3', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  const saldo = page.locator('.mascate header b'), comprar = page.locator('.oferta .bt[aria-disabled="false"]'), seguir = page.locator('.seguir');
+  await expect(saldo).toHaveText('T$17');
+  await expect(page.locator('.oferta')).toHaveCount(4);
+  await shot(page, 'mascate', info);
+  await page.locator('[data-a="rer"]').click();
+  await expect(saldo).toHaveText('T$16');
+  const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first(); // uma Trapaça (o Molde é a última)
+  await expect(trap).toHaveText(/^T\$\d+$/); // só o preço
+  await trap.click(); // 1º toque: só pergunta, não gasta
+  await expect(trap).toHaveText(/^CONFIRMAR/); // no celular em pé: CONFIRMAR, ✓ e o preço dentro do botão
+  await expect(trap).toBeFocused();
+  await expect(page.locator('.oferta.pergunta')).toHaveCount(1);
+  await expect(page.locator('.fala')).toContainText('Toque de novo');
+  await expect(saldo).toHaveText('T$16');
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0);
+  await shot(page, 'mascate-confirma', info);
+  await trap.click(); // 2º toque: compra
+  await expect(comprar).toHaveCount(0); // 1 compra por rodada
+  await expect(page.locator('[data-a="rer"]')).toHaveAttribute('aria-disabled', 'true'); // e rerrolar não libera outra: fica apagado, com o motivo
+  await expect(page.locator('[data-a="rer"]')).toHaveAccessibleName(/Compra da rodada feita/);
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await shot(page, 'mascate-comprou', info);
+  await expect(seguir).toHaveText('PRÓXIMA RODADA');
+  await seguir.click();
+  await expect(seguir).toHaveText('SEGUIR');
+  await expect(comprar).not.toHaveCount(0); // ofertas novas
+  const tamp = page.locator('.mascate .tamp[data-m="0"]'), vender = page.locator('[data-a="vender"]');
+  await tamp.click();
+  await expect(vender).toHaveText(/^\+T\$\d+$/);
+  await vender.click(); // 1º toque: só pergunta
+  await expect(vender).toHaveText('CONFIRMAR');
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await tamp.click(); // tocar em outro controle cancela a pergunta
+  await expect(vender).toHaveCount(0);
+  await tamp.click();
+  await expect(vender).toHaveText(/^\+T\$\d+$/);
+  await vender.click();
+  await vender.click(); // 2º toque: vende
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0);
+  await seguir.click();
+  await expect(page.locator('.barra span')).toHaveText('FASE 3/8');
+  await expect(jogadas(page)).toHaveText('12');
+  expect(erros).toEqual([]);
+});
+
+test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça aparece na partida', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'desenho só do celular em pé');
+  const erros = vigiar(page);
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('[data-a="pausa"]').click(); // o mesmo quadro de pausa da partida
+  const q = page.locator('dialog[open]');
+  await expect(q).toContainText('PAUSA • MASCATE');
+  await expect(q.locator('[data-a="menu"]')).toBeVisible(); // Salvar e sair
+  await shot(page, 'mascate-pausa', info);
+  await q.locator('[data-a="fechar"]').click();
+  await expect(page.locator('[data-a="pausa"]')).toBeFocused();
+  const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first();
+  await trap.click(); // 1º toque: confirmar
+  await trap.click(); // 2º toque: compra
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await page.locator('.seguir').click();
+  await page.locator('.seguir').click();
+  const tamp = page.locator('.partida .tamp[data-m="0"]');
+  await expect(tamp).toHaveAttribute('aria-expanded', 'false');
+  await tamp.click(); // balão logo abaixo da tampinha: nome • raridade e o efeito
+  await expect(tamp).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.balao')).toBeVisible();
+  await shot(page, 'partida-balao', info);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.balao')).toHaveCount(0);
+  await expect(tamp).toBeFocused();
+  await tamp.click();
+  const caixa = await page.locator('.tabuleiro').boundingBox(); // o balão cobre o canto de cima: toca no de baixo
+  await page.locator('.tabuleiro').click({ position: { x: caixa.width - 4, y: caixa.height - 4 } }); // um toque fora também fecha
+  await expect(page.locator('.balao')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+for (const lang of Object.keys(LANGS))
+  test(`o Mascate cabe nas telas pequenas (${lang})`, async ({ page }, info) => {
+    await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+    await abrir(page);
+    await pontuar(page);
+    await page.locator('[data-a="prox"]').click();
+    for (const [w, h] of info.project.name === 'phone' ? [[360, 640], [390, 844]] : [[1024, 768], [1366, 650], [1920, 1080]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await shot(page, `mascate-${w}-${lang}`, info);
+      const m = await page.evaluate(() => {
+        const corpo = document.querySelector('.ms-corpo'), ofertas = document.querySelector('.ofertas'), pe = document.querySelector('.mascate footer').getBoundingClientRect();
+        return {
+          lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight,
+          rola: corpo.scrollHeight > corpo.clientHeight + 1 || (matchMedia('(max-aspect-ratio: 4/5)').matches && ofertas.scrollHeight > ofertas.clientHeight + 1), // em pé, só a estante rola
+          pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.height && (r.width < 43.9 || r.height < 43.9)).length, // botão escondido (☰ no computador) não conta
+          estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+        };
+      });
+      expect(m).toMatchObject({ lado: false, pe: true, pequenos: 0, estouram: [] });
+      if (h > 640) expect(m.rola).toBe(false); // só a tela mais baixa rola
+    }
+  });
+
+test('joga até o fim da fase ou da partida', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const erros = vigiar(page);
+  await abrir(page);
+  let cartas = 0, tirou = false;
+  for (let k = 0; k < 120; k++) {
+    await expect(page.locator('.partida.anim')).toHaveCount(0, { timeout: 15_000 });
+    if ((await page.locator('.fim').count()) || (await page.locator('[data-a="prox"]').count())) break;
+    if (!tirou && cartas >= 3 && (await page.locator('.mao .num[aria-disabled="false"]').count())) { // captura com uma carta escolhida e os fantasmas à vista
+      await numerada(page);
+      await expect(page.locator('.fant').first()).toBeVisible();
+      await shot(page, 'partida-meio', info);
+      await page.keyboard.press('Escape');
+      tirou = true;
+    }
+    let jogou = false;
+    const n = await mao(page).count();
+    for (let h = 0; h < n && !jogou; h++) {
+      if ((await mao(page).nth(h).getAttribute('aria-disabled')) === 'true') continue;
+      await mao(page).nth(h).click();
+      if (await page.locator('.casa.alvo').count()) {
+        await page.locator('.casa.alvo').first().click();
+        jogou = true;
+        cartas++;
+      } else await mao(page).nth(h).click(); // sem casa para esta carta: solta
+    }
+    if (!jogou) { // tabuleiro cheio: descarta
+      await mao(page).first().click();
+      await page.locator('[data-a="desc"]').click();
+    }
+  }
+  await expect(page.locator('.fim, [data-a="prox"]').first()).toBeVisible();
+  await shot(page, 'partida-fim', info);
+  expect(tirou).toBe(true);
+  expect(erros).toEqual([]);
+});
+
+for (const [w, h] of [[360, 640], [390, 844]])
+  for (const velha of [false, true])
+    test(`cabe em ${w}x${h}${velha ? ' com a Velha do Gelo' : ''}`, async ({ page }, info) => {
+      await page.setViewportSize({ width: w, height: h });
+      await abrir(page, '?semente=TESTE1' + (velha ? '&velha=gelo' : ''));
+      const m = await page.evaluate(() => ({
+        sh: document.documentElement.scrollHeight, ih: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth,
+        fundo: document.querySelector('.acoes').getBoundingClientRect().bottom,
+        pequenos: [...document.querySelectorAll('button, .casa, .tamp:not(.vazia)')].map(e => ({ e: e.className || e.tagName, r: e.getBoundingClientRect() }))
+          .filter(({ r }) => r.width && r.height && (r.width < 43.9 || r.height < 43.9)).map(({ e, r }) => `${e} ${r.width}x${r.height}`),
+      }));
+      expect(m.sh).toBeLessThanOrEqual(m.ih);
+      expect(m.sw).toBeLessThanOrEqual(m.iw);
+      expect(m.fundo).toBeLessThanOrEqual(m.ih);
+      expect(m.pequenos).toEqual([]);
+      if (w === 390) {
+        const b = await page.locator('.tabuleiro').boundingBox();
+        expect(b.width / w).toBeGreaterThanOrEqual(0.86);
+        expect(b.width / w).toBeLessThanOrEqual(0.9);
+      }
+      await shot(page, `partida-${w}${velha ? '-velha' : ''}`, info);
+    });
+
+for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
+  for (const lang of w === 1920 ? ['pt'] : Object.keys(LANGS))
+    test(`computador ${w}x${h}${velha ? ' com Velha' : ''} (${lang})`, async ({ page }, info) => {
+      await page.setViewportSize({ width: w, height: h });
+      await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+      await abrir(page, '?semente=TESTE1' + (velha ? '&velha=gelo' : ''));
+      await numerada(page);
+      await page.locator('.casa.alvo').first().click();
+      await numerada(page);
+      await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
+      const m = await page.evaluate(() => {
+        const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
+        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.mn', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const junto = ['.ave .fala', '.previa .carimbo', '.baralho .baralho .chapa']; // o balão sai da gralha; a conta passa ao lado do cabo do carimbo
+        const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
+        return {
+          rolou: scrollY, rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
+          tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
+          batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
+          lugar: Object.fromEntries(['.placa', '.tamps', '.tabuleiro', '.bt.desc', '.baralho'].map(s => [s, perc(s)])),
+          jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top,
+          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
+          estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+        };
+      });
+      expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], jogEmCima: true, cortados: [], estouram: [] });
+      expect(m.tab).toBeCloseTo(Math.min(0.63, 0.42 * w / h), 2);
+      if (w === 1920) {
+        expect(m.casa).toBeGreaterThan(205);
+        expect(m.carta).toBeCloseTo(154, -1);
+        // centro x, centro y e largura, em % da tela, medidos na imagem de campo aprovada (PRD §15.3)
+        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.9, 79, 10.9], '.baralho': [90.7, 74.9, 11.4] };
+        for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
+      }
+    });
+
+test('quadro de pausa: interruptores guardam a escolha, as regras abrem e voltam, Esc fecha', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  const lido = k => page.evaluate(x => localStorage.getItem(x), k);
+  await page.locator('[data-a="pausa"]').click();
+  const q = page.locator('dialog[open]'), sw = a => q.locator(`[data-a="${a}"]`);
+  await expect(q).toContainText('PAUSA • FASE 1/8');
+  await expect(q).toContainText('Baralho Inicial • Meta: 90 pts');
+  await shot(page, 'pausa', info);
+  await expect(sw('dicas')).toHaveAttribute('aria-checked', 'true');
+  await expect(sw('dicas')).toContainText('LIGADO');
+  await sw('dicas').click();
+  await expect(sw('dicas')).toHaveAttribute('aria-checked', 'false');
+  await expect(sw('dicas')).toContainText('DESLIGADO');
+  expect(await lido('velhaco.dicas')).toBe('0');
+  await sw('mus').click(); // Música desligada = volume 0; ligar volta ao último
+  await expect(sw('mus')).toHaveAttribute('aria-checked', 'false');
+  expect(await lido('velhaco.vol.mus')).toBe('0');
+  await sw('mus').click();
+  await expect(sw('mus')).toHaveAttribute('aria-checked', 'true');
+  expect(+(await lido('velhaco.vol.mus'))).toBeGreaterThan(0);
+  await sw('rapido').click();
+  await expect(sw('rapido')).toHaveAttribute('aria-checked', 'true');
+  expect(await lido('velhaco.anim')).toBe('2');
+  await sw('regras').click(); // das regras volta para a pausa
+  await expect(q).toContainText('REGRAS E FORMAS');
+  await expect(q.locator('.ui-forma')).toHaveCount(5);
+  await shot(page, 'regras', info);
+  await q.locator('[data-a="fechar-r"]').click();
+  await expect(q).toContainText('PAUSA • FASE 1/8');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('[data-a="pausa"]')).toBeFocused();
+  await page.locator('[data-a="ajuda"]').click(); // o ? abre as regras direto
+  await expect(page.locator('dialog[open]')).toContainText('REGRAS E FORMAS');
+  await page.locator('[data-a="fechar-r"]').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+test('o extrato da fase traz a pontuação, a maior forma, as parcelas e o total', async ({ page }) => {
+  await abrir(page);
+  await pontuar(page);
+  const f = page.locator('.fasefim .extrato');
+  await expect(f).toContainText('EXTRATO DA FASE');
+  await expect(f).toContainText('META BATIDA • APROVADO');
+  await expect(f).toContainText(/Pontuação alcançada: \d+ pts \(Meta: \d+\)/);
+  await expect(f).toContainText(/Maior forma: .+ \(\+\d+ pts\)/);
+  await expect(f).toContainText('TOTAL RECEBIDO');
+  await expect(f.locator('[data-a="prox"]')).toBeVisible();
+});
+
+test('joga uma carta só com o teclado', async ({ page }) => {
+  await abrir(page);
+  const h = await mao(page).evaluateAll(cs => cs.findIndex(c => c.classList.contains('num')));
+  await page.keyboard.press(String(h + 1));
+  await expect(mao(page).nth(h)).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.casa[tabindex="0"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.casa[data-i="1"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(jogadas(page)).toHaveText('11');
+  await expect(page.locator('.casa[data-i="1"] .carta')).toHaveCount(1);
+  await expect(page.locator('.casa[data-i="1"]')).toBeFocused(); // o foco não se perde ao redesenhar
+});
+
+for (const lang of Object.keys(LANGS))
+  test(`nenhum texto da partida estoura em 360 (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+    await abrir(page, '?semente=TESTE1&velha=gelo');
+    const r = await page.evaluate(() => [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 4).map(e => e.textContent));
+    expect(r).toEqual([]);
+  });

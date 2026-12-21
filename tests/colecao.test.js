@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, findShapes, scoreShape, rulesOf, targetOf, hardTarget, SPECIALS } from '../src/engine/index.js';
+import { createRun, apply, replay, findShapes, scoreShape, rulesOf, targetOf, hardTarget, SPECIALS } from '../src/engine/index.js';
 import { DECKS, DECK_IDS } from '../src/content/decks.js';
 import { ECO } from '../src/content/economy.js';
 import * as R from '../src/content/rules.js';
@@ -15,7 +15,7 @@ const mk = (deck, specials = []) => createRun('COL' + deck, { deck, specials });
 
 describe('composição dos baralhos', () => {
   it('todos têm o mesmo tamanho (62 comuns) e o Inicial é o de hoje', () => {
-    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(62);
+    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(id === 'fauna' ? 54 : 62);
     expect(all(createRun('X')).length).toBe(63); // sem opts: presente inicial (5 especiais: 4 numeradas + Pedra)
     expect(createRun('X').deckId).toBe('inicial');
   });
@@ -96,8 +96,7 @@ describe('especiais nos espaços', () => {
         const r = createRun('G' + k);
         r.board = bottom(C('R', 'a', 5, e), C('R', 'b', 2), E);
         r.hand[0] = C('R', 'c', 4);
-        apply(r, { t: 'place', h: 0, i: 8 });
-        const res = apply(r, { t: 'end' });
+        const res = apply(r, { t: 'place', h: 0, i: 8 });
         if (res.log.join(' ').includes(t('step.vidro.q'))) broke++;
       }
       return broke / 800;
@@ -108,8 +107,8 @@ describe('especiais nos espaços', () => {
   });
 });
 
-describe('replay e undo com baralho', () => {
-  it('replay reproduz a partida com deck/specials; undo repassa as opts', () => {
+describe('replay com baralho', () => {
+  it('replay reproduz a partida com deck/specials', () => {
     const opts = { deck: 'caos', specials: ['ouro+', 'pedra', 'vidro'] };
     const r = createRun('RPL', opts);
     apply(r, { t: 'place', h: r.hand.findIndex(c => c.s), i: 0 });
@@ -119,10 +118,6 @@ describe('replay e undo com baralho', () => {
     expect(x.deckId).toBe('caos');
     expect(x.specials).toEqual(opts.specials);
     expect(replay('RPL', r.actions).deck).not.toEqual(r.deck); // sem as opts a partida é outra
-    const u = undo(r);
-    expect(u.deckId).toBe('caos');
-    expect(u.specials).toEqual(opts.specials);
-    expect(u.hand).toEqual(createRun('RPL', opts).hand);
   });
 });
 
@@ -210,6 +205,17 @@ describe('coleção (meta)', () => {
   it('SPECIALS e preços da economia são coerentes', () => {
     expect(SPECIALS).toEqual(['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+']);
     expect(ECO.SLOTS).toBe(6);
-    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos']);
+    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos', 'fauna']);
+  });
+});
+
+describe('baralho Fauna', () => {
+  it('40 numeradas fixas: cada Valor uma vez por Família, com as 4 dietas; 10 de cada dieta', () => {
+    const nums = r => [...r.deck, ...r.hand].filter(c => c.s).map(c => c.c + c.n + c.s).sort();
+    const a = nums(createRun('F1', { deck: 'fauna', specials: [] })), b = nums(createRun('F2', { deck: 'fauna', specials: [] }));
+    expect(a).toEqual(b);
+    expect(new Set(a.map(x => x.slice(0, 2))).size).toBe(40);
+    for (let n = 0; n < 10; n++) expect(new Set(a.filter(x => x[1] === String(n)).map(x => x[2])).size).toBe(4);
+    for (const s of 'abcd') expect(a.filter(x => x[2] === s)).toHaveLength(10);
   });
 });

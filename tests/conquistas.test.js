@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, replay, undo, openShop } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, openShop } from '../src/engine/index.js';
 import { MODS } from '../src/content/mods.js';
 import { ECO } from '../src/content/economy.js';
 import { ACH, TIERS, EXCL } from '../src/content/conquistas.js';
@@ -10,7 +10,7 @@ import * as CON from '../src/meta/conquistas.js';
 import { t } from '../src/i18n.js';
 
 const C = (c, s, n, e) => (e ? { c, s, n, e } : { c, s, n });
-const finish = r => { r.placed = 1; return apply(r, { t: 'end' }); };
+const finish = endTurn;
 const st0 = () => ({ sh: {}, cards: 0, disc: 0, big: 0, casc: 0, gold: 0, glass: 0, moldes: 0, rr: 0, trades: 0, stops: 0, evs: 0, mb: {}, mono: 0, rb: 0, zc: 0, maxc: 0 });
 const mk = (over = {}, st = {}) => ({ st: { ...st0(), ...st }, deckId: 'inicial', lad: 0, blind: 0, best: 0, endless: false, boss: null, phase: 'lost', ...over });
 const ctx = (run, win = false, bosses = 0) => ({ run, win, bosses });
@@ -54,17 +54,18 @@ const A = {
   semtrap: [[mk(), true], [mk({}, { mb: { plus: 1 } }), true]],
   velhas3: [[mk(), false, 3], [mk(), false, 2]],
   velhas6: [[mk(), false, 6], [mk(), false, 5]],
+  risca: [[mk({ boss: 'risca' }), true], [mk({ boss: 'risca' }), false]],
   lad4: [[mk({ lad: 4 }), true], [mk({ lad: 3 }), true]],
   lad8: [[mk({ lad: 8 }), true], [mk({ lad: 7 }), true]],
   inf12: [[mk({ endless: true, blind: 11 })], [mk({ endless: true, blind: 10 })]],
 };
 
-describe('conquistas: 20, degraus, condições', () => {
-  it('são 20, com ids únicos, só 3 com verso exclusivo e T$ 5/10/20', () => {
-    expect(ACH.length).toBe(20);
-    expect(new Set(ACH.map(a => a.id)).size).toBe(20);
+describe('conquistas: 21, degraus, condições', () => {
+  it('são 21, com ids únicos, só 4 com verso exclusivo e T$ 5/10/20', () => {
+    expect(ACH.length).toBe(21);
+    expect(new Set(ACH.map(a => a.id)).size).toBe(21);
     expect(TIERS).toEqual({ comum: 5, media: 10, dificil: 20 });
-    expect(Object.keys(EXCL).sort()).toEqual(['cume', 'luto', 'roda']);
+    expect(Object.keys(EXCL).sort()).toEqual(['cume', 'luto', 'risco', 'roda']);
     expect(ACH.every(a => TIERS[a.tier])).toBe(true);
     for (const a of ACH) { expect(t(`ach.${a.id}.n`)).not.toBe(`ach.${a.id}.n`); expect(t(`ach.${a.id}.d`)).not.toBe(`ach.${a.id}.d`); }
   });
@@ -75,6 +76,14 @@ describe('conquistas: 20, degraus, condições', () => {
       expect(a.ok(ctx(r2, win2, b2))).toBe(false);
     });
   }
+  it('Dona Risca: só a vitória contra ela vale, e dá o verso Risco', () => {
+    const a = ACH.find(x => x.id === 'risca');
+    expect(a.ok(ctx(mk({ boss: 'gelo' }), true))).toBe(false);
+    expect(a.ok(ctx(mk(), true))).toBe(false);
+    const g = CON.finish(COL.fresh(), mk({ boss: 'risca', phase: 'victory' }), 'win', 7);
+    expect(g.ach.sort()).toEqual(['risca', 'velhas3', 'velhas6']);
+    expect(g.st.backs.own).toEqual(['luto', 'risco']);
+  });
   it('Desafio vencido não conta como vitória normal; Feira sem fim não vence', () => {
     for (const id of ['win8', 'vmono', 'semdesc', 'semtrap', 'lad4']) expect(ACH.find(a => a.id === id).ok(ctx(mk({ boss: 'gelo', deckId: 'mono', lad: 8 }), true))).toBe(false);
   });
@@ -173,7 +182,7 @@ describe('finish / grant: uma vez só, só partida terminada', () => {
 
 describe('versos exclusivos', () => {
   it('não estão à venda, mas depois de ganhos podem ser equipados', () => {
-    for (const id of ['cume', 'luto', 'roda']) {
+    for (const id of ['cume', 'luto', 'risco', 'roda']) {
       expect(ECO.BACK_PRICE[id]).toBeUndefined();
       expect(ARM.buyBack(COL.fresh(), id, 9999)).toEqual({ why: 'nosale' });
     }
@@ -231,7 +240,7 @@ describe('pool de Trapaças no Mascate', () => {
     expect(createRun('V', { pool: 'plus' }).pool).toBeNull();
     expect(createRun('V').pool).toBeNull();
   });
-  it('pool com todas = igual a sem pool (compatibilidade); replay e undo mantêm o pool', () => {
+  it('pool com todas = igual a sem pool (compatibilidade); replay mantém o pool', () => {
     const all = MODS.map(m => m.id);
     expect(shopOf('Q', { pool: all }).offer).toEqual(shopOf('Q').offer);
     const opts = { pool: CON.poolOf(COL.fresh()), map: true };
@@ -245,10 +254,6 @@ describe('pool de Trapaças no Mascate', () => {
     expect(x.hand).toEqual(r.hand);
     expect(x.pool).toEqual(opts.pool);
     expect(x.board).toEqual(r.board);
-    const mid = createRun('UN', opts);
-    apply(mid, { t: 'place', h: mid.hand.findIndex(c => !c.a), i: 0 });
-    const u = undo(mid);
-    expect(u && u.pool).toEqual(opts.pool);
     expect(replay('RP', r.actions, { ...opts, pool: undefined }).pool).toBeNull();
   });
   it('liberar uma Trapaça põe ela no pool da próxima partida; a partida em curso não muda', () => {
