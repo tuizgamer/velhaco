@@ -6,7 +6,8 @@ import { giz } from './giz.js';
 
 const atr = d => Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ') + ` data-k="${esc(Object.values(d).join('-'))}"`;
 // botão principal: placa de madeira com o selo de cera à esquerda; `sub` é a 2ª linha (ex.: a fase)
-export const placa = (texto, sub, dados) => `<button class="ui-placa" type="button" ${atr(dados)}><span class="ui-tx"><span class="ui-t1" data-cabe>${esc(texto)}</span>${sub ? `<span class="ui-t2" data-cabe>${esc(sub)}</span>` : ''}</span></button>`;
+// `off` apaga a placa (aria-disabled): o toque não age e a tela avisa com o som de recusa
+export const placa = (texto, sub, dados, off = false) => `<button class="ui-placa" type="button" ${atr(dados)}${off ? ' aria-disabled="true"' : ''}><span class="ui-tx"><span class="ui-t1" data-cabe>${esc(texto)}</span>${sub ? `<span class="ui-t2" data-cabe>${esc(sub)}</span>` : ''}</span></button>`;
 // cartão de pergaminho: `icone` é o nome do desenho (ic-velha, ic-saco, ic-livro, ic-pergaminho)
 export const cartao = (texto, icone, dados) => `<button class="ui-cartao" type="button" ${atr(dados)}><span class="ui-ic ${esc(icone)}" aria-hidden="true"></span><span class="ui-t1" data-cabe>${esc(texto)}</span></button>`;
 // tampinha redonda sem texto: tipo 'opcoes' | 'som' | 'mudo'
@@ -15,6 +16,8 @@ export const tampa = (tipo, dados, aria) => `<button class="ui-tampa ${esc(tipo)
 export const selo = (titulo, sub) => `<div class="ui-selo"><b class="ui-t1" data-cabe>${esc(titulo)}</b>${sub ? `<span class="ui-t2" data-cabe>${esc(sub)}</span>` : ''}</div>`;
 // botão quadrado de madeira (topo da partida): `icone` é o nome do desenho (ic-menu) ou `texto` (o "?"), sempre com `aria`
 export const botaoQ = ({ icone = '', texto = '', aria, cls = '', ...d }) => `<button class="ui-bq ${esc(cls)}" type="button" ${atr(d)} aria-label="${esc(aria)}">${icone ? `<i class="ui-ic ${esc(icone)}" aria-hidden="true"></i>` : `<i class="ui-q" aria-hidden="true">${esc(texto)}</i>`}</button>`;
+// plaqueta de madeira e latão com o nome (título de um quadro, ex.: o baralho escolhido)
+export const plaqueta = texto => `<h2 class="ui-plaqueta" data-cabe>${esc(texto)}</h2>`;
 // linha de ajuste: ícone, nome (com subtítulo) e interruptor de pino de latão. O texto LIGADO/DESLIGADO diz o estado sem depender da cor
 export const troca = ({ icone, nome, sub = '', on, ...d }) => `<div class="ui-linha"><i class="ui-ic ${esc(icone)}" aria-hidden="true"></i><span class="ui-nome"><b>${esc(nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><button class="ui-troca" type="button" role="switch" aria-checked="${!!on}" aria-label="${esc(nome)}" ${atr(d)}><span class="ui-tt" data-cabe>${esc(t(on ? 'pa.on' : 'pa.off'))}</span></button></div>`;
 // botão secundário de pergaminho, com ícone

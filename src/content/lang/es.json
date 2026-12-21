@@ -330,7 +330,7 @@
   "dk.build": "ARMAR",
   "dk.play": "JUGAR",
   "dk.lock.caos": "Vence {n, plural, one {# Velha} other {# Velhas}} ({have}/{n})",
-  "dk.lock.shop": "A la venta en el Almacén",
+  "dk.lock.shop": "A la venta en el Almacén por T${p}",
   "dk.tile.aria": "Mazo {name}. {rule}",
   "dk.tile.sel": "seleccionado",
   "dk.tile.lock": "bloqueado: {why}",
@@ -725,5 +725,10 @@
   "ex.pontos": "Puntuación lograda: {score, number} pts (Meta: {meta, number})",
   "ex.forma": "Mejor figura: {forma} (+{pts, number} pts)",
   "ex.total": "TOTAL RECIBIDO",
-  "ms.rer.feita": "Compra de la ronda hecha"
+  "ms.rer.feita": "Compra de la ronda hecha",
+  "dk.ant": "Mazo anterior",
+  "dk.prox": "Mazo siguiente",
+  "dk.fil": "Fila {n} de {max}",
+  "dk.conf.t": "¿Abandonar la partida?",
+  "dk.conf.d": "La partida en curso (fase {n}) se borrará. No se puede deshacer."
 }

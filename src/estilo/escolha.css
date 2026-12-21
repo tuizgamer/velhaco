@@ -9,11 +9,14 @@
 .pilha .verso { position: absolute; left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; }
 .pilha .verso:nth-child(1) { transform: translate(5%, 3%) rotate(3deg); } .pilha .verso:nth-child(2) { transform: translate(2%, 2%) rotate(-2deg); }
 .pilha .uma { position: relative; width: 100%; }
-.monte.fora .pilha { filter: brightness(.5) saturate(.6); }
-.monte.fora .bandeja::after { content: ""; position: absolute; left: 36%; top: 38%; width: 26%; height: 32%; background: url(../arte/mesa/cadeado.webp) center / contain no-repeat; filter: drop-shadow(0 2px 3px #000); }
-.monte[aria-pressed="true"] .bandeja { filter: drop-shadow(0 0 5px #ffc65c) drop-shadow(0 0 2px #ffc65c); }
-.monte[aria-pressed="true"] .pilha { transform: translateY(-5%) scale(1.07); }
-.monte[aria-pressed="true"].fora .pilha { filter: brightness(.75); }
+.fora .pilha { filter: brightness(.5) saturate(.6); }
+.bandeja.fora::after { content: ""; position: absolute; left: 36%; top: 38%; width: 26%; height: 32%; background: url(../arte/mesa/cadeado.webp) center / contain no-repeat; filter: drop-shadow(0 2px 3px #000); }
+/* o escolhido: brilha e as cartas ficam bagunçadas (os versos embaixo em ângulo, a de cima um pouco torta) */
+.bandeja.sel { filter: drop-shadow(0 0 5px #ffc65c) drop-shadow(0 0 2px #ffc65c); }
+.sel .pilha { transform: translateY(-5%) scale(1.07); }
+.sel .pilha .verso:nth-child(1) { transform: translate(-11%, 2%) rotate(-9deg); } .sel .pilha .verso:nth-child(2) { transform: translate(9%, 1%) rotate(7deg); }
+.sel .pilha .uma { transform: rotate(-1.5deg); }
+.sel.fora .pilha { filter: brightness(.75); }
 .monte:hover .pilha { transform: translateY(-5%); }
 /* a folha termina antes do letreiro */
 .baralhos::before { grid-area: 3 / 1 / 4 / 2; }
@@ -27,10 +30,14 @@
 .baralhos > header { gap: 12px; }
 .baralhos > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(88%, 420px); padding: 10px 0 2px; }
 /* letreiro (classe comum: JOGAR, SEGUIR): a moldura repete uma lâmpada por vez, então serve a qualquer largura; a tábua fica no fundo */
-.balcao footer .letreiro.letreiro, .fim .letreiro.letreiro, .fasefim .letreiro.letreiro { --l: 20px; flex: 1; min-height: clamp(66px, 10dvh, 88px); padding: 0; border: var(--l) solid transparent; border-image: url(../arte/mesa/letreiro-aceso.webp) 68 74 74 74 / var(--l) round; border-radius: 10px; background: url(../arte/mesa/tabua-aceso.webp) center / 100% 100% no-repeat padding-box; box-shadow: 0 0 22px rgba(255, 190, 90, .45); color: #fff3dc; font-size: 24px; letter-spacing: .06em; line-height: 1; text-shadow: 0 2px 3px #000, 0 0 5px rgba(0, 0, 0, .7); }
-.balcao footer .letreiro.letreiro:hover, .fim .letreiro.letreiro:hover, .fasefim .letreiro.letreiro:hover { filter: brightness(1.1); }
+.balcao footer .letreiro.letreiro { --l: 20px; flex: 1; min-height: clamp(66px, 10dvh, 88px); padding: 0; border: var(--l) solid transparent; border-image: url(../arte/mesa/letreiro-aceso.webp) 68 74 74 74 / var(--l) round; border-radius: 10px; background: url(../arte/mesa/tabua-aceso.webp) center / 100% 100% no-repeat padding-box; box-shadow: 0 0 22px rgba(255, 190, 90, .45); color: #fff3dc; font-size: 24px; letter-spacing: .06em; line-height: 1; text-shadow: 0 2px 3px #000, 0 0 5px rgba(0, 0, 0, .7); }
+.balcao footer .letreiro.letreiro:hover { filter: brightness(1.1); }
 .balcao footer .letreiro.letreiro[aria-disabled="true"] { border-image-source: url(../arte/mesa/letreiro-apagado.webp); background-image: url(../arte/mesa/tabua-apagado.webp); box-shadow: none; filter: none; opacity: 1; color: #b9ad99; }
 .balcao footer .letreiro:focus-visible, .monte:focus-visible { outline-color: #fff; }
+/* só existem no celular em pé (bloco no fim do arquivo) */
+.baralhos :is(.ped, .ui-plaqueta, .regua), .baralhos > header .saldo { display: none; }
+.baralhos > footer .ui-placa .ui-t1 { white-space: nowrap; }
+.baralhos > footer .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); margin: 0 auto; }
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) {
   .baralhos { grid-template: 58px minmax(0, 1fr) / 36vw minmax(0, 1fr); column-gap: 14px; }
   .baralhos::before { grid-area: 2 / 2; }
@@ -39,7 +46,7 @@
   .monte { --bw: min(100%, 31dvh); }
   .baralhos .corpo { grid-area: 2 / 2; }
   .baralhos > footer { grid-area: 1 / 2; justify-self: end; width: 200px; padding: 4px 0; }
-  .baralhos > footer .bt.bt { --l: 12px; min-height: 50px; font-size: 18px; }
+  .baralhos > footer .ui-placa { --q: 3.2px; width: 100%; }
 }
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .baralhos { grid-template: 21.5dvh auto minmax(0, 1fr) / minmax(0, 47.3fr) minmax(0, 29.1fr); column-gap: 4.2vw; row-gap: 1.6dvh; padding: 0 9.5vw 6.5dvh 10vw; }
@@ -56,5 +63,51 @@
   .baralhos .lado > .bt { justify-self: center; margin: 0; }
   .baralhos .previa-b { --cw: calc(4.5 * var(--u)); }
   .baralhos > footer { grid-area: 3 / 2; align-self: center; width: 100%; height: 100%; max-height: calc(20 * var(--u)); padding: 0; }
-  .baralhos > footer .bt.bt { --l: calc(2.5 * var(--u)); font-size: calc(3.6 * var(--u)); }
+  .baralhos > footer .ui-placa { --q: calc(.4 * var(--u)); width: min(100%, calc(60 * var(--q))); }
 }
+
+/* celular em pé (UX de dez/2026): voltar de madeira, título e saldo na barra, os cinco montes, o baralho escolhido num pedestal com os vizinhos espiando
+   (deslizar ou ‹ › troca), a plaqueta com o nome, a folha com a ficha e a placa de couro. Mesma condição de campo-pe.css; paisagem e computador seguem acima. */
+@media (max-aspect-ratio: 4/5) {
+  .tela.baralhos { grid-template-rows: 56px auto auto auto auto minmax(0, 1fr) auto; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .baralhos::after { display: none; } /* sem a lamparina: o topo é só a barra */
+  .baralhos::before { grid-area: 6 / 1; }
+  .tela.baralhos > header { grid-area: 1 / 1; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: env(safe-area-inset-top, 0px) 0 0 0; }
+  .baralhos > header > h1 { text-align: center; font: 700 clamp(20px, 5.6vw, 28px)/1 var(--letra-titulo); letter-spacing: .02em; color: #F3D98B; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
+  .baralhos > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  /* fileira de cinco montes (o toque no monte escolhe) e, só a partir do 6º baralho, a régua: um ponto por fileira */
+  .baralhos .montes { grid-area: 2 / 1; gap: 4px; padding: 2px 0 8px; }
+  .monte { --bw: min(100%, 12.5vw); }
+  .baralhos .regua { grid-area: 3 / 1; display: flex; justify-content: center; gap: 8px; padding: 0 0 8px; }
+  .regua i { width: 9px; height: 9px; border: 2px solid #F3D98B; border-radius: 50%; }
+  .regua i.on { background: #F3D98B; }
+  /* pedestal: o escolhido grande no centro, um vizinho de cada lado espiando pela borda */
+  .baralhos .ped { grid-area: 4 / 1; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 4px; }
+  .ped-seta.vaz { visibility: hidden; }
+  .palco-b { --bwc: min(44vw, 18.8dvh); position: relative; overflow: hidden; height: calc(var(--bwc) * 1.226 + 18px); touch-action: pan-y; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ped-i { position: absolute; top: 50%; left: 50%; display: block; width: var(--bw); margin: 0; padding: 0; background: none; border: 0; transform: translate(-50%, -50%); }
+  .ped-i.cur { --bw: var(--bwc); z-index: 2; transform: translate(calc(-50% + var(--dx, 0px)), -50%); }
+  .ped-i.ped-a, .ped-i.ped-p { --bw: calc(var(--bwc) * .6); z-index: 1; opacity: .8; filter: brightness(.8); }
+  .ped-i.ped-a { left: 0; transform: translate(-45%, -50%); }
+  .ped-i.ped-p { left: 100%; transform: translate(-55%, -50%); }
+  .ped-i:focus-visible { outline-color: #fff; }
+  .baralhos .ui-plaqueta { grid-area: 5 / 1; display: grid; place-items: center; justify-self: center; min-width: min(60%, 220px); max-width: 100%; min-height: 46px; margin: 2px 0 8px; padding: 0; border: solid transparent; border-width: 7px 13px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; color: #F3D98B; font: 700 clamp(18px, 5.6vw, 24px)/1 var(--letra-titulo); letter-spacing: .02em; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); text-transform: uppercase; }
+  /* a folha: sem o nome repetido (ele está na plaqueta), botões de pergaminho e o aviso de partida salva em faixa */
+  .baralhos .corpo { grid-area: 6 / 1; margin: 12px 14px 16px; }
+  .baralhos .corpo h2 { display: none; }
+  .baralhos .previa-b { --cw: clamp(44px, min(14vw, 9dvh), 70px); }
+  .baralhos .bloco.linha .ui-perg { width: auto; min-width: 132px; padding: 0 12px; justify-self: end; }
+  .baralhos .corpo .bloco.aviso { margin-top: 6px; padding: 8px 10px; border: 3px double #8f3a2a; border-radius: 8px; background: rgba(216, 52, 63, .1); color: #6a2418; font-weight: 700; }
+  .baralhos .corpo .bloco.aviso { order: -1; margin: 0 0 8px; } /* a pergunta vem antes de tudo: quem joga sem ler perde a partida */
+  .baralhos .corpo .bloco.suave { font-size: 13px; opacity: .85; }
+  .baralhos > footer { grid-area: 7 / 1; width: 100%; padding: 8px 0 0; }
+}
+/* celular em pé baixo (360 x 640): o pedestal e os montes encolhem */
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  .tela.baralhos { grid-template-rows: 52px auto auto auto auto minmax(0, 1fr) auto; }
+  .palco-b { --bwc: min(40vw, 15.5dvh); }
+  .monte { --bw: min(100%, 10.5vw); }
+  .baralhos .ui-plaqueta { min-height: 44px; margin-bottom: 4px; }
+  .baralhos .previa-b { --cw: clamp(40px, 10.5vw, 52px); }
+}
+.galeria .monte { --bw: 110px; width: 110px; }

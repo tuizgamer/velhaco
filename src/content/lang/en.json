@@ -330,7 +330,7 @@
   "dk.build": "BUILD",
   "dk.play": "PLAY",
   "dk.lock.caos": "Beat {n, plural, one {# Tic-Tac-Toe} other {# Tic-Tac-Toes}} ({have}/{n})",
-  "dk.lock.shop": "For sale at the Warehouse",
+  "dk.lock.shop": "For sale at the Warehouse for T${p}",
   "dk.tile.aria": "{name} deck. {rule}",
   "dk.tile.sel": "selected",
   "dk.tile.lock": "locked: {why}",
@@ -725,5 +725,10 @@
   "ex.pontos": "Score reached: {score, number} pts (Goal: {meta, number})",
   "ex.forma": "Best shape: {forma} (+{pts, number} pts)",
   "ex.total": "TOTAL RECEIVED",
-  "ms.rer.feita": "Round purchase done"
+  "ms.rer.feita": "Round purchase done",
+  "dk.ant": "Previous deck",
+  "dk.prox": "Next deck",
+  "dk.fil": "Row {n} of {max}",
+  "dk.conf.t": "Abandon the game?",
+  "dk.conf.d": "The game in progress (round {n}) will be erased. This cannot be undone."
 }

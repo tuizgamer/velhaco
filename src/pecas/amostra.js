@@ -11,5 +11,7 @@ export function cartasDe(id) {
   return [...num, ...acoes];
 }
 export const leque = id => `<span class="leque d-${id}" aria-hidden="true">${cartasDe(id).map(c => carta(c)).join('')}</span>`;
+// bandeja de madeira com o monte do baralho: duas cartas viradas e a carta de amostra. sel = escolhido (cartas bagunçadas), fora = trancado
+export const bandeja = (id, back, { sel = false, fora = false } = {}) => `<span class="bandeja${sel ? ' sel' : ''}${fora ? ' fora' : ''}" aria-hidden="true"><span class="pilha">${verso(back).repeat(2)}<span class="uma d-${id}">${carta(DECKS[id].sample)}</span></span></span>`;
 export const verso = id => `<span class="verso vs-${id || 'classico'}" aria-hidden="true"></span>`;
 export const especial = id => `<span class="uma" aria-hidden="true">${carta(id === 'pedra' ? { a: 'pedra' } : { c: 'R', s: 'a', n: 7, e: id })}</span>`;

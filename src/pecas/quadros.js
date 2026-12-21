@@ -32,6 +32,10 @@ export const quadroExtrato = o => `<div class="fasefim"><section class="ui-folha
   + `${o.parcelas.length ? `${arabesco('trac')}<ul class="ex-par">${o.parcelas.map(([n, v]) => `<li><span>${esc(n)}</span><i></i><b>+T$${esc(v)}</b></li>`).join('')}</ul>` : ''}${arabesco('trac')}`
   + `<p class="ex-tot"><span>${esc(t('ex.total'))}</span><i></i><b>+T$${esc(o.total)}</b></p></div>${placa(o.cta, '', { a: 'prox' })}</section></div>`;
 
+// confirmação de uma ação sem volta (ex.: apagar a partida salva): o fundo escurece a tela e a folha pergunta. `nao` é o botão seguro (data-a="nao"), `sim` a placa de couro (data-a="sim")
+export const quadroConfirma = ({ titulo, texto, sim, nao }) => `<div class="conf-fundo"><section class="ui-folha confirma" role="alertdialog" aria-modal="true" aria-labelledby="t-conf" aria-describedby="d-conf"><div class="papel">${arabesco()}<h2 class="ui-titulo" id="t-conf">${esc(titulo)}</h2>${arabesco('fino')}`
+  + `<p class="conf-d" id="d-conf">${esc(texto)}</p>${botaoPerg(nao, 'ic-voltar', { a: 'nao' })}</div>${placa(sim, '', { a: 'sim' })}</section></div>`;
+
 // balão de pergaminho da Trapaça equipada (abre logo abaixo da tampinha na partida): m = { id, fin } de run.mods
 export const balaoTampa = m => {
   const d = modById(m.id), fin = m.fin && m.fin !== 'base' ? FINISHES[m.fin] : null;
