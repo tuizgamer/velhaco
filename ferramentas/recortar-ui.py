@@ -51,8 +51,13 @@ def pecas(nome, junta=71):
     return [v[2] for f in fil for v in sorted(f, key=lambda v: v[1])]
 
 
+TINTA = (78, 64, 56)  # carimbo: tinta de uma cor só; o despill deixava roxo e verde nos furos do desgaste
+
+
 def salvar(im, nome, lado):
     im = im.copy()
+    if nome.startswith('carimbo'):
+        im = Image.merge('RGBA', (*Image.new('RGB', im.size, TINTA).split(), im.getchannel('A')))
     im.thumbnail((lado, lado), Image.LANCZOS)
     im.save(SAI / f'{nome}.webp', quality=82, alpha_quality=80, method=6)
     print(f'  {nome}: {im.size}')
@@ -65,6 +70,10 @@ for folha, total, nomes, lado, junta in (
     ('ideia-prop-4.jpeg', 12, {'ic-velha': 4, 'ic-saco': 5, 'ic-livro': 6, 'ic-pergaminho': 7}, 256, 71),
     ('tampinhas botoes.jpeg', 3, {'tampa-opcoes': 0, 'tampa-som': 1, 'tampa-mudo': 2}, 256, 15),
     ('icones tela cheia.jpg', 2, {'ic-tela-abrir': 0, 'ic-tela-sair': 1}, 256, 121),
+    ('placa-couro.jpg', 3, {'placa-couro': 0, 'placa-couro-b': 1}, 900, 71),
+    ('cartao-pergaminho.jpg', 3, {'cartao': 0, 'cartao-b': 1}, 900, 71),
+    ('etiquetas.jpg', 3, {'etiqueta': 2}, 400, 71),
+    ('carimbo-claro.jpg', 1, {'carimbo': 0}, 900, 71),
 ):
     achadas = pecas(folha, junta)
     print(folha, len(achadas), [im.size for im in achadas])

@@ -63,6 +63,7 @@ export function montar(el, params, ir) {
     : treino ? Object.assign(createRun('TREINO', { specials: [] }), structuredClone(TUTORIAL_RUN))
       : Object.assign(createRun(sem, { boss: velha, deck: baralho }), { dev: true }); // não conta no progresso
   const dona = run.boss === 'risca'; // Dona Risca: cada fase com a regra de uma Velha (bossOf)
+  music.boss = bossOf(run) ? (dona ? 2 : 1) : 0; // a música vira Repente contra uma Velha; a Dona Risca ganha o rosnado
   const eq = colecao().backs.eq; // verso equipado no Armazém
   const cores = DECKS[run.deckId].comp.cols, veloz = { 1: 1, 2: 0.5, 0: 0 }[ler('velhaco.anim')] ?? 1;
   let passo = 0; // do treino
@@ -298,5 +299,5 @@ export function montar(el, params, ir) {
   perto();
   desenhar();
   say(treino ? msg : bossOf(run) ? (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule : '');
-  return () => { music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
+  return () => { music.boss = 0; music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
 }

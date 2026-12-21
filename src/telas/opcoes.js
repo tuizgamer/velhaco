@@ -24,7 +24,7 @@ export function montar(el, _, ir) {
   const regular = e => { // aplica na hora; o efeito toca para ouvir o nível
     const i = e.target, v = +i.value;
     i.nextElementSibling.textContent = v * 10 + '%';
-    if (i.dataset.vol === 'sfx') { setSfxVol(v); snd('sel'); } else { setMusicVol(v); syncMusic('shop'); }
+    if (i.dataset.vol === 'sfx') { setSfxVol(v); snd('sel'); } else { setMusicVol(v); syncMusic('feira'); }
   };
   el.addEventListener('input', regular);
   const { soltar } = ligar(el, html, d => {
