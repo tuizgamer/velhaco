@@ -175,7 +175,7 @@
 }
 
 /* Extrato da fase: o pergaminho com pinos (.ui-folha, em ui.css) sobre a mesa; o miolo rola por dentro se a tela for baixa.
-   Em pé ele fica embaixo (campo-pe.css), no computador na coluna da direita, e no celular deitado na coluna da direita do tabuleiro. */
+   Em pé ele fica embaixo (campo-pe.css), no computador na coluna da direita. */
 .partida:has(> .fasefim:not(.treino)) { position: relative; }
 .partida > .fasefim:not(.treino) { position: absolute; z-index: 5; display: block; height: auto; padding: 0; }
 .extrato { width: 100%; }
@@ -190,63 +190,3 @@
   .extrato .papel { max-height: calc(58dvh - 24px - 54px - 74px); }
 }
 
-/* celular deitado (aprovado pelo usuário): o tabuleiro à esquerda, quase na altura toda; à direita, uma coluna com fase/T$ e plaquinha, regra da Velha, tampinhas, conta, contadores, mão e ações.
-   A largura do tabuleiro vem da altura (e de 42vw, para a coluna e uma mão de 8 cartas caberem); a coluna tem até 460px e o conjunto fica centrado. As mãos da Velha somem: não há vão. */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  :root { --h-barra: 44px; --h-placa: 44px; --h-velha: 30px; --h-tamp: 44px; --h-previa: 44px; --h-cont: 28px; --h-mao: 74px; --h-acoes: 44px; }
-  .partida {
-    --larg: min(100dvh - 8px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px), 42vw);
-    display: grid; grid-template-columns: var(--larg) auto minmax(0, 1fr) 44px 44px; grid-template-rows: repeat(7, auto); align-content: center; column-gap: 12px;
-    width: min(100%, calc(var(--larg) + 528px + 16px)); max-width: none; padding: max(4px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-  }
-  .partida > *, .partida .dock > * { grid-column: 2 / -1; min-width: 0; }
-  .partida > .maos, .partida > .gralha { display: none; }
-  .partida > .area { grid-column: 1; grid-row: 1 / 8; align-self: center; display: block; position: relative; height: 0; } /* o tabuleiro não puxa a altura das linhas da coluna */
-  .partida .tabuleiro { position: absolute; left: 0; top: calc(var(--larg) / -2); }
-  .partida .barra { display: contents; }
-  .partida .barra span, .partida .barra b { grid-column: 2; grid-row: 1; padding: 0; font-size: 14px; line-height: 16px; }
-  .partida .barra span { align-self: start; margin-top: 5px; }
-  .partida .barra b { align-self: end; margin-bottom: 5px; }
-  .partida .mn { grid-column: 4; grid-row: 1; }
-  .partida .aj { grid-column: 5; grid-row: 1; }
-  .partida .barra b { margin-left: 0; padding: 0; }
-  .partida > .placa { grid-column: 3; grid-row: 1; margin: 0 6px; padding: 0 12px; }
-  .partida .placa .num { font-size: 16px; }
-  .partida .placa .tag { font-size: 11px; }
-  .partida > .velha-l { grid-row: 2; line-height: 13px; }
-  .partida .velha-l span + span { -webkit-line-clamp: 2; }
-  .partida > .tamps { grid-row: 3; }
-  .partida > .previa { grid-row: 4; }
-  .partida .pk { font-size: 12px; line-height: 13px; }
-  .partida .fams { gap: 4px; }
-  .partida .conts { grid-row: 5; }
-  .partida > .mao { grid-row: 6; }
-  .partida .acoes, .partida > .fasefim { grid-row: 7; }
-  .partida .acoes { grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; padding: 0; }
-  html.sem-carimbo .partida .acoes { grid-template-columns: 1.3fr 1fr; }
-  .partida .acoes > * { height: 44px; }
-  .partida .baralho::before { top: 3px; bottom: 3px; }
-  .partida .carimbo::before, .partida .carimbo.bate::before { top: 0; width: 40px; height: 44px; }
-  @media (max-width: 700px) { .partida .placa .tag { display: none; } } /* sem lugar para a etiqueta; a placa acesa e o letreiro da fase dizem o resto */
-  /* treino: o balão (com a gralha pequena) na linha das tampinhas; Pular e Seguir logo abaixo, onde fica a conta */
-  .partida.tut, .partida.tut:has(.treino) { --h-tamp: 44px; padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)); }
-  .partida.tut:has(> .fasefim.treino) > .previa { display: none; }
-  .partida.tut > .gralha { grid-row: 3; height: auto; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; padding: 0; }
-  .partida.tut > .gralha .ave { height: 56px; }
-  .partida.tut .fala { padding: 6px 10px; font-size: 13px; line-height: 1.2; }
-  .partida.tut > .fasefim.treino { position: static; grid-row: 4; z-index: auto; padding: 0; }
-  .partida.tut > .fasefim.treino .bt:only-child { grid-column: 1 / -1; }
-  /* fase completa: a folha e o letreiro tomam a coluna (o resto some dela); o tabuleiro fica livre */
-  .partida:has(> .fasefim:not(.treino)) :is(.velha-l, .tamps, .previa, .conts, .mao, .acoes) { display: none; }
-  .partida > .fasefim:not(.treino) { position: static; grid-row: 2 / 8; align-self: center; }
-  .extrato { --q: 3.4px; border-width: 20px 22px 22px; border-image-width: 20px 22px 22px; }
-  .extrato .papel { max-height: calc(100dvh - 8px - 44px - 42px - 56px); }
-  .extrato .ui-titulo { font-size: 17px; }
-  .extrato .ui-carimbo { margin: 5px 0 2px; font-size: 13px; }
-  .extrato .arabesco { margin: 3px 0; }
-  .extrato .arabesco:first-child { display: none; } /* sem altura para o arabesco de cima */
-  .extrato .arabesco.fino { width: 70%; margin: 1px 0; }
-  .extrato .ex-linha, .extrato .ex-par li { font-size: 13px; }
-  .extrato .ex-tot { font-size: 14px; }
-  .extrato > .ui-placa { margin-top: 6px; }
-}

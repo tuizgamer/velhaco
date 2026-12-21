@@ -55,12 +55,6 @@
   .mascate footer .letreiro.letreiro { --l: 14px; padding: 0 2px; min-height: 68px; font-size: 17px; line-height: 1.1; } /* PRÓXIMA RODADA cabe em duas linhas sem tirar altura da caixa */
 }
 
-/* deitado e baixo: pode rolar, mas o rodapé continua à vista */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .mascate { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
-  .mascate .ave { height: 44px; }
-  .mascate footer .bt { min-height: 50px; }
-}
 
 /* na galeria a oferta fica sobre um pedaço de pano */
 .galeria .item > .oferta { padding: 12px 6px; background: #2b2757; border-radius: 6px; }

@@ -314,17 +314,23 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     expect(erros).toEqual([]);
   });
 
-test('celular deitado: tabuleiro de um lado, coluna do outro, 9 casas de 44px sem cobrir a mão nem rolar', async ({ page }) => {
+test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder a partida', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'só o aparelho de toque mostra o aviso');
   await voltar(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/?semente=ABC');
+  await expect(page.locator('.casa')).toHaveCount(9);
+  await expect(page.locator('#girar')).toBeHidden();
+  await page.locator('.tabuleiro').evaluate(e => { e.dataset.marca = '1'; }); // a tela não pode ser refeita por baixo do aviso
   for (const [width, height] of [[740, 360], [568, 320]]) {
     await page.setViewportSize({ width, height });
-    await page.goto('/?semente=ABC');
-    await expect(page.locator('.casa')).toHaveCount(9);
-    const r = await page.evaluate(() => {
-      const R = e => e.getBoundingClientRect(), x = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
-      const casas = [...document.querySelectorAll('.casa')].map(R), mao = [...document.querySelectorAll('.mao .carta')].map(R), de = document.documentElement;
-      return { pequenas: casas.filter(c => c.width < 43.9 || c.height < 43.9).length, cobre: casas.some(c => mao.some(m => x(c, m))), rola: de.scrollHeight > innerHeight || de.scrollWidth > innerWidth, aoLado: casas.every(c => c.right <= innerWidth / 2 + 120) };
-    });
-    expect(r, `${width}x${height}`).toEqual({ pequenas: 0, cobre: false, rola: false, aoLado: true });
+    await expect(page.locator('#girar')).toBeVisible();
+    await expect(page.locator('#girar')).toContainText('Vire o celular para jogar em pé');
+    await expect(page.locator('#tela')).toHaveJSProperty('inert', true);
+    await shot(page, `girar-${width}`, info);
   }
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.locator('#girar')).toBeHidden();
+  await expect(page.locator('#tela')).toHaveJSProperty('inert', false);
+  await expect(page.locator('.tabuleiro')).toHaveAttribute('data-marca', '1');
 });

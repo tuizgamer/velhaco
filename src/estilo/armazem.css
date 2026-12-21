@@ -101,30 +101,6 @@
 .ficha .duas .ui-placa { --q: 3.6px; }
 .ficha .duas .ui-perg { min-height: 50px; }
 
-/* celular deitado e baixo: abas numa fila só, com o ícone ao lado do nome */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .balcao.armazem { grid-template-rows: 48px auto minmax(0, 1fr) auto; }
-  .armazem > header { min-height: 48px; }
-  .armazem > header .saldo { --t: 104px; }
-  .aba { --k: .14px; grid-auto-flow: column; justify-content: center; min-height: 46px; padding: 4px 6px; font-size: 13px; }
-  .aba[aria-pressed="true"] { min-height: 50px; }
-  .aba[aria-pressed="true"]::after { right: -6px; top: -6px; width: 22px; }
-  .aba-ic { width: 28px; height: 24px; }
-  .armazem::before { border-width: 16px; border-image-width: 20px; }
-  .balcao.armazem .corpo { margin: 6px 6px 10px; }
-  .armazem .bloco.linha { padding: 6px 0; }
-  .armazem > footer { margin: 10px 18px 12px; }
-  .armazem > footer:not(:has(.ficha)) { margin: 0 18px 14px; }
-  .armazem > footer:not(:has(.ficha)) .ui-perg { min-height: 38px; }
-  .ficha { grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; justify-items: start; text-align: left; }
-  .ficha .palco { --cw: 24dvh; grid-row: 1 / 9; width: auto; }
-  .ficha .palco.p-deck { --cw: 13dvh; }
-  .mesa-montagem { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
-  .mesa-montagem::after { width: 64px; height: 54px; }
-  .mesa-montagem > header { padding-left: 60px; grid-template-columns: 44px minmax(0, 1fr) auto; }
-  .mesa-montagem > header h1 { text-align: left; }
-  .mesa-montagem .saldo { --t: 112px; grid-column: 3; }
-}
 /* computador: abas em coluna à esquerda e a folha no centro e à direita, nas medidas da imagem */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .balcao { --u: min(1vw, 1.7778dvh); padding: 0 5.3vw 6.5dvh 5.6vw; }

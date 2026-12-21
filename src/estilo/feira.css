@@ -14,7 +14,7 @@
 .balcao .tabuleta.tabuleta[aria-disabled="true"] { opacity: 1; filter: brightness(.55) saturate(.6); }
 .balcao .tabuleta:focus-visible { outline-color: #fff; }
 
-/* Evento e Banco: quem atende (.pessoa) fica atrás da folha com o texto e as opções; no celular em pé, em cima dela; deitado, ao lado. Seguir sem escolher é a tabuleta */
+/* Evento e Banco: quem atende (.pessoa) fica atrás da folha com o texto e as opções; no celular em pé, em cima dela; no computador, ao lado. Seguir sem escolher é a tabuleta */
 .pessoa { background: var(--p) center bottom / contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); pointer-events: none; }
 .pessoa[data-p="troca"] { --p: url(../arte/mesa/pessoa-troca.webp); }
 .pessoa[data-p="ourives"] { --p: url(../arte/mesa/pessoa-ourives.webp); }
@@ -30,7 +30,7 @@
 .evento > footer { flex: none; display: flex; justify-content: center; padding: 8px 0 0; }
 .evento > footer .tabuleta { flex: none; width: min(100%, 360px); min-height: clamp(56px, 8dvh, 72px); font-size: 15px; }
 
-/* Caminho da Feira: o mapa é a pintura (mapa-celular.webp em pé, mapa-pc.webp deitado) e as 8 paragens ficam em % dela, em cima dos pratos vazios. As escolhas vêm antes */
+/* Caminho da Feira: o mapa é a pintura (mapa-celular.webp em pé, mapa-pc.webp no computador) e as 8 paragens ficam em % dela, em cima dos pratos vazios. As escolhas vêm antes */
 .mapa::before { content: none; }
 .mapa .corpo { margin: 6px 4px 0; padding: 0 0 14px; color: #efe6d6; mask-image: none; text-shadow: 0 1px 3px #000; overflow-x: hidden; }
 .mapa .corpo, .mp-escolha { display: grid; gap: 10px; align-content: start; }
@@ -73,31 +73,7 @@
 .trilha .atual { box-shadow: 0 0 0 max(3px, .55cqw) #ffc65c, 0 0 3cqw 1.2cqw rgba(255, 198, 92, .75); }
 .trilha .atual::after { content: ""; position: absolute; right: 94%; bottom: 6%; z-index: 4; width: 9cqw; height: 7.6cqw; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); pointer-events: none; }
 
-/* deitado e baixo */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .feira { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
-  .feira > header { grid-template-columns: minmax(0, 1fr) auto; justify-items: start; }
-  .feira > header:has(.bt) { grid-template-columns: 44px minmax(0, 1fr) auto; }
-  .feira > header > :not(.bt) { grid-column: auto; }
-  .feira > header .bt { grid-row: auto; }
-  .feira > header .saldo { --t: 112px; justify-self: end; }
-  .feira .letreiro.letreiro { --l: 12px; font-size: 18px; }
-  .mapa .duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mapa .duas > .parada:only-child { grid-column: 1 / -1; justify-self: center; width: 50%; }
-  .parada.tabuleta { min-height: 76px; padding: 12px 9%; font-size: 13px; }
-  .p-i { width: 52px; height: 52px; }
-}
 
-/* celular deitado: quem atende ao lado da folha, e as opções rolam dentro dela */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .evento { display: grid; grid-template: 64px minmax(0, 1fr) auto / minmax(0, 30vw) minmax(0, 1fr); }
-  .evento > header { grid-area: 1 / 1 / 2 / 3; min-height: 0; }
-  .evento > header .saldo { --t: 124px; }
-  .evento .pessoa { grid-area: 2 / 1 / 4 / 2; max-height: none; margin: 0 0 calc(-10px - env(safe-area-inset-bottom, 0px)); background: var(--p) center bottom / contain no-repeat; }
-  .evento .corpo { grid-area: 2 / 2; align-self: center; max-height: 100%; padding: 0 8px; border-width: 20px; border-image-width: 24px; }
-  .evento > footer { grid-area: 3 / 2; padding-top: 4px; }
-  .evento > footer .tabuleta { min-height: 48px; }
-}
 
 /* computador */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
@@ -142,8 +118,8 @@
   .lg .mk { width: max(30px, 2.2 * var(--u)); height: max(30px, 2.2 * var(--u)); }
 }
 
-/* a pintura deitada (computador e celular deitado e baixo): a folha cresce com a tela sem cortar nem deformar */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+/* a pintura do computador: a folha cresce com a tela sem cortar nem deformar */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .rua { --n: max(22px, 2.6cqw); --s: max(24px, 4.2cqw); width: var(--w, 100%); aspect-ratio: 2292 / 781; background-image: url(../arte/mesa/mapa-pc.webp); }
   .trilha li { left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 7.06cqw; }
   .trilha .atual::after { right: auto; left: 40%; bottom: 84%; width: 5cqw; height: 4.2cqw; }

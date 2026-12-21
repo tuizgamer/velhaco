@@ -1,0 +1,14 @@
+/* Aviso "vire o celular": só aparece em aparelho de toque deitado e baixo (a mesma condição de src/girar.js). Por cima de tudo. */
+#girar { display: none; }
+@media (orientation: landscape) and (max-height: 599px) and (pointer: coarse) {
+  #girar { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 8px; background: rgba(10, 6, 3, .9); }
+  #girar .girar-q { width: min(100%, 440px); margin: 0; }
+  .girar-c { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 4px 8px; }
+  .girar-c .ui-titulo { font-size: clamp(18px, 4.4vw, 26px); }
+  .girar-ic { flex: none; display: grid; place-items: center; width: 76px; height: 76px; }
+  /* o celular desenhado deitado gira para ficar em pé */
+  .girar-fone { position: relative; width: 70px; height: 38px; border: 4px solid var(--tinta); border-radius: 8px; animation: girar-fone 2.6s ease-in-out infinite; }
+  .girar-fone::after { content: ""; position: absolute; right: 4px; top: 50%; width: 4px; height: 12px; margin-top: -6px; border-radius: 2px; background: var(--tinta); }
+}
+@keyframes girar-fone { 0%, 25% { rotate: 0deg; } 65%, 100% { rotate: -90deg; } }
+@media (prefers-reduced-motion: reduce) { .girar-fone { rotate: -90deg; } }

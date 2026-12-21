@@ -18,7 +18,7 @@
 .menu .ave::after { content: ""; position: absolute; inset: 0; background: url(../arte/mesa/gralha-pisca.webp) center bottom / contain no-repeat; opacity: 0; animation: pisca 5s step-end infinite; }
 @keyframes pisca { 96% { opacity: 1; } 99% { opacity: 0; } }
 
-/* celular deitado e telas quadradas: sem pintura, a lista num papel */
+/* telas quadradas: sem pintura, a lista num papel */
 @media (min-aspect-ratio: 4/5) and (max-height: 599px), (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4), (min-aspect-ratio: 4/5) and (max-width: 899px) {
   .esq { padding: 8px; background: var(--miolo); }
   .logo { width: 260px; }

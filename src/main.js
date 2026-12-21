@@ -18,6 +18,7 @@ import './estilo/mascate.css';
 import './estilo/folhas.css';
 import './estilo/titulo.css';
 import './estilo/campo-pe.css';
+import './estilo/girar.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';
@@ -40,7 +41,9 @@ import { montar as caderno } from './telas/caderno.js';
 import { montar as ajuda } from './telas/ajuda.js';
 import { montar as abertura } from './telas/abertura.js';
 import { montar as titulo } from './telas/titulo.js';
+import { montarGirar } from './girar.js';
 
+montarGirar();
 let salvo = null;
 try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
 aplicarIdioma(escolherIdioma(salvo, navigator.languages?.length ? navigator.languages : [navigator.language]));

@@ -1,5 +1,5 @@
 /* Partida no celular em pé (UX de dez/2026): barra do topo com ☰ e ?, tabuleiro maior, faixa de inspeção acima da mão e a zona do polegar numa ardósia.
-   Só vale em pé (a mesma condição do menu inicial); o computador e o celular deitado seguem em campo.css. Depois de campo.css e ui.css. */
+   Só vale em pé (a mesma condição do menu inicial); o computador segue em campo.css. Depois de campo.css e ui.css. */
 @media (max-aspect-ratio: 4/5) {
   :root { --h-barra: 56px; --h-placa: 52px; --h-tamp: 52px; --h-previa: 52px; --h-cont: 34px; --h-mao: 112px; --h-acoes: 70px; }
   .partida { --larg: min(88vw, 378px, 100dvh - var(--fixo) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
