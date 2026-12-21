@@ -113,6 +113,17 @@ for (const deck of ['mono', 'fauna', 'num', 'caos'])
     expect(erros).toEqual([]);
   });
 
+test('Armazém sem Tostões: a placa de preço segue colorida, o "Falta" aparece e a Mesa de montagem está à vista', async ({ page }) => {
+  await voltar(page, { 'velhaco.bank': '0' });
+  await page.goto('/');
+  await a(page, 'armazem').click();
+  const placa = page.locator('[data-a="deck"][data-id="mono"]');
+  await expect(placa).toHaveAttribute('aria-disabled', 'true');
+  expect(await placa.evaluate(e => getComputedStyle(e).filter + getComputedStyle(e).opacity)).toBe('none1');
+  await expect(page.locator('.falta').first()).toContainText('Falta');
+  await expect(a(page, 'mesa')).toBeInViewport();
+});
+
 test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (RN-11)', async ({ page }, info) => {
   const erros = vigiar(page), saldo = page.locator('.saldo'), ficha = page.locator('.ficha');
   await voltar(page, { ...RICO, 'velhaco.bank': '100' });

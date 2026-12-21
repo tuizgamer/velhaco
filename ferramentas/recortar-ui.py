@@ -75,6 +75,10 @@ def traco(nome, junta=71):
 
 def salvar(im, nome, lado):
     im = im.copy()
+    if nome in ('aba2-off', 'aba2-on'):  # a folha traz a legenda "(1) Normal" colada embaixo da tábua: corta no primeiro vão vazio
+        vazio = [y for y in range(im.height) if not np.asarray(im.getchannel('A'))[y].any()]
+        if vazio:
+            im = im.crop((0, 0, im.width, vazio[0]))
     if nome.startswith(('carimbo', 'arabesco', 'divisoria', 'slot-vazio')):
         im = Image.merge('RGBA', (*Image.new('RGB', im.size, TINTA).split(), im.getchannel('A')))
     im.thumbnail((lado, lado), Image.LANCZOS)
@@ -101,6 +105,12 @@ for folha, total, nomes, lado, junta in (
     ('setas-latao.jpg', 4, {'seta-esq': 0, 'seta-esq-b': 1, 'seta-dir': 2, 'seta-dir-b': 3}, 256, 71),
     ('slot-vazio.jpg', 3, {'slot-vazio': 1}, 400, 71),
     ('barras.jpg', 3, {'barra-vazia': 0, 'barra-meia': 1, 'barra-cheia': 2}, 1200, 71),
+    ('aba2-tabua.jpg', 3, {'aba2-off': 0, 'aba2-on': 1}, 900, 71),
+    ('aba2-selo.jpg', 6, {'aba2-selo': 1}, 400, 71),
+    ('aba2-ic-deck.jpg', 3, {'aba2-ic-deck': 2}, 256, 71),
+    ('aba2-ic-gold.jpg', 3, {'aba2-ic-gold': 0}, 256, 71),
+    ('aba2-ic-type.jpg', 3, {'aba2-ic-type': 1}, 256, 71),
+    ('aba2-ic-thrift.jpg', 3, {'aba2-ic-thrift': 0}, 256, 71),
     ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
 ):
     achadas = (traco if folha in GIZ | TRACO else pecas)(folha, junta)

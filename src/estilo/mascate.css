@@ -116,7 +116,7 @@
   .mascate.mascate > header { position: relative; z-index: 4; } /* acima da lamparina */
   .mascate.mascate > header > .ms-menu { display: grid; grid-column: 1; justify-self: start; }
   .mascate.mascate > header > h1 { grid-column: 2; justify-self: stretch; font: 700 clamp(22px, 6.4vw, 30px)/1 var(--letra-titulo); letter-spacing: .02em; color: #F3D98B; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
-  .mascate.mascate > header > .saldo { --t: 112px; grid-column: 3; justify-self: end; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  .mascate.mascate > header > .saldo { --t: 112px; grid-column: 3; justify-self: end; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
   .mascate .fala { font: italic 600 14px/1.25 var(--letra-texto); }
 
   /* corpo: a estante (rola se faltar altura) e, embaixo, bandeja + moldes, que nunca somem */
@@ -136,7 +136,7 @@
   .mascate .of-fin { font-weight: 800; }
 
   /* botão de pergaminho: preço em Zilla Slab; o motivo (TRAVADO, FALTA T$) em Nunito */
-  .mascate .ofertas .oferta .bt, .mascate .minha .bt { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 50px; height: auto; padding: 0; border: solid transparent; border-width: 8px 8px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 110 130 fill / 14px 18px stretch; background: none; box-shadow: none; color: #3b2615; font: 700 20px/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: none; }
+  .mascate .ofertas .oferta .bt, .mascate .minha .bt { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 50px; height: auto; padding: 0; border: solid transparent; border-width: 8px 8px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 110 130 fill / 14px 18px stretch; background: none; box-shadow: none; color: #3b2615; font: 700 20px/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: none; }
   .mascate .ofertas .oferta .bt.txt, .mascate .minha .bt { font: 800 12.5px/1.1 var(--letra-texto); letter-spacing: 0; text-transform: uppercase; text-align: center; }
   .mascate .ofertas .oferta:not(.pergunta) .bt:not([aria-disabled="true"]):hover, .mascate .minha .bt:not(.conf):hover { background: none; color: #3b2615; filter: brightness(1.06); }
   .mascate .ofertas .oferta .bt[aria-disabled="true"] { filter: saturate(.45) brightness(.88); }

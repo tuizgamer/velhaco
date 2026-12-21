@@ -25,7 +25,7 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra } from './pecas/ui.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra, aba } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
 import { bandeja } from './pecas/amostra.js';
 import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
@@ -76,6 +76,7 @@ const blocos = () => [
     + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
     + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+  bloco('Armazém: abas dos vendedores (tábua, ícone solto, selo na selecionada)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
   bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
     + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), sub: t('pa.dicas.d'), on: true, a: 'dicas' })}</div>`, 'interruptor ligado (com subtítulo)')
     + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor desligado')

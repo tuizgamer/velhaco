@@ -58,12 +58,24 @@
   .menu::before { content: ""; position: absolute; inset: 0; background: url(../arte/mesa/menu-pc.webp) center top / var(--w) auto no-repeat; }
   .cena { position: absolute; left: calc(50% - var(--w) / 2); top: 0; width: var(--w); max-width: none; padding: 0; }
   .logo { position: absolute; left: calc(30 * var(--p)); top: calc(1.6 * var(--p)); width: calc(40 * var(--p)); }
-  .pag { position: absolute; top: calc(21.2 * var(--p)); height: calc(20 * var(--p)); align-content: space-evenly; gap: 0; }
+  .pag { position: absolute; gap: 0; }
   .pag .bt { font-size: max(15px, 1.35 * var(--p)); min-height: max(44px, 3.8 * var(--p)); }
-  .esq { left: calc(30.4 * var(--p)); width: calc(18 * var(--p)); }
-  .dir { left: calc(22.2 * var(--p)); top: 0; width: calc(18.6 * var(--p)); gap: calc(.8 * var(--p)); } /* dentro da esquerda */
-  .topo { position: absolute; left: calc(29.6 * var(--p)); top: calc(42.8 * var(--p)); width: calc(19.6 * var(--p)); margin: 0; }
-  .menu .saldo { --t: calc(13 * var(--p)); }
+  /* página esquerda, de cima para baixo: carimbo (centro em y 26,5), placa (36,3) e Nova partida (44); sem partida, só a placa, no mesmo lugar */
+  .esq { left: calc(30.4 * var(--p)); top: calc(23.2 * var(--p)); width: calc(18 * var(--p)); height: calc(26 * var(--p)); align-content: start; }
+  .esq .ui-selo { --q: calc(.31 * var(--p)); }
+  .esq .ui-placa { --q: calc(.367 * var(--p)); margin-top: calc(4 * var(--p)); }
+  .esq > .ui-placa:first-child { margin-top: calc(10.6 * var(--p)); }
+  .esq .bt.texto { margin-top: calc(3.9 * var(--p)); font-size: max(15px, 1.25 * var(--p)); }
+  /* página direita: os quatro ladrilhos (x 53,3 a 70,1; y 25 a 40,6), dentro da esquerda */
+  .dir { left: calc(22.9 * var(--p)); top: calc(1.8 * var(--p)); width: calc(17 * var(--p)); height: auto; grid-template-columns: repeat(2, calc(7.9 * var(--p))); justify-content: start; gap: calc(1.1 * var(--p)) calc(.9 * var(--p)); }
+  .dir .ui-cartao { width: 100%; height: calc(7.4 * var(--p)); gap: calc(.3 * var(--p)); }
+  .dir .ui-cartao .ui-ic { flex: 0 0 calc(2.7 * var(--p)); width: calc(3.4 * var(--p)); }
+  .dir .ui-cartao .ui-t1 { font-size: max(13px, 1.15 * var(--p)); }
+  /* saldo e tela cheia: no canto de cima à direita, sob o varal */
+  .topo { position: absolute; right: calc(max(0px, (var(--w) - 100vw) / 2) + 1.6 * var(--p)); top: calc(2.2 * var(--p)); flex-direction: row-reverse; gap: calc(1.2 * var(--p)); margin: 0; }
+  .menu .saldo { --t: calc(8.8 * var(--p)); font-size: max(16px, calc(.19 * var(--t))); }
+  .menu .bt.tela-cheia { width: max(44px, 3.2 * var(--p)); height: max(44px, 3.2 * var(--p)); background: url(../arte/ui/botao-quadrado.webp) center / 100% 100% no-repeat; }
+  .menu .tela-cheia::before { width: 60%; height: 60%; }
   .util { position: absolute; left: calc(52.6 * var(--p)); top: calc(42.8 * var(--p)); width: calc(18.6 * var(--p)); margin: 0; }
   .menu .gralha { --dir: calc(50vw - 25.4 * var(--p)); position: absolute; right: 1.5vw; bottom: 3dvh; display: grid; justify-items: center; gap: calc(1.2 * var(--p)); width: min(calc(19 * var(--p)), calc(var(--dir) - 3vw)); }
   .menu .fala { font-size: max(14px, 1.1 * var(--p)); padding: 10px 14px; }

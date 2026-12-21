@@ -97,7 +97,7 @@
 /* ---- Caderno renovado (caderno-novo-1/2.jpeg): barra única, VELHACO em quadros de carimbo, sub-abas 3+2 coladas no topo, "#NN ???" compacto, barras de progresso ---- */
 .caderno > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
 .caderno > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
-.caderno > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+.caderno > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
 .balcao.caderno { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
 .caderno::after { display: none; }
 @media (min-height: 760px) and (max-aspect-ratio: 5/4) {
@@ -122,7 +122,7 @@
 .caderno .nv .mini.vazio { font-size: 18px; }
 .caderno .nv b { display: block; font: 800 .95em/1.1 var(--letra-numero); }
 .caderno .nv small { display: block; font-size: .78em; line-height: 1.15; }
-.caderno .bloco.linha b { color: #0b4f5c; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; }
+.caderno .bloco.linha b { color: #0b4f5c; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; }
 .caderno .ach small { font-weight: 700; }
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) {
   .caderno > header { padding: 0 0 0 60px; min-height: 0; grid-template-columns: 48px auto auto; justify-content: start; }

@@ -24,7 +24,7 @@
 .opcoes .tampas .bt.tela-cheia:not([aria-disabled="true"]):hover { background: none; color: var(--tinta); filter: brightness(1.12); }
 /* volume: nome e % em cima, a barra à tinta embaixo; o input (teclado, leitor de tela) cobre a barra e só mostra o pino */
 .opcoes .volume { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 10px; margin-top: 6px; }
-.opcoes .volume output { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+.opcoes .volume output { font-weight: 800; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 .opcoes .ui-barra.vol { --th: 28px; grid-column: 1 / -1; height: 44px; aspect-ratio: auto; background-size: 100% 36px; }
 .opcoes .ui-barra.vol::before { inset: 4px 0; }
 .opcoes input[type="range"] { appearance: none; position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0; background: none; cursor: pointer; }
@@ -135,7 +135,7 @@
   :is(.mesa-montagem, .opcoes) > header :is(.bt, .ui-bq) { grid-row: auto; }
   .opcoes > header { grid-template-columns: 48px minmax(0, 1fr) 48px; }
   :is(.mesa-montagem, .opcoes) > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
-  .mesa-montagem > header .saldo { --t: 112px; grid-column: 3; justify-self: auto; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  .mesa-montagem > header .saldo { --t: 112px; grid-column: 3; justify-self: auto; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
   :is(.mesa-montagem, .opcoes) .corpo { margin: 14px 8px 12px; padding: 0 2px 8px; }
   :is(.mesa-montagem, .opcoes) > footer { width: 100%; padding: 8px 0 0; }
   .opcoes .bloco { padding: 10px 0; }

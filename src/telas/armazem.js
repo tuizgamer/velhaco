@@ -7,7 +7,7 @@ import { carta } from '../pecas/carta.js';
 import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
 import { quadro } from '../pecas/quadro.js';
-import { placa, botaoPerg } from '../pecas/ui.js';
+import { placa, botaoPerg, aba as abaBt } from '../pecas/ui.js';
 import { leque, verso, especial } from '../pecas/amostra.js';
 import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros, velhas } from '../meta/perfil.js';
 import * as NUM from '../meta/numeros.js';
@@ -35,7 +35,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   // linha da folha: miniatura, nome, descrição (números em negrito) e, à direita, a coluna de ação. `extra` é o aviso embaixo da descrição
   const linha = (de, id, nome, desc, acao, k = id, extra = '') => `<div class="bloco linha"><button class="ver" type="button" data-a="ver" data-de="${de}" data-id="${esc(id)}" data-k="ver-${esc(k)}" aria-label="${esc(t('arm.ver', { name: nomeDe(de, id) }))}">${MINI[de](id)}</button><div class="txt"><b class="nm">${esc(nome)}</b>${desc ? `<span class="ds">${desc}</span>` : ''}${extra}</div><div class="acao">${acao}</div></div>`;
   // placa de couro pequena; o rótulo falado vai em aria-label e o "falta" fica escrito logo abaixo
-  const preco = (n, dados, chave = 'arm.buy', sinal = '', off = false, aviso = '') => placa(`${sinal}T$${n}`, '', dados, off).replace('<button ', `<button aria-label="${esc(t(chave, { n }))}" `) + (aviso ? `<small class="falta">${esc(aviso)}</small>` : '');
+  // `moeda`: o que falta é dinheiro. A placa segue colorida (e o texto diz "Falta T$ n" em vermelho); por outro motivo ela apaga
+  const preco = (n, dados, chave = 'arm.buy', sinal = '', off = false, aviso = '', moeda = false) => placa(`${sinal}T$${n}`, '', dados, off).replace('<button ', `<button${off && moeda ? ' data-moeda' : ''} aria-label="${esc(t(chave, { n }))}" `) + (aviso ? `<small class="falta">${esc(aviso)}</small>` : '');
   const equipado = (dados, aria) => `<button class="eq" type="button" data-a="${esc(dados.a)}" data-id="${esc(dados.id)}" data-k="${esc(dados.a + '-' + dados.id)}" aria-pressed="true" aria-label="${esc(aria)}"><i class="rosa" aria-hidden="true"></i><b>${esc(t('arm.equipped'))}</b></button>`;
   const motivo = (why, n) => (why === 'coins' ? falta(n) : t('arm.why.' + why));
 
@@ -48,14 +49,14 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
         const have = velhas().length, texto = t('dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have }).replace(/\s*\(\d+\/\d+\)\s*$/, '');
         return linha('deck', id, nome, desc, `<i class="cadeado" aria-hidden="true"></i><span class="pilula">${have}/${ECO.CAOS_UNLOCK_BOSSES}</span><small>${esc(texto)}</small>`);
       }
-      return linha('deck', id, nome, desc, preco(n, { a: 'deck', id }, 'arm.buy', '', !!why, why ? falta(n - banco()) : ''));
-    }).join('') + `<div class="bloco rodape">${botaoPerg(t('arm.mesa'), 'ic-trocar', { a: 'mesa' })}</div>`;
+      return linha('deck', id, nome, desc, preco(n, { a: 'deck', id }, 'arm.buy', '', !!why, why ? motivo(why, n - banco()) : '', why === 'coins'));
+    }).join('');
   }
   function ourives() {
     const col = colecao(), dia = utcDay(), hoje = boughtToday(col, dia), fim = hoje >= ECO.OURIVES_DAILY;
     const ofertas = stock(dia).map((id, i) => {
       const why = canBuyCard(col, id, banco(), dia), p = price(col, id);
-      return linha('card', id, t('card.' + id), rico(semNome(t('hint.' + id))), preco(p, { a: 'carta', id, i }, 'arm.buy', '', !!why, why ? motivo(why, p - banco()) : ''), id + i);
+      return linha('card', id, t('card.' + id), rico(semNome(t('hint.' + id))), preco(p, { a: 'carta', id, i }, 'arm.buy', '', !!why, why ? motivo(why, p - banco()) : '', why === 'coins'), id + i);
     }).join('');
     const fusoes = [...Object.keys(ECO.FUSE), 'pedra'].map(id => {
       const desc = esc(id === 'pedra' ? t('arm.fuse.no') : t('arm.fuse.have', { have: freeCount(col, id), n: ECO.FUSE_N }));
@@ -70,7 +71,7 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
       const nome = t('arm.t.' + id), desc = EXCL[id] ? esc(t('arm.t.excl')) : '';
       if (own.includes(id)) return linha('back', id, nome, desc, eq === id ? equipado({ a: 'verso', id }, nome + ': ' + t('arm.equipped')) : botaoPerg(t('arm.equip'), 'ic-play', { a: 'verso', id }));
       const p = ECO.BACK_PRICE[id], sem = banco() < p;
-      return linha('back', id, nome, desc, preco(p, { a: 'verso-compra', id }, 'arm.buy', '', sem, sem ? falta(p - banco()) : ''));
+      return linha('back', id, nome, desc, preco(p, { a: 'verso-compra', id }, 'arm.buy', '', sem, sem ? falta(p - banco()) : '', true));
     }).join('');
     return `<div class="bloco">${esc(t('arm.t.intro'))}${eq ? `<small>${esc(t('arm.t.noequip'))}</small>` : ''}</div>${linhas}`;
   }
@@ -87,8 +88,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   const html = () => quadro({
     cls: 'balcao armazem', titulo: t('arm.title'), saldo: banco(),
     bq: true,
-    topo: `<nav class="abas" aria-label="${esc(t('arm.tabs'))}">${ABAS.map(a => `<button class="aba" type="button" data-aba="${a}" data-k="aba-${a}" aria-pressed="${a === aba}"><i class="aba-ic" aria-hidden="true"></i><span data-cabe>${esc(t('arm.tab.' + a))}</span></button>`).join('')}</nav>`, corpo: corpo[aba](),
-    pe: cf ? ficha() : '',
+    topo: `<nav class="abas" aria-label="${esc(t('arm.tabs'))}">${ABAS.map(a => abaBt(a, t('arm.tab.' + a), a === aba)).join('')}</nav>`, corpo: corpo[aba](),
+    pe: cf ? ficha() : aba === 'deck' ? botaoPerg(t('arm.mesa'), 'ic-play', { a: 'mesa' }) : '', // o botão fica no pé da folha, fora da lista que rola
   });
   // a ficha cobre a lista: o produto grande, o que ele faz e, na compra, a pergunta
   function ficha() {

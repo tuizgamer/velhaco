@@ -272,7 +272,7 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
         expect(m.casa).toBeGreaterThan(205);
         expect(m.carta).toBeCloseTo(154, -1);
         // centro x, centro y e largura, em % da tela, medidos na imagem de campo aprovada (PRD §15.3)
-        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.9, 79, 10.9], '.baralho': [90.7, 74.9, 11.4] };
+        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.8, 88.2, 11.6], '.baralho': [90.7, 74.9, 11.4] };
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });
