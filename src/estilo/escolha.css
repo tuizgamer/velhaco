@@ -25,7 +25,7 @@
 .pedestal .pilha { left: 29%; top: 13%; width: 42%; }
 .pedestal.sel .pilha { transform: scale(1.04); }
 .bandeja.pedestal.fora::after { left: 38%; top: 26%; width: 24%; height: 30%; }
-.ped-nome { position: absolute; left: 22%; top: 85%; width: 56%; height: 11%; overflow: hidden; font: 700 calc(var(--bw, 160px) * .078)/calc(var(--bw, 160px) * .113) var(--letra-titulo); text-align: center; white-space: nowrap; text-overflow: ellipsis; color: #FBE9B0; text-shadow: 0 1px 0 rgba(30, 14, 4, .95), 0 0 3px rgba(30, 14, 4, .8); }
+.ped-nome { position: absolute; left: 22%; top: 85%; width: 56%; height: 11%; overflow: hidden; font: 700 max(9px, calc(var(--bw, 160px) * .078))/calc(var(--bw, 160px) * .113) var(--letra-titulo); text-align: center; white-space: nowrap; text-overflow: ellipsis; color: #FBE9B0; text-shadow: 0 1px 0 rgba(30, 14, 4, .95), 0 0 3px rgba(30, 14, 4, .8); }
 .pedestal.fora .ped-nome { color: #CDBE98; }
 /* a folha termina antes do letreiro */
 .baralhos::before { grid-area: 3 / 1 / 4 / 2; }
@@ -48,11 +48,11 @@
 .baralhos > footer .ui-placa .ui-t1 { white-space: nowrap; font-size: max(13px, calc(3.8 * var(--q))); }
 .baralhos > footer .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); margin: 0 auto; }
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .baralhos { grid-template: 58px minmax(0, 1fr) / 36vw minmax(0, 1fr); column-gap: 14px; }
+  .baralhos { grid-template: 58px minmax(0, 1fr) / 44vw minmax(0, 1fr); column-gap: 14px; }
   .baralhos::before { grid-area: 2 / 2; }
   .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding-right: 220px; }
   .baralhos .montes { grid-area: 2 / 1; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 8px; }
-  .monte { --bw: min(100%, 31dvh); }
+  .monte { --bw: min(13vw, 31dvh); }
   .baralhos .corpo { grid-area: 2 / 2; }
   .baralhos > footer { grid-area: 1 / 2; justify-self: end; width: 200px; padding: 4px 0; }
   .baralhos > footer .ui-placa { --q: 3.2px; width: 100%; }
@@ -63,8 +63,6 @@
   .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding: 0 0 2dvh 10vw; }
   .baralhos .montes { grid-area: 2 / 1 / 3 / 3; gap: 2vw; padding: 0; }
   .monte { --bw: calc(14.3 * var(--u)); gap: calc(.5 * var(--u)); }
-  .monte > b { display: block; font-size: max(16px, 1.45 * var(--u)); line-height: 1.1; }
-  .monte[aria-pressed="true"] > b { text-decoration: underline .12em; text-underline-offset: .2em; }
   .baralhos .corpo { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(1.6 * var(--u)); margin: calc(1 * var(--u)) calc(2.8 * var(--u)) calc(.8 * var(--u)); padding: 0 0 18px; font-size: max(14px, 1 * var(--u)); }
   .baralhos .corpo > * { grid-column: 2; }
   .baralhos .corpo .bloco { font-size: inherit; }

@@ -30,7 +30,7 @@ export function montar(el, params, ir) {
     const eq = col.backs.eq, nome = id => t('dk.name.' + id);
     const montes = DECK_IDS.slice(fil * FILEIRA, (fil + 1) * FILEIRA).map(id => {
       const f = tranca(id);
-      return `<button class="monte${f ? ' fora' : ''}" type="button" data-id="${id}" data-k="d-${id}" aria-pressed="${id === visto}" aria-label="${esc(t('dk.tile.aria', { name: nome(id), rule: descr(id) }) + (f ? ' ' + t('dk.tile.lock', { why: f }) : ''))}">${bandeja(id, eq, { sel: id === visto, fora: !!f })}<b>${esc(nome(id))}</b></button>`;
+      return `<button class="monte${f ? ' fora' : ''}" type="button" data-id="${id}" data-k="d-${id}" aria-pressed="${id === visto}" aria-label="${esc(t('dk.tile.aria', { name: nome(id), rule: descr(id) }) + (f ? ' ' + t('dk.tile.lock', { why: f }) : ''))}">${bandeja(id, eq, { sel: id === visto, fora: !!f, nome: nome(id) })}</button>`;
     }).join('');
     const nfil = Math.ceil(DECK_IDS.length / FILEIRA);
     const regua = nfil > 1 ? `<div class="regua" role="img" aria-label="${esc(t('dk.fil', { n: fil + 1, max: nfil }))}">${Array.from({ length: nfil }, (_, n) => `<i${n === fil ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
