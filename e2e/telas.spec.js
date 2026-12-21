@@ -205,7 +205,7 @@ test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o par�
 });
 
 test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o escolhido', async ({ page }, info) => {
-  const erros = vigiar(page), monte = id => page.locator(`.monte[data-id="${id}"]`);
+  const erros = vigiar(page), monte = id => page.locator(`:is(.monte, .ped-a, .ped-p)[data-id="${id}"]:visible`); // no celular em pé o seletor é o pedestal, não a fileira
   await voltar(page, RICO);
   await page.goto('/');
   await a(page, 'baralhos').click();
@@ -223,7 +223,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   await expect(page.locator('.armazem')).toBeVisible();
   await a(page, 'voltar').click();
   await a(page, 'baralhos').click();
-  await expect(monte('mono')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.corpo h2')).toHaveText('Monocromo'); // o escolhido continua o mesmo
   await a(page, 'jogar').click();
   await expect(page.locator('html')).toHaveClass(/d-mono/);
   expect(erros).toEqual([]);

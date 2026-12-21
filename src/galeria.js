@@ -85,7 +85,7 @@ const blocos = () => [
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
   bloco('Escolha do baralho (celular em pé): bandeja, plaqueta, setas e confirmação', item(`<div class="monte">${bandeja('mono', '')}</div>`, 'bandeja')
     + item(`<div class="monte">${bandeja('inicial', '', { sel: true })}</div>`, 'escolhida (cartas bagunçadas)') + item(`<div class="monte">${bandeja('num', '', { fora: true })}</div>`, 'trancada')
-    + item(plaqueta(t('dk.name.inicial')), 'plaqueta') + item(botaoQ({ texto: '‹', aria: t('dk.ant'), a: 'ant' }) + botaoQ({ texto: '›', aria: t('dk.prox'), a: 'prox' }), 'setas')
+    + item(plaqueta(t('dk.name.inicial')), 'plaqueta') + item(botaoQ({ icone: 'ic-voltar', aria: t('dk.ant'), cls: 'ped-seta', a: 'ant' }) + botaoQ({ icone: 'ic-play', aria: t('dk.prox'), cls: 'ped-seta', a: 'prox' }), 'setas de latão')
     + item(botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }), 'voltar') + item(placa(t('dk.play'), '', { a: 'jogar' }), 'placa JOGAR') + item(placa(t('dk.play'), '', { a: 'jogar' }, true), 'placa apagada (baralho trancado)')
     + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('m.new'), nao: t('back') }), 'confirmação de nova partida')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
