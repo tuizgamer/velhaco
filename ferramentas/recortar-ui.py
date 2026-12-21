@@ -54,15 +54,35 @@ def pecas(nome, junta=71):
 TINTA = (78, 64, 56)  # carimbo: tinta de uma cor só; o despill deixava roxo e verde nos furos do desgaste
 
 
+def traco(nome, junta=71):
+    """Traço de uma cor só no magenta, fino demais para o recorte comum. Giz branco: o verde é a opacidade (magenta tem G=0).
+    Tinta escura: a opacidade é o quanto R e B caem abaixo do magenta. A cor vira uniforme (giz) ou TINTA (em salvar)."""
+    im = np.asarray(Image.open(REF / nome).convert('RGB')).astype('float32')
+    a = np.clip((im[..., 1] - 60) / 170, 0, 1) if nome in GIZ else np.clip((215 - np.minimum(im[..., 0], im[..., 2])) / 110, 0, 1)
+    solido = (a > .3).astype('uint8')
+    n, rot = cv2.connectedComponents(cv2.dilate(solido, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (junta, junta))), connectivity=8)
+    out = []
+    for k in range(1, n):
+        ys, xs = np.nonzero((rot == k) & (solido > 0))
+        if len(ys) < 1500:
+            continue
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        alfa = a[y0:y1, x0:x1] * (rot[y0:y1, x0:x1] == k)
+        rgba = np.dstack([np.full((y1 - y0, x1 - x0, 3), (246, 240, 226), 'float32'), alfa * 255]).round().astype('uint8')
+        out.append(((y0 + y1) // 2 // 200, x0, Image.fromarray(rgba, 'RGBA')))
+    return [v[2] for v in sorted(out, key=lambda v: v[:2])]  # fileiras de 200 px, como em pecas()
+
+
 def salvar(im, nome, lado):
     im = im.copy()
-    if nome.startswith('carimbo'):
+    if nome.startswith(('carimbo', 'arabesco', 'divisoria')):
         im = Image.merge('RGBA', (*Image.new('RGB', im.size, TINTA).split(), im.getchannel('A')))
     im.thumbnail((lado, lado), Image.LANCZOS)
     im.save(SAI / f'{nome}.webp', quality=82, alpha_quality=80, method=6)
     print(f'  {nome}: {im.size}')
 
 
+GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg'}
 # folha, total de peças esperado (na prop-2 o quadro tracejado, de tinta quase magenta, não conta), {nome: posição na folha}, lado maior
 for folha, total, nomes, lado, junta in (
     ('ideia-prop-1.jpeg', 6, {'placa-madeira': 0, 'pergaminho': 1, 'botao-quadrado': 2, 'saldo': 4, 'ardosia': 5}, 900, 71),
@@ -75,8 +95,10 @@ for folha, total, nomes, lado, junta in (
     ('cartao-pergaminho.jpg', 3, {'cartao': 0, 'cartao-b': 1}, 900, 71),
     ('etiquetas.jpg', 3, {'etiqueta': 2}, 400, 71),
     ('carimbo-claro.jpg', 1, {'carimbo': 0}, 900, 71),
+    ('tampa-giz.jpg', 3, {'tampa-giz': 0}, 256, 71),
+    ('arabescos.jpg', 3, {'arabesco': 0, 'divisoria': 1, 'divisoria-fina': 2}, 1200, 71),
 ):
-    achadas = pecas(folha, junta)
+    achadas = (traco if folha in GIZ | TRACO else pecas)(folha, junta)
     print(folha, len(achadas), [im.size for im in achadas])
     if len(achadas) != total:
         raise SystemExit(f'{folha}: esperava {total} peças, achei {len(achadas)}')

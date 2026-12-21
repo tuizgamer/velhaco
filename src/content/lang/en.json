@@ -724,5 +724,6 @@
   "ex.carimbo": "GOAL REACHED • APPROVED",
   "ex.pontos": "Score reached: {score, number} pts (Goal: {meta, number})",
   "ex.forma": "Best shape: {forma} (+{pts, number} pts)",
-  "ex.total": "TOTAL RECEIVED"
+  "ex.total": "TOTAL RECEIVED",
+  "ms.rer.feita": "Round purchase done"
 }

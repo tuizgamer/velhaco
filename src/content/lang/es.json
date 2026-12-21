@@ -724,5 +724,6 @@
   "ex.carimbo": "META LOGRADA • APROBADO",
   "ex.pontos": "Puntuación lograda: {score, number} pts (Meta: {meta, number})",
   "ex.forma": "Mejor figura: {forma} (+{pts, number} pts)",
-  "ex.total": "TOTAL RECIBIDO"
+  "ex.total": "TOTAL RECIBIDO",
+  "ms.rer.feita": "Compra de la ronda hecha"
 }

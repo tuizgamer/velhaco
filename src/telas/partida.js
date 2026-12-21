@@ -12,13 +12,13 @@ import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
 import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
-import { quadroExtrato, quadroPausa, quadroRegras } from '../pecas/quadros.js';
+import { balaoTampa, quadroExtrato } from '../pecas/quadros.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { botaoQ } from '../pecas/ui.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
-import { agirTela, botaoTela, ondeVai } from './base.js';
-import { falar, setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
-import { music, setMusicVol } from '../som/musica.js';
+import { criarPausa, leVeloz, lerDicas, ondeVai } from './base.js';
+import { falar, snd } from '../som/efeitos.js';
+import { music } from '../som/musica.js';
 
 const DIR = [[0, 1, 'd'], [1, 0, 'b'], [1, 1, 'db'], [1, -1, 'be']];
 const SETA = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
@@ -57,15 +57,6 @@ const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreS
 
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
 const REC = { seed: '', k: '', pts: 0, fechou: false };
-// interruptores de Música e Efeitos: desligar zera o volume e guarda o último, ligar volta a ele (padrões do jogo: 5 e 10)
-const SOM = { mus: { set: setMusicVol, get: () => music.vol, ult: 5 }, sfx: { set: setSfxVol, get: () => vol.sfx, ult: 10 } };
-function trocarSom(k) {
-  const a = SOM[k];
-  if (!sound.muted && a.get() > 0) { a.ult = a.get(); return a.set(0); }
-  if (sound.muted) toggleMute(); // ligar um tira o mudo geral
-  a.set(a.get() || a.ult);
-}
-
 // faixa de inspeção: o que a carta escolhida faz (o Coringa mostra as Famílias no lugar)
 const inspecao = c => (c.a === 'pedra' ? rico(t('hint.pedra')) : c.a ? esc(t('cp.d.' + c.a)) : c.e ? rico(t('hint.' + c.e)) : rico(t('msg.sel', { what: nomeCarta(c) })));
 
@@ -81,11 +72,11 @@ export function montar(el, params, ir) {
   const dona = run.boss === 'risca'; // Dona Risca: cada fase com a regra de uma Velha (bossOf)
   music.boss = bossOf(run) ? (dona ? 2 : 1) : 0; // a música vira Repente contra uma Velha; a Dona Risca ganha o rosnado
   const eq = colecao().backs.eq; // verso equipado no Armazém
-  const cores = DECKS[run.deckId].comp.cols, leVeloz = () => ({ 1: 1, 2: 0.5, 0: 0 })[ler('velhaco.anim')] ?? 1;
+  const cores = DECKS[run.deckId].comp.cols;
   let veloz = leVeloz();
   if (!run.actions?.length || REC.seed !== run.seed) Object.assign(REC, { seed: run.seed, k: '', pts: 0, fechou: false });
   let passo = 0; // do treino
-  let sel = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
+  let sel = null, balao = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
   // as parcelas do ganho (só as que o motor guardou em run.gains e que valem alguma coisa), para o extrato
   const parcelas = () => {
     const g = run.gains;
@@ -120,25 +111,18 @@ export function montar(el, params, ir) {
     if (run.phase === 'lost' || run.phase === 'victory') encerrar(run); // já vale, mesmo que a página feche na animação
   };
   const perto = () => (music.near = !treino && run.phase === 'play' && run.score >= run.target * 0.9); // quase na meta: a música acelera
-  let dicas = ler('velhaco.dicas') === '1'; // prévia de sinais e pontos nas casas vazias; desligada até o jogador pedir
+  let dicas = lerDicas();
   const say = s => { document.getElementById('aviso').textContent = s; };
 
   el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="ui-folha" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>';
   const raiz = el.firstChild, [tela, dlg, dlgR] = raiz.children;
-  let aberto = 'pausa', voltaPausa = false; // aberto: o botão do topo que abriu o quadro (o foco volta a ele); voltaPausa: as regras vieram da pausa
-  function pintarPausa() { // refaz o quadro e devolve o foco ao mesmo controle
-    const k = dlg.contains(document.activeElement) ? document.activeElement.dataset.k : null, b = bossOf(run) && bossById(bossOf(run));
-    dlg.innerHTML = quadroPausa({
-      fase: faseTxt(), deck: t(`deck.${run.deckId}.name`), meta: run.target, velha: b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : '',
-      dicas, mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: veloz < 1, tela: botaoTela('', true), mapa: !!run.map, treino,
-    });
-    if (k) dlg.querySelector(`[data-k="${k}"]`)?.focus();
-  }
-  const abrirPausa = () => { aberto = 'pausa'; pintarPausa(); dlg.showModal(); };
-  const abrirRegras = () => { dlgR.innerHTML = quadroRegras({ eq: DECKS[run.deckId].rules.eq }); dlgR.showModal(); };
-  const fechou = () => queueMicrotask(() => { if (!dlg.open && !dlgR.open) tela.querySelector(`[data-k="${aberto}"]`)?.focus(); });
-  dlg.addEventListener('close', fechou);
-  dlgR.addEventListener('close', () => { if (voltaPausa) { voltaPausa = false; abrirPausa(); } else fechou(); });
+  let aberto = 'pausa'; // o botão do topo que abriu o quadro (o foco volta a ele)
+  const P = criarPausa({
+    dlg, dlgR, run, ir,
+    info: () => { const b = bossOf(run) && bossById(bossOf(run)); return { fase: faseTxt(), deck: t(`deck.${run.deckId}.name`), meta: run.target, velha: b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : '', mapa: !!run.map, treino }; },
+    mudou: () => { dicas = lerDicas(); veloz = leVeloz(); desenhar(); },
+    aoFechar: () => tela.querySelector(`[data-k="${aberto}"]`)?.focus(),
+  });
 
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
   const cheio = () => run.phase === 'play' && isFull(run.board) && !run.hand.some(c => c.a === 'clear'); // só resta descartar
@@ -191,7 +175,7 @@ export function montar(el, params, ir) {
       + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(faseTxt())}</span><b data-cabe>T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
       + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span>${esc(regra)}</span></div>` : '')
-      + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i)).join('')}</div>`
+      + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === balao, i === balao)).join('')}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}"><span class="tit">${esc(t('pt.conta.tit'))}</span>${pv}</div>`
       + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '')
@@ -212,6 +196,7 @@ export function montar(el, params, ir) {
       g.style.setProperty('--t', g.children.length);
       [...g.children].forEach((x, i) => x.style.setProperty('--i', i));
     }
+    posicionaBalao();
     if (k) (tela.querySelector(`[data-k="${k}"]`) ?? tela.querySelector(`[data-k="i${foco}"]`))?.focus();
   }
 
@@ -287,28 +272,40 @@ export function montar(el, params, ir) {
     if (run.phase === 'lost') return irFim();
     desenhar();
   }
+  // balão de pergaminho logo abaixo da tampinha tocada: nome • raridade e o efeito (sem a faixa de inspeção)
   function tampa(i) {
     const d = modById(run.mods[i].id);
-    previa = d.desc;
-    say(`${d.name}: ${d.desc}`);
+    balao = balao === i ? null : i;
+    say(balao == null ? '' : `${d.name}: ${d.desc}`);
     desenhar();
+  }
+  function fechaBalao() { // devolve a tampinha que estava aberta
+    balao = null;
+    tela.querySelector('.balao')?.remove();
+    const b = tela.querySelector('.tamp[aria-expanded="true"]');
+    b?.classList.remove('sel');
+    b?.setAttribute('aria-expanded', 'false');
+    return b;
+  }
+  function posicionaBalao() { // a ponta do balão aponta para o meio da tampinha, e ele não sai da tela
+    const bl = tela.querySelector('.balao'), bt = tela.querySelector('.tamp[aria-expanded="true"]');
+    if (!bl || !bt) return;
+    const ro = (bl.offsetParent ?? tela).getBoundingClientRect(), rb = bt.getBoundingClientRect(), w = bl.offsetWidth, cx = rb.left + rb.width / 2, x = Math.min(Math.max(cx - w / 2, 8), innerWidth - w - 8);
+    bl.style.setProperty('--bl', `${x - ro.left}px`);
+    bl.style.setProperty('--bs', `${cx - x}px`);
+    bl.style.setProperty('--bt', `${rb.bottom - ro.top + 8}px`);
   }
 
   raiz.addEventListener('click', e => {
+    if (balao != null && !e.target.closest('.balao, [data-m]')) fechaBalao(); // um toque fora fecha o balão
     if (anim) return pular(); // qualquer toque na tela pula a animação
     const b = e.target.closest('button[data-a],button[data-h],button[data-i],button[data-w],button[data-m]');
     if (!b) return;
     const d = b.dataset;
     if (d.h == null && d.i == null && d.a !== 'desc') snd(d.a === 'prox' ? 'coin' : 'sel'); // carta, casa e descarte tocam o próprio som
-    if (d.a === 'fechar') return dlg.close();
-    if (d.a === 'fechar-r') return dlgR.close();
-    if (d.a === 'tela') return agirTela(b);
-    if (d.a === 'pausa') abrirPausa();
-    else if (d.a === 'ajuda') { aberto = 'ajuda'; abrirRegras(); }
-    else if (d.a === 'regras') { voltaPausa = true; dlg.close(); abrirRegras(); }
-    else if (d.a === 'dicas') { dicas = !dicas; gravar('velhaco.dicas', dicas ? '1' : '0'); pintarPausa(); desenhar(); }
-    else if (d.a === 'mus' || d.a === 'sfx') { trocarSom(d.a); pintarPausa(); }
-    else if (d.a === 'rapido') { gravar('velhaco.anim', veloz < 1 ? '1' : '2'); veloz = leVeloz(); pintarPausa(); }
+    if (P.agir(b)) return;
+    if (d.a === 'pausa') { aberto = 'pausa'; P.abrir(); }
+    else if (d.a === 'ajuda') { aberto = 'ajuda'; P.regras(); }
     else if (d.h != null) escolher(+d.h);
     else if (d.i != null) colocar(+d.i);
     else if (d.w) { wc = d.w; desenhar(); }
@@ -322,7 +319,8 @@ export function montar(el, params, ir) {
   });
 
   const tecla = e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || dlg.open || dlgR.open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || P.aberto()) return;
+    if (e.key === 'Escape' && balao != null) { e.preventDefault(); return fechaBalao()?.focus(); }
     const k = e.key.toLowerCase(), seta = SETA[e.key];
     const acao = /^[1-8]$/.test(k) ? () => escolher(+k - 1) : { d: descartar, escape: () => { sel = null; previa = ''; desenhar(); } }[k];
     if (anim && (acao || seta)) { e.preventDefault(); return pular(); }

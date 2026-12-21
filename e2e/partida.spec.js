@@ -86,7 +86,7 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first(); // uma Trapaça (o Molde é a última)
   await expect(trap).toHaveText(/^T\$\d+$/); // só o preço
   await trap.click(); // 1º toque: só pergunta, não gasta
-  await expect(trap).toHaveText('CONFIRMAR');
+  await expect(trap).toHaveText(/^CONFIRMAR/); // no celular em pé: CONFIRMAR, ✓ e o preço dentro do botão
   await expect(trap).toBeFocused();
   await expect(page.locator('.oferta.pergunta')).toHaveCount(1);
   await expect(page.locator('.fala')).toContainText('Toque de novo');
@@ -95,6 +95,8 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   await shot(page, 'mascate-confirma', info);
   await trap.click(); // 2º toque: compra
   await expect(comprar).toHaveCount(0); // 1 compra por rodada
+  await expect(page.locator('[data-a="rer"]')).toHaveAttribute('aria-disabled', 'true'); // e rerrolar não libera outra: fica apagado, com o motivo
+  await expect(page.locator('[data-a="rer"]')).toHaveAccessibleName(/Compra da rodada feita/);
   await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
   await shot(page, 'mascate-comprou', info);
   await expect(seguir).toHaveText('PRÓXIMA RODADA');
@@ -120,6 +122,40 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   expect(erros).toEqual([]);
 });
 
+test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça aparece na partida', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'desenho só do celular em pé');
+  const erros = vigiar(page);
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('[data-a="pausa"]').click(); // o mesmo quadro de pausa da partida
+  const q = page.locator('dialog[open]');
+  await expect(q).toContainText('PAUSA • MASCATE');
+  await expect(q.locator('[data-a="menu"]')).toBeVisible(); // Salvar e sair
+  await shot(page, 'mascate-pausa', info);
+  await q.locator('[data-a="fechar"]').click();
+  await expect(page.locator('[data-a="pausa"]')).toBeFocused();
+  const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first();
+  await trap.click(); // 1º toque: confirmar
+  await trap.click(); // 2º toque: compra
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await page.locator('.seguir').click();
+  await page.locator('.seguir').click();
+  const tamp = page.locator('.partida .tamp[data-m="0"]');
+  await expect(tamp).toHaveAttribute('aria-expanded', 'false');
+  await tamp.click(); // balão logo abaixo da tampinha: nome • raridade e o efeito
+  await expect(tamp).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.balao')).toBeVisible();
+  await shot(page, 'partida-balao', info);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.balao')).toHaveCount(0);
+  await expect(tamp).toBeFocused();
+  await tamp.click();
+  await page.locator('.tabuleiro').click({ position: { x: 4, y: 4 } }); // um toque fora também fecha
+  await expect(page.locator('.balao')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
 for (const lang of Object.keys(LANGS))
   test(`o Mascate cabe nas telas pequenas (${lang})`, async ({ page }, info) => {
     await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
@@ -130,9 +166,10 @@ for (const lang of Object.keys(LANGS))
       await page.setViewportSize({ width: w, height: h });
       await shot(page, `mascate-${w}-${lang}`, info);
       const m = await page.evaluate(() => {
-        const corpo = document.querySelector('.ms-corpo'), pe = document.querySelector('.mascate footer').getBoundingClientRect();
+        const corpo = document.querySelector('.ms-corpo'), ofertas = document.querySelector('.ofertas'), pe = document.querySelector('.mascate footer').getBoundingClientRect();
         return {
-          lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight, rola: corpo.scrollHeight > corpo.clientHeight + 1,
+          lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight,
+          rola: corpo.scrollHeight > corpo.clientHeight + 1 || (matchMedia('(max-aspect-ratio: 4/5)').matches && ofertas.scrollHeight > ofertas.clientHeight + 1), // em pé, só a estante rola
           pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width < 43.9 || r.height < 43.9).length,
           estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };

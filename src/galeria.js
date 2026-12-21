@@ -23,7 +23,7 @@ import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
 import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig } from './pecas/ui.js';
-import { quadroPausa, quadroRegras, quadroExtrato } from './pecas/quadros.js';
+import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 
 const VALORES = [0, 9, 3, 7, 5, 1, 8, 2, 6, 4, 0, 9, 7, 3, 5, 1];
@@ -65,6 +65,7 @@ const blocos = () => [
     ['travada', { id: 'zero', fin: 'holo', price: 9, ok: 0 }, { bought: 1 }], ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['falta dinheiro', { id: 'repete', fin: 'brilho', price: 120, ok: 0 }, {}], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }, {}], ['pedindo confirmação', { id: 'diag', fin: 'base', price: 4, ok: 0 }, {}, true],
   ].map(([l, o, r, conf]) => item(oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, conf), l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
     + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
@@ -76,6 +77,7 @@ const blocos = () => [
     + item(`<div class="ui-folha estatica">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div>`, 'etiquetas de ligação')
     + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros')),
   bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), deck: t('deck.inicial.name'), meta: 90, velha: '', dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa')
+    + item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('shop.title'), ctx: t('deck.inicial.name'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa no Mascate')
     + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),

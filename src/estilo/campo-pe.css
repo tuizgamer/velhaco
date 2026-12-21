@@ -53,6 +53,10 @@
   /* extrato da fase: a mão e a ardósia ficam escondidas (o espaço continua o mesmo, o tabuleiro não pula) */
   .partida:has(> .fasefim:not(.treino)) :is(.previa, .mao, .dock) { visibility: hidden; }
   .partida .ui-folha.extrato { --q: clamp(3.6px, 1.12vw, 4.4px); }
+  /* o quadro fica no centro da tela, com a mesa escurecida atrás (os toques passam, o ☰ e o ? seguem à mão) */
+  .partida > .fasefim:not(.treino) { inset: 0; display: grid; place-items: center; width: auto; margin: 0; padding: 8px; background: rgba(10, 6, 3, .45); pointer-events: none; }
+  .partida > .fasefim:not(.treino) .extrato { pointer-events: auto; }
+  .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   /* treino: Pular e Seguir seguem sob o balão (campo.css); a faixa fica vazia */
   .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
 }
@@ -63,6 +67,7 @@
   .partida .barra span { height: 44px; border-width: 6px 12px; }
   .partida .barra b { --t: 104px; }
   .partida > .dock { border-width: 8px 14px; }
+  .partida .extrato .papel { max-height: calc(100dvh - 16px - 46px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   .dock .acoes { height: 48px; }
   .dock .cont b { font-size: 18px; }
   .partida .dock .baralho b { font-size: 20px; }

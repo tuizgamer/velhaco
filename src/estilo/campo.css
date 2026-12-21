@@ -57,7 +57,6 @@
   .partida .velha-l span + span { -webkit-line-clamp: 8; }
   .partida .tamps { left: 4.5vw; top: 45.7dvh; height: auto; gap: calc(.58 * var(--u)); }
   .partida .tamp { width: max(44px, 4.35 * var(--u)); height: max(44px, 4.35 * var(--u)); font-size: calc(2 * var(--u)); }
-  .partida .tamp.vazia { border: max(2px, .22 * var(--u)) solid var(--giz); opacity: .8; }
   .partida > .gralha { display: contents; }
   .partida .ave { position: absolute; left: 5vw; bottom: 3dvh; width: calc(22 * var(--u)); height: calc(19.6 * var(--u)); background-position: right bottom; }
   .partida .fala { position: absolute; z-index: 3; left: 4.5vw; bottom: calc(3.6dvh + 19.6 * var(--u)); max-width: 24vw; padding: calc(.5 * var(--u)) calc(.9 * var(--u)); font-size: max(14px, 1.2 * var(--u)); line-height: 1.25; }
@@ -121,7 +120,6 @@
   .partida .caiu1 .carta { --de: -109%; } .partida .caiu2 .carta { --de: -217%; } .partida .caiu3 .carta { --de: -326%; }
   .partida .casa.alvo { outline-color: var(--giz); outline-offset: -9px; background: none; border-radius: 12px; }
   .partida .tabuleiro.n4 { --lig: 14px; --gz: 18px; }
-  .partida .tamp.vazia { border-style: solid; opacity: .8; }
   .partida .m { width: 3px; border: 0; border-radius: 2px; background: rgba(239, 230, 214, .25); }
   .partida .desc .m { width: 4px; }
   .partida .marcas { gap: 3px; }
@@ -236,7 +234,9 @@
   .extrato .papel { max-height: calc(100dvh - 8px - 44px - 42px - 56px); }
   .extrato .ui-titulo { font-size: 17px; }
   .extrato .ui-carimbo { margin: 5px 0 2px; font-size: 13px; }
-  .extrato .arabesco { margin: 4px 0; }
+  .extrato .arabesco { margin: 3px 0; }
+  .extrato .arabesco:first-child { display: none; } /* sem altura para o arabesco de cima */
+  .extrato .arabesco.fino { width: 70%; margin: 1px 0; }
   .extrato .ex-linha, .extrato .ex-par li { font-size: 13px; }
   .extrato .ex-tot { font-size: 14px; }
   .extrato > .ui-placa { margin-top: 6px; }
