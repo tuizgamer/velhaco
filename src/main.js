@@ -17,6 +17,7 @@ import './estilo/feira.css';
 import './estilo/mascate.css';
 import './estilo/folhas.css';
 import './estilo/titulo.css';
+import './estilo/campo-pe.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';

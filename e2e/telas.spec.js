@@ -88,10 +88,11 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   await a(page, 'jogar').click();
   await page.locator('.mao button.carta').first().click();
   expect(await page.evaluate(() => window.notas)).toBe(calado);
-  await a(page, 'ajuda').click();
-  await a(page, 'som').click(); // liga de novo, no menu da partida
-  await expect(a(page, 'som')).toHaveText('Som: ligado');
-  expect(await page.evaluate(() => window.notas)).toBeGreaterThan(calado);
+  await a(page, 'pausa').click();
+  await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'false'); // mudo geral: Música e Efeitos aparecem desligados
+  await a(page, 'mus').click(); // liga de novo, no quadro de pausa (tira o mudo)
+  await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(calado);
   await page.reload();
   await a(page, 'opcoes').click();
   await expect(page.locator('[data-vol="sfx"]')).toHaveValue('3');

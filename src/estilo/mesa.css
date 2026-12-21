@@ -75,7 +75,7 @@ html.rola { background: var(--fundo); }
   .partida.tut > .gralha .ave { order: -1; height: 100px; }
   .partida.tut .fala { padding: 8px 10px; font-size: 14px; line-height: 1.22; }
   .partida.tut .fala::after { display: none; }
-  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .conts, .partida.tut > .mao, .partida.tut > .acoes, .partida.tut > .fasefim { order: 1; }
+  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .mao, .partida.tut > .dock, .partida.tut > .fasefim { order: 1; }
   .partida.tut .previa:not(.agora) .msg { display: none; }
 }
 .fasefim.treino { grid-template-columns: 1fr 1.6fr; }

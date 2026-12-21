@@ -7,6 +7,7 @@ import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/mascate.css';
 import './estilo/mesa.css';
+import './estilo/caderno.css';
 import './estilo/ui.css';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
@@ -21,7 +22,8 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, cartao, tampa, selo } from './pecas/ui.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig } from './pecas/ui.js';
+import { quadroPausa, quadroRegras, quadroExtrato } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 
 const VALORES = [0, 9, 3, 7, 5, 1, 8, 2, 6, 4, 0, 9, 7, 3, 5, 1];
@@ -67,6 +69,15 @@ const blocos = () => [
     + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
     + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+  bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
+    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), sub: t('pa.dicas.d'), on: true, a: 'dicas' })}</div>`, 'interruptor ligado (com subtítulo)')
+    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor desligado')
+    + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('pa.sair'), 'ic-porta', { a: 'menu' })}</div>`, 'botões de pergaminho')
+    + item(`<div class="ui-folha estatica">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div>`, 'etiquetas de ligação')
+    + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros')),
+  bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), deck: t('deck.inicial.name'), meta: 90, velha: '', dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa')
+    + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
+    + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
 ].join('');
 

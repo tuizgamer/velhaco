@@ -214,7 +214,7 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
       const m = await page.evaluate(() => {
         const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
-        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.mn', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
         const junto = ['.ave .fala', '.previa .carimbo', '.baralho .baralho .chapa']; // o balão sai da gralha; a conta passa ao lado do cabo do carimbo
         const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
@@ -238,6 +238,58 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });
+
+test('quadro de pausa: interruptores guardam a escolha, as regras abrem e voltam, Esc fecha', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  const lido = k => page.evaluate(x => localStorage.getItem(x), k);
+  await page.locator('[data-a="pausa"]').click();
+  const q = page.locator('dialog[open]'), sw = a => q.locator(`[data-a="${a}"]`);
+  await expect(q).toContainText('PAUSA • FASE 1/8');
+  await expect(q).toContainText('Baralho Inicial • Meta: 90 pts');
+  await shot(page, 'pausa', info);
+  await expect(sw('dicas')).toHaveAttribute('aria-checked', 'true');
+  await expect(sw('dicas')).toContainText('LIGADO');
+  await sw('dicas').click();
+  await expect(sw('dicas')).toHaveAttribute('aria-checked', 'false');
+  await expect(sw('dicas')).toContainText('DESLIGADO');
+  expect(await lido('velhaco.dicas')).toBe('0');
+  await sw('mus').click(); // Música desligada = volume 0; ligar volta ao último
+  await expect(sw('mus')).toHaveAttribute('aria-checked', 'false');
+  expect(await lido('velhaco.vol.mus')).toBe('0');
+  await sw('mus').click();
+  await expect(sw('mus')).toHaveAttribute('aria-checked', 'true');
+  expect(+(await lido('velhaco.vol.mus'))).toBeGreaterThan(0);
+  await sw('rapido').click();
+  await expect(sw('rapido')).toHaveAttribute('aria-checked', 'true');
+  expect(await lido('velhaco.anim')).toBe('2');
+  await sw('regras').click(); // das regras volta para a pausa
+  await expect(q).toContainText('REGRAS E FORMAS');
+  await expect(q.locator('.ui-forma')).toHaveCount(5);
+  await shot(page, 'regras', info);
+  await q.locator('[data-a="fechar-r"]').click();
+  await expect(q).toContainText('PAUSA • FASE 1/8');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('[data-a="pausa"]')).toBeFocused();
+  await page.locator('[data-a="ajuda"]').click(); // o ? abre as regras direto
+  await expect(page.locator('dialog[open]')).toContainText('REGRAS E FORMAS');
+  await page.locator('[data-a="fechar-r"]').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+test('o extrato da fase traz a pontuação, a maior forma, as parcelas e o total', async ({ page }) => {
+  await abrir(page);
+  await pontuar(page);
+  const f = page.locator('.fasefim .extrato');
+  await expect(f).toContainText('EXTRATO DA FASE');
+  await expect(f).toContainText('META BATIDA • APROVADO');
+  await expect(f).toContainText(/Pontuação alcançada: \d+ pts \(Meta: \d+\)/);
+  await expect(f).toContainText(/Maior forma: .+ \(\+\d+ pts\)/);
+  await expect(f).toContainText('TOTAL RECEBIDO');
+  await expect(f.locator('[data-a="prox"]')).toBeVisible();
+});
 
 test('joga uma carta só com o teclado', async ({ page }) => {
   await abrir(page);

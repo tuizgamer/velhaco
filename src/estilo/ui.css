@@ -55,3 +55,122 @@
 .menu .saldo, .galeria-ui .saldo { --t: 150px; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; font-size: max(14px, calc(.13 * var(--t))); font-weight: 700; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
 
 .galeria .item > .ui-selo { background-color: var(--miolo); }
+
+/* ícones de latão e tinta (nome = classe de .ui-ic) */
+.ui-ic { display: block; background: center / contain no-repeat; }
+.ui-ic.ic-menu { background-image: url(../arte/ui/ic-menu.webp); }
+.ui-ic.ic-dicas { background-image: url(../arte/ui/ic-dicas.webp); }
+.ui-ic.ic-musica { background-image: url(../arte/ui/ic-musica.webp); }
+.ui-ic.ic-som { background-image: url(../arte/ui/ic-som.webp); }
+.ui-ic.ic-rapido { background-image: url(../arte/ui/ic-rapido.webp); }
+.ui-ic.ic-porta { background-image: url(../arte/ui/ic-porta.webp); }
+.ui-ic.ic-limpar { background-image: url(../arte/ui/ic-limpar.webp); }
+.ui-ic.ic-pular { background-image: url(../arte/ui/ic-pular.webp); }
+.ui-ic.ic-trocar { background-image: url(../arte/ui/ic-trocar.webp); }
+.ui-ic.ic-play { background-image: url(../arte/ui/ic-play.webp); }
+.ui-ic.ic-voltar { background-image: url(../arte/ui/ic-voltar.webp); }
+
+/* botão quadrado de madeira (☰ e ? do topo da partida): 48 px, o toque nunca menor que 44 */
+.ui-bq { flex: none; display: grid; place-items: center; width: 48px; height: 48px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: url(../arte/ui/botao-quadrado.webp) center / 100% 100% no-repeat; color: #F3D98B; font-size: 26px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .12s, transform .12s; }
+.ui-bq:hover { filter: brightness(1.12); }
+.ui-bq:active { transform: translateY(1px); filter: brightness(.9); }
+.ui-bq:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+.ui-bq .ui-ic { width: 56%; height: 50%; }
+.ui-bq .ui-q { font: normal 700 1em/1 var(--letra-titulo); text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
+
+/* pergaminho com pinos de latão: os quadros da pausa, das regras e do extrato (dialog ou bloco). O miolo (.papel) rola por dentro.
+   A folha é a pintura de folha.webp em 9 fatias; os 4 pinos ficam nos cantos. --q é a unidade das peças de dentro (a placa de couro). */
+.ui-folha:not(dialog) { position: relative; }
+.ui-folha { --q: clamp(3.6px, 1.12vw, 4.4px); box-sizing: border-box; width: min(calc(100vw - 16px), 420px); max-width: none; max-height: none; margin: auto; padding: 0; overflow: visible; background: none; color: var(--tinta); font-family: var(--letra-texto); line-height: 1.25; border: solid transparent; border-width: 26px 26px 28px; border-image: url(../arte/mesa/folha.webp) 84 fill / 26px 26px 28px stretch; }
+.ui-folha::before, .ui-folha::after { content: ""; position: absolute; left: -15px; right: -15px; height: 16px; background: url(../arte/ui/pino-latao.webp) left center / 16px no-repeat, url(../arte/ui/pino-latao.webp) right center / 16px no-repeat; pointer-events: none; }
+.ui-folha::before { top: -15px; }
+.ui-folha::after { bottom: -16px; }
+dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
+.ui-folha .papel { display: grid; justify-items: center; gap: 0; max-height: calc(100dvh - 16px - 54px - 12px - max(44px, 14 * var(--q))); overflow-y: auto; scrollbar-width: none; padding: 0 2px; }
+.ui-folha .papel::-webkit-scrollbar { display: none; }
+.ui-folha .papel > * { min-width: 0; max-width: 100%; }
+.ui-folha p, .ui-folha h2, .ui-folha h3 { margin: 0; }
+/* enfeites de tinta: hoje linhas finas; a arte dos arabescos troca só estas regras */
+.arabesco { display: block; width: 100%; height: 0; margin: 8px 0; border-top: 2px solid rgba(70, 45, 22, .55); }
+.arabesco:first-child { width: 42%; margin: 2px 0 4px; }
+.arabesco.fino { border-top-width: 1px; }
+.arabesco.trac { border-top-style: dashed; border-top-color: rgba(70, 45, 22, .45); }
+.ui-titulo { font: 700 clamp(20px, 6.2vw, 27px)/1.1 var(--letra-titulo); color: #3b2615; text-align: center; text-transform: uppercase; text-wrap: balance; letter-spacing: .01em; }
+.ui-pilula { margin: 8px 0 2px; padding: 4px 14px; border: 2px solid rgba(70, 45, 22, .4); border-radius: 18px; background: rgba(150, 110, 60, .12); font-size: 15px; font-weight: 600; text-align: center; }
+.ui-velha { margin: 4px 0 0; font-size: 13px; font-style: italic; text-align: center; }
+.ui-folha > .ui-placa { display: grid; width: min(100%, calc(70 * var(--q))); margin: 10px auto 0; } /* o botão fica fora do miolo que rola: sempre à vista */
+.ui-folha > .ui-placa .ui-t1 { font-size: max(14px, calc(4.2 * var(--q))); }
+
+/* linha de ajuste com interruptor: trilho verde (ligado, pino de latão à direita) ou cinza (desligado, pino de estanho à esquerda) */
+.ui-ajustes { display: grid; width: 100%; }
+.ui-linha { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 54px; padding: 5px 2px; border-bottom: 1px solid rgba(70, 45, 22, .3); }
+.ui-linha:last-child { border-bottom: 0; }
+.ui-linha > .ui-ic { width: 38px; height: 38px; }
+.ui-nome b { display: block; font-size: 17px; font-weight: 700; line-height: 1.15; }
+.ui-nome small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; line-height: 1.2; color: #4a3626; }
+.ui-troca { --h: max(44px, calc(10.4 * var(--q))); position: relative; flex: none; width: calc(var(--h) * 2.392); height: var(--h); padding: 0; border: 0; background: url(../arte/ui/trilho-off.webp) center / 100% 100% no-repeat; color: #4a443a; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ui-troca[aria-checked="true"] { background-image: url(../arte/ui/trilho-on.webp); color: #FBF1D2; }
+.ui-troca::after { content: ""; position: absolute; top: 9%; bottom: 9%; left: 5%; aspect-ratio: 1; background: url(../arte/ui/pino-estanho.webp) center / contain no-repeat; transition: left .15s; }
+.ui-troca[aria-checked="true"]::after { left: calc(95% - var(--h) * .82); background-image: url(../arte/ui/pino-latao.webp); }
+.ui-tt { position: absolute; top: 0; bottom: 0; left: 37%; right: 4%; display: grid; place-items: center; font: 700 9.5px/1 var(--letra-texto); white-space: nowrap; }
+.ui-troca[aria-checked="true"] .ui-tt { left: 6%; right: 37%; text-shadow: 0 1px 1px rgba(20, 45, 15, .75); }
+.ui-troca:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; border-radius: 99px; }
+
+/* botão secundário de pergaminho (aros de latão), com ícone */
+.ui-sec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 2px; }
+.ui-sec > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ui-perg, .ui-folha .bt.tela-cheia.rotulo { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-width: 0; min-height: 50px; height: auto; padding: 0 4px; border: solid transparent; border-width: 8px 12px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 110 130 fill / 14px 18px stretch; background: none; color: #3b2615; font: 700 15px/1.1 var(--letra-texto); text-align: center; cursor: pointer; transition: filter .12s, transform .12s; }
+.ui-perg:hover, .ui-folha .bt.tela-cheia.rotulo:hover { filter: brightness(1.05); }
+.ui-perg:active, .ui-folha .bt.tela-cheia.rotulo:active { transform: translateY(1px); }
+.ui-perg:focus-visible, .ui-folha .bt.tela-cheia.rotulo:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
+.ui-perg .ui-ic { flex: none; width: 26px; height: 26px; }
+.ui-folha .bt.tela-cheia.rotulo::before { width: 26px; height: 26px; }
+
+/* regras: etiquetas das ligações (sinal de giz numa chapinha escura, para as cores do jogo lerem no papel), minis das formas e as ações */
+.regras-q { text-align: left; }
+.ui-folha .regras-q h3 { margin: 12px 0 6px; width: 100%; font: 700 15px/1.2 var(--letra-texto); color: #3b2615; text-transform: uppercase; letter-spacing: .01em; }
+.ui-ligs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.ui-lig { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 4px 3px; border: solid transparent; border-width: 5px 6px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 8px 8px stretch; text-align: center; }
+.ui-lg { --mais: #79c8f2; --vezes: #ff86ad; --igual: #e6ec62; --dif: #ffa45c; display: grid; place-items: center; width: 36px; height: 28px; border-radius: 8px; background: #2d2824; box-shadow: inset 0 0 0 2px #7a6648; font-size: 21px; filter: drop-shadow(0 0 1px #1a1114); }
+.ui-lg .g-mais { --cor-giz: var(--mais); } .ui-lg .g-vezes { --cor-giz: var(--vezes); } .ui-lg .g-igual { --cor-giz: var(--igual); }
+.ui-lig .ui-nome b { font-size: 13.5px; }
+.ui-lig .ui-nome small { margin: 0; font-size: 12.5px; }
+.ui-formas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 4px; width: 100%; }
+.ui-forma { grid-column: span 2; display: grid; justify-items: center; align-content: start; gap: 1px; text-align: center; }
+.ui-forma:nth-child(4) { grid-column: 2 / span 2; }
+.ui-forma:nth-child(5) { grid-column: 4 / span 2; }
+.ui-forma .mt { width: 58px; margin-bottom: 2px; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.ui-forma .q { min-height: 0; font-size: 11px; line-height: 1; overflow: hidden; }
+.ui-forma b { font-size: 14px; font-weight: 700; line-height: 1.1; }
+.ui-forma small { font-size: 12px; line-height: 1.15; color: #4a3626; }
+.ui-acoes { display: grid; gap: 4px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.ui-acoes li { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 15px; line-height: 1.2; }
+.ui-acoes .ui-ic { flex: none; width: 28px; height: 28px; }
+
+/* extrato: carimbo violeta (o único lugar do violeta), conta em tinta e recibo com linhas pontilhadas */
+.ui-carimbo { max-width: 100%; margin: 14px 0 6px; padding: 2px 10px; border: 2px solid var(--carimbo); border-radius: 6px; color: var(--carimbo); font: 700 clamp(13px, 4vw, 17px)/1.15 var(--letra-titulo); letter-spacing: .03em; text-align: center; text-transform: uppercase; transform: rotate(-3deg); opacity: .92; }
+.ex-linha, .ex-pulo { width: 100%; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.ex-pulo { font-weight: 700; }
+.ex-par { display: grid; gap: 2px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.ex-par li, .ex-tot { display: flex; align-items: baseline; gap: 6px; width: 100%; font-size: 15px; }
+.ex-par li > i, .ex-tot > i { flex: 1; min-width: 12px; border-bottom: 2px dotted rgba(70, 45, 22, .5); transform: translateY(-3px); }
+.ex-par b, .ex-tot b { font-family: var(--letra-numero); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ex-tot { font-size: 17px; font-weight: 700; text-transform: uppercase; }
+.ex-tot b { font-size: 19px; }
+.galeria .ui-folha.estatica { width: min(92vw, 420px); margin: 12px 0; }
+.galeria .fasefim { display: block; width: min(92vw, 420px); height: auto; padding: 0; }
+
+@media (max-height: 700px) {
+  .ui-folha { border-width: 22px 22px 24px; border-image-width: 22px 22px 24px; }
+  .ui-folha .papel { max-height: calc(100dvh - 16px - 46px - 12px - max(44px, 14 * var(--q))); }
+  .ui-linha { min-height: 48px; padding: 2px; }
+  .ui-forma .mt { width: 38px; margin-bottom: 0; }
+  .ui-forma small { font-size: 11.5px; line-height: 1.1; }
+  .ui-folha .regras-q h3 { margin: 8px 0 4px; font-size: 14px; }
+  .ui-lg { height: 24px; width: 32px; font-size: 18px; }
+  .ui-acoes { gap: 0; }
+  .ui-acoes li { min-height: 28px; font-size: 14px; }
+  .ui-acoes .ui-ic { width: 24px; height: 24px; }
+  .arabesco { margin: 5px 0; }
+  .ui-folha > .ui-placa { margin-top: 6px; }
+}
