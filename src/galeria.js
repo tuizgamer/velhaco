@@ -1,11 +1,17 @@
 // Galeria: todas as peças em todos os estados, nos 3 idiomas. Só existe no build de teste (vite.config.js).
+import './estilo/fontes.css';
 import './estilo/base.css';
 import './estilo/pecas.css';
 import './estilo/baralhos.css';
 import './estilo/tela.css';
 import './estilo/partida.css';
 import './estilo/mascate.css';
+import './estilo/armazem.css';
+import './estilo/escolha.css';
 import './estilo/mesa.css';
+import './estilo/caderno.css';
+import './estilo/ui.css';
+import './estilo/folhas.css';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
@@ -19,6 +25,12 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra } from './pecas/ui.js';
+import { especial } from './pecas/amostra.js';
+import { bandeja } from './pecas/amostra.js';
+import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
+import { saldoT } from './pecas/quadro.js';
+import { letra } from './pecas/caderno.js';
 
 const VALORES = [0, 9, 3, 7, 5, 1, 8, 2, 6, 4, 0, 9, 7, 3, 5, 1];
 const NUM = Array.from({ length: 16 }, (_, k) => ({ c: COLORS[k >> 2], s: SYMBOLS[k & 3], n: VALORES[k] }));
@@ -59,6 +71,30 @@ const blocos = () => [
     ['travada', { id: 'zero', fin: 'holo', price: 9, ok: 0 }, { bought: 1 }], ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['falta dinheiro', { id: 'repete', fin: 'brilho', price: 120, ok: 0 }, {}], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }, {}], ['pedindo confirmação', { id: 'diag', fin: 'base', price: 4, ok: 0 }, {}, true],
   ].map(([l, o, r, conf]) => item(oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, conf), l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
+  bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
+    + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
+    + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
+    + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+  bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
+    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), sub: t('pa.dicas.d'), on: true, a: 'dicas' })}</div>`, 'interruptor ligado (com subtítulo)')
+    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor desligado')
+    + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('pa.sair'), 'ic-porta', { a: 'menu' })}</div>`, 'botões de pergaminho')
+    + item(`<div class="ui-folha estatica">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div>`, 'etiquetas de ligação')
+    + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros')),
+  bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), deck: t('deck.inicial.name'), meta: 90, velha: '', dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa')
+    + item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('shop.title'), ctx: t('deck.inicial.name'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa no Mascate')
+    + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
+    + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
+  bloco('Escolha do baralho (celular em pé): pedestal, setas, régua e confirmação', item(`<div class="monte">${bandeja('mono', '', { nome: t('dk.name.mono') })}</div>`, 'pedestal')
+    + item(`<div class="monte">${bandeja('inicial', '', { sel: true, nome: t('dk.name.inicial') })}</div>`, 'escolhido (borda acesa, cartas bagunçadas)') + item(`<div class="monte">${bandeja('num', '', { fora: true, nome: t('dk.name.num') })}</div>`, 'trancado')
+    + item(seta('ant', t('dk.ant')) + seta('prox', t('dk.prox')), 'setas de latão (esquerda e direita)')
+    + item('<div class="regua"><i></i><i class="on"></i></div>', 'régua (trilho, ponto e pino)')
+    + item(botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }), 'voltar') + item(placa(t('dk.play'), '', { a: 'jogar' }), 'placa JOGAR') + item(placa(t('dk.play'), '', { a: 'jogar' }, true), 'placa apagada (baralho trancado)')
+    + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('m.new'), nao: t('back') }), 'confirmação de nova partida')),
+  bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + [0, 5, 13].map(n => item(barra(n, 13, n + '/13'), `barra de progresso à tinta: ${n}/13`)).join('')),
+  bloco('Mesa de montagem (celular em pé): espaços e volume', item(`<div class="mesa-montagem"><div class="corpo"><div class="cartas"><button class="bt slot" type="button">${especial('ouro')}<b>${esc(t('card.ouro'))}</b><span class="etq">${esc(t('mt.swap', { fee: 1 }))}</span></button><button class="bt slot" type="button">${especial('vidro')}<b>${esc(t('card.vidro'))}</b><span class="etq sem">${esc(t('mt.nocoin'))}</span></button><span class="slot vazio"><span class="oco"><i aria-hidden="true">+</i><b>${esc(t('mt.vazio'))}</b></span><span class="etq tr">${esc(t('mt.fromcol'))}</span></span></div></div></div>`, 'carta com etiqueta de troca, etiqueta apagada (sem T$) e espaço vazio')
+    + item(`<div class="opcoes"><div class="corpo"><div><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>0%</output><span class="ui-barra vol q0"><input type="range" min="0" max="10" value="0"></span></label><label class="volume"><span class="vn">${esc(t('cfg.mus'))}</span><output>50%</output><span class="ui-barra vol q10"><input type="range" min="0" max="10" value="5"></span></label><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>100%</output><span class="ui-barra vol q20"><input type="range" min="0" max="10" value="10"></span></label></div></div></div>`, 'volume: 0%, 50% e 100% (trilho, hachura e pino)')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
 ].join('');
 

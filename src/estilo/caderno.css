@@ -37,10 +37,8 @@
 .caderno .mini.vazio { border-color: rgba(23, 19, 31, .45); }
 .caderno .bloco.cp.sem { grid-template-columns: minmax(0, 1fr); }
 .caderno .bloco.cp { align-items: start; }
-.folha { margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px dashed rgba(23, 19, 31, .28); font-size: 1.5em; letter-spacing: .12em; text-align: center; white-space: nowrap; }
-.folha b[role="img"] { opacity: .45; }
 .pagina { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
-.pagina:has(> .ret) { grid-template-columns: 56px minmax(0, 1fr); }
+.pagina:has(> .ret), .pagina:has(> .car) { grid-template-columns: 56px minmax(0, 1fr); }
 .pagina h2 { margin: 0 0 4px; }
 .pagina.branca { border-bottom-style: dotted; opacity: .85; }
 /* retrato pequeno da Velha vencida */
@@ -63,8 +61,6 @@
 .caderno .abas.fich .bt.bt[aria-pressed="true"] { min-height: 58px; filter: none; text-decoration: underline .14em; text-underline-offset: .2em; }
 .caderno .abas.fich .bt.bt:not([aria-pressed="true"]):hover { filter: brightness(.93); }
 .caderno .abas.fich .bt:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
-.caderno .abas.sub { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
-.caderno .abas.sub .bt { flex: 1 0 auto; font-size: 13px; }
 .caderno .abas.sub .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; text-decoration: none; }
 /* deitado e baixo: a folha por inteira, título e abas na mesma faixa, as duas metades lado a lado */
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) {
@@ -90,12 +86,59 @@
   .caderno .corpo { position: relative; z-index: 1; grid-area: 3 / 1; justify-self: center; align-self: start; display: block; width: var(--w); aspect-ratio: 2280 / 1067; margin: 0; padding: 0; overflow: visible; background: url(../arte/mesa/livro.webp) 0 0 / 100% 100% no-repeat; mask-image: none; }
   .caderno .pg { position: absolute; top: 7.3%; height: 74.4%; overflow-y: auto; scrollbar-width: none; padding: 0 1.2% 2.4em 0; font-size: clamp(14px, calc(var(--w) * .0122), 18px); mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); }
   .caderno .pg::-webkit-scrollbar { display: none; }
-  .folha { font-size: 2.1em; letter-spacing: .2em; }
   .caderno .pg.e { left: 6.6%; width: 41%; }
   .caderno .pg.d { left: 54%; width: 39.4%; }
   .caderno .pg + .pg { margin-top: 0; }
   .caderno .bloco { padding: .5em 0; }
   .caderno .medalha { width: 48px; height: 61px; }
   .caderno .ach { grid-template-columns: 48px minmax(0, 1fr); }
-  .caderno .abas.sub .bt.bt { min-height: 44px; font-size: 14px; }
+}
+
+/* ---- Caderno renovado (caderno-novo-1/2.jpeg): barra única, VELHACO em quadros de carimbo, sub-abas 3+2 coladas no topo, "#NN ???" compacto, barras de progresso ---- */
+.caderno > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
+.caderno > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
+.caderno > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+.balcao.caderno { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
+.caderno::after { display: none; }
+@media (min-height: 760px) and (max-aspect-ratio: 5/4) {
+  .balcao.caderno { grid-template-rows: 112px auto minmax(0, 1fr) auto; }
+  .caderno::after { display: block; left: -8px; width: 70px; height: 56px; }
+}
+.caderno .abas.fich .bt.bt { font-family: var(--letra-titulo); font-size: 12.5px; }
+.folha { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 2px; font-size: clamp(18px, 6.4vw, 28px); }
+.car { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; border: 2px dashed rgba(23, 19, 31, .4); border-radius: 7px; color: rgba(23, 19, 31, .38); font: 800 1em/1 var(--letra-titulo); }
+.car.on, .pagina > .car { border: 0; border-radius: 0; background: url(../arte/ui/carimbo-moldura.webp) center / 100% 100% no-repeat; color: var(--tinta); }
+.pagina > .car { width: 56px; font-size: 28px; color: rgba(23, 19, 31, .6); }
+.caderno .trava { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-weight: 700; font-size: .93em; }
+.caderno .trava .cadeado { flex: none; width: 16px; height: 24px; min-width: 0; min-height: 0; }
+.caderno .abas.sub { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; position: sticky; top: 0; z-index: 3; margin: 0 0 6px; padding: 2px 0 6px; background: linear-gradient(#f2e3c2 88%, rgba(242, 227, 194, 0)); }
+.caderno .abas.sub .bt { grid-column: span 2; min-height: 44px; padding: 0 4px; font: 800 13px/1.1 var(--letra-titulo); }
+.caderno .abas.sub .bt:nth-child(n+4) { grid-column: span 3; }
+.caderno .ui-barra { width: min(100%, 240px); margin: 4px 0 8px; }
+.caderno .pg:has(.nv) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+.caderno .pg:has(.nv) > :not(.nv) { grid-column: 1 / -1; }
+.caderno .bloco.cp.nv { grid-template-columns: 34px minmax(0, 1fr); gap: 6px; align-items: center; }
+.caderno .nv .mini { width: 34px; }
+.caderno .nv .mini.vazio { font-size: 18px; }
+.caderno .nv b { display: block; font: 800 .95em/1.1 var(--letra-numero); }
+.caderno .nv small { display: block; font-size: .78em; line-height: 1.15; }
+.caderno .bloco.linha b { color: #0b4f5c; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; }
+.caderno .ach small { font-weight: 700; }
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
+  .caderno > header { padding: 0 0 0 60px; min-height: 0; grid-template-columns: 48px auto auto; justify-content: start; }
+  .caderno > header .saldo { --t: 96px; }
+  .caderno > header h1 { font-size: 20px; }
+  .caderno .abas.fich { max-width: none; }
+  .caderno .abas.sub { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .caderno .abas.sub .bt, .caderno .abas.sub .bt:nth-child(n+4) { grid-column: auto; padding: 0; font-size: 11.5px; }
+  .caderno .abas.sub { gap: 3px; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .caderno > header { padding: 0 3vw 0 17vw; align-self: center; }
+  .caderno > header h1 { text-align: left; font-size: clamp(26px, 3.2vw, 40px); }
+  .caderno > header .saldo { --t: 150px; }
+  .caderno .abas.sub { background: linear-gradient(#f0e0bd 88%, rgba(240, 224, 189, 0)); }
+  .caderno .abas.sub .bt, .caderno .abas.sub .bt:nth-child(n+4) { grid-column: auto; }
+  .caderno .abas.sub { grid-template-columns: repeat(5, 1fr); }
+  .folha { font-size: clamp(22px, 2.4vw, 34px); gap: 8px; }
 }

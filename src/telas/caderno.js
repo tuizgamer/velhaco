@@ -6,12 +6,14 @@ import { MODS } from '../content/mods.js';
 import { DECKS } from '../content/decks.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
-import { colecao, numeros, guardarNumeros, velhas, ler } from '../meta/perfil.js';
+import { banco, colecao, numeros, guardarNumeros, velhas, ler } from '../meta/perfil.js';
 import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
 import { botao, quadro, abas } from '../pecas/quadro.js';
 import { carta, nomeCor } from '../pecas/carta.js';
 import { tampaArte } from '../pecas/tampinha.js';
+import { letra } from '../pecas/caderno.js';
+import { barra } from '../pecas/ui.js';
 import { ligar, dizer } from './base.js';
 import { snd } from '../som/efeitos.js';
 
@@ -30,13 +32,13 @@ const lista = (nome, itens) => `<div class="bloco"><b>${esc(nome)}</b>${itens.le
 function historia() {
   const ganhas = velhas();
   const tem = id => ganhas.includes(id);
-  const folha = LETRAS.map(([l, id]) => tem(id) ? `<b>${l}</b>` : `<b role="img" aria-label="${esc(t('hist.miss'))}">_</b>`).join(' ');
+  const folha = LETRAS.map(([l, id]) => letra(l, tem(id), t('hist.miss'))).join('');
   const paginas = LETRAS.map(([l, id]) => {
     const nome = bossById(id).name, fim = id === 'risca' && ler('velhaco.final'); // a escolha do final: 'apagar' ou 'giz'
     if (tem(id)) return `<div class="bloco pagina">${retrato(id)}<div><h2>${l}, ${esc(nome)}</h2><p>${esc(t('hist.' + id))}</p>${fim === 'apagar' || fim === 'giz' ? `<p>${esc(t('hist.fim.' + fim))}</p>` : ''}${id === 'risca' ? botao(t('fin.ver'), { a: 'final' }) : ''}</div></div>`;
-    return `<div class="bloco pagina branca"><div><h2>${l}</h2><p>${esc(id === 'risca' ? t('hist.risca.blank') : t('hist.blank', { name: nome }))}</p></div></div>`;
+    return `<div class="bloco pagina branca"><span class="car" aria-hidden="true">${l}</span><div><h2>${esc(nome)}</h2><p>${esc(t('hist.blank'))}</p><p class="trava"><i class="cadeado" aria-hidden="true"></i>${esc(id === 'risca' ? t('hist.risca.lock') : t('hist.lock', { name: nome }))}</p></div></div>`;
   });
-  return [`<p class="folha" aria-label="${esc(t('nb.tab.hist'))}">${folha}</p>` + paginas.slice(0, 3).join(''), paginas.slice(3).join('')];
+  return [`<p class="folha" aria-label="VELHACO">${folha}</p><div class="arabesco fino" aria-hidden="true"></div>` + paginas.slice(0, 3).join(''), paginas.slice(3).join('')];
 }
 
 function numerosAba(conf) {
@@ -73,17 +75,20 @@ function conquistas() {
       + (a.prog ? `<p>${esc(t('ach.prog', { n: Math.min(nv, a.prog), max: a.prog }))}</p>` : '') + `<small>${esc(prem)}</small></div></div>`;
   });
   const [e, d] = metades(linhas);
-  return [`<h2>${esc(t('ach.count', { n: col.ach.length, max: ACH.length }))}</h2>${e}`, `${d}<p class="nota">${esc(t('ach.note'))}</p>`];
+  return [`<h2>${esc(t('ach.count', { n: col.ach.length, max: ACH.length }))}</h2>${barra(col.ach.length, ACH.length, t('ach.count', { n: col.ach.length, max: ACH.length }))}${e}`, `${d}<p class="nota">${esc(t('ach.note'))}</p>`];
 }
 
-// uma entrada do Compêndio: vista (peça + nome + texto) ou "?" com a dica
-const entrada = (visto, { peca = '', nome, desc, dica, trava }) => visto
+// uma entrada do Compêndio: vista (peça + nome + texto), compacta "#NN ???" (a dica fica no title) ou trancada com a condição escrita
+let seq = 0;
+const entrada = (visto, { peca = '', nome, desc, dica, trava }) => { const n = String(++seq).padStart(2, '0'); return visto
   ? `<div class="bloco cp${peca ? '' : ' sem'}">${peca ? `<span class="mini">${peca}</span>` : ''}<div><b>${esc(nome)}</b><p>${rico(desc)}</p></div></div>`
-  : `<div class="bloco cp"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t(trava ? 'cp.locked' : 'cp.unseen'))}</b><p>${esc(trava ? t('unl.' + trava) : t(dica))}</p></div></div>`;
+  : trava ? `<div class="bloco cp"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t('cp.locked'))}</b><p>${esc(t('unl.' + trava))}</p></div></div>`
+    : `<div class="bloco cp nv" title="${esc(t(dica))}"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t('cp.hidden', { n }))}</b><small>${esc(t('cp.unseen'))}</small></div></div>`; };
 
 function compendio(sub) {
   const visto = numeros().seen[sub], tem = id => visto.includes(id), total = NUM.SEEN[sub].length;
   const fam = { s: 'b', n: 7 };
+  seq = 0;
   let itens;
   if (sub === 'card') {
     const grupo = (titulo, fim) => [`<h2>${esc(t('cp.sub.' + titulo))}</h2>`, ...fim];
@@ -102,7 +107,7 @@ function compendio(sub) {
   }
   const subs = `<nav class="abas sub" aria-label="${esc(t('cp.tabs'))}">${SUBS.map(s => `<button class="bt" type="button" data-cabe data-sub="${s}" data-k="sub-${s}" aria-pressed="${s === sub}">${esc(t('cp.tab.' + s))}</button>`).join('')}</nav>`;
   const [e, d] = metades(itens);
-  return [`${subs}<h2>${esc(t('cp.count', { n: visto.length, max: total }))}</h2>${e}`, d];
+  return [`${subs}<h2>${esc(t('cp.count', { n: visto.length, max: total }))}</h2>${barra(visto.length, total, t('cp.count', { n: visto.length, max: total }))}${e}`, d];
 }
 
 export function montar(el, params, ir) {
@@ -110,7 +115,7 @@ export function montar(el, params, ir) {
   const html = () => {
     const [e, d] = aba === 'hist' ? historia() : aba === 'num' ? numerosAba(conf) : aba === 'ach' ? conquistas() : compendio(sub);
     return quadro({
-      cls: 'balcao caderno', titulo: t('m.nb'),
+      cls: 'balcao caderno', titulo: t('m.nb'), saldo: banco(), bq: true,
       topo: abas(ABAS.map(a => [a, t('nb.tab.' + a)]), aba, t('nb.tabs'), 'fich'),
       corpo: `<div class="pg e" data-rola>${e}</div><div class="pg d" data-rola>${d}</div>`,
     });

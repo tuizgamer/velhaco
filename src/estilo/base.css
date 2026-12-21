@@ -14,7 +14,7 @@
 * { box-sizing: border-box; }
 html, body {
   margin: 0; height: 100%; overflow: hidden; background: var(--fundo); color: var(--texto);
-  font: 16px/1.2 system-ui, sans-serif; touch-action: manipulation; -webkit-text-size-adjust: 100%;
+  font: 16px/1.2 var(--letra-texto); touch-action: manipulation; -webkit-text-size-adjust: 100%;
 }
 button { font: inherit; color: inherit; margin: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

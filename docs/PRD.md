@@ -34,6 +34,9 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 9 | **Baralho de 54 cartas fixas** (§10) e cartas aprovadas (§16.5) |
 | 10 | **Gralha** como guia e Mascate (§4.1), giz é o jogo falando (§16.3), componentes do campo (§15.1) |
 | 11 | **Fase e Tostões** na plaquinha; **mapa e ajuda** num caderninho no canto |
+| 12 | **Revisão de UX no celular em pé (20/12/2026):** estudos em `referencias-design/estudo_ux-ui_mobile/`. Uma tela por vez, começando pelo **Menu inicial**; o mock `menu-inicial-novo.jpeg` está aprovado como arte. Deitado e computador reaproveitam as peças que servirem e ganham rodada própria depois |
+| 13 | **Letras (20/12/2026), substitui a §16.6:** Fraunces 700 em títulos e botões principais; Nunito 400/600 e itálico no texto, nas falas e nos menus; Zilla Slab 700 com `tabular-nums` nos números, preços e T$. Todas OFL, servidas pelo próprio site (nunca pelo Google, por causa da CSP) |
+| 14 | **Partida no celular em pé (20/12/2026):** o botão principal de todo quadro (Continuar, Continuar partida, Entendi, Ir ao Mascate) é a placa de couro do menu: couro = seguir em frente. As Dicas na mesa (sinais e pontos nas casas vazias ao escolher uma carta) começam desligadas e se ligam no quadro de pausa. Música: o Forró da Feira nos menus, no mapa e nos eventos; o Repente da Velha nas fases contra Velha; o tema calmo no Mascate, na montagem e na recompensa |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -1178,6 +1181,8 @@ Ajustes para a arte final:
 - **Baralhos temáticos** trocam a arte da janela e o ícone do Tipo, e nunca as posições.
 
 ### 16.6 Letras
+
+> Substituída pela decisão 13 da §0 (Fraunces, Nunito e Zilla Slab). A tabela abaixo fica como histórico.
 
 | Uso | Direção | Candidatas para testar |
 |---|---|---|

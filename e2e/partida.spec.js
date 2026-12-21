@@ -9,6 +9,7 @@ const vigiar = page => {
   return erros;
 };
 const abrir = async (page, q = '?semente=TESTE1') => {
+  await page.addInitScript(() => { if (localStorage.getItem('velhaco.dicas') === null) localStorage.setItem('velhaco.dicas', '1'); }); // os testes leem a prévia nas casas
   await page.goto('/' + q);
   await expect(page.locator('.casa').first()).toBeVisible();
 };
@@ -85,7 +86,7 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first(); // uma Trapaça (o Molde é a última)
   await expect(trap).toHaveText(/^T\$\d+$/); // só o preço
   await trap.click(); // 1º toque: só pergunta, não gasta
-  await expect(trap).toHaveText('CONFIRMAR');
+  await expect(trap).toHaveText(/^CONFIRMAR/); // no celular em pé: CONFIRMAR, ✓ e o preço dentro do botão
   await expect(trap).toBeFocused();
   await expect(page.locator('.oferta.pergunta')).toHaveCount(1);
   await expect(page.locator('.fala')).toContainText('Toque de novo');
@@ -94,6 +95,8 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   await shot(page, 'mascate-confirma', info);
   await trap.click(); // 2º toque: compra
   await expect(comprar).toHaveCount(0); // 1 compra por rodada
+  await expect(page.locator('[data-a="rer"]')).toHaveAttribute('aria-disabled', 'true'); // e rerrolar não libera outra: fica apagado, com o motivo
+  await expect(page.locator('[data-a="rer"]')).toHaveAccessibleName(/Compra da rodada feita/);
   await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
   await shot(page, 'mascate-comprou', info);
   await expect(seguir).toHaveText('PRÓXIMA RODADA');
@@ -119,6 +122,41 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   expect(erros).toEqual([]);
 });
 
+test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça aparece na partida', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'desenho só do celular em pé');
+  const erros = vigiar(page);
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('[data-a="pausa"]').click(); // o mesmo quadro de pausa da partida
+  const q = page.locator('dialog[open]');
+  await expect(q).toContainText('PAUSA • MASCATE');
+  await expect(q.locator('[data-a="menu"]')).toBeVisible(); // Salvar e sair
+  await shot(page, 'mascate-pausa', info);
+  await q.locator('[data-a="fechar"]').click();
+  await expect(page.locator('[data-a="pausa"]')).toBeFocused();
+  const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first();
+  await trap.click(); // 1º toque: confirmar
+  await trap.click(); // 2º toque: compra
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await page.locator('.seguir').click();
+  await page.locator('.seguir').click();
+  const tamp = page.locator('.partida .tamp[data-m="0"]');
+  await expect(tamp).toHaveAttribute('aria-expanded', 'false');
+  await tamp.click(); // balão logo abaixo da tampinha: nome • raridade e o efeito
+  await expect(tamp).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.balao')).toBeVisible();
+  await shot(page, 'partida-balao', info);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.balao')).toHaveCount(0);
+  await expect(tamp).toBeFocused();
+  await tamp.click();
+  const caixa = await page.locator('.tabuleiro').boundingBox(); // o balão cobre o canto de cima: toca no de baixo
+  await page.locator('.tabuleiro').click({ position: { x: caixa.width - 4, y: caixa.height - 4 } }); // um toque fora também fecha
+  await expect(page.locator('.balao')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
 for (const lang of Object.keys(LANGS))
   test(`o Mascate cabe nas telas pequenas (${lang})`, async ({ page }, info) => {
     await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
@@ -129,10 +167,11 @@ for (const lang of Object.keys(LANGS))
       await page.setViewportSize({ width: w, height: h });
       await shot(page, `mascate-${w}-${lang}`, info);
       const m = await page.evaluate(() => {
-        const corpo = document.querySelector('.ms-corpo'), pe = document.querySelector('.mascate footer').getBoundingClientRect();
+        const corpo = document.querySelector('.ms-corpo'), ofertas = document.querySelector('.ofertas'), pe = document.querySelector('.mascate footer').getBoundingClientRect();
         return {
-          lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight, rola: corpo.scrollHeight > corpo.clientHeight + 1,
-          pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width < 43.9 || r.height < 43.9).length,
+          lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight,
+          rola: corpo.scrollHeight > corpo.clientHeight + 1 || (matchMedia('(max-aspect-ratio: 4/5)').matches && ofertas.scrollHeight > ofertas.clientHeight + 1), // em pé, só a estante rola
+          pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.height && (r.width < 43.9 || r.height < 43.9)).length, // botão escondido (☰ no computador) não conta
           estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
@@ -213,7 +252,7 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
       const m = await page.evaluate(() => {
         const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
-        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.mn', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
         const junto = ['.ave .fala', '.previa .carimbo', '.baralho .baralho .chapa']; // o balão sai da gralha; a conta passa ao lado do cabo do carimbo
         const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
@@ -237,6 +276,58 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });
+
+test('quadro de pausa: interruptores guardam a escolha, as regras abrem e voltam, Esc fecha', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  const lido = k => page.evaluate(x => localStorage.getItem(x), k);
+  await page.locator('[data-a="pausa"]').click();
+  const q = page.locator('dialog[open]'), sw = a => q.locator(`[data-a="${a}"]`);
+  await expect(q).toContainText('PAUSA • FASE 1/8');
+  await expect(q).toContainText('Baralho Inicial • Meta: 90 pts');
+  await shot(page, 'pausa', info);
+  await expect(sw('dicas')).toHaveAttribute('aria-checked', 'true');
+  await expect(sw('dicas')).toContainText('LIGADO');
+  await sw('dicas').click();
+  await expect(sw('dicas')).toHaveAttribute('aria-checked', 'false');
+  await expect(sw('dicas')).toContainText('DESLIGADO');
+  expect(await lido('velhaco.dicas')).toBe('0');
+  await sw('mus').click(); // Música desligada = volume 0; ligar volta ao último
+  await expect(sw('mus')).toHaveAttribute('aria-checked', 'false');
+  expect(await lido('velhaco.vol.mus')).toBe('0');
+  await sw('mus').click();
+  await expect(sw('mus')).toHaveAttribute('aria-checked', 'true');
+  expect(+(await lido('velhaco.vol.mus'))).toBeGreaterThan(0);
+  await sw('rapido').click();
+  await expect(sw('rapido')).toHaveAttribute('aria-checked', 'true');
+  expect(await lido('velhaco.anim')).toBe('2');
+  await sw('regras').click(); // das regras volta para a pausa
+  await expect(q).toContainText('REGRAS E FORMAS');
+  await expect(q.locator('.ui-forma')).toHaveCount(5);
+  await shot(page, 'regras', info);
+  await q.locator('[data-a="fechar-r"]').click();
+  await expect(q).toContainText('PAUSA • FASE 1/8');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('[data-a="pausa"]')).toBeFocused();
+  await page.locator('[data-a="ajuda"]').click(); // o ? abre as regras direto
+  await expect(page.locator('dialog[open]')).toContainText('REGRAS E FORMAS');
+  await page.locator('[data-a="fechar-r"]').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+test('o extrato da fase traz a pontuação, a maior forma, as parcelas e o total', async ({ page }) => {
+  await abrir(page);
+  await pontuar(page);
+  const f = page.locator('.fasefim .extrato');
+  await expect(f).toContainText('EXTRATO DA FASE');
+  await expect(f).toContainText('META BATIDA • APROVADO');
+  await expect(f).toContainText(/Pontuação alcançada: \d+ pts \(Meta: \d+\)/);
+  await expect(f).toContainText(/Maior forma: .+ \(\+\d+ pts\)/);
+  await expect(f).toContainText('TOTAL RECEBIDO');
+  await expect(f.locator('[data-a="prox"]')).toBeVisible();
+});
 
 test('joga uma carta só com o teclado', async ({ page }) => {
   await abrir(page);

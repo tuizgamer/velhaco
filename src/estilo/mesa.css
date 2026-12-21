@@ -22,7 +22,7 @@ html.rola { background: var(--fundo); }
 .placa.perto, .placa.batida { background: url(../arte/mesa/placa-baixa-acesa.webp) center / 100% 100% no-repeat; }
 .prog { background: rgba(0, 0, 0, .5); }
 .tamp { border: 0; color: var(--tinta); font-weight: 900; }
-.tamp.vazia { background: none; border: 2px dashed var(--giz); }
+.tamp.vazia { background: url(../arte/ui/tampa-giz.webp) center / contain no-repeat; border: 0; opacity: .85; } /* contorno de giz da tampinha */
 .tamp.sel { outline: 3px solid #fff; border: 0; }
 /* tampinhas pintadas: uma folha (tampas.webp, 6 x 5) e uma posição por id. O ícone de texto fica só para leitor de tela. */
 .tamp[data-t] { background: url(../arte/mesa/tampas.webp) 0 0 / 600% 500% no-repeat; }
@@ -75,7 +75,7 @@ html.rola { background: var(--fundo); }
   .partida.tut > .gralha .ave { order: -1; height: 100px; }
   .partida.tut .fala { padding: 8px 10px; font-size: 14px; line-height: 1.22; }
   .partida.tut .fala::after { display: none; }
-  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .conts, .partida.tut > .mao, .partida.tut > .acoes, .partida.tut > .fasefim { order: 1; }
+  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .mao, .partida.tut > .dock, .partida.tut > .fasefim { order: 1; }
   .partida.tut .previa:not(.agora) .msg { display: none; }
 }
 .fasefim.treino { grid-template-columns: 1fr 1.6fr; }

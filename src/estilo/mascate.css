@@ -106,3 +106,78 @@
 @media (min-width: 900px) and (max-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .mascate footer .tabuleta { font-size: max(12px, 1.15 * var(--u)); }
 }
+
+/* celular em pé (UX de dez/2026): ☰ que abre a pausa, estante de 4 ofertas com botão de pergaminho, bandeja e moldes sempre à vista, e o rodapé na zona do polegar.
+   Se a tela for baixa, só a estante rola. Paisagem e computador seguem acima; a mesma condição de campo-pe.css. */
+.ms-menu, .ms-r2, .cf-p { display: none; }
+@media (max-aspect-ratio: 4/5) {
+  .mascate { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: 8px; }
+  .mascate.mascate > header { grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; justify-items: center; gap: 6px; padding: env(safe-area-inset-top, 0px) 0 0 0; }
+  .mascate.mascate > header { position: relative; z-index: 4; } /* acima da lamparina */
+  .mascate.mascate > header > .ms-menu { display: grid; grid-column: 1; justify-self: start; }
+  .mascate.mascate > header > h1 { grid-column: 2; justify-self: stretch; font: 700 clamp(22px, 6.4vw, 30px)/1 var(--letra-titulo); letter-spacing: .02em; color: #F3D98B; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
+  .mascate.mascate > header > .saldo { --t: 112px; grid-column: 3; justify-self: end; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  .mascate .fala { font: italic 600 14px/1.25 var(--letra-texto); }
+
+  /* corpo: a estante (rola se faltar altura) e, embaixo, bandeja + moldes, que nunca somem */
+  .mascate .ms-corpo { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; overflow: hidden; }
+  .mascate .ofertas { flex: 0 1 auto; min-height: 0; grid-auto-rows: max-content; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .mascate .ofertas::-webkit-scrollbar { display: none; }
+  .mascate .oferta { grid-template-columns: 18% minmax(0, 1fr); }
+  .mascate .oferta .tamp { width: min(100%, 58px); font-size: 44cqw; }
+  .mascate .of-e { grid-template-columns: minmax(0, 1fr) 92px; gap: 4px; margin-right: 4px; }
+  .mascate .of-e::after { display: none; } /* sem o barbante: a estante rola e cortaria a ponta */
+  .mascate .of-t { gap: 2px; font: 600 14px/1.2 var(--letra-texto); padding-right: 0; }
+  .mascate .of-n { align-items: baseline; gap: 0 6px; }
+  .mascate .of-n b { font: 800 15.5px/1.2 var(--letra-texto); }
+  .mascate .of-n small { font: 800 12px/1.2 var(--letra-texto); letter-spacing: .02em; text-transform: uppercase; color: #5a4e72; }
+  .mascate .of-n small::before { content: "\2022\00a0"; }
+  .mascate .of-t > p { font-size: 14px; font-weight: 600; }
+  .mascate .of-fin { font-weight: 800; }
+
+  /* botão de pergaminho: preço em Zilla Slab; o motivo (TRAVADO, FALTA T$) em Nunito */
+  .mascate .ofertas .oferta .bt, .mascate .minha .bt { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 50px; height: auto; padding: 0; border: solid transparent; border-width: 8px 8px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 110 130 fill / 14px 18px stretch; background: none; box-shadow: none; color: #3b2615; font: 700 20px/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: none; }
+  .mascate .ofertas .oferta .bt.txt, .mascate .minha .bt { font: 800 12.5px/1.1 var(--letra-texto); letter-spacing: 0; text-transform: uppercase; text-align: center; }
+  .mascate .ofertas .oferta:not(.pergunta) .bt:not([aria-disabled="true"]):hover, .mascate .minha .bt:not(.conf):hover { background: none; color: #3b2615; filter: brightness(1.06); }
+  .mascate .ofertas .oferta .bt[aria-disabled="true"] { filter: saturate(.45) brightness(.88); }
+  /* confirmar: pergaminho verde-musgo, com CONFIRMAR e, embaixo, ✓ e o preço (nunca só a cor) */
+  .mascate .ofertas .oferta.pergunta .bt:not([aria-disabled="true"]), .mascate .ms-corpo .minha .bt.conf:not([aria-disabled="true"]) { background: none; color: #3b2615; filter: sepia(1) hue-rotate(35deg) saturate(1.5) brightness(.86); }
+  .mascate .oferta.pergunta .bt .bt-t { display: grid; justify-items: center; gap: 3px; }
+  .mascate .oferta.pergunta .bt .cf-a { font: 800 12px/1 var(--letra-texto); letter-spacing: .01em; }
+  .mascate .oferta.pergunta .bt .cf-p { display: flex; align-items: center; gap: 4px; font: 700 18px/1 var(--letra-numero); }
+  .mascate .oferta.pergunta .bt .ck { flex: none; width: 15px; height: 15px; }
+
+  /* bandeja e moldes: título, as 5 covas e uma faixa escura com os moldes e a dica */
+  .ms-baixo { display: grid; gap: 4px; flex: none; margin: 0; }
+  .ms-suas { display: contents; }
+  .mascate h2 { margin: 2px 2px 0; font: 800 16px/1.1 var(--letra-texto); letter-spacing: .01em; text-transform: uppercase; text-shadow: 0 2px 3px #000; }
+  .mascate .tamps { width: 100%; }
+  .mascate .moldes { justify-content: center; margin: 2px 0 0; padding: 7px 8px 2px; border-radius: 12px 12px 0 0; background: rgba(28, 19, 12, .72); font: 800 12.5px/1.25 var(--letra-texto); color: #F3E3C3; text-shadow: none; gap: 0 8px; }
+  .mascate .moldes b { margin-right: 2px; }
+  .mascate .minha { margin: -4px 0 0; padding: 2px 10px 8px; min-height: 36px; border-radius: 0 0 12px 12px; background: rgba(28, 19, 12, .72); font: 600 13.5px/1.25 var(--letra-texto); color: #F3E3C3; text-shadow: none; }
+  .mascate .minha p:only-child { text-align: center; }
+  .mascate .minha .bt { min-width: 92px; min-height: 46px; font-size: 13px; }
+
+  /* rodapé: RERROLAR (madeira) e SEGUIR ▶ (couro) lado a lado */
+  .mascate.mascate > footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; padding: 8px 0 0; align-items: stretch; }
+  .mascate footer .tabuleta.tabuleta.tabuleta { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 62px; padding: 0; border: solid transparent; border-width: 7px 13px; border-radius: 0; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; background: none; filter: none; color: #F3D98B; font: 700 clamp(14px, 4.1vw, 17px)/1.05 var(--letra-titulo); letter-spacing: .02em; text-align: center; text-transform: uppercase; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
+  .mascate footer .tabuleta[aria-disabled="true"] { filter: saturate(.5) brightness(.8); }
+  .ms-r1, .ms-r2 { display: block; }
+  .mascate .ms-r2 { font: 700 11.5px/1.1 var(--letra-texto); letter-spacing: 0; text-transform: none; color: #FFE9B0; text-shadow: 0 1px 2px #000; }
+  .mascate footer .seguir.seguir.seguir { position: relative; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 0 .3em; text-align: center; padding-inline: 1.3em 2em; min-height: max(62px, calc(14 * var(--q))); height: auto; border: solid transparent; border-width: calc(2.2 * var(--q)) calc(5 * var(--q)) calc(2.2 * var(--q)) calc(7 * var(--q)); border-radius: 0; border-image: url(../arte/ui/placa-couro.webp) 48 107 48 122 fill / calc(2.9 * var(--q)) calc(6.5 * var(--q)) calc(2.9 * var(--q)) calc(7.4 * var(--q)) stretch; background: none; box-shadow: none; color: #F3D98B; font: 700 max(15px, calc(5 * var(--q)))/1.05 var(--letra-titulo); letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 .12em .06em rgba(40, 20, 8, .75); }
+  .mascate footer .seguir.seguir.seguir::after { content: "\25B6"; font-size: .8em; }
+  .mascate footer .seguir.seguir.seguir:active { transform: translateY(1px); border-image-source: url(../arte/ui/placa-couro-b.webp); }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 860px) {
+  .mascate .tamps { width: min(100%, 300px); } /* sem isso a estante (4 ofertas, textos longos em pt/es) rola em 390x844 */
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  .mascate.mascate > header { grid-template-rows: 52px; }
+  .mascate .moldes { padding-top: 5px; gap: 0 6px; font-size: 11.5px; }
+  .mascate .minha { min-height: 28px; padding-bottom: 5px; font-size: 12px; }
+  .mascate .minha .bt { min-height: 44px; }
+  .mascate h2 { font-size: 14px; }
+  .mascate .of-t, .mascate .of-t > p { font-size: 13px; }
+  .mascate footer .tabuleta.tabuleta.tabuleta { min-height: 56px; }
+  .mascate footer .seguir.seguir.seguir { min-height: 56px; }
+}

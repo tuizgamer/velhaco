@@ -1,0 +1,75 @@
+/* Partida no celular em pé (UX de dez/2026): barra do topo com ☰ e ?, tabuleiro maior, faixa de inspeção acima da mão e a zona do polegar numa ardósia.
+   Só vale em pé (a mesma condição do menu inicial); o computador e o celular deitado seguem em campo.css. Depois de campo.css e ui.css. */
+@media (max-aspect-ratio: 4/5) {
+  :root { --h-barra: 56px; --h-placa: 52px; --h-tamp: 52px; --h-previa: 52px; --h-cont: 34px; --h-mao: 112px; --h-acoes: 70px; }
+  .partida { --larg: min(88vw, 378px, 100dvh - var(--fixo) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  /* sem a lamparina e a gralha pousada: o topo é só a barra */
+  .partida:not(.tut)::before { content: none; }
+  .partida:not(.tut) > .gralha { display: none; }
+
+  /* barra: [☰] [?] [FASE n/8] [moeda T$] */
+  .partida .barra, .partida:not(.tut) .barra { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 4px 4px 0; }
+  .partida .barra span { grid-column: 3; justify-self: center; display: grid; place-items: center; width: min(100%, 150px); height: 46px; padding: 0; border: solid transparent; border-width: 7px 13px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; color: #F3D98B; font: 700 clamp(13px, 4.3vw, 19px)/1 var(--letra-titulo); letter-spacing: .02em; white-space: nowrap; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
+  .partida .barra b { --t: 112px; grid-column: 4; display: grid; align-items: center; justify-items: center; width: var(--t); height: calc(.3313 * var(--t)); margin: 0; padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); white-space: nowrap; }
+
+  /* barra de meta: o placar no meio e a etiqueta (QUASE, META BATIDA) à direita */
+  .partida > .placa .linha { position: relative; width: 100%; justify-content: center; }
+  .partida > .placa .tag { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+  .dev { top: 108px; right: auto; left: 0; } /* o menu DEV sai de cima da moeda */
+
+  /* faixa de inspeção, logo acima da mão */
+  .partida > .previa { height: calc(var(--h-previa) - 8px); margin: 4px 6px; padding: 0 12px; background: rgba(28, 19, 12, .62); border-radius: 12px; font-size: 15px; line-height: 17px; color: var(--giz); }
+  .partida.tut > .previa { background: none; }
+  .partida .previa b { font-weight: 700; }
+  .partida .previa .fams { gap: 10px; }
+
+  /* mão tocando a ardósia (a ardósia cobre os pés das cartas) */
+  .partida > .mao { position: relative; z-index: 1; margin-bottom: -10px; }
+
+  /* zona do polegar: contadores, Descartar e baralho numa ardósia de 9 fatias */
+  .partida > .dock { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: calc(var(--h-cont) + var(--h-acoes)); margin: 0 -4px; padding: 0; border: solid transparent; border-width: 10px 15px; border-image: url(../arte/ui/ardosia.webp) 100 110 fill / 24px 28px stretch; }
+  .dock .conts { flex: 1 1 auto; display: flex; justify-content: space-between; align-items: center; height: auto; padding: 0 2px; gap: 8px; }
+  .dock .cont { gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #F3E3C3; }
+  .dock .cont .marcas { gap: 2px; min-width: 0; }
+  .dock .cont .m { flex: 0 1 3px; min-width: 2px; height: 15px; }
+  .dock .cont .m.cheia { background: #F3E3C3; }
+  .dock .cont b { font: 700 20px/1 var(--letra-numero); font-variant-numeric: tabular-nums; }
+  .dock .acoes { flex: none; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; height: 52px; padding: 0; }
+  html:not(.sem-carimbo) .dock .acoes { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .6fr); }
+  .dock .acoes > * { height: 100%; }
+  .partida .dock .acoes .bt.desc, .partida .dock .baralho { position: relative; border: 0 solid transparent; border-image: url(../arte/ui/botao-quadrado.webp) 120 fill / 14px stretch; border-radius: 0; color: #F3E3C3; text-shadow: 0 2px 0 rgba(30, 15, 5, .85); }
+  .partida .dock .acoes .bt.desc { display: block; padding: 0 6px 0 44px; background: none; font: 700 clamp(14px, 4.4vw, 18px)/1 var(--letra-titulo); letter-spacing: .02em; text-align: center; text-transform: uppercase; white-space: nowrap; }
+  .partida .dock .acoes .bt.desc::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 30px; background: url(../arte/ui/ic-saco.webp) center / contain no-repeat; }
+  .partida .dock .acoes .bt.desc[aria-disabled="true"] { opacity: .55; border-style: solid; }
+  .partida .dock .acoes .bt.desc[aria-disabled="false"] { filter: brightness(1.12) drop-shadow(0 0 5px rgba(242, 167, 27, .75)); }
+  .partida .dock .baralho { background: #34404e; padding: 0 8px 0 40px; place-content: center; font-weight: 700; }
+  .partida .dock .baralho .chapa { justify-items: end; width: 100%; line-height: 1; }
+  .partida .dock .baralho .chapa > span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .partida .dock .baralho b { font: 700 22px/1 var(--letra-numero); font-variant-numeric: tabular-nums; }
+  .partida .dock .baralho::before { left: 8px; top: 8px; bottom: 8px; width: 28px; }
+  .partida .dock .baralho > .verso { left: 12.5px; width: 19px; top: calc(50% - 14.5px); height: 27px; }
+  .partida .dock .carimbo, .partida .dock .carimbo.bate { height: 100%; }
+
+  /* extrato da fase: a mão e a ardósia ficam escondidas (o espaço continua o mesmo, o tabuleiro não pula) */
+  .partida:has(> .fasefim:not(.treino)) :is(.previa, .mao, .dock) { visibility: hidden; }
+  .partida .ui-folha.extrato { --q: clamp(3.6px, 1.12vw, 4.4px); }
+  /* o quadro fica no centro da tela, com a mesa escurecida atrás (os toques passam, o ☰ e o ? seguem à mão) */
+  .partida > .fasefim:not(.treino) { inset: 0; display: grid; place-items: center; width: auto; margin: 0; padding: 8px; background: rgba(10, 6, 3, .45); pointer-events: none; }
+  .partida > .fasefim:not(.treino) .extrato { pointer-events: auto; }
+  .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  /* treino: Pular e Seguir seguem sob o balão (campo.css); a faixa fica vazia */
+  .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
+}
+
+/* celular em pé baixo (360 x 640): tudo encolhe, mas os alvos de toque seguem com 44 px */
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  :root { --h-barra: 52px; --h-placa: 46px; --h-tamp: 44px; --h-previa: 48px; --h-cont: 28px; --h-mao: 96px; --h-acoes: 66px; }
+  .partida .barra span { height: 44px; border-width: 6px 12px; }
+  .partida .barra b { --t: 104px; }
+  .partida > .dock { border-width: 8px 14px; }
+  .partida .extrato .papel { max-height: calc(100dvh - 16px - 46px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  .dock .acoes { height: 48px; }
+  .dock .cont b { font-size: 18px; }
+  .partida .dock .baralho b { font-size: 20px; }
+  .partida > .previa { font-size: 14px; line-height: 16px; }
+}

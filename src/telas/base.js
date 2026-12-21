@@ -1,5 +1,11 @@
-// O que toda tela usa: desenhar sem perder o foco nem a rolagem, ouvir os cliques e soltar tudo ao sair.
-import { snd } from '../som/efeitos.js';
+// O que toda tela usa: desenhar sem perder o foco nem a rolagem, ouvir os cliques, soltar tudo ao sair, tela cheia e os quadros de Pausa e Regras.
+import { DECKS } from '../content/decks.js';
+import { gravar, ler } from '../meta/perfil.js';
+import { setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
+import { music, setMusicVol } from '../som/musica.js';
+import { t } from '../i18n.js';
+import { esc } from '../pecas/esc.js';
+import { quadroPausa, quadroRegras } from '../pecas/quadros.js';
 export const ondeVai = run => ({ play: 'partida', shop: 'mascate', map: 'mapa', event: 'evento', lost: 'fim', victory: 'fim' })[run.phase];
 export const dizer = s => { document.getElementById('aviso').textContent = s; };
 
@@ -25,4 +31,94 @@ export function ligar(el, html, agir, depois) {
   desenhar();
   dizer(el.querySelector('h1')?.textContent ?? '');
   return { desenhar, soltar: () => { vivo = false; el.removeEventListener('click', clique); } };
+}
+
+// Tela cheia: instalado o app já abre assim ('app'); no navegador vale a Fullscreen API ('api'); no iPhone/iPad só a dica de instalar ('ios').
+export const modoTela = () => {
+  // a Fullscreen API também liga (display-mode: fullscreen): só conta como app instalado se não foi ela
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone || (matchMedia('(display-mode: fullscreen)').matches && !emTela())) return 'app';
+  if (document.fullscreenEnabled || document.webkitFullscreenEnabled) return 'api';
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return 'ios';
+  return null;
+};
+const emTela = () => !!(document.fullscreenElement ?? document.webkitFullscreenElement);
+// rotulo: escreve o nome ao lado do ícone (Opções, menu da partida); sem ele, só o ícone (canto do menu)
+export const botaoTela = (cls = '', rotulo = false) => {
+  const m = modoTela();
+  if (m !== 'api' && m !== 'ios') return '';
+  const on = m === 'api' && emTela(), nome = esc(t(on ? 'tc.off' : 'tc.on'));
+  return `<button class="bt tela-cheia${rotulo ? ' rotulo' : ''} ${esc(cls)}" type="button" data-a="tela" data-k="tela"${rotulo ? '' : ` aria-label="${nome}"`}${m === 'api' ? ` aria-pressed="${on}"` : ''}>${rotulo ? `<span>${nome}</span>` : ''}</button>`;
+};
+// atualiza todos os botões de tela cheia da página (main.js chama a cada fullscreenchange)
+export const sincronizarTela = () => document.querySelectorAll('[data-a="tela"][aria-pressed]').forEach(b => {
+  const on = emTela();
+  b.setAttribute('aria-pressed', on);
+  if (b.classList.contains('rotulo')) b.firstChild.textContent = t(on ? 'tc.off' : 'tc.on');
+  else b.setAttribute('aria-label', t(on ? 'tc.off' : 'tc.on'));
+});
+// sempre devolve false: o chamador não precisa redesenhar (o balão sumiria)
+export const agirTela = botao => {
+  const m = modoTela();
+  if (m === 'api') {
+    const d = document, r = emTela() ? (d.exitFullscreen ?? d.webkitExitFullscreen) : (d.documentElement.requestFullscreen ?? d.documentElement.webkitRequestFullscreen);
+    try { Promise.resolve(r?.call(emTela() ? d : d.documentElement)).catch(() => {}); } catch { /* sem permissão: segue sem tela cheia */ }
+  } else if (m === 'ios' && botao) {
+    const velho = botao.nextElementSibling?.matches('.dica-tela') ? botao.nextElementSibling : null;
+    if (velho) return velho.remove(), false;
+    botao.insertAdjacentHTML('afterend', `<p class="dica-tela" role="status">${esc(t('tc.ios'))}</p>`);
+    const p = botao.nextElementSibling, fim = () => { p.remove(); document.removeEventListener('click', fim); };
+    setTimeout(() => { if (p.isConnected) document.addEventListener('click', fim); }, 0);
+    setTimeout(fim, 6000);
+  }
+  return false;
+};
+
+// Instalar o jogo: o navegador avisa quando oferece (beforeinstallprompt); main.js guarda o evento aqui.
+let oferta = null;
+export const guardarInstalacao = e => { oferta = e; };
+export const podeInstalar = () => !!oferta && modoTela() !== 'app';
+export const instalar = () => { const e = oferta; oferta = null; e?.prompt().catch(() => {}); };
+
+// Quadros de Pausa (☰) e Regras (?), dentro e fora da partida (a partida e o Mascate usam os mesmos): cada tela dá os dois <dialog> e o que muda de uma para outra (`info`).
+// escala das animações: 1 normal, 0,5 e 0 = rápidas (opção Animações rápidas)
+export const leVeloz = () => ({ 1: 1, 2: 0.5, 0: 0 })[ler('velhaco.anim')] ?? 1;
+export const lerDicas = () => ler('velhaco.dicas') === '1'; // prévia de sinais e pontos nas casas vazias; desligada até o jogador pedir
+
+// interruptores de Música e Efeitos: desligar zera o volume e guarda o último, ligar volta a ele (padrões do jogo: 5 e 10)
+const SOM = { mus: { set: setMusicVol, get: () => music.vol, ult: 5 }, sfx: { set: setSfxVol, get: () => vol.sfx, ult: 10 } };
+function trocarSom(k) {
+  const a = SOM[k];
+  if (!sound.muted && a.get() > 0) { a.ult = a.get(); return a.set(0); }
+  if (sound.muted) toggleMute(); // ligar um tira o mudo geral
+  a.set(a.get() || a.ult);
+}
+
+// info(): { fase, deck, meta, ctx, velha, mapa, treino } só do que muda de tela para tela (ctx troca a linha "Baralho • Meta")
+// mudou(k): depois de 'dicas' ou 'rapido' (a tela relê o que guarda); aoFechar(): os dois quadros fecharam (a tela devolve o foco)
+export function criarPausa({ dlg, dlgR, run, ir, info, mudou = () => {}, aoFechar = () => {} }) {
+  let voltaPausa = false; // as regras vieram da pausa
+  function pintar() { // refaz o quadro e devolve o foco ao mesmo controle
+    const k = dlg.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    dlg.innerHTML = quadroPausa({ ...info(), dicas: lerDicas(), mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: leVeloz() < 1, tela: botaoTela('', true) });
+    if (k) dlg.querySelector(`[data-k="${k}"]`)?.focus();
+  }
+  const abrir = () => { pintar(); dlg.showModal(); };
+  const regras = () => { dlgR.innerHTML = quadroRegras({ eq: DECKS[run.deckId].rules.eq }); dlgR.showModal(); };
+  const fechou = () => queueMicrotask(() => { if (!dlg.open && !dlgR.open) aoFechar(); });
+  dlg.addEventListener('close', fechou);
+  dlgR.addEventListener('close', () => { if (voltaPausa) { voltaPausa = false; abrir(); } else fechou(); });
+  // true se o botão é de um dos quadros (a tela não precisa tratar)
+  function agir(b) {
+    const a = b.dataset.a;
+    if (a === 'fechar') dlg.close();
+    else if (a === 'fechar-r') dlgR.close();
+    else if (a === 'tela') agirTela(b);
+    else if (a === 'regras') { voltaPausa = true; dlg.close(); regras(); }
+    else if (a === 'dicas') { gravar('velhaco.dicas', lerDicas() ? '0' : '1'); pintar(); mudou('dicas'); }
+    else if (a === 'mus' || a === 'sfx') { trocarSom(a); pintar(); }
+    else if (a === 'rapido') { gravar('velhaco.anim', leVeloz() < 1 ? '1' : '2'); pintar(); mudou('rapido'); }
+    else return false;
+    return true;
+  }
+  return { abrir, regras, agir, aberto: () => dlg.open || dlgR.open };
 }

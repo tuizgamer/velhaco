@@ -1,3 +1,4 @@
+import './estilo/fontes.css';
 import './estilo/base.css';
 import './estilo/pecas.css';
 import './estilo/baralhos.css';
@@ -16,10 +17,12 @@ import './estilo/feira.css';
 import './estilo/mascate.css';
 import './estilo/folhas.css';
 import './estilo/titulo.css';
+import './estilo/campo-pe.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
+import { guardarInstalacao, sincronizarTela } from './telas/base.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
 import { montar as mascate } from './telas/mascate.js';
@@ -41,14 +44,17 @@ import { montar as titulo } from './telas/titulo.js';
 let salvo = null;
 try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
 aplicarIdioma(escolherIdioma(salvo, navigator.languages?.length ? navigator.languages : [navigator.language]));
-// música: a da partida, silêncio no fim e a calma, do Mascate, no resto
+// música: a da partida, silêncio no fim, a calma no Mascate/mesa/recompensa e o forró da feira nos menus, no mapa e nos eventos
 let tela;
-const tocar = () => syncMusic(tela === 'partida' ? 'play' : tela === 'fim' ? null : 'shop');
+const tocar = () => syncMusic(tela === 'partida' ? 'play' : tela === 'fim' ? null : ['mascate', 'mesa', 'recompensa'].includes(tela) ? 'shop' : 'feira');
 for (const ev of ['click', 'keydown']) {
   addEventListener(ev, acordar, true); // antes da tela, para o primeiro toque já ter som
   addEventListener(ev, tocar);
 }
 document.addEventListener('visibilitychange', tocar);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, sincronizarTela);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); guardarInstalacao(e); });
+addEventListener('appinstalled', () => guardarInstalacao(null));
 const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura, titulo, final: (el, p, ir) => abertura(el, { ...p, final: true }, ir) }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
 const q = Object.fromEntries(new URLSearchParams(location.search));
 if (q.semente || q.velha || q.baralho) ir('partida', q); // partida de teste, que não conta no progresso

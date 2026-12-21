@@ -1,14 +1,18 @@
-/* Menu: o Caderno aberto na mesa. A pintura tem as páginas vazias; os itens são texto, no lugar medido nela.
-   --w é a largura com que a pintura aparece, e --p é 1% dela: tudo se prende à pintura, e não à tela. */
+@import './ui.css';
+/* Menu: o Caderno aberto na mesa. A pintura tem as páginas vazias; as peças (src/pecas/ui.js) vão por cima, no lugar medido nela.
+   --w é a largura com que a pintura aparece, e --p é 1% dela: tudo se prende à pintura, e não à tela. --q é a unidade das peças. */
 .menu { position: relative; height: 100dvh; overflow: hidden auto; color: var(--tinta); }
 .cena { position: relative; margin: 0 auto; max-width: 430px; padding: 12px; }
 .logo { margin: 0 auto; background: url(../arte/mesa/logo.webp) center / contain no-repeat; aspect-ratio: 3.08; font-size: 0; }
-.pag { display: grid; gap: 4px; align-content: start; }
+.pag { display: grid; gap: 8px; align-content: start; justify-items: center; }
 .pag .bt { min-height: 44px; padding: 2px 8px; background: none; border: 0; border-radius: 6px; color: var(--tinta); font-weight: 800; line-height: 1.1; text-transform: uppercase; }
-.pag .bt.forte { font-size: 1.35em; text-decoration: underline #b9762a .16em; text-underline-offset: .2em; }
+.pag .bt.texto { text-decoration: underline #b9762a .16em; text-underline-offset: .25em; font-size: 1.1em; }
+.pag .bt.pend { padding: 2px 16px; border: 2px solid #b9762a; border-radius: 99px; background: rgba(201, 138, 58, .18); }
 .pag .bt:hover { background: rgba(201, 138, 58, .28); }
 .pag .bt:focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
-.menu .saldo { --t: 170px; justify-self: center; }
+.dir { grid-template-columns: repeat(2, max-content); justify-content: center; gap: 8px; }
+.topo { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
+.util { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; }
 .menu .gralha { display: none; }
 /* pisca: a pose de olho fechado aparece por cima, a cada 5 s */
 .menu .ave::after { content: ""; position: absolute; inset: 0; background: url(../arte/mesa/gralha-pisca.webp) center bottom / contain no-repeat; opacity: 0; animation: pisca 5s step-end infinite; }
@@ -16,43 +20,51 @@
 
 /* celular deitado e telas quadradas: sem pintura, a lista num papel */
 @media (min-aspect-ratio: 4/5) and (max-height: 599px), (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4), (min-aspect-ratio: 4/5) and (max-width: 899px) {
-  .pag { padding: 8px; background: var(--miolo); }
+  .esq { padding: 8px; background: var(--miolo); }
   .logo { width: 260px; }
 }
-/* em pé: uma página só */
+/* em pé: uma página só. Medidas em --p sobre a pintura: página x 20-85 y 53-154; tampinha pintada embaixo, centro em x 29.5 y 168.6 */
 @media (max-aspect-ratio: 4/5) {
-  .menu { --w: max(100vw, 56.25dvh); --p: calc(var(--w) / 100); overflow: hidden; background: #4a3628 url(../arte/mesa/menu-celular.webp) center top / var(--w) auto no-repeat; }
+  .menu { --w: max(100vw, 56.25dvh); --p: calc(var(--w) / 100); --q: var(--p); overflow: hidden; background: #4a3628 url(../arte/mesa/menu-celular.webp) center top / var(--w) auto no-repeat; }
   .cena { position: absolute; left: calc(50% - var(--w) / 2); top: 0; width: var(--w); max-width: none; padding: 0; }
-  .logo { position: absolute; left: calc(20 * var(--p)); top: calc(5 * var(--p)); width: calc(68 * var(--p)); }
-  .pag { position: absolute; left: calc(21 * var(--p)); width: calc(61 * var(--p)); font-size: max(15px, 4 * var(--p)); }
-  .pag .bt { font-size: max(13px, 3.1 * var(--p)); min-height: max(44px, 9.6 * var(--p)); padding: 0 2px; }
-  .pag .bt.forte { font-size: max(18px, 5 * var(--p)); }
-  .esq { top: calc(56.5 * var(--p)); }
-  .dir { position: static; grid-template-columns: 1fr 1fr; width: auto; }
-  .dir .bt:last-child { grid-column: 1 / -1; }
-  .menu .saldo { --t: calc(38 * var(--p)); order: 1; }
-  .esq, .dir { gap: 0 4px; }
+  .logo { position: absolute; left: calc(21 * var(--p)); top: calc(12.5 * var(--p)); width: calc(61 * var(--p)); }
+  /* a página: selo, grade 2x2, placa e Nova partida de cima para baixo; a grade toma a sobra */
+  .esq { position: absolute; left: calc(22 * var(--p)); top: calc(57 * var(--p)); width: calc(61 * var(--p)); height: calc(94 * var(--p)); display: flex; flex-direction: column; align-items: center; gap: calc(2.2 * var(--p)); }
+  .dir { flex: 1 1 0; width: 100%; min-height: 0; grid-template-rows: repeat(2, minmax(0, calc(20 * var(--p)))); justify-content: space-between; align-content: center; gap: calc(2.5 * var(--p)); }
+  .dir .ui-cartao { height: 100%; }
+  .pag .bt { font-size: max(13px, 3.1 * var(--p)); }
+  .pag .bt.texto { font-size: max(14px, 3.6 * var(--p)); }
+  /* saldo e tela cheia: no vão abaixo do logo, à esquerda da gralha */
+  .topo { position: absolute; left: calc(22 * var(--p)); top: calc(40 * var(--p)); width: calc(36 * var(--p)); justify-content: flex-start; z-index: 3; margin: 0; gap: calc(2 * var(--p)); }
+  .menu .saldo { --t: calc(26 * var(--p)); }
+  /* Opções e Som: tampinhas sobre a pintada (esq.) e na posição espelhada */
+  .util { display: contents; }
+  .ui-tampa { position: absolute; top: calc(168.6 * var(--p)); margin: calc(var(--tam) / -2) 0 0 calc(var(--tam) / -2); }
+  .ui-tampa.opcoes { left: calc(29.5 * var(--p)); }
+  .ui-tampa.som, .ui-tampa.mudo { left: calc(70.5 * var(--p)); }
   .menu .gralha { display: block; }
   .menu .fala { display: none; }
   .menu .ave { position: absolute; left: calc(59 * var(--p)); top: calc(29.4 * var(--p)); width: calc(24 * var(--p)); height: calc(24 * var(--p)); background-position: center bottom; transform: none; }
+  body:has(.menu) .dev { top: auto; right: 0; bottom: 0; }
 }
-/* celular baixo: a placa divide a última linha com Opções, para não passar da página */
+/* celular baixo: espaços menores, para nada passar da página */
 @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  .dir .bt:last-child { grid-column: 1; }
-  .menu .saldo { --t: 104px; justify-self: end; margin-top: -46px; }
+  .esq { gap: calc(1.2 * var(--p)); }
+  .dir { gap: calc(1.5 * var(--p)); }
 }
 /* computador: duas páginas, e a gralha de pé à direita */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .menu { --w: clamp(177.78dvh, 100vw, 211dvh); --p: calc(var(--w) / 100); overflow: hidden; }
+  .menu { --w: clamp(177.78dvh, 100vw, 211dvh); --p: calc(var(--w) / 100); --q: calc(.3 * var(--p)); overflow: hidden; }
   .menu::before { content: ""; position: absolute; inset: 0; background: url(../arte/mesa/menu-pc.webp) center top / var(--w) auto no-repeat; }
   .cena { position: absolute; left: calc(50% - var(--w) / 2); top: 0; width: var(--w); max-width: none; padding: 0; }
   .logo { position: absolute; left: calc(30 * var(--p)); top: calc(1.6 * var(--p)); width: calc(40 * var(--p)); }
-  .pag { position: absolute; top: calc(21.2 * var(--p)); height: calc(24 * var(--p)); align-content: space-evenly; gap: 0; }
+  .pag { position: absolute; top: calc(21.2 * var(--p)); height: calc(20 * var(--p)); align-content: space-evenly; gap: 0; }
   .pag .bt { font-size: max(15px, 1.35 * var(--p)); min-height: max(44px, 3.8 * var(--p)); }
-  .pag .bt.forte { font-size: max(22px, 2.3 * var(--p)); }
   .esq { left: calc(30.4 * var(--p)); width: calc(18 * var(--p)); }
-  .dir { left: calc(22.6 * var(--p)); top: 0; width: calc(16.6 * var(--p)); } /* dentro da esquerda */
-  .menu .saldo { --t: calc(14.5 * var(--p)); }
+  .dir { left: calc(22.2 * var(--p)); top: 0; width: calc(18.6 * var(--p)); gap: calc(.8 * var(--p)); } /* dentro da esquerda */
+  .topo { position: absolute; left: calc(29.6 * var(--p)); top: calc(42.8 * var(--p)); width: calc(19.6 * var(--p)); margin: 0; }
+  .menu .saldo { --t: calc(13 * var(--p)); }
+  .util { position: absolute; left: calc(52.6 * var(--p)); top: calc(42.8 * var(--p)); width: calc(18.6 * var(--p)); margin: 0; }
   .menu .gralha { --dir: calc(50vw - 25.4 * var(--p)); position: absolute; right: 1.5vw; bottom: 3dvh; display: grid; justify-items: center; gap: calc(1.2 * var(--p)); width: min(calc(19 * var(--p)), calc(var(--dir) - 3vw)); }
   .menu .fala { font-size: max(14px, 1.1 * var(--p)); padding: 10px 14px; }
   .menu .fala::after { left: 45%; }

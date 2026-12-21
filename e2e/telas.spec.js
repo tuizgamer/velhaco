@@ -57,6 +57,8 @@ test('joga, volta ao menu e continua a mesma partida depois de recarregar', asyn
   await expect(page.locator('.cont.desc b')).toHaveText('2');
   const mao = await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join());
   await page.reload();
+  await expect(page.locator('.ui-selo')).toContainText('CAMPANHA ATUAL'); // com partida salva: selo, e JOGAR vira NOVA PARTIDA
+  await expect(a(page, 'baralhos')).toHaveText('NOVA PARTIDA');
   await a(page, 'cont').click();
   await expect(page.locator('.cont.desc b')).toHaveText('2');
   expect(await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join())).toBe(mao);
@@ -79,17 +81,18 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(antes + 3);
   await page.locator('[data-vol="sfx"]').fill('3');
   await a(page, 'som').click();
-  await expect(a(page, 'som')).toHaveText('Som: desligado');
+  await expect(a(page, 'som')).toHaveAttribute('aria-label', 'Som: desligado');
   const calado = await page.evaluate(() => window.notas);
   await a(page, 'voltar').click();
   await a(page, 'baralhos').click();
   await a(page, 'jogar').click();
   await page.locator('.mao button.carta').first().click();
   expect(await page.evaluate(() => window.notas)).toBe(calado);
-  await a(page, 'ajuda').click();
-  await a(page, 'som').click(); // liga de novo, no menu da partida
-  await expect(a(page, 'som')).toHaveText('Som: ligado');
-  expect(await page.evaluate(() => window.notas)).toBeGreaterThan(calado);
+  await a(page, 'pausa').click();
+  await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'false'); // mudo geral: Música e Efeitos aparecem desligados
+  await a(page, 'mus').click(); // liga de novo, no quadro de pausa (tira o mudo)
+  await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(calado);
   await page.reload();
   await a(page, 'opcoes').click();
   await expect(page.locator('[data-vol="sfx"]')).toHaveValue('3');
@@ -202,7 +205,7 @@ test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o par�
 });
 
 test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o escolhido', async ({ page }, info) => {
-  const erros = vigiar(page), monte = id => page.locator(`.monte[data-id="${id}"]`);
+  const erros = vigiar(page), monte = id => page.locator(`:is(.monte, .ped-a, .ped-p)[data-id="${id}"]:visible`); // no celular em pé o seletor é o pedestal, não a fileira
   await voltar(page, RICO);
   await page.goto('/');
   await a(page, 'baralhos').click();
@@ -220,7 +223,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   await expect(page.locator('.armazem')).toBeVisible();
   await a(page, 'voltar').click();
   await a(page, 'baralhos').click();
-  await expect(monte('mono')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.corpo h2')).toHaveText('Monocromo'); // o escolhido continua o mesmo
   await a(page, 'jogar').click();
   await expect(page.locator('html')).toHaveClass(/d-mono/);
   expect(erros).toEqual([]);

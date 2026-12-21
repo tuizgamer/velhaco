@@ -32,6 +32,7 @@ Roguelike de cartas sobre um tabuleiro de jogo da velha. Esta é a **reconstruç
 - `galeria.html`: todas as peças em todos os estados. Só existe no `pnpm dev` e no build de teste, nunca no público.
 - Para repetir uma partida: `?semente=ABC&velha=gelo&baralho=mono`.
 - `server/`: SpacetimeDB, só depois do lançamento. Nunca rodou, e chama `replay` sem as opções da partida.
+- `docs/MAPA.md`: mapa de onde mexer; leia antes de procurar.
 
 ## Regras fixas do produto
 - **Segurança:** nunca peça nem aceite tokens (Cloudflare, SpacetimeDB, API). CSP rígida: nada de `style="..."` nem script dentro do HTML, e todo valor inserido no HTML é escapado. Tudo o que vem do `localStorage` é validado. O `build:test` nunca vai para produção.

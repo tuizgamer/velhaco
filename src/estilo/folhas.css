@@ -8,21 +8,36 @@
 .so-folha h2 { font-size: 16px; }
 .so-folha .tabuleta { min-height: 56px; padding: 0 16px; font-size: 16px; }
 .so-folha .degraus .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; }
+.so-folha > footer .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); margin: 0 auto; }
+.so-folha > footer .ui-placa .ui-t1 { white-space: nowrap; font-size: max(13px, calc(3.8 * var(--q))); }
 
 /* Opções */
 .opcoes .bloco { padding: 12px 0; }
 .opcoes .bloco > b { display: block; margin-bottom: 6px; }
 .opcoes .bloco > .bt { width: 100%; min-height: 48px; }
-.opcoes .volume { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 3.4em; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; }
+.opcoes .tampas { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: 6px 22px; }
+.opcoes .tp { display: grid; justify-items: center; gap: 3px; width: 92px; font-size: 12px; font-weight: 700; line-height: 1.15; text-align: center; }
+.opcoes .tp .ui-tampa { --tam: 56px; position: static; margin: 0; } /* menu.css prende a tampa do menu na pintura */
+.opcoes .tampas .bt:not(.tela-cheia) { flex: 1 0 100%; }
+.opcoes .tampas .bt.tela-cheia.rotulo { display: grid; justify-items: center; align-content: start; gap: 3px; width: 92px; height: auto; padding: 0; background: none; border: 0; color: var(--tinta); font: 700 12px/1.15 var(--letra-texto); }
+.opcoes .tampas .bt.tela-cheia.rotulo::before { width: 56px; height: 56px; }
+.opcoes .tampas .bt.tela-cheia:not([aria-disabled="true"]):hover { background: none; color: var(--tinta); filter: brightness(1.12); }
+/* volume: nome e % em cima, a barra à tinta embaixo; o input (teclado, leitor de tela) cobre a barra e só mostra o pino */
+.opcoes .volume { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 10px; margin-top: 6px; }
 .opcoes .volume output { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-.opcoes input[type="range"] { appearance: none; width: 100%; height: 44px; margin: 0; padding: 0; background: none; cursor: pointer; }
-.opcoes input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--tinta); border-radius: 3px; }
-.opcoes input[type="range"]::-moz-range-track { height: 6px; background: var(--tinta); border-radius: 3px; }
-.opcoes input[type="range"]::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; background: radial-gradient(circle at 35% 30%, #f6dc94, #c0922f 60%, #7c5718); border: 2px solid #2b1d08; border-radius: 50%; box-shadow: 0 2px 3px rgba(23, 19, 31, .5); }
-.opcoes input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; background: radial-gradient(circle at 35% 30%, #f6dc94, #c0922f 60%, #7c5718); border: 2px solid #2b1d08; border-radius: 50%; box-shadow: 0 2px 3px rgba(23, 19, 31, .5); }
-.opcoes input[type="range"]:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; border-radius: 6px; }
-.opcoes .degraus { display: flex; flex-wrap: wrap; gap: 10px; }
-.opcoes .degraus .bt { flex: 1 1 auto; }
+.opcoes .ui-barra.vol { --th: 28px; grid-column: 1 / -1; height: 44px; aspect-ratio: auto; background-size: 100% 36px; }
+.opcoes .ui-barra.vol::before { inset: 4px 0; }
+.opcoes input[type="range"] { appearance: none; position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0; background: none; cursor: pointer; }
+.opcoes input[type="range"]::-webkit-slider-runnable-track { height: 44px; background: none; }
+.opcoes input[type="range"]::-moz-range-track { height: 44px; background: none; }
+.opcoes input[type="range"]::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 28px; height: 28px; margin-top: 8px; background: radial-gradient(circle at 35% 30%, #f6dc94, #c0922f 60%, #7c5718); border: 2px solid #2b1d08; border-radius: 50%; box-shadow: 0 2px 3px rgba(23, 19, 31, .5); }
+.opcoes input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; background: radial-gradient(circle at 35% 30%, #f6dc94, #c0922f 60%, #7c5718); border: 2px solid #2b1d08; border-radius: 50%; box-shadow: 0 2px 3px rgba(23, 19, 31, .5); }
+.opcoes input[type="range"]:focus-visible { outline: 3px solid var(--tinta); outline-offset: -2px; border-radius: 8px; }
+/* degraus: botões emendados numa régua */
+.opcoes .degraus { display: flex; }
+.opcoes .degraus .bt { flex: 1 1 0; min-height: 44px; margin-left: -2px; padding: 0 6px; border-radius: 0; }
+.opcoes .degraus .bt:first-child { margin-left: 0; border-radius: 8px 0 0 8px; }
+.opcoes .degraus .bt:last-child { border-radius: 0 8px 8px 0; }
 .opcoes .tabs { display: grid; gap: 12px; }
 
 /* Regras */
@@ -30,20 +45,38 @@
 .regras .formas { border-bottom: 2px dashed rgba(23, 19, 31, .28); }
 .regras .forma:last-child { border-bottom: 0; }
 
-/* Mesa de montagem: cartas pousadas no papel, o vazio é só contorno */
+/* Mesa de montagem: cartas pousadas no papel; o vazio é a moldura tracejada de tinta; o custo da troca vai numa etiqueta de papel */
 .mesa-montagem { --fw: 920px; }
-.mesa-montagem .cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; margin: 8px 0 4px; }
-.mesa-montagem .corpo .slot { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 4px 2px 8px; background: none; border: 0; border-radius: 8px; color: var(--tinta); font-size: 14px; line-height: 1.15; text-align: center; }
+.mesa-montagem .mt-intro { margin: 0 0 6px; font-size: 16px; line-height: 1.3; }
+.mesa-montagem .mt-faixa { margin: 0 0 4px; padding: 0 6px; border-width: 9px 13px; border-image-width: 9px 13px; font-size: 14px; line-height: 1.3; }
+.mesa-montagem .arabesco.trac { margin: 8px 0 4px; }
+.mesa-montagem .mt-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 6px; }
+.mesa-montagem .mt-cab h2 { margin: 0; font: 800 17px/1.15 var(--letra-titulo); }
+.mesa-montagem .mt-pil { flex: none; padding: 3px 12px; border: 2px solid rgba(70, 45, 22, .45); border-radius: 18px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.mesa-montagem .cartas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; margin: 8px 0 4px; }
+.mesa-montagem .corpo .slot { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 2px 0 4px; background: none; border: 0; border-radius: 8px; color: var(--tinta); font-size: 14px; line-height: 1.15; text-align: center; }
 .mesa-montagem .slot .uma, .mesa-montagem .oco { width: min(100%, 120px); }
+.mesa-montagem .slot > b { font-size: 14px; font-weight: 800; }
 .mesa-montagem .slot small { font-size: 12px; color: #51404a; }
 .mesa-montagem .slot .why { font-weight: 700; }
-.mesa-montagem .oco { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--tinta); border-radius: 8px; color: #51404a; font-weight: 700; }
+.mesa-montagem .slot .etq { font-size: 12px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.mesa-montagem .slot .etq.sem { opacity: .55; }
+.mesa-montagem .slot .etq.tr { border-image: none; border-width: 2px; border-style: dashed; border-color: rgba(70, 45, 22, .55); border-radius: 6px; padding: 1px 5px; color: #51404a; }
+.mesa-montagem .oco { display: grid; place-content: center; justify-items: center; gap: 2px; aspect-ratio: 3 / 4; border: solid transparent; border-width: 14px; border-image: url(../arte/ui/slot-vazio.webp) 90 / 14px round; color: #51404a; }
+.mesa-montagem .oco i { font: normal 400 38px/1 var(--letra-numero); }
+.mesa-montagem .oco b { font-size: 14px; font-weight: 600; }
 .mesa-montagem .corpo button.slot:not([aria-disabled="true"]):hover { background: rgba(23, 19, 31, .1); color: var(--tinta); }
 .mesa-montagem .slot[aria-disabled="true"] { opacity: 1; }
 .mesa-montagem .slot[aria-disabled="true"] .uma { opacity: .5; filter: grayscale(.7); }
+/* cartas livres da coleção: uma fileira que rola de lado, cartas pequenas */
+.mesa-montagem .livres { min-width: 0; display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 6px; scrollbar-width: none; }
+.mesa-montagem .livres::-webkit-scrollbar { display: none; }
+.mesa-montagem .livres .slot { flex: none; width: 84px; }
+.mesa-montagem .livres .slot .uma { width: 56px; }
+.mesa-montagem .livres .slot > b { font-size: 12px; }
 
-/* o saldo ao lado do título de duas linhas: menor, para caber no cabeçalho em pé */
-@media (max-aspect-ratio: 5/4) { .mesa-montagem { grid-template-rows: max(108px, 15dvh) auto minmax(0, 1fr) auto; } .mesa-montagem .saldo { --t: 100px; } }
+/* o saldo ao lado do título de duas linhas: menor, para caber no cabeçalho (tela quase quadrada) */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) { .mesa-montagem { grid-template-rows: max(108px, 15dvh) auto minmax(0, 1fr) auto; } .mesa-montagem .saldo { --t: 100px; } }
 
 /* Recompensa */
 .recompensa .pagina:has(> .ret) { grid-template-columns: 84px minmax(0, 1fr); align-items: center; }
@@ -67,6 +100,7 @@
   .so-folha > footer { grid-area: 1 / 1; justify-self: end; width: 210px; padding: 4px 0; }
   .so-folha > footer .bt.bt { --l: 12px; min-height: 50px; font-size: 18px; }
   .so-folha > footer .tabuleta.tabuleta { min-height: 48px; font-size: 15px; }
+  .so-folha > footer .ui-placa { --q: 3px; width: 100%; }
   .recompensa .corpo { grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; gap: 0 12px; }
   .recompensa .pagina { grid-column: 1 / -1; }
   .recompensa .pagina:has(> .ret) { grid-template-columns: 56px minmax(0, 1fr); }
@@ -91,3 +125,27 @@
   .recompensa .ret { width: calc(5 * var(--u)); }
   .recompensa .opcao b { font-size: max(16px, 1.2 * var(--u)); }
 }
+
+/* celular em pé (UX de dez/2026): barra única (voltar de madeira, título, saldo), folha sem rolagem e placa de couro. Mesma condição de desafios.css */
+@media (max-aspect-ratio: 4/5) {
+  :is(.mesa-montagem, .opcoes).balcao { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
+  :is(.mesa-montagem, .opcoes)::after { display: none; }
+  :is(.mesa-montagem, .opcoes)::before { border-width: 20px; border-image-width: 26px; }
+  :is(.mesa-montagem, .opcoes) > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; min-height: 56px; padding: 0; }
+  :is(.mesa-montagem, .opcoes) > header :is(.bt, .ui-bq) { grid-row: auto; }
+  .opcoes > header { grid-template-columns: 48px minmax(0, 1fr) 48px; }
+  :is(.mesa-montagem, .opcoes) > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
+  .mesa-montagem > header .saldo { --t: 112px; grid-column: 3; justify-self: auto; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  :is(.mesa-montagem, .opcoes) .corpo { margin: 14px 8px 12px; padding: 0 2px 8px; }
+  :is(.mesa-montagem, .opcoes) > footer { width: 100%; padding: 8px 0 0; }
+  .opcoes .bloco { padding: 10px 0; }
+  .opcoes .tampas { gap: 4px 26px; }
+  .opcoes .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .opcoes .tabs .tabuleta:last-child { grid-column: 1 / -1; }
+  .opcoes .tabuleta { min-height: 48px; }
+}
+@media (min-height: 760px) and (max-aspect-ratio: 4/5) {
+  :is(.mesa-montagem, .opcoes).balcao { grid-template-rows: 112px auto minmax(0, 1fr) auto; }
+  :is(.mesa-montagem, .opcoes)::after { display: block; left: -8px; width: 70px; height: 56px; }
+}
+.galeria .item > :is(.mesa-montagem, .opcoes) { width: 290px; padding: 12px; background: var(--miolo); color: var(--tinta); border-radius: 6px; }
