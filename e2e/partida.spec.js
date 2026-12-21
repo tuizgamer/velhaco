@@ -9,6 +9,7 @@ const vigiar = page => {
   return erros;
 };
 const abrir = async (page, q = '?semente=TESTE1') => {
+  await page.addInitScript(() => { if (localStorage.getItem('velhaco.dicas') === null) localStorage.setItem('velhaco.dicas', '1'); }); // os testes leem a prévia nas casas
   await page.goto('/' + q);
   await expect(page.locator('.casa').first()).toBeVisible();
 };

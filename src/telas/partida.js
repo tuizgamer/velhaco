@@ -101,10 +101,11 @@ export function montar(el, params, ir) {
     if (run.phase === 'lost' || run.phase === 'victory') encerrar(run); // já vale, mesmo que a página feche na animação
   };
   const perto = () => (music.near = !treino && run.phase === 'play' && run.score >= run.target * 0.9); // quase na meta: a música acelera
+  let dicas = ler('velhaco.dicas') === '1'; // prévia de sinais e pontos nas casas vazias; desligada até o jogador pedir
   const textoSom = () => t(sound.muted ? 'op.som.off' : 'op.som.on');
   const say = s => { document.getElementById('aviso').textContent = s; };
 
-  el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<div class="menu-g"><button class="bt" type="button" data-a="menu">${esc(t('aria.menu'))}</button>${run.map ? `<button class="bt" type="button" data-a="mapa">${esc(t('mp.hud'))}</button>` : ''}${treino ? `<button class="bt" type="button" data-a="formar">${esc(t('m.skip'))}</button>` : ''}${botaoTela('', true)}<button class="bt" type="button" data-a="som">${esc(textoSom())}</button><button class="bt forte" type="button" data-a="fechar">${esc(t('close'))}</button></div></dialog></div>`;
+  el.innerHTML = `<div class="raiz"><div class="partida"></div><dialog class="ajuda" aria-label="${esc(t('aria.rules'))}">${[1, 2, 3].map(k => `<p>${esc(t('pt.ajuda.' + k))}</p>`).join('')}<div class="menu-g"><button class="bt" type="button" data-a="menu">${esc(t('aria.menu'))}</button>${run.map ? `<button class="bt" type="button" data-a="mapa">${esc(t('mp.hud'))}</button>` : ''}${treino ? `<button class="bt" type="button" data-a="formar">${esc(t('m.skip'))}</button>` : ''}<button class="bt" type="button" data-a="dicas" aria-pressed="${dicas}">${esc(t('pt.dicas'))}</button>${botaoTela('', true)}<button class="bt" type="button" data-a="som">${esc(textoSom())}</button><button class="bt forte" type="button" data-a="fechar">${esc(t('close'))}</button></div></dialog></div>`;
   const raiz = el.firstChild, tela = raiz.firstChild, dlg = raiz.lastChild;
 
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
@@ -120,7 +121,7 @@ export function montar(el, params, ir) {
     const lig = ligacoes(B, n, rules), antes = com ? total(B, n, formas, rules, run.mods) : 0;
     const casas = B.map((x, i) => {
       let fant = null;
-      if (com && !x) {
+      if (com && !x && (dicas || treino)) {
         const w = c.a === 'wild' ? { ...c, c: wc } : c, B2 = B.slice(), s = { c: false, s: false, n: false };
         B2[i] = w;
         for (const j of viz(i, n, rules.noDiag)) if (B[j] && !isFixed(B[j])) { const l = links(w, B[j], rules.dull); s.c ||= l.c; s.s ||= l.s; s.n ||= l.n; }
@@ -266,6 +267,7 @@ export function montar(el, params, ir) {
     if (d.a === 'fechar') return dlg.close();
     if (d.a === 'tela') return agirTela(b);
     if (d.a === 'som') { toggleMute(); snd('sel'); b.textContent = textoSom(); }
+    else if (d.a === 'dicas') { dicas = !dicas; gravar('velhaco.dicas', dicas ? '1' : '0'); b.setAttribute('aria-pressed', dicas); desenhar(); }
     else if (d.a === 'ajuda') dlg.showModal();
     else if (d.h != null) escolher(+d.h);
     else if (d.i != null) colocar(+d.i);

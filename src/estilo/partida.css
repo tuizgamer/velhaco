@@ -44,6 +44,10 @@ html.sem-carimbo .acoes { grid-template-columns: 1.6fr 1fr; }
 .ajuda::backdrop { background: rgba(0, 0, 0, .7); }
 .ajuda p { margin: 0 0 10px; }
 .ajuda .menu-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+/* dicas na mesa: liga e desliga; a caixa marcada diz o estado sem depender da cor */
+.ajuda .menu-g [data-a="dicas"] { grid-column: 1 / -1; }
+.ajuda .menu-g [data-a="dicas"]::before { content: "\2610  "; }
+.ajuda .menu-g [data-a="dicas"][aria-pressed="true"]::before { content: "\2611  "; }
 .ajuda .bt { background: rgba(255, 250, 238, .55); border-color: var(--tinta); color: var(--tinta); }
 .ajuda .bt.forte { grid-column: 1 / -1; min-height: 52px; background: var(--tinta); color: #fff3dc; }
 .ajuda .bt:hover { background: var(--tinta); color: #fff3dc; }

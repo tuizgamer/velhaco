@@ -43,9 +43,9 @@ import { montar as titulo } from './telas/titulo.js';
 let salvo = null;
 try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
 aplicarIdioma(escolherIdioma(salvo, navigator.languages?.length ? navigator.languages : [navigator.language]));
-// música: a da partida, silêncio no fim, a calma no Mascate/mapa/evento/mesa/recompensa e o forró da feira nos menus
+// música: a da partida, silêncio no fim, a calma no Mascate/mesa/recompensa e o forró da feira nos menus, no mapa e nos eventos
 let tela;
-const tocar = () => syncMusic(tela === 'partida' ? 'play' : tela === 'fim' ? null : ['mascate', 'mapa', 'evento', 'mesa', 'recompensa'].includes(tela) ? 'shop' : 'feira');
+const tocar = () => syncMusic(tela === 'partida' ? 'play' : tela === 'fim' ? null : ['mascate', 'mesa', 'recompensa'].includes(tela) ? 'shop' : 'feira');
 for (const ev of ['click', 'keydown']) {
   addEventListener(ev, acordar, true); // antes da tela, para o primeiro toque já ter som
   addEventListener(ev, tocar);

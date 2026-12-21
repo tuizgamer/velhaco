@@ -626,6 +626,7 @@
   "pt.cont.aria": "{label}: {left} de {max}",
   "pt.ajuda.1": "Las cartas vecinas se ligan por lo que tienen en común: + misma Familia (suma el Valor), × mismo Tipo (multiplica por el Valor), = mismo Valor (+10).",
   "pt.ajuda.2": "Tres o más cartas iguales en una cosa forman una Línea, una T, un Cuadrado o una Z. Tres cartas en línea con todo diferente hacen un Contraste.",
+  "pt.dicas": "Pistas en la mesa: signos y puntos en las casillas al elegir una carta",
   "pt.ajuda.3": "Cada carta en la mesa gasta 1 jugada y no vuelve a la mano: piensa antes. La figura puntúa al momento. Limpiar quita una carta de la mesa, Saltar no gasta jugada y Descartar cambia una carta de la mano.",
   "pt.carimbo": "SELLO",
   "pt.conta.tit": "CUENTA",
