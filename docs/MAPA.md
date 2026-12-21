@@ -1,0 +1,222 @@
+# Mapa do VELHACO v2: onde mexer
+
+Leia antes de procurar código. Caminhos a partir da raiz do repo. Cada ligação foi conferida no código (imports, `ir(...)`, registro em `src/main.js`). Se um caminho mudar, corrija esta página junto.
+
+Regras de uso:
+- Tela nova ou mudança de fluxo: `src/telas/rota.js` + `src/main.js`.
+- Texto: sempre nos 3 idiomas (`pt.json`, `en.json`, `es.json`).
+- Número de equilíbrio: `src/content/`. Regra: `src/engine/`. Nunca `Math.random` nem data no engine.
+
+## 1. Fluxo das telas
+
+`src/main.js` monta o registro `criarRota({...})` (linha 58). `rota.js` chama `telas[nome](el, params, ir)`. Uma tela nunca importa outra: pede a próxima com `ir('nome', params)`. O botão com `data-a="nome"` cai no `ir(d.a, {})` genérico (menu, fim), então o nome do botão tem que ser o nome da tela.
+
+```mermaid
+flowchart TD
+  main["main.js: 1ª tela"] -->|1ª visita da sessão| titulo
+  main -->|já visto| menu
+  main -->|não visto| abertura
+  main -->|?semente= ?velha= ?baralho=| partida
+
+  titulo -->|ir| menu
+  titulo -->|ir| abertura
+  abertura -->|volta, apagar, giz| caderno
+  abertura -->|tutorial pendente| partida
+  abertura -->|ok| menu
+  opcoes -->|História| abertura
+  opcoes -->|Regras| ajuda
+  opcoes -->|Tutorial| partida
+  opcoes -->|voltar| menu
+  ajuda -->|volta: menu ou opcoes| menu
+  ajuda -->|tutorial| partida
+
+  menu -->|Jogar| baralhos
+  menu -->|Continuar| ondeVai
+  menu -->|Tutorial| partida
+  menu -->|Desafios| desafios
+  menu -->|Armazém| armazem
+  menu -->|Caderno| caderno
+  menu -->|Regras| ajuda
+  menu -->|Recompensa| recompensa
+  menu -->|Opções| opcoes
+
+  baralhos -->|Jogar| ondeVai
+  baralhos -->|Coleção| mesa
+  baralhos -->|Armazém| armazem
+  baralhos -->|Desafios| desafios
+  desafios -->|JOGAR, modo = id da Velha| baralhos
+  desafios -->|voltar| menu
+  armazem -->|Montar| mesa
+  armazem -->|voltar| menu
+  mesa -->|voltar: armazem ou baralhos| armazem
+  recompensa -->|concluir| menu
+
+  partida -->|prox| ondeVai
+  partida -->|Caminho, só ver| mapa
+  partida -->|botão Menu| menu
+  partida -->|fim de partida| fim
+  mapa -->|fase atual| ondeVai
+  mapa -->|sair| menu
+  mascate -->|próxima rodada| ondeVai
+  mascate -->|Salvar e sair| menu
+  evento -->|escolha feita| ondeVai
+
+  fim -->|Jogar de novo, derrota| partida
+  fim -->|Jogar de novo, Velha vencida| baralhos
+  fim -->|Dona Risca vencida| final
+  fim -->|Recompensa pendente| recompensa
+  fim -->|Menu| menu
+  caderno -->|final| final
+  caderno -->|voltar| menu
+  final -->|abertura com final: true| abertura
+
+  ondeVai{{"ondeVai(run.phase) em telas/base.js: play=partida, shop=mascate, map=mapa, event=evento, lost/victory=fim"}}
+```
+
+Nota: `ondeVai` aparece como nó único para não repetir arestas. Ele é a função que escolhe a tela da fase da partida.
+
+## 2. Por tela
+
+Os CSS entram em `src/main.js` (linhas 1-20), na ordem dos imports; `ui.css` entra por `menu.css` (`@import`). Os comentários de cada CSS dizem "depois de X": a ordem importa.
+
+Peças abaixo são as de `src/pecas/` que a tela importa.
+
+```mermaid
+flowchart LR
+  subgraph telas
+    titulo & abertura & menu & opcoes & ajuda
+    baralhos & mesa & armazem & desafios & caderno & recompensa
+    mapa & evento & partida & mascate & fim
+  end
+  quadro["pecas/quadro.js: quadro, botao, abas"]
+  ui["pecas/ui.js: placa, cartao, tampa, botaoQ, botaoPerg, seta, selo"]
+  amostra["pecas/amostra.js: leque, bandeja, especial"]
+  carta["pecas/carta.js + casa, contador, plaquinha"]
+  mesaP["pecas/mesa.js: gralha, carimbo, caixote"]
+  quadros["pecas/quadros.js: pausa, regras, extrato, confirma"]
+  oferta["pecas/oferta.js + tampinha.js"]
+  base["telas/base.js: ligar, criarPausa, botaoTela"]
+  abertura & menu & opcoes & ajuda & baralhos & mesa & armazem & desafios & caderno & recompensa & mapa & evento & fim --> quadro
+  menu & baralhos & fim & partida & mascate --> ui
+  baralhos & armazem & recompensa & caderno & partida --> amostra
+  partida & caderno --> carta
+  partida & menu & mascate --> mesaP
+  partida & mascate --> quadros
+  partida & mascate & menu & fim & evento & mapa & recompensa & caderno & armazem & baralhos & mesa & opcoes & ajuda & desafios --> base
+  mascate --> oferta
+```
+
+| Tela (`src/telas/`) | CSS (`src/estilo/`) | Textos (prefixo em `pt.json`) | Arte (`src/arte/`) |
+|---|---|---|---|
+| `titulo.js` | `titulo.css` | `tt.` | `mesa/titulo-pc`, `titulo-celular` |
+| `abertura.js` (História, 4 quadros) | `mesa.css` (`.ab-1` a `.ab-4`), `caderno.css` | `ab.`, `fin.`, `m.` | `mesa/abertura-1..4` |
+| `menu.js` (Caderno na mesa) | `menu.css`, `ui.css`, `titulo.css` | `m.`, `aria.`, `rw.` | `mesa/menu-pc`, `menu-celular`, `logo`, `gralha-pisca`; `ui/ic-*` |
+| `opcoes.js` | `folhas.css` | `op.`, `cfg.`, `m.` | (só CSS) |
+| `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
+| `baralhos.js` (Escolha do baralho) | `escolha.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (balcão) | `dk.`, `lad.`, `inf.`, `m.` | `mesa/bandeja`, `cadeado`, `letreiro-*`, `tabua-*`; `ui/pedestal*`, `regua*`, `seta*`; `cartas/*` |
+| `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css` | `mt.`, `arm.`, `dk.` | (só CSS) |
+| `armazem.js` | `armazem.css` | `arm.` | `mesa/tabuleta`, `lamparina`, `vende-deck`, `folha`; `cartas/verso-*` |
+| `desafios.js` (Desafios da Velha) | `desafios.css` | `ds.`, `boss.` | `mesa/moldura-*`, `velha-*` |
+| `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
+| `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
+| `mapa.js` (Caminho da Feira) | `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-pc`, `mapa-celular`, `marca-*` |
+| `evento.js` (Banco, praça) | `feira.css` | `ev.` | `mesa/pessoa-*`, `marca-evento` |
+| `partida.js` (partida em blocos) | `partida.css`, `campo.css` (PC), `campo-pe.css` (celular em pé), `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/*` (lamparina, caixote, carimbo, gralha, maos-*), `tabuleiro-tampas`; `cartas/*` |
+| `mascate.js` (Mascate) | `mascate.css`, `feira.css` | `shop.`, `ms.`, `mod.` | `mesa/caixa`, `barbante`, `etiqueta`, `correia-*`; `ui/placa-couro`, `pergaminho` |
+| `fim.js` (vitória e derrota) | `fim.css` | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/velha-venceu`, `velha-empate`, `gralha-asas`, `gralha-triste`, `corda`, `lamparina`, `bandeira-*` |
+| `base.js` (quadros Pausa e Regras) | `ui.css` (`.ui-folha`), `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | (só CSS) |
+
+Fontes: `src/estilo/fontes.css` (Fraunces, Nunito, Zilla Slab; arquivos em `src/fontes/`).
+
+## 3. Camadas
+
+Dependências só descem. `engine` não importa tela, peça nem meta.
+
+```mermaid
+flowchart BT
+  content["src/content/: números, textos de dados"]
+  i18n["src/i18n.js + content/lang/*.json"]
+  engine["src/engine/: regras puras (run.js apply, score, board, rng)"]
+  meta["src/meta/: perfil.js (único que grava), colecao, armazem, conquistas, numeros"]
+  som["src/som/: efeitos.js (snd), musica.js (syncMusic)"]
+  pecas["src/pecas/: HTML puro, todo valor passa por esc"]
+  telas["src/telas/: uma por tela, base.js, rota.js"]
+  main["src/main.js: registro, música por tela"]
+
+  engine --> content
+  engine --> i18n
+  content --> i18n
+  meta --> engine
+  meta --> content
+  som --> meta
+  pecas --> i18n
+  pecas --> content
+  pecas --> engine
+  telas --> pecas
+  telas --> meta
+  telas --> engine
+  telas --> som
+  telas --> i18n
+  main --> telas
+  main --> som
+  main --> meta
+```
+
+Pontos conferidos:
+- `src/content/` só importa `i18n.js` e outros arquivos de `content/` (dados). `ladeira.js` e `mods.js` importam `rules.js` e `i18n.js`.
+- `src/meta/perfil.js` é o único que grava no `localStorage` do jogo (`gravar`, `ler`). `som/efeitos.js` lê e grava volume pelo perfil.
+- Música: `main.js` função `tocar` escolhe o tema pela tela (`partida` = play, `fim` = nenhum, `mascate`/`mesa`/`recompensa` = shop, demais = feira). `som/musica.js` toca.
+
+## 4. Quero mudar X: abra Y
+
+| Quero mudar | Abra |
+|---|---|
+| Texto de botão ou título | `src/content/lang/pt.json`, `en.json`, `es.json` (mesma chave nos 3). A tela chama `t('chave')` em `src/telas/<tela>.js` |
+| Acrescentar idioma | `src/content/lang/` + uma linha em `src/content/lang/index.js`; guia em `docs/TRADUCAO.md` |
+| Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` ou `fim.css` |
+| Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
+| Cartão de pergaminho do menu | `src/pecas/ui.js` função `cartao`; `ui.css` (`.ui-cartao`); posição em `menu.css` |
+| Tampinha redonda (Opções, som, tela cheia) | `src/pecas/ui.js` função `tampa`; `ui.css` (`.ui-tampa`) |
+| Botão quadrado com ícone (☰ e ? da partida) | `src/pecas/ui.js` função `botaoQ`; `ui.css` (`.ui-bq`) |
+| Botão comum de bloco cinza | `src/pecas/quadro.js` função `botao`; `src/estilo/base.css` (`.bt`) |
+| Moldura, cabeçalho e rodapé da tela | `src/pecas/quadro.js` função `quadro`; `src/estilo/tela.css` |
+| Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
+| Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
+| Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
+| Layout da partida no computador ou celular deitado | `src/estilo/campo.css` |
+| Largura e coluna da partida | `src/estilo/partida.css` |
+| Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo `src/estilo/ui.css` (`.ui-folha`) |
+| Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |
+| Número de equilíbrio (meta, preço, custo) | `src/content/rules.js` (partida), `economy.js` (coleção e Armazém), `ladeira.js` (degraus e Feira sem fim) |
+| Efeito de uma Velha (chefe) | dados `src/content/bosses.js`; efeito em `src/engine/run.js`, `board.js`, `score.js` |
+| Trapaça do Mascate (texto, preço, efeito) | dados `src/content/mods.js`; efeito em `src/engine/score.js` e `run.js`; oferta em `src/pecas/oferta.js` |
+| Evento do Caminho da Feira | dados `src/content/events.js`; efeito em `src/engine/run.js` (`EV`); tela `src/telas/evento.js` |
+| Conquistas e prêmios | `src/content/conquistas.js`; verificação `src/meta/conquistas.js`; tela `src/telas/caderno.js` |
+| Desbloqueio de Trapaça ou baralho | `src/content/desbloqueios.js`; `src/meta/colecao.js` |
+| Compra, venda e fusão no Armazém | regra `src/meta/armazem.js`; tela `src/telas/armazem.js`; preços `src/content/economy.js` |
+| Música de uma tela | `src/main.js` função `tocar`; faixas e volume em `src/som/musica.js` |
+| Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
+| Arte de carta | `ferramentas/recortar-cartas.py` gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
+| Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
+| Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
+| Falas e poses da gralha | `src/pecas/mesa.js` função `gralha`; falas do tutorial `tut.<n>` |
+| Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js` |
+| Dica quando perde | `src/engine/tips.js` |
+| O que é salvo e como | `src/meta/perfil.js` (único lugar que grava) |
+| Sorteio ou embaralhar | `src/engine/rng.js`, `run.js`; mudou sorteio ou pontuação: suba `ENGINE_VERSION` em `src/engine/run.js` |
+| Nova tela | `src/telas/<nome>.js` com `montar(el, params, ir)`; registro no objeto de `criarRota` em `src/main.js`; `ir('<nome>')` na tela que leva a ela |
+| Título e Abertura | `src/telas/titulo.js`, `abertura.js`; `src/estilo/titulo.css`, `mesa.css` (`.ab-*`); arte `src/arte/mesa/abertura-*`, `titulo-*` |
+| Botão de tela cheia | `src/telas/base.js` funções `botaoTela`, `agirTela` |
+| Mãos da Velha (desenho) | `src/estilo/maos.css`; arte `src/arte/mesa/maos-*` |
+| Cor e hachura das cartas (famílias R, Y, G, B) | `src/pecas/carta.js`; `src/estilo/pecas.css` |
+| Galeria de peças (só dev) | `src/galeria.js` e `galeria.html` |
+| Partida de teste pelo endereço | `src/main.js` linha 60 (`?semente=&velha=&baralho=`) |
+| Para onde a partida vai depois de uma ação | `ondeVai` em `src/telas/base.js` (lê `run.phase`) |
+| Servidor SpacetimeDB | `server/` (só após o lançamento) |
+
+## 5. Armadilhas
+
+- Botão com `data-a` sem `ir` próprio cai no `ir(d.a, {})` de `menu.js` e `fim.js`: o nome tem que ser o da tela registrada.
+- `ondeVai` devolve nome de tela pela fase: se criar uma fase nova, acrescente-a ali.
+- CSS é global (todos importados em `main.js`): regra nova pode vazar para outra tela. Confira a ordem (`depois de ...` nos comentários).
+- Comentário em `src/engine/index.js` cita `src/ui`, pasta que não existe: as telas estão em `src/telas/`.
