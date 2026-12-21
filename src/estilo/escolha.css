@@ -18,6 +18,15 @@
 .sel .pilha .uma { transform: rotate(-1.5deg); }
 .sel.fora .pilha { filter: brightness(.75); }
 .monte:hover .pilha { transform: translateY(-5%); }
+/* pedestal (celular em pé e galeria): a bandeja com plaquinha na frente, onde vai o nome; escolhido = borda acesa, trancado = escuro */
+.bandeja.pedestal { aspect-ratio: 555 / 573; background-image: url(../arte/ui/pedestal.webp); }
+.bandeja.pedestal.sel { background-image: url(../arte/ui/pedestal-sel.webp); filter: drop-shadow(3px 5px 3px rgba(20, 12, 10, .5)); }
+.bandeja.pedestal.fora { background-image: url(../arte/ui/pedestal-off.webp); }
+.pedestal .pilha { left: 29%; top: 13%; width: 42%; }
+.pedestal.sel .pilha { transform: scale(1.04); }
+.bandeja.pedestal.fora::after { left: 38%; top: 26%; width: 24%; height: 30%; }
+.ped-nome { position: absolute; left: 22%; top: 85%; width: 56%; height: 11%; overflow: hidden; font: 700 calc(var(--bw, 160px) * .078)/calc(var(--bw, 160px) * .113) var(--letra-titulo); text-align: center; white-space: nowrap; text-overflow: ellipsis; color: #FBE9B0; text-shadow: 0 1px 0 rgba(30, 14, 4, .95), 0 0 3px rgba(30, 14, 4, .8); }
+.pedestal.fora .ped-nome { color: #CDBE98; }
 /* a folha termina antes do letreiro */
 .baralhos::before { grid-area: 3 / 1 / 4 / 2; }
 .baralhos .lado { display: contents; }
@@ -36,7 +45,7 @@
 .balcao footer .letreiro:focus-visible, .monte:focus-visible { outline-color: #fff; }
 /* só existem no celular em pé (bloco no fim do arquivo) */
 .baralhos :is(.ped, .regua, .arabesco), .baralhos > header .saldo { display: none; }
-.baralhos > footer .ui-placa .ui-t1 { white-space: nowrap; }
+.baralhos > footer .ui-placa .ui-t1 { white-space: nowrap; font-size: max(13px, calc(3.8 * var(--q))); }
 .baralhos > footer .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); margin: 0 auto; }
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) {
   .baralhos { grid-template: 58px minmax(0, 1fr) / 36vw minmax(0, 1fr); column-gap: 14px; }
@@ -67,7 +76,7 @@
 }
 
 /* celular em pé (UX de dez/2026): voltar de madeira, título e saldo na barra, os cinco montes, o baralho escolhido num pedestal com os vizinhos espiando
-   (deslizar ou ‹ › troca), a plaqueta com o nome, a folha com a ficha e a placa de couro. Mesma condição de campo-pe.css; paisagem e computador seguem acima. */
+   (deslizar ou ‹ › troca), o nome na plaquinha do pedestal, a folha com a ficha e a placa de couro. Mesma condição de campo-pe.css; paisagem e computador seguem acima. */
 @media (max-aspect-ratio: 4/5) {
   .tela.baralhos { grid-template-rows: 56px auto auto minmax(0, 1fr) auto; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
   .baralhos::after { display: none; } /* sem a lamparina: o topo é só a barra */
@@ -75,25 +84,19 @@
   .tela.baralhos > header { grid-area: 1 / 1; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: env(safe-area-inset-top, 0px) 0 0 0; }
   .baralhos > header > h1 { text-align: center; font: 700 clamp(20px, 5.6vw, 28px)/1 var(--letra-titulo); letter-spacing: .02em; color: #F3D98B; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
   .baralhos > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
-  /* um só seletor: a fileira de montes some; a régua (um ponto por fileira) só aparece a partir do 6º baralho */
+  /* um só seletor: a fileira de montes some; a régua (trilho com um ponto por fileira e o pino na atual) só aparece a partir do 6º baralho */
   .baralhos .montes { display: none; }
-  .baralhos .regua { grid-area: 2 / 1; display: flex; justify-content: center; gap: 8px; padding: 0 0 8px; }
-  .regua i { width: 9px; height: 9px; border: 2px solid #F3D98B; border-radius: 50%; }
-  .regua i.on { background: #F3D98B; }
-  /* pedestal: o escolhido grande no centro, um vizinho de cada lado espiando; setas de latão dos lados, a plaqueta com o nome na frente */
-  .baralhos .ped { grid-area: 3 / 1; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 2px; }
-  .ped-col { min-width: 0; }
-  .baralhos .ped-seta.ui-bq { width: 48px; height: 64px; background: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
-  .baralhos .ped-seta .ui-ic { width: 40px; height: 40px; }
+  .baralhos .regua { grid-area: 2 / 1; display: flex; }
+  /* pedestal: o escolhido grande no centro, um vizinho de cada lado espiando; setas de latão dos lados, o nome na plaquinha da frente */
+  .baralhos .ped { grid-area: 3 / 1; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 2px; }
   .ped-seta.vaz { visibility: hidden; }
-  .palco-b { --bwc: min(44vw, 18.8dvh); position: relative; overflow: hidden; height: calc(var(--bwc) * 1.226 + 18px); touch-action: pan-y; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .palco-b { --bwc: min(52vw, 21dvh); position: relative; overflow: hidden; height: calc(var(--bwc) * 1.04 + 8px); touch-action: pan-y; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
   .ped-i { position: absolute; top: 50%; left: 50%; display: block; width: var(--bw); margin: 0; padding: 0; background: none; border: 0; transform: translate(-50%, -50%); }
   .ped-i.cur { --bw: var(--bwc); z-index: 2; transform: translate(calc(-50% + var(--dx, 0px)), -50%); }
   .ped-i.ped-a, .ped-i.ped-p { --bw: calc(var(--bwc) * .6); z-index: 1; opacity: .8; filter: brightness(.8); }
   .ped-i.ped-a { left: 0; transform: translate(-45%, -50%); }
   .ped-i.ped-p { left: 100%; transform: translate(-55%, -50%); }
   .ped-i:focus-visible { outline-color: #fff; }
-  .baralhos .ui-plaqueta { position: relative; z-index: 3; display: grid; place-items: center; width: min(86%, 300px); min-height: 46px; margin: -22px auto 8px; padding: 0; border: solid transparent; border-width: 7px 13px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; color: #F3D98B; font: 700 clamp(18px, 5.6vw, 24px)/1 var(--letra-titulo); letter-spacing: .02em; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); text-transform: uppercase; filter: drop-shadow(0 4px 3px rgba(20, 10, 4, .6)); }
   /* a folha: sem o nome repetido (ele está na plaqueta), botões de pergaminho e o aviso de partida salva em faixa */
   .baralhos .corpo { grid-area: 4 / 1; margin: 12px 14px 16px; }
   .baralhos .corpo > * { order: 6; }
@@ -116,8 +119,17 @@
 /* celular em pé baixo (360 x 640): o pedestal e os montes encolhem */
 @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
   .tela.baralhos { grid-template-rows: 52px auto auto minmax(0, 1fr) auto; }
-  .palco-b { --bwc: min(40vw, 15.5dvh); }
-  .baralhos .ui-plaqueta { min-height: 44px; margin-bottom: 4px; }
+  .palco-b { --bwc: min(46vw, 20dvh); }
   .baralhos .previa-b { --cw: clamp(40px, 10.5vw, 52px); }
 }
+/* setas de latão e régua do pedestal (o celular em pé põe cada uma no lugar) */
+.regua { display: flex; align-items: center; justify-content: space-evenly; justify-self: center; width: min(70%, 240px); height: 30px; margin: 0 0 8px; border: solid transparent; border-width: 0 17px; border-image: url(../arte/ui/regua.webp) 0 95 fill / 0 17px stretch; }
+.regua i { width: 12px; height: 12px; background: url(../arte/ui/regua-ponto.webp) center / contain no-repeat; }
+.regua i.on { width: 30px; height: 30px; background-image: url(../arte/ui/regua-pino.webp); }
+.ped-seta { width: 44px; height: 86px; padding: 0; border: 0; background: url(../arte/ui/seta-esq.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ped-seta.s-esq:active { background-image: url(../arte/ui/seta-esq-b.webp); }
+.ped-seta.s-dir { background-image: url(../arte/ui/seta-dir.webp); }
+.ped-seta.s-dir:active { background-image: url(../arte/ui/seta-dir-b.webp); }
+.ped-seta:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .galeria .monte { --bw: 110px; width: 110px; }
+.galeria .monte:has(.pedestal) { --bw: 170px; width: 170px; }

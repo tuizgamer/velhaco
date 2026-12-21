@@ -97,6 +97,9 @@ for folha, total, nomes, lado, junta in (
     ('carimbo-claro.jpg', 1, {'carimbo': 0}, 900, 71),
     ('tampa-giz.jpg', 3, {'tampa-giz': 0}, 256, 71),
     ('arabescos.jpg', 3, {'arabesco': 0, 'divisoria': 1, 'divisoria-fina': 2}, 1200, 71),
+    ('pedestal.jpg', 3, {'pedestal': 0, 'pedestal-sel': 1, 'pedestal-off': 2}, 700, 71),
+    ('setas-latao.jpg', 4, {'seta-esq': 0, 'seta-esq-b': 1, 'seta-dir': 2, 'seta-dir-b': 3}, 256, 71),
+    ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
 ):
     achadas = (traco if folha in GIZ | TRACO else pecas)(folha, junta)
     print(folha, len(achadas), [im.size for im in achadas])

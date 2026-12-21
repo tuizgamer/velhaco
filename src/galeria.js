@@ -24,7 +24,7 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, plaqueta } from './pecas/ui.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta } from './pecas/ui.js';
 import { bandeja } from './pecas/amostra.js';
 import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
@@ -83,9 +83,10 @@ const blocos = () => [
     + item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('shop.title'), ctx: t('deck.inicial.name'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa no Mascate')
     + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
-  bloco('Escolha do baralho (celular em pé): bandeja, plaqueta, setas e confirmação', item(`<div class="monte">${bandeja('mono', '')}</div>`, 'bandeja')
-    + item(`<div class="monte">${bandeja('inicial', '', { sel: true })}</div>`, 'escolhida (cartas bagunçadas)') + item(`<div class="monte">${bandeja('num', '', { fora: true })}</div>`, 'trancada')
-    + item(plaqueta(t('dk.name.inicial')), 'plaqueta') + item(botaoQ({ icone: 'ic-voltar', aria: t('dk.ant'), cls: 'ped-seta', a: 'ant' }) + botaoQ({ icone: 'ic-play', aria: t('dk.prox'), cls: 'ped-seta', a: 'prox' }), 'setas de latão')
+  bloco('Escolha do baralho (celular em pé): pedestal, setas, régua e confirmação', item(`<div class="monte">${bandeja('mono', '', { nome: t('dk.name.mono') })}</div>`, 'pedestal')
+    + item(`<div class="monte">${bandeja('inicial', '', { sel: true, nome: t('dk.name.inicial') })}</div>`, 'escolhido (borda acesa, cartas bagunçadas)') + item(`<div class="monte">${bandeja('num', '', { fora: true, nome: t('dk.name.num') })}</div>`, 'trancado')
+    + item(seta('ant', t('dk.ant')) + seta('prox', t('dk.prox')), 'setas de latão (esquerda e direita)')
+    + item('<div class="regua"><i></i><i class="on"></i></div>', 'régua (trilho, ponto e pino)')
     + item(botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }), 'voltar') + item(placa(t('dk.play'), '', { a: 'jogar' }), 'placa JOGAR') + item(placa(t('dk.play'), '', { a: 'jogar' }, true), 'placa apagada (baralho trancado)')
     + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('m.new'), nao: t('back') }), 'confirmação de nova partida')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),

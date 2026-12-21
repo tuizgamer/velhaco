@@ -16,8 +16,8 @@ export const tampa = (tipo, dados, aria) => `<button class="ui-tampa ${esc(tipo)
 export const selo = (titulo, sub) => `<div class="ui-selo"><b class="ui-t1" data-cabe>${esc(titulo)}</b>${sub ? `<span class="ui-t2" data-cabe>${esc(sub)}</span>` : ''}</div>`;
 // botão quadrado de madeira (topo da partida): `icone` é o nome do desenho (ic-menu) ou `texto` (o "?"), sempre com `aria`
 export const botaoQ = ({ icone = '', texto = '', aria, cls = '', ...d }) => `<button class="ui-bq ${esc(cls)}" type="button" ${atr(d)} aria-label="${esc(aria)}">${icone ? `<i class="ui-ic ${esc(icone)}" aria-hidden="true"></i>` : `<i class="ui-q" aria-hidden="true">${esc(texto)}</i>`}</button>`;
-// plaqueta de madeira e latão com o nome (título de um quadro, ex.: o baralho escolhido)
-export const plaqueta = texto => `<h2 class="ui-plaqueta" data-cabe>${esc(texto)}</h2>`;
+// seta de latão do pedestal: lado 'ant' ou 'prox'; vaz = sem baralho naquele lado (some, mas guarda o lugar)
+export const seta = (lado, aria, vaz = false) => `<button class="ped-seta ${lado === 'ant' ? 's-esq' : 's-dir'}${vaz ? ' vaz' : ''}" type="button" data-a="${lado}" data-k="${lado}" aria-label="${esc(aria)}"></button>`;
 // linha de ajuste: ícone, nome (com subtítulo) e interruptor de pino de latão. O texto LIGADO/DESLIGADO diz o estado sem depender da cor
 export const troca = ({ icone, nome, sub = '', on, ...d }) => `<div class="ui-linha"><i class="ui-ic ${esc(icone)}" aria-hidden="true"></i><span class="ui-nome"><b>${esc(nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><button class="ui-troca" type="button" role="switch" aria-checked="${!!on}" aria-label="${esc(nome)}" ${atr(d)}><span class="ui-tt" data-cabe>${esc(t(on ? 'pa.on' : 'pa.off'))}</span></button></div>`;
 // botão secundário de pergaminho, com ícone

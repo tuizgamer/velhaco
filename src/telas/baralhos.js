@@ -9,7 +9,7 @@ import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { leque, bandeja } from '../pecas/amostra.js';
 import { quadro, botao } from '../pecas/quadro.js';
-import { placa, plaqueta, botaoPerg, botaoQ } from '../pecas/ui.js';
+import { placa, seta, botaoPerg } from '../pecas/ui.js';
 import { quadroConfirma } from '../pecas/quadros.js';
 import { snd } from '../som/efeitos.js';
 import { ligar, ondeVai } from './base.js';
@@ -35,9 +35,8 @@ export function montar(el, params, ir) {
     const nfil = Math.ceil(DECK_IDS.length / FILEIRA);
     const regua = nfil > 1 ? `<div class="regua" role="img" aria-label="${esc(t('dk.fil', { n: fil + 1, max: nfil }))}">${Array.from({ length: nfil }, (_, n) => `<i${n === fil ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
     // celular em pé: o baralho escolhido num pedestal grande, os vizinhos espiando nas bordas (deslizar ou ‹ › troca)
-    const vizinho = (id, lado) => id ? `<button class="ped-i ${lado}" type="button" data-id="${id}" data-k="p-${id}" aria-label="${esc(nome(id))}">${bandeja(id, eq, { fora: !!tranca(id) })}</button>` : '';
-    const seta = (lado, existe) => botaoQ({ icone: lado === 'ant' ? 'ic-voltar' : 'ic-play', aria: t('dk.' + lado), cls: `ped-seta ${existe ? '' : 'vaz'}`, a: lado });
-    const pedestal = `<div class="ped">${seta('ant', ix > 0)}<div class="ped-col"><div class="palco-b" role="group" aria-label="${esc(t('dk.title'))}">${vizinho(DECK_IDS[ix - 1], 'ped-a')}<div class="ped-i cur">${bandeja(visto, eq, { sel: true, fora: !!fora })}</div>${vizinho(DECK_IDS[ix + 1], 'ped-p')}</div>${plaqueta(nome(visto))}</div>${seta('prox', ix < DECK_IDS.length - 1)}</div>`;
+    const vizinho = (id, lado) => id ? `<button class="ped-i ${lado}" type="button" data-id="${id}" data-k="p-${id}" aria-label="${esc(nome(id))}">${bandeja(id, eq, { fora: !!tranca(id), nome: nome(id) })}</button>` : '';
+    const pedestal = `<div class="ped">${seta('ant', t('dk.ant'), ix === 0)}<div class="palco-b" role="group" aria-label="${esc(t('dk.title'))}">${vizinho(DECK_IDS[ix - 1], 'ped-a')}<div class="ped-i cur">${bandeja(visto, eq, { sel: !fora, fora: !!fora, nome: nome(visto) })}</div>${vizinho(DECK_IDS[ix + 1], 'ped-p')}</div>${seta('prox', t('dk.prox'), ix === DECK_IDS.length - 1)}</div>`;
     const degraus = modo === 'normal' && max
       ? `<div class="bloco"><b>${esc(t('lad.title'))}</b><div class="degraus">${Array.from({ length: max + 1 }, (_, n) => `<button class="bt" type="button" data-lad="${n}" data-k="l${n}" aria-pressed="${n === lad}" aria-label="${esc(t('lad.btn.aria', { n }))}">${n}</button>`).join('')}</div>${lad ? `<ul>${ladRules(lad).map(i => `<li>${esc(t('lad.r.' + i, { p: DEGREES[i - 1].tgt }))}</li>`).join('')}</ul>` : `<p>${esc(t('lad.0'))}</p>`}</div>` : '';
     const b = desafio && bossById(desafio);
