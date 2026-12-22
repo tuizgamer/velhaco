@@ -226,7 +226,7 @@ export function montar(el, params, ir) {
     tela.classList.toggle('anim', !!anim);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
     return (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
-      + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(faseTxt())}</span><b data-cabe>T$${esc(run.coins)}</b></header>`
+      + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe>T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
       + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span>${esc(regra)}</span></div>` : '')
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === balao, i === balao)).join('')}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`

@@ -61,6 +61,21 @@
   .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   /* treino: Pular e Seguir seguem sob o balão (campo.css); a faixa fica vazia */
   .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
+  /* topo numa ardósia só: ☰, a fase e os T$ em cima; o placar e a barra de meta embaixo. As Regras ficam no ☰ (o "?" sai) */
+  .partida > .barra, .partida:not(.tut) > .barra { position: relative; z-index: 1; grid-template-columns: 48px minmax(0, 1fr) minmax(48px, auto); height: 52px; padding: 6px 12px 0; }
+  .partida .barra .aj { display: none; }
+  .partida .barra span { grid-column: 2; width: auto; height: auto; border: 0; border-image: none; color: var(--giz); font: 800 15px/1.1 var(--letra-texto); text-transform: uppercase; }
+  .partida .barra b { grid-column: 3; width: auto; height: auto; padding: 0 4px; background: none; text-align: right; font-size: 17px; color: #F3D98B; }
+  .partida > .placa { height: 100px; margin: -52px 0 0; padding: 40px 14px 0; border: solid transparent; border-width: 10px 15px; border-image: url(../arte/ui/ardosia.webp) 100 110 fill / 18px 24px stretch; background: none; }
+  .partida > .placa:is(.perto, .batida) { filter: drop-shadow(0 0 7px rgba(255, 205, 110, .85)); }
+  /* treino: o nome do capítulo no lugar da fase, o Pular no canto e o SEGUIR inteiro sob o balão */
+  .partida.tut { position: relative; }
+  .partida.tut > .barra { grid-template-columns: minmax(0, 1fr) 132px; }
+  .partida.tut .barra :is(.bq, .ui-bq, b) { display: none; }
+  .partida.tut .barra span { grid-column: 1; justify-self: start; }
+  .partida.tut > .fasefim.treino { grid-template-columns: minmax(0, 1fr); margin-top: -8px; }
+  .partida.tut > .fasefim.treino .bt.forte { font-size: 18px; }
+  .partida.tut > .fasefim.treino [data-a="pcap"] { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 9px); right: 14px; width: 124px; }
 }
 
 /* celular em pé baixo (360 x 640): tudo encolhe, mas os alvos de toque seguem com 44 px */

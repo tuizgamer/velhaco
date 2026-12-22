@@ -1,16 +1,4 @@
-# Peça que falta (gralha apontando)
-
-As telas já foram montadas no código com as peças que o jogo tinha. Os prompts de tela abaixo ficam só como registro (e erram num ponto: o desenho da carta segue o **símbolo**, não a cor).
-
-Anexar: `referencias-design/v2_gralha_aprovada.jpg`
-
-```text
-The same magpie character from the attached sheet: black crested head, white collar, blue brow, yellow eye, brown back, small open wooden box of bottle caps on a leather strap. Copy it exactly, same hand-inked style, loose black outlines, flat two-tone cel shading.
-ONE single bird, full body, standing on the ground, facing right, head up and beak slightly open as if explaining. Its right wing stretched out to the upper right, pointing like a finger. The other wing folded.
-Flat pure magenta #FF00FF background. No shadow on the ground, no text, no frame, nothing else. Leave a wide magenta margin around the bird.
-```
-
----
+As telas já foram montadas no código com as peças do jogo (a última, a gralha apontando, entrou em 22/12/2026). Estes prompts ficam só como registro, e erram num ponto: o desenho da carta segue o **símbolo**, não a cor.
 
 # Prompts das telas do tutorial
 

@@ -7,4 +7,4 @@ export const lousaTopo = (nome, i, total, botao = '') => `<header class="lousa-t
 
 export const lousa = ({ topo, titulo, visual = '', texto = '', fala, botoes }) => `<section class="lousa">${topo}`
   + `<div class="lousa-folha" data-rola><h1>${esc(titulo)}</h1>${visual}${texto ? texto.split('\n').map(p => `<p>${rico(p)}</p>`).join('') : ''}</div>`
-  + gralha(fala, 'dica') + `<div class="lousa-pe">${botoes}</div></section>`;
+  + gralha(fala, 'aponta') + `<div class="lousa-pe">${botoes}</div></section>`;

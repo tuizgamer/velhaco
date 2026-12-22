@@ -36,9 +36,9 @@
 .lousa-formas .forma p { font-size: 14px; line-height: 1.2; }
 .lousa-tampas { display: flex; justify-content: center; gap: 10px; }
 .lousa-tampas .tamp { display: block; width: 58px; height: 58px; }
-.lousa .gralha { position: relative; z-index: 1; display: grid; grid-template-columns: 100px minmax(0, 1fr); align-items: end; gap: 12px; height: auto; margin-top: -34px; }
+.lousa .gralha { position: relative; z-index: 1; display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: end; gap: 12px; height: auto; margin-top: -34px; }
 .partida .lousa .gralha { display: grid; height: auto; order: 0; }
-.partida .lousa .gralha .ave { position: static; order: -1; width: 100px; height: 122px; display: block; transform: none; }
+.partida .lousa .gralha .ave { position: static; order: -1; width: 124px; height: 108px; display: block; transform: none; }
 .partida .lousa .fala { position: relative; inset: auto; display: grid; align-content: center; width: auto; min-height: 76px; margin: 0; padding: 10px 12px; border: 2px solid var(--tinta); border-radius: 16px; font-size: 15px; line-height: 1.25; }
 .partida .lousa .fala::after { content: ""; display: block; position: absolute; inset: auto auto 22px -8px; width: 13px; height: 13px; background: inherit; border: solid var(--tinta); border-width: 0 0 2px 2px; transform: rotate(45deg); }
 .lousa-pe { display: grid; justify-items: center; }

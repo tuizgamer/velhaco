@@ -995,6 +995,8 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 
 **Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. A tela de Título também entrou: com ela, toda a lista tem arte final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
+**Topo no celular (decidido em 22/12/2026):** uma ardósia só, com ☰, fase e T$ em cima e o placar com a barra de meta embaixo. O "?" sai; as Regras ficam no ☰. No tutorial, o nome do capítulo e o "Pular capítulo" ocupam o lugar do ☰, da fase e dos T$, e o SEGUIR fica sob o balão.
+
 **Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 9 capítulos com a gralha: Fundamentos, Bolas e Xis, Cores, Símbolos, Números, Formas, Cartas de ação, Mascate/Tostões/termos e A Feira. Na 1ª vez rodam todos (pedido do usuário em 22/12/2026), sempre com "pular capítulo"; depois cada um se revê na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. Roteiro em `src/content/tutorial.js`, lousa em `src/pecas/lousa.js` (VEL-117).
 
 ### 15.6 Regras de usabilidade
