@@ -201,7 +201,7 @@ Pontos conferidos:
 | Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
 | Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
-| Arte do chão da rua, pedras e furo | `ferramentas/recortar-rua.py` |
+| Arte do chão da rua (fundo com as 2 pedras, cova, moeda, saco, monte, grão de giz) | `ferramentas/recortar-rua.py` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
 | Falas e poses da gralha | `src/pecas/mesa.js` função `gralha`; falas do tutorial `tut.<n>` |
 | Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js`; lousa `src/pecas/lousa.js` e `src/estilo/tutorial.css`; lista dos capítulos na aba Aprender de `ajuda.js` |

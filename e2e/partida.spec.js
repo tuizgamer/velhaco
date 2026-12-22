@@ -247,11 +247,23 @@ for (const [w, h] of [[360, 640], [390, 844]])
       expect(m.pequenos).toEqual([]);
       if (w === 390) {
         const b = await page.locator('.tabuleiro').boundingBox();
-        expect(b.width / w).toBeGreaterThanOrEqual(0.86);
-        expect(b.width / w).toBeLessThanOrEqual(0.9);
+        expect(b.width / w).toBeGreaterThanOrEqual(0.66); // o # da pintura do chão da rua (campo-pe.css)
+        expect(b.width / w).toBeLessThanOrEqual(0.7);
       }
       await shot(page, `partida-${w}${velha ? '-velha' : ''}`, info);
     });
+
+test('celular em pé: cada peça no lugar dela na imagem do chão da rua', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await abrir(page);
+  // centro x e y, em % da tela, medidos em campo-ideias/01b
+  const REF = { '.mn .ui-ic': [8.8, 4.4], '.barra span': [50, 4.5], '.placa .num': [50, 12.5], '.tamps': [50, 23.1], '.tabuleiro': [50, 45.9], '.mao .carta:first-child': [12, 74.9], '.bt.desc': [27.1, 92.6], '.baralho': [73.6, 92.6] };
+  for (const [s, [x, y]] of Object.entries(REF)) {
+    const b = await page.locator(s).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - x), `${s} x`).toBeLessThan(2);
+    expect.soft(Math.abs((b.y + b.height / 2) / 6.4 - y), `${s} y`).toBeLessThan(2);
+  }
+});
 
 for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
   for (const lang of w === 1920 ? ['pt'] : Object.keys(LANGS))

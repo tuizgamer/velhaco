@@ -1,118 +1,153 @@
-/* Partida no celular em pé: ☰ e ? no topo, tudo escrito a giz no chão de pedra (01b-chao-da-rua) e as 2 pedras de baixo na zona do polegar.
-   Só vale em pé (a mesma condição do menu inicial); o computador segue em campo.css. Depois de campo.css e ui.css. */
+/* Partida no celular em pé: cada item no centro que tem na pintura aprovada (campo-ideias/01b, 845 x 1500), escrito a giz no chão de pedra.
+   left/top = x/845 e y/1500; tamanhos em --u (1 ponto da pintura). Só vale em pé; o computador segue em campo.css. Depois de campo.css e ui.css. */
 @media (max-aspect-ratio: 4/5) {
-  :root { --h-barra: 56px; --h-placa: 66px; --h-tamp: 52px; --h-previa: 52px; --h-cont: 34px; --h-mao: 112px; --h-acoes: 70px; }
-  .partida { --larg: min(88vw, 378px, 100dvh - var(--fixo) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-  /* sem a lamparina e a gralha pousada: o topo é só a barra */
-  .partida:not(.tut)::before { content: none; }
-  .partida:not(.tut) > .gralha { display: none; }
+  .raiz > .partida {
+    --u: min(100dvh / 1500, 100vw / 760); --larg: min(35.9dvh, 68vw); --carta: min((93.4vw - 6.8vw) / 5, 12.8dvh * .768);
+    --giz-rua: #DEDCD0; --sombra-giz: 0 1px 2px rgba(8, 10, 16, .9), 0 0 5px rgba(8, 10, 16, .5); --grao: url(../arte/ui/grao-giz.webp) 0 0 / 128px;
+    position: relative; display: block; width: 100%; max-width: none; height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin: env(safe-area-inset-top, 0px) 0 0; padding: 0; overflow: clip; color: var(--giz-rua); font: 600 calc(35 * var(--u))/1.2 var(--letra-texto); text-shadow: var(--sombra-giz);
+  }
+  .raiz > .partida.lousa-on { height: 100dvh; margin: 0; }
+  /* os quadros de papel e couro seguem sem a sombra do giz */
+  .partida :is(.ui-folha, .fasefim, .balao, .fala, .lousa) { text-shadow: none; }
+  .raiz .partida :is(.barra, .dock, .conts, .acoes) { display: contents; }
+  .raiz .partida::before { content: none; }
+  .raiz .partida > .maos, .raiz .partida:not(.tut) > .gralha { display: none; }
+  .raiz .partida :where(.mn, .aj, .barra span, .barra b, .placa, .tamps, .area, .previa, .mao, .cont, .bt.desc, .baralho, .carimbo) { position: absolute; margin: 0; translate: -50% -50%; }
 
-  /* barra: [☰] [?] [FASE n/8] [moeda T$], sem caixas. As colunas das pontas somam igual: a fase fica no meio */
-  .partida > .barra, .partida:not(.tut) > .barra { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) 96px; align-items: center; gap: 0; padding: 4px 4px 0; }
-  .partida .barra span { grid-column: 3; justify-self: center; font: 700 clamp(17px, 5.2vw, 22px)/1.05 var(--letra-titulo); text-align: center; text-transform: uppercase; }
-  .partida .barra b { grid-column: 4; justify-self: end; display: flex; align-items: center; gap: 4px; margin: 0; padding-right: 2px; font: 700 clamp(16px, 5vw, 21px)/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-  .dev { top: 62px; right: auto; left: 0; } /* o menu DEV no vão ao lado do placar */
+  /* barra: ☰ e ? com o desenho no lugar e a área de toque sem se cruzar */
+  .raiz .partida :is(.mn, .aj) { top: 4.43%; height: 48px; translate: 0 -50%; }
+  .raiz .partida .mn { left: 0; width: 13.2%; min-width: 44px; }
+  .raiz .partida .aj { left: 13.2%; width: max(44px, 80 * var(--u)); }
+  .raiz .partida .mn .ui-ic { position: absolute; left: 8.82vw; top: 50%; width: calc(47 * var(--u)); height: calc(41 * var(--u)); translate: -50% -50%; }
+  .raiz .partida .aj .ui-q { position: absolute; left: 4.38vw; top: 50%; translate: -50% -50%; font: 600 calc(72 * var(--u))/1 var(--letra-texto); }
+  .raiz .partida .barra span { left: 50%; top: 4.53%; font: 600 calc(61 * var(--u))/1 var(--letra-texto); scale: .8 1; text-transform: uppercase; white-space: nowrap; }
+  /* o ui.css força a letra do menu nestes; aqui tudo é a letra do giz */
+  html .raiz .partida :is(.barra span, .barra b, .ui-q) { font-family: var(--letra-texto) !important; font-weight: 600; }
+  /* saldo preso pela direita: com mais dígitos a moeda anda para a esquerda. O "T$" já vem pintado nela:
+     o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
+  .raiz .partida .barra b { right: 2.3%; top: 4.43%; translate: 0 -50%; display: flex; align-items: center; gap: calc(6 * var(--u)); font-size: 0; line-height: 1; white-space: nowrap; }
+  .raiz .partida .barra b::after { content: attr(data-n); content: attr(data-n) / ""; scale: .9 1; transform-origin: left; font-size: calc(55 * var(--u)); }
+  .raiz .partida .barra b::before { content: ""; width: calc(63 * var(--u)); height: calc(65 * var(--u)); background: url(../arte/ui/moeda-giz.webp) center / contain no-repeat; }
+  .partida :is(.barra span, .placa .num, .previa .msg, .cont .tit, .cont b, .rot, .chapa > span, .chapa b), .partida .barra b::after { -webkit-mask: var(--grao); mask: var(--grao); }
 
-  /* placar: o número grande e um risco de giz que engrossa conforme a meta */
-  .partida > .placa { align-content: center; gap: 4px; margin: 0; padding: 0; border: 0; background: none; }
-  .partida > .placa .linha { position: relative; width: 100%; justify-content: center; }
-  .partida > .placa .num { font: 700 clamp(24px, 7.6vw, 32px)/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; }
-  .partida > .placa .tag { position: absolute; right: 4px; top: 50%; transform: translateY(-50%) rotate(-3deg); padding: 3px 5px; border: 2px solid var(--giz-rua); border-radius: 4px; font: 700 clamp(10px, 2.9vw, 12px)/1 var(--letra-titulo); text-transform: uppercase; white-space: nowrap; }
-  .partida > .placa .prog { width: 56%; height: 9px; margin: 0 auto; border: 0; background: linear-gradient(var(--giz-rua), var(--giz-rua)) center / 100% 2px no-repeat; }
+  /* a letra foi comprimida para a largura da pintura: o traço devolve o corpo dela */
+  .raiz .partida :is(.barra span, .placa .num, .ui-q, .previa .msg, .cont .tit, .cont b, .rot, .chapa > span, .chapa b), .raiz .partida .barra b::after { -webkit-text-stroke: .03em; }
+
+  /* placar e o trilho da meta: fio fino, parte cheia grossa e hachurada */
+  .raiz .partida > .placa { left: 24.5%; top: 10.2%; width: 50.9%; height: 6.27%; display: block; translate: none; padding: 0; border: 0; background: none; }
+  .raiz .partida > .placa .linha { position: absolute; inset: 36% -38% auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; translate: 0 -50%; }
+  .raiz .partida > .placa .num { grid-column: 2; scale: .95 1; word-spacing: -.14em; font: 700 calc(84 * var(--u))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .raiz .partida > .placa .tag { grid-column: 3; justify-self: start; margin-left: 7px; rotate: -3deg; padding: 3px 4px; border: 2px solid var(--giz-rua); border-radius: 4px; font: 700 11px/1 var(--letra-texto); text-transform: uppercase; white-space: nowrap; }
+  .raiz .partida > .placa .prog { position: absolute; left: 0; bottom: 0; width: 100%; height: max(5px, 12 * var(--u)); margin: 0; border: 0; background: linear-gradient(var(--giz-rua), var(--giz-rua)) center / 100% 1.5px no-repeat; }
   .partida > .placa .prog::-webkit-progress-bar { background: none; }
-  .partida > .placa .prog::-webkit-progress-value { border-radius: 5px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .3) 3px 4px), var(--giz-rua); }
-  .partida > .placa .prog::-moz-progress-bar { border-radius: 5px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .3) 3px 4px), var(--giz-rua); }
+  .partida > .placa .prog::-webkit-progress-value { border-radius: 9px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .35) 3px 4px), var(--giz-rua); }
+  .partida > .placa .prog::-moz-progress-bar { border-radius: 9px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .35) 3px 4px), var(--giz-rua); }
   .partida > .placa:is(.perto, .batida) { filter: drop-shadow(0 0 7px rgba(255, 205, 110, .85)); }
 
-  /* Trapaça vazia: a cova na pedra */
-  .partida .tamp.vazia { background-image: url(../arte/ui/furo.webp); background-size: cover; opacity: 1; }
+  /* Velha: a regra entre o trilho e as tampinhas */
+  .raiz .partida > .velha-l { position: absolute; left: 11.8%; top: 18.47%; width: 82.8%; height: auto; translate: 0 -50%; justify-content: center; gap: 4px; padding: 0; border: 0; background: none; text-align: center; font-size: max(11px, 24 * var(--u)); line-height: 1.05; }
+  .raiz .partida .velha-l span + span { -webkit-line-clamp: 2; }
 
-  /* regra da Velha, a giz direto no chão */
-  .partida > .velha-l { justify-content: center; border: 0; background: none; font-size: 12.5px; }
+  /* tampinhas e covas: o desenho tem 80 pontos; o alvo, 44px (o resto é folga em volta) */
+  .raiz .partida > .tamps { z-index: 6; left: 50%; top: 23.07%; width: max-content; height: auto; gap: 0; }
+  .raiz .partida .tamps .tamp { --d: calc(80 * var(--u)); --a: max(44px, var(--d)); width: var(--a); height: var(--a); margin: 0 calc((11.27vw - var(--a)) / 2); padding: calc((var(--a) - var(--d)) / 2); background-origin: content-box; background-clip: content-box; }
+  .raiz .partida .tamps .tamp.vazia { background: url(../arte/ui/furo.webp) center / calc(89.5 * var(--u)) no-repeat; opacity: 1; }
+  .raiz .partida .tamps .tamp.sel { outline-offset: calc((var(--d) - var(--a)) / 2); border-radius: 50%; }
 
-  /* faixa de inspeção, logo acima da mão */
-  .partida > .previa { height: calc(var(--h-previa) - 8px); margin: 4px 6px; padding: 0 6px; font-size: 15px; font-weight: 700; line-height: 17px; }
-  .partida .previa b { font-weight: 800; }
-  .partida .previa .fams { gap: 10px; }
+  /* o # e a carta menor que a casa */
+  .raiz .partida > .area { left: 50%; top: 45.85%; display: block; }
+  .partida .tabuleiro { --e: calc(16 * var(--u)); }
+  .raiz .partida .casa .carta, .raiz .partida .gelo-b { width: 86%; }
+  .raiz .partida .caiu1 .carta { --de: -116%; }
+  .raiz .partida .caiu2 .carta { --de: -233%; }
+  .raiz .partida .caiu3 .carta { --de: -349%; }
 
-  /* mão inteira e reta; o leque leve do campo.css só de 6 cartas em diante */
-  .partida .mao:not(.leque) .carta { transform: none; }
-  .partida .mao:not(.leque) .carta.sel { transform: translateY(-12px); }
+  /* dica, conta e Coringa: presos por baixo, para crescer para cima sem cobrir a mão */
+  .raiz .partida .previa button { pointer-events: auto; }
+  .raiz .partida > .previa { --u: calc(100vw / 845); pointer-events: none; left: 50%; top: 67.75%; translate: -50% -100%; width: 96%; height: auto; padding: 0; font-weight: 600; line-height: 1.15; }
+  .raiz .partida .previa .msg { width: 118%; flex: none; scale: .85 1; font-size: max(11px, 39 * var(--u)); text-wrap: balance; }
+  .raiz .partida .previa b { font-weight: 800; }
+  .raiz .partida .previa .conta { font-size: max(16px, 40 * var(--u)); font-weight: 800; }
+  .raiz .partida .previa .fams { gap: 8px; }
+  .raiz .partida .previa .pk { font-size: 12px; }
+  .raiz .partida > .previa:has(.fams) { top: 68.4%; }
 
-  /* zona do polegar: contadores a giz e as 2 pedras */
-  .partida > .dock { display: flex; flex-direction: column; justify-content: space-between; height: calc(var(--h-cont) + var(--h-acoes)); padding: 0; }
-  .dock .conts { flex: 1 1 auto; display: flex; justify-content: space-around; align-items: center; height: auto; padding: 0 2px; gap: 8px; text-shadow: inherit; }
-  .dock .cont { gap: 7px; min-width: 0; font-size: 14px; text-transform: uppercase; letter-spacing: .02em; }
-  .dock .cont b { font: 700 20px/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; }
-  .dock .cont .marcas { order: 1; gap: 0; } /* "JOGADAS 9 ||||": o número antes dos riscos */
-  .partida .dock .cont .m { flex: none; width: 2px; height: 16px; margin-right: 3px; border: 0; border-radius: 1px; background: var(--giz-rua); }
-  .partida .dock .cont .m:not(.cheia) { opacity: .25; }
+  /* mão: 5 cartas retas de 3,3% a 96,7%; de 6 em diante, o leque do campo.css na mesma faixa */
+  .raiz .partida > .mao { --cw: var(--carta); left: 50%; top: 74.87%; width: 93.4%; height: calc(var(--carta) / .75); gap: 1.7vw; padding: 0; }
+  .raiz .partida > .mao.leque { --cw: max(44px, min(var(--carta), 100cqw - (var(--n) - 1) * 44px)); gap: 0; }
+  .raiz .partida .mao:not(.leque) .carta { margin: 0; transform: none; }
+  .raiz .partida .mao:not(.leque) .carta.sel { transform: translateY(calc(-12 * var(--u))); }
+
+  .raiz .partida .mao.leque .carta { transform: translateY(calc(var(--o) * var(--o) * .25px - 6px)) rotate(calc(var(--o) * 1.3deg)); }
+  .raiz .partida .mao.leque .carta.sel { transform: translateY(-12px) rotate(calc(var(--o) * 1.3deg)); }
+
+  /* contadores: "JOGADAS 9 ||||", só os riscos que sobram */
+  .raiz .partida .cont { --u: calc(100vw / 845); top: 83.53%; translate: 0 -50%; transform-origin: left; gap: 0; scale: .82 1; font-size: max(11px, 36 * var(--u)); text-transform: uppercase; white-space: nowrap; text-shadow: var(--sombra-giz); }
+  .raiz .partida .cont.jog { left: 11.12%; }
+  .raiz .partida .cont.desc { left: 54.8%; }
+  .raiz .partida .cont b { order: 1; margin-left: calc(21 * var(--u)); font: 600 calc(48 * var(--u))/1 var(--letra-texto); }
+  .raiz .partida .cont .marcas { order: 2; display: flex; gap: 0; margin-left: calc(26 * var(--u)); }
+  .raiz .partida .cont .m { flex: none; width: calc(5.5 * var(--u)); height: calc(33 * var(--u)); margin-left: calc(8.5 * var(--u)); border: 0; border-radius: 2px; background: var(--giz-rua); transform: rotate(6deg); }
+  .raiz .partida .cont .m:first-child { margin: 0; }
+  .raiz .partida .cont .m:not(.cheia) { display: none; }
+  .raiz .partida .cont.desc .m + .m { margin-left: calc(7.3 * var(--u)); }
   /* cada 5º risco corta os 4 anteriores */
-  .partida .dock .cont .m:nth-child(5n) { position: relative; width: 0; margin-right: 8px; }
-  .partida .dock .cont .m:nth-child(5n)::after { content: ""; position: absolute; right: 1px; top: 7px; width: 22px; height: 2px; border-radius: 1px; background: var(--giz-rua); transform: rotate(-32deg); }
-  .dock .acoes { flex: none; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; height: calc(var(--h-acoes) - 4px); margin-bottom: 4px; padding: 0 4px; }
-  html:not(.sem-carimbo) .dock .acoes { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .55fr); }
-  .dock .acoes > * { height: 100%; }
-  .partida .dock .acoes .bt.desc, .partida .dock .baralho { position: relative; border: solid transparent; border-width: 0; border-image: url(../arte/ui/pedra-descartar.webp) 56 fill / 16px stretch; border-radius: 0; background: none; }
-  .partida .dock .acoes .bt.desc { display: block; padding: 0 4px; color: var(--giz-rua); font: 700 clamp(14px, 4.4vw, 18px)/1 var(--letra-titulo); letter-spacing: .03em; text-align: center; text-transform: uppercase; white-space: nowrap; }
-  /* o texto em cima e o saco embaixo dele */
-  .partida .dock .acoes .bt.desc { padding-bottom: calc(var(--h-acoes) - 40px); }
-  .partida .dock .acoes .bt.desc::before { left: 0; right: 0; top: auto; bottom: 4px; width: auto; height: calc(var(--h-acoes) - 38px); background: url(../arte/ui/ic-saco.webp) center / contain no-repeat; }
-  /* apagado: a pedra continua, só o giz e o saco somem um pouco */
-  .partida .dock .acoes .bt.desc[aria-disabled="true"] { opacity: 1; color: rgba(247, 241, 227, .62); }
-  .partida .dock .acoes .bt.desc[aria-disabled="true"]::before { opacity: .45; }
-  .partida .dock .acoes .bt.desc[aria-disabled="false"] { filter: brightness(1.2) drop-shadow(0 0 1px var(--giz-rua)) drop-shadow(0 0 5px rgba(247, 241, 227, .75)); }
-  /* o baralho não é botão: pedra menor no texto e sem brilho */
-  .partida .dock .baralho { border-image-source: url(../arte/ui/pedra-baralho.webp); padding: 0 52px 0 6px; place-content: center; font-weight: 700; }
-  .partida .dock .baralho .chapa { justify-items: center; line-height: 1; border: 0; }
-  .partida .dock .baralho .chapa > span { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
-  .partida .dock .baralho b { font: 700 22px/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; }
-  .partida .dock .baralho::before { left: auto; right: 10px; top: 8px; bottom: 8px; width: 40px; }
-  .partida .dock .baralho > .verso { left: auto; right: 16.4px; width: 27px; top: calc(50% - 20.5px); height: 38.5px; }
-  .partida .dock .carimbo, .partida .dock .carimbo.bate { height: 100%; border-image: none; }
+  .raiz .partida .cont .m:nth-child(5n) { position: relative; width: 0; margin: 0 calc(15 * var(--u)) 0 0; transform: none; }
+  .raiz .partida .cont .m:nth-child(5n)::after { content: ""; position: absolute; right: calc(-5 * var(--u)); top: 46%; width: calc(58 * var(--u)); height: calc(4.5 * var(--u)); border-radius: 2px; background: var(--giz-rua); transform: rotate(-30deg); }
 
-  /* extrato da fase: a mão e a ardósia ficam escondidas (o espaço continua o mesmo, o tabuleiro não pula) */
+  /* de 11 para cima (16 no 4x4) os riscos se apertam: a fileira não sai da tela */
+  .raiz .partida .cont .marcas:has(> .cheia:nth-child(11)) .m { width: calc(4.5 * var(--u)); margin-left: calc(4 * var(--u)); }
+  .raiz .partida .cont .marcas:has(> .cheia:nth-child(11)) .m:first-child { margin: 0; }
+  .raiz .partida .cont .marcas:has(> .cheia:nth-child(11)) .m:nth-child(5n) { width: 0; margin: 0 calc(8 * var(--u)) 0 0; }
+  .raiz .partida .cont .marcas:has(> .cheia:nth-child(11)) .m:nth-child(5n)::after { width: calc(36 * var(--u)); }
+
+  /* Descartar: o botão é a pedra esquerda inteira, sem borda nem fundo. Desligado, igual à pintura */
+  .raiz .partida .bt.desc { left: 5.9%; top: 87.2%; translate: none; display: block; width: 42.4%; height: 10.8%; min-height: 44px; padding: 0; border: 0; border-image: none; border-radius: 12px; background: none; color: var(--giz-rua); font: 600 calc(44 * var(--u))/1 var(--letra-texto); text-transform: uppercase; white-space: nowrap; opacity: 1; }
+  .raiz .partida .bt.desc .rot { position: absolute; left: 50.3%; top: 24.7%; translate: -50% -50%; scale: .81 1; }
+  .raiz .partida .qt { display: none; } /* o número já está em DESCARTES */
+  .raiz .partida .bt.desc::before { content: ""; position: absolute; inset: auto; left: 49.2%; top: 66.4%; width: calc(99 * var(--u)); height: calc(83 * var(--u)); translate: -50% -50%; background: url(../arte/ui/saco.webp) center / contain no-repeat; }
+  .raiz .partida .bt.desc[aria-disabled="false"] { color: #fff; text-shadow: 0 0 6px rgba(255, 248, 225, .9), var(--sombra-giz); background: radial-gradient(closest-side, rgba(255, 236, 190, .2), transparent); }
+  .raiz .partida .bt.desc[aria-disabled="false"]::before { filter: brightness(1.2) drop-shadow(0 0 4px rgba(255, 240, 200, .7)); }
+  .raiz .partida .bt.desc:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+
+  /* Baralho (não é botão): a pedra direita; o monte vem de monte.webp e o verso equipado cobre a face de cima */
+  .raiz .partida .baralho { left: 52.1%; top: 87.2%; translate: none; display: block; width: 43%; height: 10.8%; padding: 0; border: 0; border-image: none; background: none; }
+  .raiz .partida .baralho .chapa { display: contents; }
+  .raiz .partida .baralho :is(.chapa > span, .chapa b) { position: absolute; translate: -50% -50%; line-height: 1; white-space: nowrap; }
+  .raiz .partida .baralho .chapa > span { left: 33.4%; top: 31.8%; scale: .79 1; font: 600 calc(44 * var(--u))/1 var(--letra-texto); text-transform: uppercase; }
+  .raiz .partida .baralho .chapa b { left: 33%; top: 62.8%; scale: .86 1; font: 600 calc(60 * var(--u))/1 var(--letra-texto); }
+  .raiz .partida .baralho::before { content: ""; position: absolute; inset: auto; left: 75.3%; top: 49.1%; width: calc(119 * var(--u)); height: calc(137 * var(--u)); translate: -50% -50%; background: url(../arte/ui/monte.webp) center / 100% 100% no-repeat; }
+  .raiz .partida .baralho > .verso { left: calc(75.3% + 2 * var(--u)); top: calc(49.1% - 8 * var(--u)); width: calc(80 * var(--u)); height: calc(106 * var(--u)); aspect-ratio: auto; translate: -50% -50%; rotate: 15deg; }
+
+  /* carimbo (desligado no jogo público; o menu DEV liga): na pedra à direita do tabuleiro */
+  .raiz .partida .carimbo, .raiz .partida .carimbo.bate { left: 89.4%; top: 45.85%; width: calc(115 * var(--u)); height: calc(125 * var(--u)); border: 0; border-image: none; }
+  .raiz .partida .carimbo::before { inset: 0; width: auto; height: auto; }
+  .raiz .partida .carimbo span { margin: 0; padding: 0 2px; font-size: 11px; }
+
+  /* extrato da fase: a mão e a zona de baixo ficam escondidas; o quadro no centro, com a mesa escurecida atrás (os toques passam) */
   .partida:has(> .fasefim:not(.treino)) :is(.previa, .mao, .dock) { visibility: hidden; }
   .partida .ui-folha.extrato { --q: clamp(3.6px, 1.12vw, 4.4px); }
-  /* o quadro fica no centro da tela, com a mesa escurecida atrás (os toques passam, o ☰ e o ? seguem à mão) */
-  .partida > .fasefim:not(.treino) { inset: 0; display: grid; place-items: center; width: auto; margin: 0; padding: 8px; background: rgba(10, 6, 3, .45); pointer-events: none; }
+  .raiz .partida > .fasefim:not(.treino) { inset: 0; z-index: 7; display: grid; place-items: center; width: auto; margin: 0; padding: 8px; background: rgba(10, 6, 3, .45); pointer-events: none; }
   .partida > .fasefim:not(.treino) .extrato { pointer-events: auto; }
-  .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-  /* treino: Pular e Seguir seguem sob o balão (campo.css); a faixa fica vazia */
-  .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
-  .partida .lousa-topo .bt { padding: 0 14px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; }
-  .partida.tut .barra span { font-size: clamp(13px, 3.8vw, 16px); line-height: 1.05; }
-  .partida.tut > .fasefim.treino { grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: -4px; }
-  .partida.tut > .fasefim.treino.so { grid-template-columns: 136px; }
-  .partida.tut > .fasefim.treino [data-a="pcap"] { height: 54px; padding: 0 12px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; line-height: 1.05; }
-  .partida.tut > .fasefim.treino .bt.forte { position: relative; height: 54px; padding: 0 0 0 30px; border-width: 17px 19px; border-image: url(../arte/ui/topo-seguir.webp) 90 100 fill / 17px 19px stretch; font-size: 18px; line-height: 20px; white-space: nowrap; }
-  .partida.tut > .fasefim.treino .bt.forte::before { content: ""; position: absolute; left: -16px; top: 50%; width: 46px; height: 52px; transform: translateY(-50%); background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; }
-  .partida.tut > .fasefim.treino .bt.forte::after { content: " ▶"; font-size: 13px; }
-}
+  .raiz .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 
-/* celular em pé baixo (360 x 640): tudo encolhe, mas os alvos de toque seguem com 44 px */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  :root { --h-barra: 52px; --h-placa: 58px; --h-tamp: 44px; --h-previa: 48px; --h-cont: 28px; --h-mao: 96px; --h-acoes: 66px; }
-  .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-  /* treino: Pular e Seguir seguem sob o balão (campo.css); a faixa fica vazia */
-  .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
-  .partida .lousa-topo .bt { padding: 0 14px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; }
-  .partida.tut .barra span { font-size: clamp(13px, 3.8vw, 16px); line-height: 1.05; }
-  .partida.tut > .fasefim.treino { grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: -4px; }
-  .partida.tut > .fasefim.treino.so { grid-template-columns: 136px; }
-  .partida.tut > .fasefim.treino [data-a="pcap"] { height: 54px; padding: 0 12px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; line-height: 1.05; }
-  .partida.tut > .fasefim.treino .bt.forte { position: relative; height: 54px; padding: 0 0 0 30px; border-width: 17px 19px; border-image: url(../arte/ui/topo-seguir.webp) 90 100 fill / 17px 19px stretch; font-size: 18px; line-height: 20px; white-space: nowrap; }
-  .partida.tut > .fasefim.treino .bt.forte::before { content: ""; position: absolute; left: -16px; top: 50%; width: 46px; height: 52px; transform: translateY(-50%); background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; }
+  /* treino: a gralha com a fala e Pular/Seguir no lugar das tampinhas; o tabuleiro encolhe e desce */
+  .raiz .partida.tut { --gh: min(116px, 17dvh); --larg: min(35.9dvh, 46.9dvh - var(--gh) - 50px, 78vw); }
+  .raiz .partida.tut > .gralha { position: absolute; left: 4px; right: 4px; top: 16.6%; height: var(--gh); align-items: end; }
+  .raiz .partida.tut > .area { top: calc(16.6% + var(--gh) + 48px); translate: -50% 0; }
+  .raiz .partida.tut > .fasefim.treino { position: absolute; left: 8px; right: 8px; top: calc(16.6% + var(--gh)); grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 10px; height: 46px; padding: 0; }
+  .raiz .partida.tut > .fasefim.treino.so { grid-template-columns: 136px; }
+  .raiz .partida.tut.pausa > .previa { margin: 0; }
+  .partida .lousa::before { content: none; }
+  .partida .lousa-topo { padding-left: 0; }
+  .partida .lousa-topo .bt, .partida.tut > .fasefim.treino [data-a="pcap"] { height: 46px; padding: 0 12px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; line-height: 1.05; }
+  .partida.tut > .fasefim.treino .bt.forte { position: relative; height: 46px; padding: 0 0 0 30px; border-width: 14px 19px; border-image: url(../arte/ui/topo-seguir.webp) 90 100 fill / 14px 19px stretch; font-size: 18px; line-height: 18px; white-space: nowrap; }
+  .partida.tut > .fasefim.treino .bt.forte::before { content: ""; position: absolute; left: -16px; top: 50%; width: 40px; height: 45px; translate: 0 -50%; background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; }
   .partida.tut > .fasefim.treino .bt.forte::after { content: " ▶"; font-size: 13px; }
-}
 
-/* celular em pé baixo (360 x 640): tudo encolhe, mas os alvos de toque seguem com 44 px */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  :root { --h-barra: 52px; --h-placa: 58px; --h-tamp: 44px; --h-previa: 48px; --h-cont: 28px; --h-mao: 96px; --h-acoes: 66px; }
-  .partida .barra b { --t: 100px; }
-  .partida .extrato .papel { max-height: calc(100dvh - 16px - 46px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-  .dock .cont { font-size: 13px; }
-  .dock .cont b { font-size: 18px; }
-  .partida .dock .baralho b { font-size: 20px; }
-  .partida > .previa { font-size: 14px; line-height: 16px; }
+  /* menu DEV: pequeno, na pedra à direita */
+  html:has(.partida) .dev { top: 23%; right: 2px; translate: 0 -50%; opacity: .55; }
+  html:has(.partida.tut) .dev { top: 11%; }
+  html:has(.partida) .dev summary { min-width: 44px; }
 }
