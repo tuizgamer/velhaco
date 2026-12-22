@@ -113,6 +113,17 @@ for (const deck of ['mono', 'fauna', 'num', 'caos'])
     expect(erros).toEqual([]);
   });
 
+test('Armazém sem Tostões: a placa de preço segue colorida, o "Falta" aparece e a Mesa de montagem está à vista', async ({ page }) => {
+  await voltar(page, { 'velhaco.bank': '0' });
+  await page.goto('/');
+  await a(page, 'armazem').click();
+  const placa = page.locator('[data-a="deck"][data-id="mono"]');
+  await expect(placa).toHaveAttribute('aria-disabled', 'true');
+  expect(await placa.evaluate(e => getComputedStyle(e).filter + getComputedStyle(e).opacity)).toBe('none1');
+  await expect(page.locator('.falta').first()).toContainText('Falta');
+  await expect(a(page, 'mesa')).toBeInViewport();
+});
+
 test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (RN-11)', async ({ page }, info) => {
   const erros = vigiar(page), saldo = page.locator('.saldo'), ficha = page.locator('.ficha');
   await voltar(page, { ...RICO, 'velhaco.bank': '100' });
@@ -229,6 +240,23 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(erros).toEqual([]);
 });
 
+test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas com teclado', async ({ page }) => {
+  await voltar(page);
+  await page.goto('/');
+  await expect(page.locator('.ui-selo')).toContainText('NOVA JORNADA');
+  await expect(a(page, 'baralhos')).toContainText('FASE 1/8');
+  await a(page, 'ajuda').click();
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('COMO JOGAR');
+  await expect(page.getByRole('tabpanel')).toContainText('Cada carta tem');
+  await page.getByRole('tab', { name: 'FORMAS' }).click();
+  await expect(page.locator('.formas .forma')).toHaveCount(5);
+  await page.getByRole('tab', { name: 'FORMAS' }).press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'FEIRA & LOJA' })).toBeFocused();
+  await expect(page.getByRole('tabpanel')).toContainText('Mascate');
+  await a(page, 'tutorial').click();
+  await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
+});
+
 // toda tela, em cada idioma e tamanho: sem erro, sem rolagem lateral, alvos de 44 px e texto dentro da caixa
 const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'] };
 for (const lang of Object.keys(LANGS))
@@ -289,31 +317,69 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await a(page, 'cont').click();
     await expect(page.locator('.trilha li')).toHaveCount(8);
     await shot(page, `mapa-${parada}`, info);
-    await page.locator(`[data-no="${no}"]`).click();
+    if (info.project.name === 'phone') expect(await page.evaluate(() => { const c = document.querySelector('.mapa .corpo'); return c.scrollHeight - c.clientHeight; })).toBeLessThanOrEqual(1); // cabe sem rolar: só o mapa encolhe
+    await page.locator(`[data-no="${no}"]`).click(); // tocar só marca (brilho dourado)
+    await expect(page.locator(`[data-no="${no}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await a(page, 'ok').click();
     if (parada === 'mascate') await page.locator('.seguir').click();
     else if (parada !== 'tesouro') {
       await shot(page, `parada-${parada}`, info);
-      await page.locator('[data-o][aria-disabled="false"]').first().or(page.locator('[data-o="-1"]')).first().click();
+      if (parada === 'evento') await page.locator('[data-o="-1"]').click(); // seguir sem escolher age de uma vez
+      else {
+        if (parada === 'banco') { // ← leva ao menu e "Continuar" volta ao mesmo evento
+          await a(page, 'voltar').click();
+          await a(page, 'cont').click();
+          await expect(page.locator('.evento')).toBeVisible();
+        }
+        await expect(a(page, 'ok')).toHaveAttribute('aria-disabled', 'true'); // sem escolha, a placa de confirmar está apagada
+        await page.locator('[data-o][aria-disabled="false"]').first().click(); // tocar só seleciona
+        await expect(page.locator('[role="radio"][aria-checked="true"]')).toHaveCount(1);
+        await shot(page, `parada-${parada}-escolha`, info);
+        await a(page, 'ok').click();
+      }
     }
     const m = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.corpo')].some(c => c.scrollWidth > c.clientWidth + 1));
     expect(m).toBe(false);
     await page.locator('[data-no="0"]').click();
+    await a(page, 'ok').click();
     await expect(page.locator('.cont.jog b')).toBeVisible();
     await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
     expect(erros).toEqual([]);
   });
 
-test('celular deitado: tabuleiro de um lado, coluna do outro, 9 casas de 44px sem cobrir a mão nem rolar', async ({ page }) => {
+test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, RICO);
+  await page.setViewportSize(info.project.name === 'phone' ? { width: 360, height: 740 } : { width: 1366, height: 768 });
+  await page.goto('/');
+  await a(page, 'recompensa').click();
+  await expect(a(page, 'levar')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('.ev-op').nth(1).click();
+  await expect(page.locator('.ev-op').nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(a(page, 'levar')).not.toHaveAttribute('aria-disabled', 'true');
+  await shot(page, 'recompensa-escolha', info);
+  await a(page, 'levar').click();
+  await expect(a(page, 'baralhos')).toBeVisible(); // sem outra recompensa na fila, volta ao menu
+  expect(erros).toEqual([]);
+});
+
+test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder a partida', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'só o aparelho de toque mostra o aviso');
   await voltar(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/?semente=ABC');
+  await expect(page.locator('.casa')).toHaveCount(9);
+  await expect(page.locator('#girar')).toBeHidden();
+  await page.locator('.tabuleiro').evaluate(e => { e.dataset.marca = '1'; }); // a tela não pode ser refeita por baixo do aviso
   for (const [width, height] of [[740, 360], [568, 320]]) {
     await page.setViewportSize({ width, height });
-    await page.goto('/?semente=ABC');
-    await expect(page.locator('.casa')).toHaveCount(9);
-    const r = await page.evaluate(() => {
-      const R = e => e.getBoundingClientRect(), x = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
-      const casas = [...document.querySelectorAll('.casa')].map(R), mao = [...document.querySelectorAll('.mao .carta')].map(R), de = document.documentElement;
-      return { pequenas: casas.filter(c => c.width < 43.9 || c.height < 43.9).length, cobre: casas.some(c => mao.some(m => x(c, m))), rola: de.scrollHeight > innerHeight || de.scrollWidth > innerWidth, aoLado: casas.every(c => c.right <= innerWidth / 2 + 120) };
-    });
-    expect(r, `${width}x${height}`).toEqual({ pequenas: 0, cobre: false, rola: false, aoLado: true });
+    await expect(page.locator('#girar')).toBeVisible();
+    await expect(page.locator('#girar')).toContainText('Vire o celular para jogar em pé');
+    await expect(page.locator('#tela')).toHaveJSProperty('inert', true);
+    await shot(page, `girar-${width}`, info);
   }
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.locator('#girar')).toBeHidden();
+  await expect(page.locator('#tela')).toHaveJSProperty('inert', false);
+  await expect(page.locator('.tabuleiro')).toHaveAttribute('data-marca', '1');
 });

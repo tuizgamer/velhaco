@@ -17,7 +17,7 @@
 .ui-placa .ui-tx { display: grid; justify-items: center; gap: calc(.4 * var(--q)); }
 .ui-placa .ui-t1 { font-family: var(--letra-titulo); font-weight: 700; font-size: max(15px, calc(5 * var(--q))); line-height: 1; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 .12em .06em rgba(40, 20, 8, .75); }
 /* etiqueta de pergaminho com as pontas recortadas, em 9 fatias */
-.ui-placa .ui-t2 { padding: calc(.3 * var(--q)) calc(1.8 * var(--q)); border: solid transparent; border-width: calc(.5 * var(--q)) calc(.6 * var(--q)); border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / calc(1.1 * var(--q)) calc(.95 * var(--q)) stretch; color: #3A2615; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; font-size: max(11px, calc(2.7 * var(--q))); line-height: 1.25; text-transform: uppercase; text-shadow: none; }
+.ui-placa .ui-t2 { padding: calc(.3 * var(--q)) calc(1.8 * var(--q)); border: solid transparent; border-width: calc(.5 * var(--q)) calc(.6 * var(--q)); border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / calc(1.1 * var(--q)) calc(.95 * var(--q)) stretch; color: #3A2615; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; font-size: max(11px, calc(2.7 * var(--q))); line-height: 1.25; text-transform: uppercase; text-shadow: none; }
 .ui-placa .ui-t2::after { content: " \25B6"; font-size: .8em; }
 
 /* cartão: pergaminho de borda dupla com riscos nos cantos, com ícone em cima e o nome embaixo */
@@ -49,10 +49,10 @@
 .ui-selo { --tinta-selo: rgb(78 64 56); position: relative; width: calc(58 * var(--q)); max-width: 100%; aspect-ratio: 900 / 328; background: url(../arte/ui/carimbo.webp) center / contain no-repeat; color: var(--tinta-selo); opacity: .9; text-align: center; pointer-events: none; }
 .ui-selo > * { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%) rotate(-6.2deg); text-transform: uppercase; white-space: nowrap; }
 .ui-selo .ui-t1 { left: 50%; top: 41.8%; width: 88%; height: 33%; font-family: var(--letra-titulo); font-weight: 700; font-size: max(14px, calc(4.4 * var(--q))); line-height: 1; letter-spacing: .02em; }
-.ui-selo .ui-t2 { left: 50.5%; top: 73.6%; width: 30%; height: 20%; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; font-weight: 700; font-size: max(11px, calc(2.8 * var(--q))); line-height: 1; }
+.ui-selo .ui-t2 { left: 50.5%; top: 73.6%; width: 30%; height: 20%; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; font-weight: 700; font-size: max(11px, calc(2.8 * var(--q))); line-height: 1; }
 
 /* saldo T$: moeda e plaqueta; o número em Zilla Slab. --t é a largura. */
-.menu .saldo, .galeria-ui .saldo { --t: 150px; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; font-size: max(14px, calc(.13 * var(--t))); font-weight: 700; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+.menu .saldo, .galeria-ui .saldo { --t: 150px; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; font-size: max(14px, calc(.13 * var(--t))); font-weight: 700; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
 
 .galeria .item > .ui-selo { background-color: var(--miolo); }
 
@@ -154,7 +154,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 .ex-par { display: grid; gap: 2px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .ex-par li, .ex-tot { display: flex; align-items: baseline; gap: 6px; width: 100%; font-size: 15px; }
 .ex-par li > i, .ex-tot > i { flex: 1; min-width: 12px; border-bottom: 2px dotted rgba(70, 45, 22, .5); transform: translateY(-3px); }
-.ex-par b, .ex-tot b { font-family: var(--letra-numero); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ex-par b, .ex-tot b { font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .ex-tot { font-size: 17px; font-weight: 700; text-transform: uppercase; }
 .ex-tot b { font-size: 19px; }
 .galeria .ui-folha.estatica { width: min(92vw, 420px); margin: 12px 0; }

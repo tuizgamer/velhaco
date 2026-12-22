@@ -84,7 +84,6 @@ html.rola { background: var(--fundo); }
 /* abertura: os quatro quadros (v2_abertura_<n>.jpg, 4:3). Em pé aparece só o quadrado do meio, onde está o essencial */
 .tela .ab-q { --p: 1; position: relative; container-type: inline-size; justify-self: center; align-self: center; width: min(100%, calc((100dvh - 260px) * var(--p))); aspect-ratio: var(--p); background: center / cover no-repeat; border: 2px solid var(--tinta); border-radius: 6px; }
 @media (min-aspect-ratio: 1/1) { .tela .ab-q { --p: 4 / 3; } }
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) { .tela .ab-q { width: calc((100dvh - 140px) * 4 / 3); } }
 .tela .ab-1 { background-image: url(../arte/mesa/abertura-1.webp); }
 .tela .ab-2 { background-image: url(../arte/mesa/abertura-2.webp); }
 .tela .ab-3 { background-image: url(../arte/mesa/abertura-3.webp); }

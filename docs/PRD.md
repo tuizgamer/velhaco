@@ -37,6 +37,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 12 | **Revisão de UX no celular em pé (20/12/2026):** estudos em `referencias-design/estudo_ux-ui_mobile/`. Uma tela por vez, começando pelo **Menu inicial**; o mock `menu-inicial-novo.jpeg` está aprovado como arte. Deitado e computador reaproveitam as peças que servirem e ganham rodada própria depois |
 | 13 | **Letras (20/12/2026), substitui a §16.6:** Fraunces 700 em títulos e botões principais; Nunito 400/600 e itálico no texto, nas falas e nos menus; Zilla Slab 700 com `tabular-nums` nos números, preços e T$. Todas OFL, servidas pelo próprio site (nunca pelo Google, por causa da CSP) |
 | 14 | **Partida no celular em pé (20/12/2026):** o botão principal de todo quadro (Continuar, Continuar partida, Entendi, Ir ao Mascate) é a placa de couro do menu: couro = seguir em frente. As Dicas na mesa (sinais e pontos nas casas vazias ao escolher uma carta) começam desligadas e se ligam no quadro de pausa. Música: o Forró da Feira nos menus, no mapa e nos eventos; o Repente da Velha nas fases contra Velha; o tema calmo no Mascate, na montagem e na recompensa |
+| 15 | **Celular só em pé (21/12/2026):** no celular o jogo fica sempre em pé; não existe layout de celular deitado. Deitado (aparelho de toque, paisagem, menos de 600 px de altura) mostra por cima um quadro "Vire o celular para jogar em pé", e o jogo segue por baixo, sem perder estado. O manifesto trava em `portrait` e a tela cheia tenta travar a orientação. O computador segue deitado. Substitui o parágrafo "Celular deitado" da §15.2 |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -921,7 +922,7 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 
 **Arte do celular,** pela imagem `v2_campo2_celular.jpg` (19/12/2026): tabuleiro em giz, chapas de ardósia nos botões, marcas em giz e mão em leque leve. O tabuleiro segue com 88% da largura, e não 74%. A lamparina e a gralha pousada na plaquinha só entram em telas com 800 px de altura ou mais; nas outras, o espaço é do jogo. O varal ficou de fora: as jogadas já estão contadas em cima da mão.
 
-**Celular deitado** (menos de 600 px de altura; decidido em 20/12/2026): o tabuleiro fica à esquerda, com quase toda a altura, e o resto vai numa coluna à direita, na mesma ordem do celular em pé. As mãos da Velha não aparecem, por falta de espaço.
+**Celular deitado** (substituído em 21/12/2026: o celular fica só em pé e deitado mostra o aviso para virar, decisão 15 da §0; o texto abaixo é histórico) (menos de 600 px de altura; decidido em 20/12/2026): o tabuleiro fica à esquerda, com quase toda a altura, e o resto vai numa coluna à direita, na mesma ordem do celular em pé. As mãos da Velha não aparecem, por falta de espaço.
 
 ### 15.3 Computador (16:9)
 

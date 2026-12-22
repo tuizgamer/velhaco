@@ -44,21 +44,25 @@
 .armazem::before { border-width: 20px; border-image-width: 26px; }
 .armazem > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
 .armazem > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
-.armazem > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+.armazem > header .saldo, .regras > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
 @media (min-height: 760px) and (max-aspect-ratio: 5/4) {
   .balcao.armazem { grid-template-rows: 112px auto minmax(0, 1fr) auto; }
   .armazem::after { display: block; left: -8px; width: 70px; height: 56px; }
 }
 .armazem .abas { grid-area: 2 / 1; position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; align-items: end; padding: 6px 4px 0; margin-bottom: -2px; }
-.aba { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 8px 4px 6px; border: solid transparent; border-width: 12px 14px 6px; border-image: url(../arte/ui/aba-off.webp) 125 120 60 120 fill / 12px 14px 6px 14px stretch; background: none; color: #d8bd8c; font: 700 12.5px/1 var(--letra-titulo); text-shadow: 0 1px 2px #000; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.aba[aria-pressed="true"] { min-height: 68px; border-image-source: url(../arte/ui/aba-on.webp); color: #3a2410; text-shadow: none; }
+/* abas: tábua de madeira com cantoneiras (aba2-off; a selecionada é a aba2-on, mais clara) em 9 fatias no ::before, o ícone solto e o nome em HTML.
+   --k é a escala da arte: a fatia de 100 px da arte vira --k * 100. A selecionada leva o selo de cera (aba2-selo) no canto */
+.aba { --k: .18px; position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 58px; padding: 6px 4px 5px; border: 0; background: none; color: #f0cf7a; font: 700 12.5px/1 var(--letra-titulo); text-shadow: 0 2px 0 rgba(40, 20, 8, .9), 0 0 4px rgba(0, 0, 0, .6); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.aba::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: calc(var(--k) * 100) calc(var(--k) * 110); border-image: url(../arte/ui/aba2-off.webp) 100 110 fill / calc(var(--k) * 100) calc(var(--k) * 110) stretch; pointer-events: none; }
+.aba[aria-pressed="true"] { min-height: 64px; color: #3a2210; text-shadow: none; }
+.aba[aria-pressed="true"]::before { border-image-source: url(../arte/ui/aba2-on.webp); }
+.aba[aria-pressed="true"]::after { content: ""; position: absolute; right: -5px; top: -7px; width: 26px; aspect-ratio: 400 / 381; background: url(../arte/ui/aba2-selo.webp) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
 .aba:not([aria-pressed="true"]):hover { filter: brightness(1.15); }
 .aba:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .aba span { max-width: 100%; }
-.aba-ic { width: 30px; height: 30px; background: var(--ic) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
-.aba:not([aria-pressed="true"]) .aba-ic { opacity: .8; }
-[data-aba="deck"] { --ic: url(../arte/ui/aba-ic-deck.webp); } [data-aba="gold"] { --ic: url(../arte/ui/aba-ic-gold.webp); }
-[data-aba="type"] { --ic: url(../arte/ui/aba-ic-type.webp); } [data-aba="thrift"] { --ic: url(../arte/ui/aba-ic-thrift.webp); }
+.aba-ic { width: 32px; height: 28px; background: var(--ic) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+[data-aba="deck"] { --ic: url(../arte/ui/aba2-ic-deck.webp); } [data-aba="gold"] { --ic: url(../arte/ui/aba2-ic-gold.webp); }
+[data-aba="type"] { --ic: url(../arte/ui/aba2-ic-type.webp); } [data-aba="thrift"] { --ic: url(../arte/ui/aba2-ic-thrift.webp); }
 /* a lista: miniatura, nome e descrição, coluna de ação (preço, equipado, cadeado) */
 .balcao.armazem .corpo { margin: 8px 8px 14px; padding: 0 2px 14px; }
 .armazem .bloco.linha { display: grid; grid-template-columns: auto minmax(0, 1fr) 86px; align-items: center; gap: 8px; padding: 10px 0; }
@@ -72,7 +76,9 @@
 .armazem .acao .ui-placa { --q: 1.75px; width: 100%; }
 .armazem .acao .ui-placa .ui-t1 { font-size: 15px; }
 .armazem .acao small { font-size: 12px; line-height: 1.15; font-weight: 700; }
-.armazem .falta { color: #8c1f12; }
+.armazem .falta { color: #a3262a; }
+/* sem dinheiro: a placa segue colorida (aria-disabled continua), e o "Falta T$ n" em vermelho embaixo diz o motivo */
+.armazem .acao .ui-placa[data-moeda][aria-disabled="true"] { filter: none; opacity: 1; }
 .armazem .acao .ui-perg { min-height: 46px; padding: 0 2px; border-width: 8px 10px; font-size: 13px; }
 .armazem .acao .ui-perg .ui-ic { display: none; }
 .armazem .eq { display: grid; justify-items: center; gap: 1px; min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; color: #1d4a22; font: 800 10.5px/1.1 var(--letra-titulo); letter-spacing: .02em; cursor: pointer; }
@@ -81,9 +87,10 @@
 .rosa::after { content: "\2713"; position: absolute; left: 0; right: 0; top: 14%; color: #f3ecd0; font: 900 22px/1 var(--letra-texto); text-align: center; text-shadow: 0 1px 2px rgba(0, 40, 0, .7); }
 .armazem .seu { padding: 6px 10px; border: 2px solid #1d4a22; border-radius: 10px; color: #1d4a22; font: 800 13px/1 var(--letra-titulo); }
 .cadeado { display: block; width: 28px; height: 42px; background: url(../arte/mesa/cadeado.webp) center / contain no-repeat; }
-.armazem .pilula { padding: 2px 12px; border: 2px solid #7a5c36; border-radius: 14px; font: 800 13px/1.2 var(--letra-numero); }
-.armazem .bloco.rodape { display: grid; justify-items: center; padding-top: 14px; }
-.armazem .bloco.rodape .ui-perg { width: min(100%, 280px); }
+.armazem .pilula { padding: 2px 12px; border: 2px solid #7a5c36; border-radius: 14px; font: 800 13px/1.2 var(--letra-numero); font-variant-numeric: lining-nums; }
+/* o botão da Mesa de montagem: no pé da folha, fora da lista que rola (a ficha, quando abre, toma o lugar dele) */
+.armazem > footer:not(:has(.ficha)) { grid-area: 4 / 1; display: flex; justify-content: center; margin: 0 20px 24px; }
+.armazem > footer:not(:has(.ficha)) .ui-perg { width: min(100%, 280px); flex-direction: row-reverse; text-transform: uppercase; letter-spacing: .02em; font-weight: 800; }
 /* ficha: cobre a lista, que fica parada e fora do alcance do teclado */
 .armazem:has(.ficha) .corpo { visibility: hidden; }
 .armazem > footer { grid-area: 3 / 1 / 5 / 2; z-index: 1; min-height: 0; margin: 14px 20px 18px; padding: 0; color: var(--tinta); }
@@ -94,27 +101,6 @@
 .ficha .duas .ui-placa { --q: 3.6px; }
 .ficha .duas .ui-perg { min-height: 50px; }
 
-/* celular deitado e baixo: abas numa fila só, com o ícone ao lado do nome */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .balcao.armazem { grid-template-rows: 48px auto minmax(0, 1fr) auto; }
-  .armazem > header { min-height: 48px; }
-  .armazem > header .saldo { --t: 104px; }
-  .aba { grid-auto-flow: column; justify-content: center; min-height: 46px; padding: 4px 6px; font-size: 13px; }
-  .aba[aria-pressed="true"] { min-height: 50px; }
-  .aba-ic { width: 26px; height: 26px; }
-  .armazem::before { border-width: 16px; border-image-width: 20px; }
-  .balcao.armazem .corpo { margin: 6px 6px 10px; }
-  .armazem .bloco.linha { padding: 6px 0; }
-  .armazem > footer { margin: 10px 18px 12px; }
-  .ficha { grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; justify-items: start; text-align: left; }
-  .ficha .palco { --cw: 24dvh; grid-row: 1 / 9; width: auto; }
-  .ficha .palco.p-deck { --cw: 13dvh; }
-  .mesa-montagem { grid-template-rows: 54px auto minmax(0, 1fr) auto; }
-  .mesa-montagem::after { width: 64px; height: 54px; }
-  .mesa-montagem > header { padding-left: 60px; grid-template-columns: 44px minmax(0, 1fr) auto; }
-  .mesa-montagem > header h1 { text-align: left; }
-  .mesa-montagem .saldo { --t: 112px; grid-column: 3; }
-}
 /* computador: abas em coluna à esquerda e a folha no centro e à direita, nas medidas da imagem */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .balcao { --u: min(1vw, 1.7778dvh); padding: 0 5.3vw 6.5dvh 5.6vw; }
@@ -136,25 +122,27 @@
   .mesa-montagem .corpo { grid-area: 2 / 2; margin: calc(1.6 * var(--u)) calc(3.4 * var(--u)) calc(1.2 * var(--u)); padding: 0 8px 18px; }
   .mesa-montagem > footer { grid-area: 2 / 2 / 4 / 3; margin: calc(1.6 * var(--u)) calc(3.8 * var(--u)) calc(2 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
   /* o Armazém */
-  .balcao.armazem { grid-template: 23.6dvh minmax(0, 1fr) auto / 23.6vw minmax(0, 1fr); column-gap: 3.8vw; }
+  .balcao.armazem { grid-template: 23.6dvh minmax(0, 1fr) auto / 23.6vw minmax(0, 1fr); column-gap: 3.8vw; padding-inline: 5.6vw 5.3vw; }
   .armazem::before { grid-area: 2 / 2 / 4 / 3; border-width: calc(2.4 * var(--u)); border-image-width: calc(3.4 * var(--u)); }
   .armazem::after { display: block; }
-  .armazem > header { grid-area: 1 / 2; align-self: center; grid-template-columns: max-content minmax(0, 1fr); column-gap: calc(1.2 * var(--u)); padding: 0 calc(22.5 * var(--u)) 0 0; }
-  .armazem > header h1 { text-align: left; }
-  .armazem > header .ui-bq { width: max(44px, 4.2 * var(--u)); height: max(44px, 4.2 * var(--u)); }
-  .armazem > header .saldo { --t: calc(23.5 * var(--u)); position: absolute; right: 5.3vw; top: calc(1.1 * var(--u)); }
-  .armazem .abas { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr; grid-auto-rows: calc(8.2 * var(--u)); align-content: space-between; align-items: stretch; gap: 0; padding: calc(.6 * var(--u)) 0 0; margin: 0; }
-  .aba { grid-auto-flow: column; justify-content: start; align-items: center; align-content: center; gap: calc(1 * var(--u)); min-height: 0; padding: 0 calc(3 * var(--u)) 0 calc(2.4 * var(--u)); border: 0; border-image: none; background: url(../arte/ui/aba-off.webp) center / 100% 100% no-repeat; font-size: max(16px, 1.6 * var(--u)); text-align: left; }
-  .aba[aria-pressed="true"] { position: relative; min-height: 0; margin-right: calc(-3.8vw); background-image: url(../arte/ui/aba-on.webp); }
-  .aba[aria-pressed="true"]::after { content: ""; position: absolute; right: calc(-.2 * var(--u)); top: 50%; width: calc(5 * var(--u)); aspect-ratio: 256 / 249; translate: 0 -50%; background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
-  .aba-ic { width: calc(5.6 * var(--u)); height: calc(5.6 * var(--u)); }
+  /* o título e o voltar ficam juntos, no centro do topo; o saldo vai ao canto */
+  .armazem > header { grid-area: 1 / 1 / 2 / 3; align-self: center; grid-template-columns: max-content max-content; justify-content: center; column-gap: calc(1.6 * var(--u)); padding: 0 5.5vw 0 0; }
+  .armazem > header h1 { font-size: calc(5 * var(--u)); line-height: 1; letter-spacing: .02em; text-shadow: 0 .12em 0 rgba(60, 30, 5, .9), 0 0 .3em rgba(0, 0, 0, .55); }
+  .armazem > header .ui-bq { width: max(44px, 3.7 * var(--u)); height: max(44px, 3.7 * var(--u)); }
+  .armazem > header .saldo, .regras > header .saldo { --t: calc(23.5 * var(--u)); position: absolute; right: 5.3vw; top: calc(1.1 * var(--u)); }
+  /* as quatro tábuas em coluna: a selecionada passa um pouco da borda da folha e leva o selo, com a fita entrando na folha */
+  .armazem .abas { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr; grid-auto-rows: calc(9 * var(--u)); align-content: space-between; align-items: stretch; gap: 0; padding: calc(.6 * var(--u)) 0 0; margin: 0; }
+  .aba { --k: calc(.0288 * var(--u)); grid-auto-flow: column; justify-content: start; justify-self: start; align-items: center; align-content: center; gap: calc(.8 * var(--u)); width: 26.6vw; min-height: 0; padding: 0 calc(2 * var(--u)) 0 calc(3 * var(--u)); font-size: max(16px, 1.65 * var(--u)); text-align: left; }
+  .aba[aria-pressed="true"] { min-height: 0; width: 28.2vw; }
+  .aba[aria-pressed="true"]::after { right: calc(-2.8 * var(--u)); top: 50%; width: calc(7.7 * var(--u)); translate: 0 -50%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+  .aba-ic { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); flex: none; }
   .balcao.armazem .corpo { grid-area: 2 / 2; margin: calc(1.6 * var(--u)) calc(3.4 * var(--u)) calc(1.2 * var(--u)); padding: 0 8px 18px; }
-  .armazem .bloco.linha { grid-template-columns: auto minmax(0, 1fr) calc(11 * var(--u)); gap: calc(1.4 * var(--u)); }
+  .armazem .bloco.linha { grid-template-columns: auto minmax(0, 1fr) calc(12 * var(--u)); gap: calc(1.4 * var(--u)); }
   .armazem .ver { --cw: calc(4.4 * var(--u)); }
-  .armazem .nm { font-size: max(18px, 1.55 * var(--u)); }
+  .armazem .nm { font: 800 max(18px, 1.55 * var(--u))/1.1 var(--letra-texto); }
   .armazem .ds { font-size: max(15px, 1.1 * var(--u)); }
   .armazem .txt small, .armazem .acao small { font-size: max(13px, .9 * var(--u)); }
-  .armazem .acao .ui-placa { --q: max(2.4px, .24 * var(--u)); }
+  .armazem .acao .ui-placa { --q: max(2.4px, .2 * var(--u)); width: calc(8.6 * var(--u)); height: calc(3.1 * var(--u)); }
   .armazem .acao .ui-placa .ui-t1 { font-size: max(16px, 1.3 * var(--u)); }
   .armazem .acao .ui-perg { font-size: max(14px, 1.05 * var(--u)); }
   .armazem .acao .ui-perg .ui-ic { display: block; }
@@ -164,4 +152,7 @@
   .armazem .seu, .armazem .pilula { font-size: max(14px, 1.1 * var(--u)); }
   .cadeado { width: calc(2.6 * var(--u)); height: calc(3.9 * var(--u)); min-width: 28px; min-height: 42px; }
   .armazem > footer { grid-area: 2 / 2 / 4 / 3; margin: calc(1.6 * var(--u)) calc(3.8 * var(--u)) calc(2 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
+  .armazem > footer:not(:has(.ficha)) { grid-area: 3 / 2; margin: 0 0 calc(2.6 * var(--u)); }
+  .armazem > footer:not(:has(.ficha)) .ui-perg { width: max(calc(16.4 * var(--u)), 250px); min-height: max(44px, 2.9 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
+  .armazem > footer:not(:has(.ficha)) .ui-perg .ui-ic { display: block; width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
 }

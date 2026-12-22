@@ -12,12 +12,13 @@
 .mt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 56px; aspect-ratio: 1; }
 .q { display: grid; place-items: center; border: 2px solid var(--tinta); border-radius: 3px; font-size: 12px; font-style: normal; font-weight: 700; color: var(--tinta); }
 .q.on { background: var(--tinta); color: #fff3dc; }
+/* sem símbolo, a casa cheia é hachura de tinta (o Contraste, com símbolos, segue em tinta chapada) */
+.q.on:empty { background: repeating-linear-gradient(135deg, #2b211d 0 2px, #54443b 2px 3.5px); }
 /* abertura: o quadro todo é o botão */
 .abertura { max-width: 1120px; }
 .ab-toque.bt { display: grid; align-content: center; gap: 10px; width: 100%; min-height: 60dvh; padding: 0; background: none; border: 0; font-weight: 400; }
 .ab-toque .bloco { justify-self: center; width: min(100%, 560px); padding: 4px 8px; background: none; border: 26px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 26px stretch; border-radius: 0; color: var(--tinta); font-size: 18px; font-weight: 600; line-height: 1.35; text-align: center; }
 @media (min-width: 900px) and (min-height: 900px) { .ab-toque .bloco { width: min(100%, 720px); font-size: 24px; } }
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) { .ab-toque.bt { grid-template-columns: auto minmax(0, 1fr); align-items: center; min-height: 0; } } /* celular deitado: a frase ao lado do quadro */
 .abertura > footer { justify-content: center; }
 .abertura > footer .bt { background: rgba(24, 18, 22, .6); border-color: #efe6d6; color: #efe6d6; }
 @media (min-width: 900px) {
@@ -62,16 +63,6 @@
 .caderno .abas.fich .bt.bt:not([aria-pressed="true"]):hover { filter: brightness(.93); }
 .caderno .abas.fich .bt:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .caderno .abas.sub .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; text-decoration: none; }
-/* deitado e baixo: a folha por inteira, título e abas na mesma faixa, as duas metades lado a lado */
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .caderno { grid-template: 54px minmax(0, 1fr) / auto minmax(0, 1fr); column-gap: 10px; }
-  .caderno::before { grid-area: 2 / 1 / 3 / 3; }
-  .caderno::after { width: 64px; height: 54px; }
-  .caderno > header { grid-area: 1 / 1; padding-left: 60px; }
-  .caderno .abas.fich { grid-area: 1 / 2; align-self: end; max-width: 520px; }
-  .caderno .corpo { grid-area: 2 / 1 / 3 / 3; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
-  .caderno .pg + .pg { margin-top: 0; }
-}
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .caderno { --w: min(94vw, calc((100dvh - max(72px, 11dvh) - 84px) * 2.137)); grid-template-rows: max(72px, 11dvh) auto minmax(0, 1fr); padding: 0 3vw 6px; }
   .caderno::before { display: none; }
@@ -97,7 +88,7 @@
 /* ---- Caderno renovado (caderno-novo-1/2.jpeg): barra única, VELHACO em quadros de carimbo, sub-abas 3+2 coladas no topo, "#NN ???" compacto, barras de progresso ---- */
 .caderno > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
 .caderno > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
-.caderno > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+.caderno > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
 .balcao.caderno { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
 .caderno::after { display: none; }
 @media (min-height: 760px) and (max-aspect-ratio: 5/4) {
@@ -122,17 +113,8 @@
 .caderno .nv .mini.vazio { font-size: 18px; }
 .caderno .nv b { display: block; font: 800 .95em/1.1 var(--letra-numero); }
 .caderno .nv small { display: block; font-size: .78em; line-height: 1.15; }
-.caderno .bloco.linha b { color: #0b4f5c; font-family: var(--letra-numero); font-variant-numeric: tabular-nums; }
+.caderno .bloco.linha b { color: #0b4f5c; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; }
 .caderno .ach small { font-weight: 700; }
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .caderno > header { padding: 0 0 0 60px; min-height: 0; grid-template-columns: 48px auto auto; justify-content: start; }
-  .caderno > header .saldo { --t: 96px; }
-  .caderno > header h1 { font-size: 20px; }
-  .caderno .abas.fich { max-width: none; }
-  .caderno .abas.sub { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .caderno .abas.sub .bt, .caderno .abas.sub .bt:nth-child(n+4) { grid-column: auto; padding: 0; font-size: 11.5px; }
-  .caderno .abas.sub { gap: 3px; }
-}
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .caderno > header { padding: 0 3vw 0 17vw; align-self: center; }
   .caderno > header h1 { text-align: left; font-size: clamp(26px, 3.2vw, 40px); }

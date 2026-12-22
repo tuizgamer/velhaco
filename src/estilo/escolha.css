@@ -47,16 +47,6 @@
 .baralhos :is(.ped, .regua, .arabesco), .baralhos > header .saldo { display: none; }
 .baralhos > footer .ui-placa .ui-t1 { white-space: nowrap; font-size: max(13px, calc(3.8 * var(--q))); }
 .baralhos > footer .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); margin: 0 auto; }
-@media (max-height: 599px) and (min-aspect-ratio: 5/4) {
-  .baralhos { grid-template: 58px minmax(0, 1fr) / 44vw minmax(0, 1fr); column-gap: 14px; }
-  .baralhos::before { grid-area: 2 / 2; }
-  .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding-right: 220px; }
-  .baralhos .montes { grid-area: 2 / 1; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 8px; }
-  .monte { --bw: min(13vw, 31dvh); }
-  .baralhos .corpo { grid-area: 2 / 2; }
-  .baralhos > footer { grid-area: 1 / 2; justify-self: end; width: 200px; padding: 4px 0; }
-  .baralhos > footer .ui-placa { --q: 3.2px; width: 100%; }
-}
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .baralhos { grid-template: 21.5dvh auto minmax(0, 1fr) / minmax(0, 47.3fr) minmax(0, 29.1fr); column-gap: 4.2vw; row-gap: 1.6dvh; padding: 0 9.5vw 6.5dvh 10vw; }
   .baralhos::before { grid-area: 3 / 1; border-image-width: calc(3 * var(--u)); }
@@ -81,7 +71,7 @@
   .baralhos::before { grid-area: 4 / 1; }
   .tela.baralhos > header { grid-area: 1 / 1; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: env(safe-area-inset-top, 0px) 0 0 0; }
   .baralhos > header > h1 { text-align: center; font: 700 clamp(20px, 5.6vw, 28px)/1 var(--letra-titulo); letter-spacing: .02em; color: #F3D98B; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
-  .baralhos > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  .baralhos > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
   /* um só seletor: a fileira de montes some; a régua (trilho com um ponto por fileira e o pino na atual) só aparece a partir do 6º baralho */
   .baralhos .montes { display: none; }
   .baralhos .regua { grid-area: 2 / 1; display: flex; }

@@ -60,8 +60,11 @@ export const sincronizarTela = () => document.querySelectorAll('[data-a="tela"][
 export const agirTela = botao => {
   const m = modoTela();
   if (m === 'api') {
-    const d = document, r = emTela() ? (d.exitFullscreen ?? d.webkitExitFullscreen) : (d.documentElement.requestFullscreen ?? d.documentElement.webkitRequestFullscreen);
-    try { Promise.resolve(r?.call(emTela() ? d : d.documentElement)).catch(() => {}); } catch { /* sem permissão: segue sem tela cheia */ }
+    const d = document, entra = !emTela(), r = entra ? (d.documentElement.requestFullscreen ?? d.documentElement.webkitRequestFullscreen) : (d.exitFullscreen ?? d.webkitExitFullscreen);
+    try {
+      // celular só em pé: a trava só vale em tela cheia, e só em aparelho de toque (no computador a tela é deitada)
+      Promise.resolve(r?.call(entra ? d.documentElement : d)).then(() => { if (entra && matchMedia('(pointer: coarse)').matches) return screen.orientation?.lock?.('portrait'); }).catch(() => {});
+    } catch { /* sem permissão: segue sem tela cheia */ }
   } else if (m === 'ios' && botao) {
     const velho = botao.nextElementSibling?.matches('.dica-tela') ? botao.nextElementSibling : null;
     if (velho) return velho.remove(), false;

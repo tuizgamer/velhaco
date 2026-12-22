@@ -14,11 +14,16 @@ import './estilo/campo.css';
 import './estilo/maos.css';
 import './estilo/menu.css';
 import './estilo/feira.css';
+import './estilo/mapa.css';
 import './estilo/mascate.css';
 import './estilo/folhas.css';
+import './estilo/regras.css';
 import './estilo/titulo.css';
+import './estilo/evento.css';
 import './estilo/campo-pe.css';
+import './estilo/girar.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
+import './estilo/abertura.css';
 import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
@@ -40,7 +45,9 @@ import { montar as caderno } from './telas/caderno.js';
 import { montar as ajuda } from './telas/ajuda.js';
 import { montar as abertura } from './telas/abertura.js';
 import { montar as titulo } from './telas/titulo.js';
+import { montarGirar } from './girar.js';
 
+montarGirar();
 let salvo = null;
 try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
 aplicarIdioma(escolherIdioma(salvo, navigator.languages?.length ? navigator.languages : [navigator.language]));

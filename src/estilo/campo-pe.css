@@ -1,5 +1,5 @@
 /* Partida no celular em pé (UX de dez/2026): barra do topo com ☰ e ?, tabuleiro maior, faixa de inspeção acima da mão e a zona do polegar numa ardósia.
-   Só vale em pé (a mesma condição do menu inicial); o computador e o celular deitado seguem em campo.css. Depois de campo.css e ui.css. */
+   Só vale em pé (a mesma condição do menu inicial); o computador segue em campo.css. Depois de campo.css e ui.css. */
 @media (max-aspect-ratio: 4/5) {
   :root { --h-barra: 56px; --h-placa: 52px; --h-tamp: 52px; --h-previa: 52px; --h-cont: 34px; --h-mao: 112px; --h-acoes: 70px; }
   .partida { --larg: min(88vw, 378px, 100dvh - var(--fixo) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
@@ -10,7 +10,7 @@
   /* barra: [☰] [?] [FASE n/8] [moeda T$] */
   .partida .barra, .partida:not(.tut) .barra { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 4px 4px 0; }
   .partida .barra span { grid-column: 3; justify-self: center; display: grid; place-items: center; width: min(100%, 150px); height: 46px; padding: 0; border: solid transparent; border-width: 7px 13px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; color: #F3D98B; font: 700 clamp(13px, 4.3vw, 19px)/1 var(--letra-titulo); letter-spacing: .02em; white-space: nowrap; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
-  .partida .barra b { --t: 112px; grid-column: 4; display: grid; align-items: center; justify-items: center; width: var(--t); height: calc(.3313 * var(--t)); margin: 0; padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); white-space: nowrap; }
+  .partida .barra b { --t: 112px; grid-column: 4; display: grid; align-items: center; justify-items: center; width: var(--t); height: calc(.3313 * var(--t)); margin: 0; padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); white-space: nowrap; }
 
   /* barra de meta: o placar no meio e a etiqueta (QUASE, META BATIDA) à direita */
   .partida > .placa .linha { position: relative; width: 100%; justify-content: center; }
@@ -18,8 +18,10 @@
   .dev { top: 108px; right: auto; left: 0; } /* o menu DEV sai de cima da moeda */
 
   /* faixa de inspeção, logo acima da mão */
-  .partida > .previa { height: calc(var(--h-previa) - 8px); margin: 4px 6px; padding: 0 12px; background: rgba(28, 19, 12, .62); border-radius: 12px; font-size: 15px; line-height: 17px; color: var(--giz); }
-  .partida.tut > .previa { background: none; }
+  .partida > .previa { height: calc(var(--h-previa) - 8px); margin: 4px 6px; padding: 0 12px; background: none; font-size: 15px; line-height: 17px; color: var(--giz); }
+  /* balão de papel rasgado (campo-batalha-novo-2.jpg); no treino a fala é da gralha e fica sem papel */
+  .partida:not(.tut) > .previa { background: linear-gradient(#f3e5c2, #e9d6aa); color: #2a1a0e; border-radius: 0; clip-path: polygon(0 12%, 1.5% 0, 3% 8%, 97% 0, 98.5% 9%, 100% 2%, 100% 88%, 98.5% 100%, 97% 92%, 3% 100%, 1.5% 91%, 0 98%); }
+  .partida:not(.tut) > .previa :is(p, .pk) { text-shadow: none; }
   .partida .previa b { font-weight: 700; }
   .partida .previa .fams { gap: 10px; }
 
@@ -33,7 +35,7 @@
   .dock .cont .marcas { gap: 2px; min-width: 0; }
   .dock .cont .m { flex: 0 1 3px; min-width: 2px; height: 15px; }
   .dock .cont .m.cheia { background: #F3E3C3; }
-  .dock .cont b { font: 700 20px/1 var(--letra-numero); font-variant-numeric: tabular-nums; }
+  .dock .cont b { font: 700 20px/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; }
   .dock .acoes { flex: none; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; height: 52px; padding: 0; }
   html:not(.sem-carimbo) .dock .acoes { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .6fr); }
   .dock .acoes > * { height: 100%; }
@@ -45,7 +47,7 @@
   .partida .dock .baralho { background: #34404e; padding: 0 8px 0 40px; place-content: center; font-weight: 700; }
   .partida .dock .baralho .chapa { justify-items: end; width: 100%; line-height: 1; }
   .partida .dock .baralho .chapa > span { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
-  .partida .dock .baralho b { font: 700 22px/1 var(--letra-numero); font-variant-numeric: tabular-nums; }
+  .partida .dock .baralho b { font: 700 22px/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; }
   .partida .dock .baralho::before { left: 8px; top: 8px; bottom: 8px; width: 28px; }
   .partida .dock .baralho > .verso { left: 12.5px; width: 19px; top: calc(50% - 14.5px); height: 27px; }
   .partida .dock .carimbo, .partida .dock .carimbo.bate { height: 100%; }

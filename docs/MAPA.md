@@ -77,7 +77,7 @@ Nota: `ondeVai` aparece como nó único para não repetir arestas. Ele é a fun�
 
 ## 2. Por tela
 
-Os CSS entram em `src/main.js` (linhas 1-20), na ordem dos imports; `ui.css` entra por `menu.css` (`@import`). Os comentários de cada CSS dizem "depois de X": a ordem importa.
+Os CSS entram em `src/main.js` (linhas 1-21, `girar.css` por último), na ordem dos imports; `ui.css` entra por `menu.css` (`@import`). Os comentários de cada CSS dizem "depois de X": a ordem importa.
 
 Peças abaixo são as de `src/pecas/` que a tela importa.
 
@@ -184,7 +184,8 @@ Pontos conferidos:
 | Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
-| Layout da partida no computador ou celular deitado | `src/estilo/campo.css` |
+| Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
+| Layout da partida no computador | `src/estilo/campo.css` |
 | Largura e coluna da partida | `src/estilo/partida.css` |
 | Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo `src/estilo/ui.css` (`.ui-folha`) |
 | Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |

@@ -122,6 +122,19 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   expect(erros).toEqual([]);
 });
 
+test('Mascate: comprar o Molde gasta T$ mas não ocupa a bandeja, e a fala explica onde foi', async ({ page }, info) => {
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  const molde = page.locator('.oferta:last-child .bt[aria-disabled="false"]');
+  await molde.click();
+  await molde.click(); // 2º toque: compra
+  await expect(page.locator('.mascate header b')).not.toHaveText('T$17');
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0); // Molde não é Trapaça: nada entra na bandeja
+  await expect(page.locator('.fala')).toContainText(/Molde de \w+, agora Nv 1\. Molde não ocupa espaço de Trapaça/);
+  await shot(page, 'mascate-molde', info);
+});
+
 test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça aparece na partida', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'desenho só do celular em pé');
   const erros = vigiar(page);
@@ -272,7 +285,7 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
         expect(m.casa).toBeGreaterThan(205);
         expect(m.carta).toBeCloseTo(154, -1);
         // centro x, centro y e largura, em % da tela, medidos na imagem de campo aprovada (PRD §15.3)
-        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.9, 79, 10.9], '.baralho': [90.7, 74.9, 11.4] };
+        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.8, 88.2, 11.6], '.baralho': [90.7, 74.9, 11.4] };
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });
