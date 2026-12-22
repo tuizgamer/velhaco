@@ -110,7 +110,7 @@ moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13, 6)
 moldura(folha2(204, 953, 532, 1346), 'ouro', 18, 5.5)
 
 # ---- Inicial em alta (cartas-inicial/, uma peça por imagem). O que ainda não chegou fica com o recorte da folha, feito acima.
-NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo'
+NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo', REF / 'cartas-monocromo', REF  # REF: para pedir 'pasta/nome', quando o nome se repete
 BRANCO_PURO, CINZA = np.array((255, 255, 255), float), (150, 150, 150)
 nova = lambda nome: next((p for d in NOVAS for p in d.glob(f'{nome}-novo.*')), None)
 ler_nova = lambda nome: Image.open(nova(nome)).convert('RGB')
@@ -262,52 +262,58 @@ if nova('19-vidro'):  # fundo preto: quanto mais claro, mais opaco. O Vidro+ é 
         g = Image.fromarray(np.dstack([cor, a * 255]).round().astype('uint8'), 'RGBA').resize((420, 560), Image.LANCZOS)
         g.save(SAI / f'reflexo-{sai}.webp', quality=86, alpha_quality=90, method=6)
 
-# ---- Monocromo (folhas 4 e 5): Preto usa as classes da Família R, e Branco, as da B
+# ---- Monocromo: os desenhos do Inicial em alta, numa tinta só. Preto usa as classes da Família R, e Branco, as da B.
+# A carta preta é o negativo da branca. O fio da borda é feito no CSS.
 PRETO, BRANCO = np.array((0x1B, 0x17, 0x26), float), np.array((0xF6, 0xF0, 0xDF), float)
-folha4, folha5 = abrir('v2_folha4_monocromo.jpg'), abrir('v2_folha5_monocromo_especiais.jpg')
 
 
-def uma_tinta(im, fundo, tinta, nome, escala=2):
-    im = im.resize((im.width * escala, im.height * escala), Image.LANCZOS)
-    p = np.asarray(im, float)
-    x = np.clip(((p - fundo) @ (tinta - fundo)) / ((tinta - fundo) @ (tinta - fundo)), 0, 1)
-    x[x < .12] = 0
-    salvar(Image.fromarray(np.concatenate([np.broadcast_to(tinta, p.shape), x[..., None] * 255], -1).round().astype('uint8'), 'RGBA'), nome)
+def mono(xy, tinta, cor, sai):
+    salvar(pintar(xy, tinta, cor), f'mono-{sai}', q=86, folga=3)
+
+
+for nome, tipo in {'07-pandeiro': 'a', '08-barraca': 'b', '09-azulejo': 'c', '10-pipa': 'd'}.items():
+    xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, FAM['R'])
+    mono(xy, BRANCO, BRANCO, f'{tipo}-R')
+    mono(xy, PRETO, PRETO, f'{tipo}-B')
+# sapo e mão: a figura inteira é da cor oposta à da carta. A mão branca é a do Inicial, em que o papel claro já desenha
+for nome, sai, cor in (('01-sapo-preto', 'skip-B', PRETO), ('02-sapo-branco', 'skip-R', BRANCO), ('03-mao-preta', 'p2-B', PRETO), ('12-mao', 'p2-R', BRANCO)):
+    im = desenho_novo(nome)
+    fundo = np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0)
+    if nome == '12-mao':
+        xy = separar(im, fundo, TINTA, PAPEL, .1) * (0, 1)
+    else:
+        v = cor - fundo
+        x = np.clip(((np.asarray(im, float) - fundo) @ v / (v @ v) - .1) / .85, 0, 1)
+        xy = np.dstack([x, 0 * x])
+    mono(xy, cor, cor, sai)
+for nome, sai in {'14-vassoura': 'clear', '15-pedras': 'pedra'}.items():  # sem Família: tinta e papel, com contorno claro para aparecer no preto
+    xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, CINZA, .6)
+    traco = np.pad(np.where(xy[..., 0] > .6, 255, 0).astype('uint8'), 12)
+    g = Image.fromarray(traco).filter(ImageFilter.MaxFilter(7))
+    ImageDraw.floodfill(g, (0, 0), 128)  # o miolo é papel: o que o fundo não alcança por fora do traço
+    miolo = np.asarray(g.point(lambda v: 0 if v == 128 else 255).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(1)), float)
+    volta = np.asarray(Image.fromarray(traco).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1)), float)
+    xy = np.pad(xy, ((12, 12), (12, 12), (0, 0)))
+    xy[..., 1] = np.minimum(np.maximum.reduce([xy[..., 1], miolo / 255, volta / 255]), 1 - xy[..., 0])
+    salvar(pintar(xy, TINTA, BRANCO), f'mono-{sai}', 340, 86, 110)
+im = sem_magenta(desenho_novo('13-gralha'))  # em cinza, com um contorno claro para aparecer na metade preta
+im = im.crop((-12, -12, im.width + 12, im.height + 12))
+luz = np.clip((np.asarray(im.convert('RGB').convert('L'), float) - 30) / 170, 0, 1)[..., None]
+alfa = im.getchannel('A')
+fora = np.asarray(alfa.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1)), float)
+a = np.asarray(alfa, float)[..., None] / 255
+cor = (PRETO * (1 - luz) + BRANCO * luz) * a + BRANCO * (1 - a)
+salvar(Image.fromarray(np.dstack([cor, fora]).clip(0, 255).round().astype('uint8'), 'RGBA'), 'mono-wild', 340, 86)
+
+# ---- Fauna brasileira (folha 3): a janela inteira. O canto com número sai coberto pelo canto do jogo.
+# coluna da folha de cada número, de 0 a 9 (as outras colunas são repetidas ou sem animal)
+folha3 = abrir('v2_folha3_animais.jpg')
 
 
 def celula(col, lin):  # canto da carta na folha de 12 x 4
     return 57 + col * 206.95, 47 + lin * 258.4
 
 
-DESENHO = {'a': (34, 72, 156, 196), 'b': (34, 74, 158, 190), 'c': (48, 88, 154, 190), 'd': (40, 46, 152, 206), 'skip': (16, 66, 166, 198), 'p2': (38, 66, 160, 226)}
-for fam, lin, fundo, tinta, cols in (('R', 0, PRETO, BRANCO, {'d': 0, 'b': 1, 'c': 2, 'a': 3, 'skip': 10, 'p2': 11}), ('B', 1, BRANCO, PRETO, {'b': 0, 'd': 1, 'a': 2, 'c': 3, 'skip': 10, 'p2': 11})):
-    for tipo, col in cols.items():
-        x, y = celula(col, lin)
-        a, b, c, d = DESENHO[tipo]
-        im = folha4(x + a, y + b, x + c, y + d)
-        if tipo in 'abd':  # apaga o símbolo da carta
-            ImageDraw.Draw(im).rectangle((0, 0, round(22 * im.width / (c - a)), round(16 * im.width / (c - a)) if tipo != 'd' else round(42 * im.width / (c - a))), fill=tuple(int(v) for v in fundo))
-        uma_tinta(im, fundo, tinta, f'mono-{tipo}-{fam}')
-    x, y = celula(10, lin)
-    im = folha4(x, y, x + 186, y + 238)
-    e = round(im.width * .085)
-    im.paste(tuple(int(v) for v in fundo), (e, e, im.width - e, im.height - e))
-    moldura(im, f'mono-{fam}', 14, 13)
-for nome, x in {'wild': 62, 'clear': 477, 'pedra': 891}.items():
-    im = folha5(x, 294.5, x + 378, 809.5)
-    w, h = im.size
-    salvar(im.crop((round(w * .075), round(h * .1), round(w * .925), round(h * .93))), f'mono-{nome}', 360)
-    e = round(w * .085)
-    if nome == 'wild':
-        im.paste(tuple(int(v) for v in PRETO), (e, e, w // 2, h - e))
-        im.paste(tuple(int(v) for v in BRANCO), (w // 2, e, w - e, h - e))
-    else:
-        im.paste(im.getpixel((w // 2, round(h * .07))), (e, e, w - e, h - e))
-    moldura(im, f'mono-{nome}', 26, 13)
-
-# ---- Fauna brasileira (folha 3): a janela inteira. O canto com número sai coberto pelo canto do jogo.
-# coluna da folha de cada número, de 0 a 9 (as outras colunas são repetidas ou sem animal)
-folha3 = abrir('v2_folha3_animais.jpg')
 FAUNA = {'G': (0, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'B': (1, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'Y': (2, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'R': (3, [0, 1, 2, 3, 5, 6, 7, 8, 9, 11])}
 for f, (lin, cols) in FAUNA.items():
     for n, col in enumerate(cols):
@@ -326,25 +332,7 @@ for k, nome in enumerate(('classico', 'noite', 'cordel', 'azulejo', 'roda', 'cum
     im.putalpha(m.resize((w, h), Image.LANCZOS))
     salvar(im, f'verso-{nome}', 400)
 
-# ---- Numerólogo (folha 6) e Caos (folhas 7 e 8). Medidas na folha original (2304 px; a 8, 2688 px)
-
-FOLHA7 = {'x': (496, 833, 1169, 1506), 'y': (74, 478, 882, 1287), 'w': 302, 'h': 371}   # cartas da folha 7, com a borda creme
-FOLHA8 = {'x': (111, 528, 945, 1362, 1779, 2196), 'y': (145, 774), 'w': 381, 'h': 593}  # cartas da folha 8
-FAMS, TIPOS = 'RYGB', 'abcd'
-
-
-def abrir_px(nome):
-    im = Image.open(REF / nome).convert('RGB')
-    return lambda x0, y0, x1, y1: im.crop((x0, y0, x1, y1))
-
-
-def carta_de(abrir_, f, col, lin, corte=0):
-    x, y = f['x'][col] + corte, f['y'][lin] + corte
-    return abrir_(x, y, x + f['w'] - 2 * corte, y + f['h'] - 2 * corte)
-
-
-# Numerólogo: moldura = régua (13% da largura); a janela de papel quadriculado, com o desenho, ocupa a carta
-# Numerólogo em alta (cartas-numerologo/): régua, grade do papel e desenhos soltos
+# ---- Numerólogo em alta (cartas-numerologo/): régua, grade do papel e desenhos soltos
 ESTAMPA = {'Y': (163.6, 501, 665), 'G': (107, 479, 640)}  # passo e dois eixos de espelho, em px; as listras não precisam
 for nome, f in {'01-regua-vermelha': 'R', '02-regua-amarela': 'Y', '03-regua-verde': 'G', '04-regua-azul': 'B'}.items():
     if nova(nome):
@@ -360,96 +348,104 @@ for nome, tipo in {'06-pandeiro': 'a', '07-barraca': 'b', '08-azulejo': 'c', '09
         for f, cor in FAM.items():
             salvar(pintar(xy, TINTA, cor), f'num-{tipo}-{f}', q=86, folga=3)
 
-# Caos: só a linha vermelha tem os desenhos certos; as cores trocadas na arte voltam pelas 4 Famílias
-folha7c = abrir_px('v2_folha7_caos.jpg')
-BORDA = 13  # a borda creme de fora da moldura de azulejo
+# Caos: a trinca do número e do símbolo, como a dos azulejos. É uma máscara com 4 desenhos, um por Tipo: por ela aparece o fundo
+TRINCAS = (
+    ([(0, 62), (26, 54), (44, 64), (70, 40), (92, 46), (120, 26)], [(44, 64), (52, 92), (46, 108)], [(0, 150), (40, 140), (72, 156), (120, 142)]),
+    ([(0, 30), (30, 44), (52, 40), (78, 66), (120, 74)], [(78, 66), (70, 88), (80, 108)], [(0, 164), (46, 152), (70, 136), (120, 150)]),
+    ([(0, 80), (34, 70), (58, 48), (84, 52), (120, 34)], [(58, 48), (50, 24), (58, 0)], [(20, 112), (44, 136), (76, 142), (96, 180)]),
+    ([(0, 44), (28, 38), (50, 58), (88, 62), (120, 86)], [(50, 58), (40, 84), (48, 108)], [(0, 138), (44, 146), (66, 164), (120, 158)]))
+im = Image.new('L', (480 * 4, 180 * 4), 255)
+d = ImageDraw.Draw(im)
+for k, linhas in enumerate(TRINCAS):
+    for j, pontos in enumerate(linhas):
+        d.line([((x + 120 * k) * 4, y * 4) for x, y in pontos], fill=0, width=12 if j == 1 else 18, joint='curve')
+im = im.resize((480, 180), Image.LANCZOS)
+Image.merge('RGBA', (*[Image.new('L', im.size, 0)] * 3, im)).save(SAI / 'caos-trinca.webp', lossless=True)
+
+# ---- Caos em alta (cartas-caos/): a moldura não se repete, então cada uma sai inteira em dois formatos, mão (3:4) e mesa (quadrada)
+def encurtar(faixa, alvo):
+    """Tira linhas de um lado da moldura onde as duas pontas do corte se parecem mais, para a emenda não aparecer."""
+    h, melhor = len(faixa), None
+    if h - alvo < h * .05:
+        return np.asarray(Image.fromarray(faixa).resize((faixa.shape[1], alvo), Image.LANCZOS))
+    p = np.asarray(Image.fromarray(faixa).filter(ImageFilter.GaussianBlur(3)), float)
+    for tira in range(round((h - alvo) * .9), round((h - alvo) * 1.1) + 1, 3):  # até 10% a mais ou a menos: o resto é estica
+        for y in range(30, h - tira - 30, 3):
+            erro = np.abs(p[y - 24:y + 24:4] - p[y + tira - 24:y + tira + 24:4]).mean() + abs(tira - h + alvo) / h * 20
+            if melhor is None or erro < melhor[0]:
+                melhor = erro, y, tira
+    _, y, tira = melhor
+    x = np.concatenate([faixa[:y], faixa[y + tira:]])
+    return np.asarray(Image.fromarray(x).resize((faixa.shape[1], alvo), Image.LANCZOS))
 
 
-def maior(m):
-    """Só o maior bloco de uma máscara L (0/255): apaga as lascas soltas dos cantos."""
-    r, melhor, n = m.copy(), (0, None), 0
-    while True:
-        a = np.asarray(r)
-        ys, xs = np.nonzero(a == 255)
-        if not len(ys):
-            break
-        n += 1
-        t = r.copy()
-        ImageDraw.floodfill(t, (int(xs[0]), int(ys[0])), 254)
-        tam = int((np.asarray(t) == 254).sum())
-        ImageDraw.floodfill(r, (int(xs[0]), int(ys[0])), 1)
-        if tam > melhor[0]:
-            melhor = (tam, (int(xs[0]), int(ys[0])))
-    out = m.copy()
-    ImageDraw.floodfill(out, melhor[1], 254)
-    return out.point(lambda v: 255 if v == 254 else 0)
+def moldura_caos(nome, sai, fundo='', escura=1):
+    p = np.asarray(ler_nova(nome))
+    ink = p.max(-1) < 90
+    xs, ys = np.where(ink.mean(0) > .3)[0], np.where(ink.mean(1) > .3)[0]  # de azulejo a azulejo; a margem creme é refeita, igual em todas
+    p = p[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+    m = round(p.shape[1] * .038)
+    creme = np.array(PAPEL).round().astype('uint8')
+    folha = np.empty((p.shape[0] + 2 * m, p.shape[1] + 2 * m, 3), 'uint8')
+    folha[:] = creme
+    folha[m:-m, m:-m] = p
+    for y in (slice(m, m + 60), slice(-m - 60, -m)):  # o branco de fora, nos cantos redondos
+        for x in (slice(m, m + 60), slice(-m - 60, -m)):
+            z = folha[y, x]
+            z[z.min(-1) > 190] = creme
+    p = folha
+    h, w = p.shape[:2]
+    ink = p.max(-1) < 90
+    col, lin = ink[h * 3 // 10:h * 7 // 10].mean(0), ink[:, w * 3 // 10:w * 7 // 10].mean(1)
+    corte = .6
+    wq, hq = w // 4, h // 4  # só no quarto de fora: no meio passa a divisão das 4 cores do Coringa
+    e, d = np.where(col[:wq] > corte)[0][-1] + 1, w - wq + np.where(col[w - wq:] > corte)[0][0]
+    c, b = np.where(lin[:hq] > corte)[0][-1] + 1, h - hq + np.where(lin[h - hq:] > corte)[0][0]
+    print(nome, 'janela', [round(v / w * 100, 1) for v in (e, w - d, c, h - b)], 'proporção', round(w / h, 2))
+    q = round(w * .22)  # canto
+    if escura < 1:  # Pedra: a moldura cinza da Limpar, mais escura
+        k = np.clip((34 - (p.max(-1).astype(float) - p.min(-1))) / 14, 0, 1)[..., None]
+        p = (p * (1 - k * (1 - escura))).round().astype('uint8')
+    if fundo:
+        Image.fromarray(p[c:b, e:d]).resize((330, round(330 * (b - c) / (d - e))), Image.LANCZOS).save(SAI / f'{fundo}.webp', quality=82, method=6)
+    for sufixo, alto in (('', w * 4 / 3), ('-mesa', w)):
+        alto = round(alto)
+        miolo = alto - 2 * q
+        out = np.zeros((alto, w, 3), 'uint8')
+        out[:q], out[-q:] = p[:q], p[-q:]
+        for a_, b_ in ((0, q), (w - q, w)):
+            out[q:-q, a_:b_] = encurtar(p[q:h - q, a_:b_], miolo)
+        # janela transparente: o retângulo de dentro, menos o que o canto do azulejo avança nele
+        clara = np.zeros((alto, w), 'uint8')
+        clara[c + 2:alto - (h - b) - 2, e + 2:d - 2] = 255
+        if not fundo:
+            esc = Image.fromarray(((out.min(-1) < 170) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3))
+            canto = np.zeros_like(clara)
+            for fy in (slice(0, q), slice(-q, None)):
+                for fx in (slice(0, q), slice(-q, None)):
+                    canto[fy, fx] = 255
+            clara[(np.asarray(esc) > 0) & (canto > 0)] = 0
+        masc = Image.new('L', (w, alto), 0)
+        ImageDraw.Draw(masc).rounded_rectangle((3, 3, w - 4, alto - 4), w * .06, fill=255)
+        a_ = np.minimum(np.asarray(masc), 255 - clara)
+        Image.fromarray(np.dstack([out, a_]), 'RGBA').resize((420, round(420 * alto / w)), Image.LANCZOS).save(SAI / f'moldura-{sai}{sufixo}.webp', quality=84, alpha_quality=90, method=6)
 
 
-def cheio(m):
-    """Preenche os buracos de uma máscara L (0/255): o que o fundo, vindo da borda, não alcança."""
-    m = m.copy()
-    r = Image.new('L', (m.width + 2, m.height + 2), 0)
-    r.paste(m, (1, 1))
-    ImageDraw.floodfill(r, (0, 0), 128)
-    return r.crop((1, 1, m.width + 1, m.height + 1)).point(lambda v: 0 if v == 128 else 255)
-
-
-for lin, f in enumerate(FAMS):
-    moldura(carta_de(folha7c, FOLHA7, 0, lin, BORDA), f'caos-{f}', 14, 12.5)
-for col, tipo in enumerate(TIPOS):
-    c = carta_de(folha7c, FOLHA7, col, 0, 58)  # dentro da moldura (13 de borda creme + 36 de azulejo)
-    c = c.resize((c.width * 2, c.height * 2), Image.LANCZOS)
-    # objeto = tudo o que não é papel; as rachaduras soltas são finas, então a abertura as apaga e deixa o objeto
-    fora = np.abs(np.asarray(c, float) - PAPEL).sum(-1) > 90
-    m = Image.fromarray((fora * 255).astype('uint8'))
-    m = m.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
-    m = maior(cheio(m).filter(ImageFilter.MinFilter(13)))
-    if tipo == 'd':  # o rabo da pipa é fino demais para a abertura: volta o trecho dele, que não tem rachadura (caixa em px da carta, a 2x)
-        rabo = Image.new('L', m.size, 0)
-        ImageDraw.Draw(rabo).rectangle((24, 350, 140, 510), fill=255)
-        m = Image.fromarray(np.maximum(np.asarray(m), np.asarray(rabo) & np.asarray(Image.fromarray((fora * 255).astype('uint8')).filter(ImageFilter.MaxFilter(5)))))
-    m = m.filter(ImageFilter.MaxFilter(23)).filter(ImageFilter.GaussianBlur(1.5))
-    xy = separar(c, PAPEL, TINTA, cor_tipica(c))
-    pc = np.asarray(c, float)
-    vermelho = (pc.max(-1) - pc.min(-1) > 60) & (pc[..., 0] - pc[..., 1] > 40)  # só o vermelho de verdade vira cor da Família
-    # o resto é papel ou tinta, medido pela luz: o creme do couro não é igual ao PAPEL, e separar() o lia como tinta
-    tinta = np.clip((PAPEL.mean() - 18 - pc.mean(-1)) / (PAPEL.mean() - 18 - TINTA.mean()), 0, 1)
-    xy[~vermelho] = np.stack([tinta, 0 * tinta], -1)[~vermelho]
-    for f, cor in FAM.items():
-        im = pintar(xy, TINTA, cor)
-        a = np.asarray(im.getchannel('A'), float) * np.asarray(m, float) / 255
-        a[a < 12] = 0  # alfa residual pesa no webp
-        rgb = np.asarray(im)[..., :3].copy()
-        rgb[a == 0] = 0  # sem ruído de cor onde é transparente
-        im = Image.fromarray(np.dstack([rgb, a.astype('uint8')]), 'RGBA')
-        salvar(im, f'caos-{tipo}-{f}', 270)
-
-# Caos, especiais (folha 8): as molduras e as janelas. Coringa 1, Limpar 2 e Pedra 1 (três pedras), como no Inicial
-folha8c = abrir_px('v2_folha8_caos_especiais.jpg')
-for nome, col, lin in (('wild', 0, 0), ('clear', 3, 0), ('pedra', 4, 0)):
-    c = carta_de(folha8c, FOLHA8, col, lin, BORDA)
-    moldura(c, f'caos-{nome}', 14, 10)
-    e = 40
-    salvar(c.crop((e, e, c.width - e, c.height - e)), f'caos-{nome}', 360)
-
-
-def objeto_creme(im, nome, ruido=7):
-    """Sapo e mão: só creme e tinta, o fundo vira transparente. A máscara é o maior bloco creme, fechado e dilatado."""
-    im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
-    p = np.asarray(im, float)
-    creme = (p.max(-1) - p.min(-1) < 70) & (p.min(-1) > 150)
-    m = Image.fromarray((creme * 255).astype('uint8')).filter(ImageFilter.MaxFilter(ruido))
-    m = maior(m)
-    m = cheio(m).filter(ImageFilter.MinFilter(ruido)).filter(ImageFilter.MaxFilter(ruido + 4)).filter(ImageFilter.GaussianBlur(1.2))
-    fundo = np.median(p[:12].reshape(-1, 3), 0)
-    out = pintar(separar(im, fundo, TINTA, PAPEL), TINTA, PAPEL)
-    a = np.asarray(m, float) / 255
-    rgb = np.asarray(out)[..., :3]
-    # dentro da máscara tudo é opaco: o creme do corpo não pode ficar translúcido
-    out = Image.fromarray(np.dstack([rgb, (a * 255).astype('uint8')]), 'RGBA')
-    salvar(out, nome)
-
-
-for nome, col, lin in (('skip', 0, 1), ('p2', 4, 1)):
-    c = carta_de(folha8c, FOLHA8, col, lin, BORDA + 42)
-    objeto_creme(c, f'caos-{nome}')
+for nome, *medidas in (('01-moldura-vermelha', 'caos-R'), ('02-moldura-amarela', 'caos-Y'), ('03-moldura-verde', 'caos-G'), ('04-moldura-azul', 'caos-B'),
+                       ('05-acao-vermelha', 'caos-acao-R', 'caos-fundo-R'), ('06-acao-amarela', 'caos-acao-Y', 'caos-fundo-Y'),
+                       ('07-acao-verde', 'caos-acao-G', 'caos-fundo-G'), ('08-acao-azul', 'caos-acao-B', 'caos-fundo-B'),
+                       ('09-moldura-cinza', 'caos-clear', 'caos-fundo-cinza'), ('09-moldura-cinza', 'caos-pedra', 'caos-fundo-cinza', .62),
+                       ('10-coringa-fundo', 'caos-wild', 'caos-fundo-wild')):
+    if nova(f'cartas-caos/{nome}'):
+        moldura_caos(f'cartas-caos/{nome}', *medidas)
+for nome, tipo in {'11-pandeiro': 'a', '12-barraca': 'b', '13-azulejo': 'c', '14-pipa': 'd'}.items():
+    if nova(f'cartas-caos/{nome}'):
+        xy = separar(desenho_novo(f'cartas-caos/{nome}'), BRANCO_PURO, TINTA, FAM['R'])
+        if tipo == 'a':
+            xy[:, :158] = 0  # a ponta da trinca encostava no Tipo, na mesa
+        for f, cor in FAM.items():
+            salvar(pintar(xy, TINTA, cor), f'caos-{tipo}-{f}', 380, q=86, folga=3)
+for nome, sai in {'15-sapo': 'skip', '16-mao': 'p2'}.items():  # gralha, vassoura e pedras são as do Inicial
+    if nova(f'cartas-caos/{nome}'):
+        im = desenho_novo(f'cartas-caos/{nome}')
+        salvar(pintar(separar(im, np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0), TINTA, PAPEL, .1), TINTA, PAPEL), f'caos-{sai}', 380, q=86, folga=3 if sai == 'skip' else 0)
