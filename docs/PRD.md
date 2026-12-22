@@ -686,7 +686,7 @@ A medição nova está na §14.
 |---|---|
 | Inicial | Feira: papel creme, moldura na cor da Família |
 | Monocromo | Xilogravura de cordel. A carta preta é toda preta com desenho claro, e a branca é o contrário. **Borda simples:** um só fio fino na cor oposta, igual em todas as 48, sem moldura desenhada. O usuário recusou as molduras da primeira versão em 19/12/2026, porque atrapalhavam a leitura. A hachura não faz falta aqui: preto e branco se distinguem sem cor. Cinza quer dizer "sem Família" (Pedra e Limpar). Prompts na §16.9, itens 9 e 10 |
-| Numerólogo | Caderno quadriculado: moldura de régua na cor da Família e janela de papel quadriculado, com o desenho embaixo à direita. Só numeradas; Pedra e as ações vêm do Inicial. Arte na folha 6, no jogo em 19/12/2026 |
+| Numerólogo | Caderno quadriculado: moldura de régua na cor da Família e janela de papel quadriculado, com o desenho embaixo à direita. Só numeradas; Pedra e as ações vêm do Inicial. Arte em alta desde 22/12/2026: papel, desenho e régua são camadas soltas (§16.5), e cada Família tem uma estampa própria na régua (listras, bolinhas, malha, linhas) |
 | Caos | Azulejo quebrado: moldura de azulejos rachados, um padrão por Família (listras, bolinhas, xadrez, ondas). Desenhos recoloridos pelas 4 Famílias; sapo, mão de cartas, Coringa, Limpar e Pedra próprios. Folhas 7 e 8, no jogo em 19/12/2026 |
 
 ---
@@ -797,7 +797,7 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 | 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
 | 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" |
 | 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo |
-| 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer |
+| 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer **Substituído em 22/12/2026, ver §15.5** |
 | 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
 
 **Ordem segura:** primeiro a interface nova com as regras atuais, depois um ajuste por vez, cada um com teste e nova versão das regras. A exceção é o item 1: decida nos blocos cinza, porque ele muda o que aparece na tela.
@@ -995,7 +995,11 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 
 **Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. A tela de Título também entrou: com ela, toda a lista tem arte final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
-**Tutorial:** 10 passos curtos com a gralha, em `src/content/tutorial.js`. Começa sozinho depois da abertura, na primeira vez.
+**Topo no celular (decidido em 22/12/2026, revisto no mesmo dia):** peças pintadas, pela referência `v2_topo_ref.jpg`: botões ☰ e ?, placa entalhada com a fase (no tutorial, o nome do capítulo), moeda com os T$ e o placar num pergaminho com o trilho de latão em seis partes. No tutorial, "Pular capítulo" (placa entalhada) e SEGUIR (couro com selo) ficam lado a lado sob o balão. Substitui a ardósia única. O computador não muda.
+
+**Títulos do menu (decidido em 22/12/2026):** fonte Charman Serif Black (nome interno: Kalheuh Display), com Fraunces de reserva. Nos títulos de tela, botões e topo, letra creme com contorno grosso de tinta e um degrau curto embaixo. O usuário confirmou que tem a licença.
+
+**Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 9 capítulos com a gralha: Fundamentos, Bolas e Xis, Cores, Símbolos, Números, Formas, Cartas de ação, Mascate/Tostões/termos e A Feira. Na 1ª vez rodam todos (pedido do usuário em 22/12/2026), sempre com "pular capítulo"; depois cada um se revê na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. Roteiro em `src/content/tutorial.js`, lousa em `src/pecas/lousa.js` (VEL-117).
 
 ### 15.6 Regras de usabilidade
 
@@ -1142,7 +1146,7 @@ MÃO (3:4)                 TABULEIRO (quadrada)
 │     │       │   │       │    │ arte │   │
 │     │ arte  │   │       │    └──────┘   │
 │     └───────┘   │       └───────────────┘
-│      Nome       │       moldura = Família
+│                 │       moldura = Família
 └─────────────────┘       (cor + hachura)
 ```
 
@@ -1165,10 +1169,14 @@ As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 
 **Guardado para o futuro:** o Vidro B, um vitral (§20.3).
 
-**No jogo desde 19/12/2026.** `ferramentas/recortar-cartas.py` recorta moldura e desenho das folhas aprovadas; o número e o símbolo são texto do jogo, porque as combinações ainda são sorteadas (VEL-30). Os ajustes 1 a 4 abaixo já valem. Falta a moldura trabalhada da Dourada+ e as cantoneiras do Vidro+: por enquanto, elas usam a arte da versão simples, com a marca dobrada.
+**No jogo desde 19/12/2026.** `ferramentas/recortar-cartas.py` recorta moldura e desenho das folhas aprovadas; o número e o símbolo são texto do jogo, porque as combinações ainda são sorteadas (VEL-30). Os ajustes 1 a 4 abaixo já valem. Desde 22/12/2026, a Dourada+ e o Vidro+ têm moldura própria.
+
+**Camadas (22/12/2026).** A carta é uma pilha, do fundo para a frente: z0 papel, z1 desenho, z3 moldura, z4 vidro e latão, z5 Valor, Tipo e selo. Cada desenho tem posição e tamanho em % da largura da carta (`src/estilo/pecas.css`). A moldura passa por cima do desenho, então o braço do +2 some por baixo dela. **Sem nome escrito na carta**, na mão e na mesa: ele aparece na fala quando ela é escolhida. Os 4 Tipos são desenhados no CSS, do mesmo tamanho em todo aparelho.
+
+**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Prontos em 22/12/2026:** Inicial (19 imagens) e Numerólogo (9 imagens: 4 réguas, o papel e 4 desenhos). Próximo: Monocromo; depois Caos e Fauna.
 
 Ajustes para a arte final:
-1. **Número e símbolo maiores**, para ler no celular. O objeto desce e vai para a direita.
+1. **Número e símbolo maiores**, para ler no celular. O objeto fica centrado embaixo deles na mão, e à direita na mesa.
 2. **Hachura maior, com menos repetições,** também nas cartas de ação, que saíram sem ela.
 3. Barraca verde com cortina **verde**, e não azul. Amarelo com bolinhas **cheias**, e não anéis.
 4. No Vidro e no Vidro+, o reflexo passa **por trás** do número e do símbolo.
@@ -1817,7 +1825,7 @@ The padlock must be recognized at a glance even when shown very small, about 24 
 No people, no hands, no birds, no cards, no coins, no text, no letters, no numbers, no watermark.
 ```
 
-**18. Cartas do Numerólogo.** **Recebida e no jogo em 19/12/2026** (`v2_folha6_numerologo.jpg`). Hoje o baralho usa a arte do Inicial. O estilo é de caderno de aritmética: papel quadriculado, moldura de régua e os quatro objetos da feira desenhados como exercício de geometria. Só há cartas numeradas, então uma folha basta. Número e símbolo são escritos pelo jogo, por isso o canto vem vazio. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
+**18. Cartas do Numerólogo.** **Recebida e no jogo em 19/12/2026** (`v2_folha6_numerologo.jpg`). **Trocada em 22/12/2026** pela arte em alta (`cartas-numerologo/`), uma peça por imagem. O estilo é de caderno de aritmética: papel quadriculado, moldura de régua e os quatro objetos da feira desenhados como exercício de geometria. Só há cartas numeradas, então uma folha basta. Número e símbolo são escritos pelo jogo, por isso o canto vem vazio. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
 
 ```text
 The FIRST attached image shows the approved cards of the basic deck of a card game. The SECOND shows another deck of the same game, with the same four objects redrawn in another style. Draw a NEW deck for the same game: THE NUMEROLOGIST, a deck of pure arithmetic. Keep the same card layout and the same four objects, so that the player recognizes them at once, but redraw everything as if it came from an old school geometry notebook.

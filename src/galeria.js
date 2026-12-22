@@ -14,6 +14,7 @@ import './estilo/ui.css';
 import './estilo/folhas.css';
 import './estilo/evento.css';
 import './estilo/regras.css';
+import './estilo/tutorial.css';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
@@ -24,6 +25,7 @@ import { carta } from './pecas/carta.js';
 import { casa } from './pecas/casa.js';
 import { contador } from './pecas/contador.js';
 import { carimbo, caixote, gralha } from './pecas/mesa.js';
+import { lousa, lousaTopo } from './pecas/lousa.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
@@ -66,6 +68,7 @@ const blocos = () => [
     ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],
     ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['coringa na mesa', { c: { c: 'G', a: 'wild' } }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
+  bloco('Lousa do tutorial', item(`<div class="lousa-amostra">${lousa({ topo: lousaTopo(t('tut.cap.2'), 2, 5), titulo: t('tut.2.1.t'), visual: `<div class="lousa-cartas">${NUM.slice(0, 3).map(c => carta(c)).join('<span class="lousa-sinal">+</span>')}</div>`, texto: t('tut.1.0.x'), fala: t('tut.2.1'), botoes: '' })}</div>`, 'com 3 cartas')),
   bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
   bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
@@ -78,7 +81,7 @@ const blocos = () => [
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
-    + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
+    + [['m.boss', 'des-velha'], ['m.arm', 'des-saco'], ['m.nb', 'des-livro'], ['aria.rules', 'des-regras']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
     + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(selo(t('m.nova'), t('in.phase', { n: 1, max: 8 })), 'selo, sem partida') + item(placa(t('m.play'), t('in.phase', { n: 1, max: 8 }), { a: 'baralhos' }), 'placa JOGAR com a fase') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
   bloco('Regras: abas de papel (a aberta é de couro claro, com alfinete) e cartões de forma', item(`<div class="regras"><nav class="abas" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')

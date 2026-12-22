@@ -19,7 +19,7 @@ export function montar(el, _, ir) {
       + `<nav class="pag esq" aria-label="${esc(t('aria.menu'))}">`
       + selo(t(salva ? 'm.camp' : 'm.nova'), fase)
       + (colecao().pend ? botao(`★ ${t('rw.pend')}`, { cls: 'pend', a: 'recompensa' }) : '')
-      + `<div class="pag dir">${cartao(t('m.boss'), 'ic-velha', { a: 'desafios' })}${cartao(t('m.arm'), 'ic-saco', { a: 'armazem' })}${cartao(t('m.nb'), 'ic-livro', { a: 'caderno' })}${cartao(t('aria.rules'), 'ic-pergaminho', { a: 'ajuda' })}</div>`
+      + `<div class="pag dir">${cartao(t('m.boss'), 'des-velha', { a: 'desafios' })}${cartao(t('m.arm'), 'des-saco', { a: 'armazem' })}${cartao(t('m.nb'), 'des-livro', { a: 'caderno' })}${cartao(t('aria.rules'), 'des-regras', { a: 'ajuda' })}</div>`
       + (salva ? placa(t('m.cont'), fase, { a: 'cont' }) + botao(t('m.new'), { cls: 'texto', a: 'baralhos' }) : placa(t('m.play'), fase, { a: 'baralhos' }) + (primeira ? botao(t('m.tut'), { cls: 'texto', a: 'tut' }) : ''))
       + `</nav><div class="util">${tampa('opcoes', { a: 'opcoes' }, t('m.opt'))}${tampa(sound.muted ? 'mudo' : 'som', { a: 'som' }, t(sound.muted ? 'op.som.off' : 'op.som.on'))}</div></div>${gralha(t('m.sub'))}</section>`;
   };

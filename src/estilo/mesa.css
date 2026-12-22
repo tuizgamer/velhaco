@@ -12,6 +12,7 @@ html.rola { background: var(--fundo); }
 .ave { display: block; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); }
 .ave.g-dica { background-image: url(../arte/mesa/gralha-dica.webp); }
 .ave.g-asas { background-image: url(../arte/mesa/gralha-asas.webp); }
+.ave.g-aponta { background-image: url(../arte/mesa/gralha-aponta.webp); transform: none; } /* já olha para a direita */
 .ave.g-velha { background-image: url(../arte/mesa/gralha-velha.webp); }
 .ave.g-loja { background-image: url(../arte/mesa/gralha-loja.webp); }
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { apply, endTurn } from '../src/engine/index.js';
-import { TUTORIAL, TUTORIAL_RUN } from '../src/content/tutorial.js';
+import { CAPITULOS, TUTORIAL_RUN, roteiro } from '../src/content/tutorial.js';
+import pt from '../src/content/lang/pt.json';
 import { createRun } from '../src/engine/index.js';
 
 // cada teste começa com um aparelho vazio
@@ -82,18 +83,28 @@ describe('perfil: fim da partida', () => {
 });
 
 describe('treino', () => {
-  it('cada passo vale no motor, com as contas que a gralha diz', () => {
+  // as contas que a gralha diz, capítulo a capítulo
+  const CONTAS = [[0, 0, 33], [72], [30], [120], [48, 180], [99], [0, 0, 21, 0], [], []];
+  it.each(CONTAS.map((c, i) => [i, c]))('capítulo %i: cada jogada vale no motor', (c, contas) => {
     const run = Object.assign(createRun('TREINO', { specials: [] }), structuredClone(TUTORIAL_RUN)), pontos = [];
-    for (const s of TUTORIAL) {
+    for (const s of roteiro(c)) {
       if (s.mao) run.hand = [...s.mao];
       if (s.mesa) run.board = [...s.mesa];
       const antes = run.score;
-      if (s.go) expect(apply(run, { t: 'place', h: s.go[0], i: s.go[1] })).toBeTruthy();
+      if (s.go) expect(apply(run, { t: 'place', h: s.go[0], i: s.go[1], wc: run.hand[s.go[0]].a === 'wild' ? 'R' : undefined })).toBeTruthy();
       if (s.ds) expect(apply(run, { t: 'discard', h: 0 })).toBeTruthy();
-      pontos.push(run.score - antes);
+      if (s.go) pontos.push(run.score - antes);
     }
-    expect(pontos).toEqual([0, 0, 0, 33, 0, 120, 0, 0, 0, 0]);
-    expect(run.board.every(c => !c)).toBe(true); // o Limpar tirou a carta que desceu
+    expect(pontos).toEqual(contas);
     expect(run.phase).toBe('play');
+  });
+  it('todo passo tem fala nos textos, e jogada guiada tem explicação depois ou outra jogada', () => {
+    const todos = [undefined, ...CAPITULOS.keys()].flatMap(c => roteiro(c));
+    for (const s of todos) {
+      expect(pt[s.k], s.k).toBeTruthy();
+      if (s.lousa) expect(pt[s.k + '.t'], s.k).toBeTruthy();
+      if (s.x) expect(pt[s.k + '.x'], s.k).toBeTruthy();
+    }
+    for (const l of [roteiro(), ...[...CAPITULOS.keys()].map(c => roteiro(c))]) expect(l.at(-1).go || l.at(-1).ds).toBeFalsy();
   });
 });

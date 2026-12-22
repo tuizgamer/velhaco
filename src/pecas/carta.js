@@ -1,5 +1,4 @@
 // Carta da mão (botão, com h) e do tabuleiro (sem h). Arte aprovada em src/arte/cartas (recortada por ferramentas/recortar-cartas.py).
-import { SYMBOL_GLYPH } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
 
@@ -22,10 +21,10 @@ export const nomeCarta = c => {
 
 export function carta(c, { h, sel, sem, dica } = {}) {
   // desenho e moldura vêm do CSS, por classe: Família (fR), Tipo (sa) e ação (a-skip)
-  const cls = ['carta', 'f' + (c.c && c.c !== 'W' ? c.c : 'W'), c.a ? 'acao a-' + c.a : `num s${c.s} v${c.n}`, c.e ? 'esp ' + c.e.replace('+', '') : ''];
+  const cls = ['carta', 'f' + (c.c && c.c !== 'W' ? c.c : 'W'), c.a ? 'acao a-' + c.a : `num s${c.s} v${c.n}`, c.e ? 'esp ' + c.e.replace('+', ' mais') : ''];
   const miolo = '<span class="desenho"></span>' + (c.a
-    ? `${c.a === 'p2' ? '<span class="canto"><b>+2</b></span>' : ''}<span class="rot" data-cabe>${esc(c.a === 'pedra' ? t('lbl.pedra') : t('act.' + c.a))}</span>`
-    : `<span class="canto"><b>${esc(c.n)}</b><i>${SYMBOL_GLYPH[c.s]}</i></span>`);
+    ? (c.a === 'p2' ? '<span class="canto"><b>+2</b></span>' : '')
+    : `<span class="canto"><b>${esc(c.n)}</b><i></i></span>`);
   const inner = `<span class="miolo">${miolo}${c.e ? `<span class="selo-esp">${ESP[c.e]}</span>` : ''}</span>`;
   if (h === undefined) return `<span class="${cls.join(' ')}">${inner}</span>`;
   if (sel) cls.push('sel');

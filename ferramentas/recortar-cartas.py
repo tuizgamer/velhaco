@@ -36,10 +36,12 @@ def pintar(xy, a, b):
     return Image.fromarray(np.concatenate([rgb, alfa * 255], -1).clip(0, 255).round().astype('uint8'), 'RGBA')
 
 
-def salvar(im, nome, lado=320, q=76):
+def salvar(im, nome, lado=320, q=76, piso=24, folga=0):  # folga: margem vazia, para o navegador não comer a beirada do traço
     if im.mode == 'RGBA':
-        im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
+        im = im.crop(im.getchannel('A').point(lambda v: 255 if v > piso else 0).getbbox())
     im.thumbnail((lado, lado), Image.LANCZOS)
+    if folga:
+        im = im.crop((-folga, -folga, im.width + folga, im.height + folga))
     im.save(SAI / f'{nome}.webp', quality=q, alpha_quality=70, method=6)
 
 
@@ -80,7 +82,8 @@ salvar(pintar(separar(im, PAPEL, TINTA, (150, 150, 150), .2), TINTA, (150, 150, 
 salvar(folha2(250, 149, 486, 458), 'wild')
 
 # molduras, para border-image: o meio fica transparente; `fatia` é a espessura, em % da largura (igual no CSS)
-def moldura(im, nome, raio, fatia):
+def moldura(im, nome, raio, fatia, fio=0):
+    """fio: espessura, em px do arquivo final, do fio de tinta em volta da janela. Na folha ele sai mais fino em cima e embaixo."""
     w, h = im.size
     m = Image.new('L', (w * 4, h * 4), 0)
     d = ImageDraw.Draw(m)
@@ -90,19 +93,174 @@ def moldura(im, nome, raio, fatia):
     im = im.convert('RGBA')
     im.putalpha(m.resize((w, h), Image.LANCZOS))
     im = im.resize((400, round(h * 400 / w)), Image.LANCZOS)  # 400 px: o CSS corta 13% = 52 px
+    if fio:
+        ImageDraw.Draw(im).rectangle((52 - fio, 52 - fio, 399 - 52 + fio, im.height - 1 - 52 + fio), outline=(0x1E, 0x1A, 0x33, 255), width=fio)
     im.save(SAI / f'moldura-{nome}.webp', quality=76, alpha_quality=70, method=6)
 
 
 for f, x in {'R': 203, 'B': 645.5, 'G': 1088, 'Y': 1531}.items():
-    moldura(aprov(x, 146, x + 400, 704), f, 27, 13)
-moldura(folha2(204, 106, 532, 499), 'wild', 22, 13)
+    moldura(aprov(x, 146, x + 400, 704), f, 27, 13, 6)
+moldura(folha2(206, 108, 530, 497), 'wild', 22, 13, 6)
 limpar = folha2(1308, 106, 1636, 499)
 w, h = limpar.size
 e = round(w * .075)  # dentro do fio de tinta, só papel: a vassoura entra como desenho
 limpar.paste(limpar.getpixel((w // 2, h // 12)), (e, e, w - e, h - e))
 moldura(limpar, 'clear', 22, 13)
-moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13)
+moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13, 6)
 moldura(folha2(204, 953, 532, 1346), 'ouro', 18, 5.5)
+
+# ---- Inicial em alta (cartas-inicial/, uma peça por imagem). O que ainda não chegou fica com o recorte da folha, feito acima.
+NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo'
+BRANCO_PURO, CINZA = np.array((255, 255, 255), float), (150, 150, 150)
+nova = lambda nome: next((p for d in NOVAS for p in d.glob(f'{nome}-novo.*')), None)
+ler_nova = lambda nome: Image.open(nova(nome)).convert('RGB')
+
+
+def desenho_novo(nome):  # 900 px bastam: a peça sai com 340, e a imagem inteira demora minutos
+    im = ler_nova(nome)
+    im.thumbnail((900, 900), Image.LANCZOS)
+    return im
+
+
+def sem_magenta(im):
+    """Fundo magenta vira transparente, e o rosa das beiradas sai da cor."""
+    p = np.asarray(im, float)
+    m = np.clip((np.minimum(p[..., 0], p[..., 2]) - p[..., 1]) / 235, 0, 1)
+    m[m < .08] = 0
+    a = 1 - m
+    a[a < .08] = 0
+    rgb = (p - m[..., None] * np.array((255, 0, 255), float)) / np.maximum(a, .08)[..., None]
+    return Image.fromarray(np.concatenate([rgb * (a[..., None] > 0), a[..., None] * 255], -1).clip(0, 255).round().astype('uint8'), 'RGBA')
+
+
+def montar(faixa, espessura, canto, meia):
+    """Moldura quadrada a partir de um lado só, para não ter emenda: o canto é espelhado na diagonal,
+    e o trecho que se repete é `meia` + o espelho dela. canto e canto + meia caem em eixos de espelho do desenho."""
+    n = 2 * (canto + meia)
+    topo = np.concatenate([faixa[:, :canto + meia], faixa[:, :canto + meia][:, ::-1]], 1)
+    lin, col = np.mgrid[0:n, 0:n]
+    lin, col = np.minimum(lin, n - 1 - lin), np.minimum(col, n - 1 - col)
+    fundo, longo = np.minimum(lin, col), np.maximum(lin, col)
+    tudo = np.zeros((n, n, faixa.shape[2]), 'uint8')
+    dentro = fundo < espessura
+    tudo[dentro] = topo[fundo[dentro], longo[dentro]]
+    return tudo
+
+
+def reger_estampa(lado, janela, canto, meia, passo, a, b):
+    """Régua: as marcas e a estampa se repetem em passos diferentes, e um eixo só cortaria as bolinhas ao meio.
+    Aqui a estampa sai limpa (mediana de vários passos, onde as marcas somem), os eixos dela, a e b, vão para
+    canto e canto + meia, e as marcas voltam por cima. lado: o lado de cima inteiro da moldura."""
+    x = np.interp(np.arange(canto + meia), (0, janela, canto, canto + meia), (0, janela, a, b))
+    voltas = [x + k * passo for k in range(-6, 14)]
+    voltas = np.stack([np.where((v >= janela + 4) & (v < lado.shape[1] - janela - 4), v, np.nan) for v in voltas])
+    ok = ~np.isnan(voltas)
+    pega = lado[:, np.where(ok, voltas, 0).round().astype(int)]
+    limpa = np.nanmedian(np.where(ok[None, ..., None], pega, np.nan), 1)
+    marca = np.clip((95 - lado[:, :canto + meia].max(-1, keepdims=True)) / 50, 0, 1)
+    return (limpa * (1 - marca) + np.array(TINTA) * marca).round().astype('uint8')
+
+
+def moldura_nova(nome, sai, lado, janela, canto, meia, modo='', raio=104, desvio=0, estampa=None):
+    """lado: 'C' (alto) ou 'B' (baixo). janela: da borda da carta até a janela, em px da imagem.
+    desvio: empurra o desenho para o lado, para o enfeite do canto cair na diagonal. O CSS usa o corte e a largura impressos."""
+    im = ler_nova(nome)
+    if lado == 'B':
+        im = im.transpose(Image.FLIP_TOP_BOTTOM)
+    cheia = np.asarray(im).min(-1) < 235
+    x0, y0 = np.where(cheia.mean(0) > .5)[0][0], np.where(cheia.mean(1) > .5)[0][0]
+    faixa = np.asarray(im.crop((x0 - desvio, y0, x0 - desvio + canto + meia, y0 + janela))).copy()
+    if estampa:
+        faixa = reger_estampa(np.asarray(im, float)[y0:y0 + janela, x0:np.where(cheia.mean(0) > .5)[0][-1] + 1], janela, canto, meia, *estampa)
+    if modo == 'fio':  # Limpar: só a faixa de fora e o primeiro fio
+        faixa[118:, 118:] = np.median(faixa[20:60, canto:].reshape(-1, 3), 0)
+    if modo == 'regua':  # as marcas passam a sair do fio de dentro: na beirada, o latão da Dourada as cobria
+        faixa[:janela - 14, janela - 36:] = faixa[:janela - 14, janela - 36:][::-1]
+    tudo = montar(faixa, janela, canto, meia)
+    n = len(tudo)
+    if modo == 'tinta':  # Coringa: só o traço; as 4 cores vêm do CSS
+        xy = separar(Image.fromarray(tudo), np.median(faixa[20:60, canto:].reshape(-1, 3), 0), TINTA, PAPEL)
+        out = Image.fromarray(np.dstack([np.broadcast_to((0x1E, 0x1A, 0x33), (n, n, 3)), xy[..., 0] * 255]).astype('uint8'), 'RGBA')
+        alfa = np.asarray(out.getchannel('A'), float) / 255
+    else:
+        out, alfa = Image.fromarray(tudo).convert('RGBA'), 1
+    masc = Image.new('L', (n, n), 0)
+    d = ImageDraw.Draw(masc)
+    d.rounded_rectangle((2, 2, n - 3, n - 3), raio, fill=255)
+    d.rectangle((janela, janela, n - janela - 1, n - janela - 1), fill=0)
+    out.putalpha(Image.fromarray((np.asarray(masc) * alfa).astype('uint8')))
+    guardar_moldura(out, sai, canto, meia, 52 / janela, 11 / janela)
+
+
+def guardar_moldura(im, sai, canto, meia, escala, cqw):
+    corte = round(canto * escala)
+    t = 2 * corte + max(2, round(2 * meia * escala))
+    im.resize((t, t), Image.LANCZOS).save(SAI / f'moldura-{sai}.webp', quality=88, alpha_quality=90, method=6)
+    print(f'moldura-{sai}: {corte} / {canto * cqw:.1f}cqw')
+
+
+for nome, *medidas in (
+    ('01-moldura-vermelha', 'R', 'B', 200, 200, 145), ('02-moldura-azul', 'B', 'C', 210, 321, 155),
+    ('03-moldura-verde', 'G', 'C', 226, 237, 148, '', 128), ('04-moldura-amarela', 'Y', 'C', 214, 288, 179, '', 118, 9),
+    ('05-moldura-pedra', 'pedra', 'B', 230, 230, 160), ('05-moldura-pedra', 'clear', 'B', 230, 230, 160, 'fio'),
+    ('01-moldura-vermelha', 'wild', 'B', 200, 200, 145, 'tinta')):
+    if nova(nome):
+        moldura_nova(nome, *medidas)
+
+
+def latao(nome, sai, canto, largura):
+    """Latão por cima da carta pronta. largura: a do canto, em cqw; o lado reto fica com 4,4cqw, em cima da faixa de cor."""
+    im = sem_magenta(ler_nova(nome).crop((0, 0, canto + 160, canto + 160)))
+    x0, y0, *_ = im.getchannel('A').point(lambda v: 255 if v > 200 else 0).getbbox()
+    guardar_moldura(Image.fromarray(montar(np.asarray(im.crop((x0, y0, x0 + canto + 30, y0 + canto + 30))), canto, canto, 30), 'RGBA'), sai, canto, 30, 104 / canto, largura / canto)
+
+
+for nome, *medidas in (('16-latao', 'ouro', 270, 11.4), ('17-latao-trabalhado', 'ouro-mais', 590, 24.5), ('18-cantoneira-vidro', 'vidro-mais', 480, 16)):
+    if nova(nome):
+        latao(nome, *medidas)
+
+for nome, tipo in {'07-pandeiro': 'a', '08-barraca': 'b', '09-azulejo': 'c', '10-pipa': 'd'}.items():
+    if nova(nome):
+        xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, FAM['R'])
+        for f, cor in FAM.items():
+            salvar(pintar(xy, TINTA, cor), f'{tipo}-{f}', q=86)
+
+for nome, sai in {'11-sapo': 'skip', '12-mao': 'p2'}.items():
+    if nova(nome):
+        im = desenho_novo(nome)
+        salvar(pintar(separar(im, np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0), TINTA, PAPEL, .1), TINTA, PAPEL), sai, q=86)
+
+for nome, sai in {'14-vassoura': 'clear', '15-pedras': 'pedra'}.items():
+    if nova(nome):
+        salvar(pintar(separar(desenho_novo(nome), BRANCO_PURO, TINTA, CINZA, .38), TINTA, CINZA), sai, 340, 86, 110)
+
+if nova('13-gralha'):
+    salvar(sem_magenta(desenho_novo('13-gralha')), 'wild', 340, 86)
+if nova('06-coringa-fundo'):  # a janela, com a divisão das 4 cores bem no centro
+    im = ler_nova('06-coringa-fundo')
+    p = np.asarray(im, int)
+    cx = round(np.median([np.argmax(np.abs(np.diff(p[y, 700:1000, 1]))) for y in range(340, 1000, 7)])) + 701
+    cy = round(np.median([np.argmax(np.abs(np.diff(p[1000:1400, x, 0]))) for x in range(1000, 1420, 7)])) + 1001
+    print('coringa, centro', cx, cy)
+    im.crop((cx - 580, cy - 828, cx + 580, cy + 828)).resize((312, 445), Image.LANCZOS).save(SAI / 'wild-fundo.webp', quality=84, method=6)
+
+if nova('19-vidro'):  # fundo preto: quanto mais claro, mais opaco. O Vidro+ é o mesmo, sem a trinca
+    im = ler_nova('19-vidro').convert('L')
+    im.thumbnail((900, 1200), Image.LANCZOS)
+    anel = Image.new('L', im.size, 255)
+    ImageDraw.Draw(anel).rounded_rectangle((12, 12, im.width - 13, im.height - 13), 52, fill=0)
+    luz, anel = np.asarray(im, float), np.asarray(anel) > 0
+    liso = np.asarray(im.filter(ImageFilter.MinFilter(11)).filter(ImageFilter.MaxFilter(11)), float)
+    liso = np.where(anel, luz, liso)
+    trinca = np.where(anel, 0, np.clip((luz - liso - 40) / 100, 0, 1))
+    sombra = np.asarray(Image.fromarray((trinca * 255).astype('uint8')).filter(ImageFilter.MaxFilter(7)), float) / 255 * .75
+    for sai, alfa, rgb in (('vidro-mais', liso / 255, 255), ('vidro', np.maximum.reduce([liso / 255, sombra, trinca]), None)):
+        escuro = np.array((0x3B, 0x5C, 0x78), float)  # contorno da trinca, para ela aparecer no papel claro
+        k = np.clip(sombra - trinca, 0, 1)[..., None] if rgb is None else 0
+        cor = np.broadcast_to(255 * (1 - k) + escuro * k, (*luz.shape, 3))
+        a = np.where(alfa < .06, 0, alfa)
+        g = Image.fromarray(np.dstack([cor, a * 255]).round().astype('uint8'), 'RGBA').resize((420, 560), Image.LANCZOS)
+        g.save(SAI / f'reflexo-{sai}.webp', quality=86, alpha_quality=90, method=6)
 
 # ---- Monocromo (folhas 4 e 5): Preto usa as classes da Família R, e Branco, as da B
 PRETO, BRANCO = np.array((0x1B, 0x17, 0x26), float), np.array((0xF6, 0xF0, 0xDF), float)
@@ -170,7 +328,6 @@ for k, nome in enumerate(('classico', 'noite', 'cordel', 'azulejo', 'roda', 'cum
 
 # ---- Numerólogo (folha 6) e Caos (folhas 7 e 8). Medidas na folha original (2304 px; a 8, 2688 px)
 
-FOLHA6 = {'x': (429, 811, 1194, 1576), 'y': (63, 473, 885, 1295), 'w': 299, 'h': 371}   # cartas da folha 6
 FOLHA7 = {'x': (496, 833, 1169, 1506), 'y': (74, 478, 882, 1287), 'w': 302, 'h': 371}   # cartas da folha 7, com a borda creme
 FOLHA8 = {'x': (111, 528, 945, 1362, 1779, 2196), 'y': (145, 774), 'w': 381, 'h': 593}  # cartas da folha 8
 FAMS, TIPOS = 'RYGB', 'abcd'
@@ -187,13 +344,21 @@ def carta_de(abrir_, f, col, lin, corte=0):
 
 
 # Numerólogo: moldura = régua (13% da largura); a janela de papel quadriculado, com o desenho, ocupa a carta
-folha6n = abrir_px('v2_folha6_numerologo.jpg')
-for lin, f in enumerate(FAMS):
-    moldura(carta_de(folha6n, FOLHA6, 0, lin), f'num-{f}', 20, 13)
-    for col, tipo in enumerate(TIPOS):
-        c = carta_de(folha6n, FOLHA6, col, lin)
-        e = 41
-        salvar(c.crop((e, e, c.width - e, c.height - e)), f'num-{tipo}-{f}', 300)
+# Numerólogo em alta (cartas-numerologo/): régua, grade do papel e desenhos soltos
+ESTAMPA = {'Y': (163.6, 501, 665), 'G': (107, 479, 640)}  # passo e dois eixos de espelho, em px; as listras não precisam
+for nome, f in {'01-regua-vermelha': 'R', '02-regua-amarela': 'Y', '03-regua-verde': 'G', '04-regua-azul': 'B'}.items():
+    if nova(nome):
+        moldura_nova(nome, f'num-{f}', 'C', 216, 467, 140, 'regua', estampa=ESTAMPA.get(f))
+if nova('05-papel'):  # só as linhas: a cor do papel vem do CSS, para o Vidro poder trocar
+    im = ler_nova('05-papel').resize((468, 624), Image.LANCZOS)
+    p = np.asarray(im, float)
+    a = np.clip((p[..., 0].max(0).mean() - 6 - p[..., 0]) / 50, 0, 1)
+    Image.fromarray(np.dstack([np.broadcast_to((0x9F, 0xB4, 0xB4), p.shape), a * 255]).round().astype('uint8'), 'RGBA').save(SAI / 'num-grade.webp', quality=80, method=6)
+for nome, tipo in {'06-pandeiro': 'a', '07-barraca': 'b', '08-azulejo': 'c', '09-pipa': 'd'}.items():
+    if nova(nome):
+        xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, FAM['R'])
+        for f, cor in FAM.items():
+            salvar(pintar(xy, TINTA, cor), f'num-{tipo}-{f}', q=86, folga=3)
 
 # Caos: só a linha vermelha tem os desenhos certos; as cores trocadas na arte voltam pelas 4 Famílias
 folha7c = abrir_px('v2_folha7_caos.jpg')

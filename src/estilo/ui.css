@@ -6,11 +6,14 @@
 .ui-t1, .ui-t2 { display: block; }
 
 /* placa: couro costurado em 9 fatias (botão vermelho na ponta esquerda, parafuso na direita); o texto fica entre os dois */
+/* forro da cor do couro: tapa o fio de fundo que aparece na emenda das fatias em telas de densidade quebrada (2,625) */
+:root { --forro-couro: linear-gradient(#97502B, #97502B) center / calc(100% - 56px) 60% no-repeat, linear-gradient(#97502B, #97502B) center / calc(100% - 4px) 4px no-repeat; }
+/* larguras enormes de propósito: o navegador as reduz juntas até a altura do botão, então as pontas nunca deformam; só o azulejo da costura se repete (round) */
 .ui-placa {
   position: relative; display: grid; place-items: center; width: calc(49 * var(--q)); min-height: max(44px, calc(14 * var(--q))); height: calc(14 * var(--q));
   padding: 0; border: solid transparent; border-width: calc(2.2 * var(--q)) calc(5 * var(--q)) calc(2.2 * var(--q)) calc(7 * var(--q));
-  border-image: url(../arte/ui/placa-couro.webp) 48 107 48 122 fill / calc(2.9 * var(--q)) calc(6.5 * var(--q)) calc(2.9 * var(--q)) calc(7.4 * var(--q)) stretch;
-  background: none; color: #F3D98B; text-align: center; transition: filter .12s, transform .12s;
+  border-image: url(../arte/ui/placa-couro.webp) 114 148 114 180 fill / 1140px 1480px 1140px 1800px round;
+  background: var(--forro-couro); color: #F3D98B; text-align: center; transition: filter .12s, transform .12s;
 }
 .ui-placa:hover { filter: brightness(1.1); }
 .ui-placa:active { transform: translateY(1px); border-image-source: url(../arte/ui/placa-couro-b.webp); }
@@ -18,23 +21,33 @@
 .ui-placa .ui-t1 { font-family: var(--letra-titulo); font-weight: 700; font-size: max(15px, calc(5 * var(--q))); line-height: 1; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 .12em .06em rgba(40, 20, 8, .75); }
 /* etiqueta de pergaminho com as pontas recortadas, em 9 fatias */
 .ui-placa .ui-t2 { padding: calc(.3 * var(--q)) calc(1.8 * var(--q)); border: solid transparent; border-width: calc(.5 * var(--q)) calc(.6 * var(--q)); border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / calc(1.1 * var(--q)) calc(.95 * var(--q)) stretch; color: #3A2615; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; font-size: max(11px, calc(2.7 * var(--q))); line-height: 1.25; text-transform: uppercase; text-shadow: none; }
+/* a etiqueta fica pendurada na borda de baixo, metade para fora: o nome tem a placa inteira. O -1q desconta a borda esquerda, mais larga */
+.ui-placa:has(.ui-t2) { margin-bottom: calc(2.2 * var(--q)); }
+.ui-placa:has(.ui-t2) .ui-tx { padding-bottom: calc(1.4 * var(--q)); }
+.ui-placa:has(.ui-t2) .ui-t1 { font-size: max(16px, calc(5.8 * var(--q))); }
+.ui-placa .ui-t2 { position: absolute; left: calc(50% - 1 * var(--q)); bottom: calc(-4.4 * var(--q)); translate: -50% 0; white-space: nowrap; }
 .ui-placa .ui-t2::after { content: " \25B6"; font-size: .8em; }
 
 /* cartão: pergaminho de borda dupla com riscos nos cantos, com ícone em cima e o nome embaixo */
 .ui-cartao {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.6 * var(--q));
   width: calc(29 * var(--q)); min-height: 44px; height: calc(20 * var(--q)); padding: 0;
-  border: solid transparent; border-width: calc(2 * var(--q)) calc(2.4 * var(--q)); border-image: url(../arte/ui/cartao.webp) 70 85 fill / calc(4 * var(--q)) calc(4.8 * var(--q)) stretch;
+  border: solid transparent; border-width: calc(2 * var(--q)) calc(2.4 * var(--q)); border-image: url(../arte/ui/cartao.webp) 78 fill / calc(4.8 * var(--q)) stretch;
   background: none; color: var(--tinta); text-align: center; transition: filter .12s, transform .12s;
 }
 .ui-cartao:hover { filter: brightness(1.06) sepia(.1); }
 .ui-cartao:active { transform: translateY(1px); border-image-source: url(../arte/ui/cartao-b.webp); }
-.ui-cartao .ui-ic { flex: 0 1 calc(6 * var(--q)); width: calc(9 * var(--q)); min-height: 0; background: center / contain no-repeat; }
-.ui-cartao .ui-t1 { margin: 0 calc(-1.2 * var(--q)); font-family: var(--letra-titulo); font-weight: 700; color: #3b2615; font-size: max(10.5px, calc(2.5 * var(--q))); line-height: 1.05; text-transform: uppercase; }
+.ui-cartao .ui-ic { flex: 0 1 calc(7 * var(--q)); width: calc(10 * var(--q)); min-height: 0; background: center / contain no-repeat; }
+.ui-cartao .ui-t1 { margin: 0 calc(.8 * var(--q)); text-wrap: balance; font-family: var(--letra-titulo); font-weight: 700; color: #3b2615; font-size: max(10.5px, calc(2.5 * var(--q))); line-height: 1.05; text-transform: uppercase; }
 .ui-ic.ic-velha { background-image: url(../arte/ui/ic-velha.webp); }
 .ui-ic.ic-saco { background-image: url(../arte/ui/ic-saco.webp); }
 .ui-ic.ic-livro { background-image: url(../arte/ui/ic-livro.webp); }
 .ui-ic.ic-pergaminho { background-image: url(../arte/ui/ic-pergaminho.webp); }
+/* desenhos a tinta dos cartões do menu: só o traço, o papel do cartão aparece por dentro */
+.ui-ic.des-velha { background-image: url(../arte/ui/des-velha.webp); }
+.ui-ic.des-saco { background-image: url(../arte/ui/des-saco.webp); }
+.ui-ic.des-livro { background-image: url(../arte/ui/des-livro.webp); }
+.ui-ic.des-regras { background-image: url(../arte/ui/des-regras.webp); }
 
 /* tampinha: botão redondo de latão, só o desenho; o toque tem no mínimo 44 px */
 .ui-tampa { --tam: max(44px, calc(9.8 * var(--q))); display: block; width: var(--tam); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent center / contain no-repeat; transition: filter .12s, transform .12s; }
@@ -71,11 +84,11 @@
 .ui-ic.ic-voltar { background-image: url(../arte/ui/ic-voltar.webp); }
 
 /* botão quadrado de madeira (☰ e ? do topo da partida): 48 px, o toque nunca menor que 44 */
-.ui-bq { flex: none; display: grid; place-items: center; width: 48px; height: 48px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: url(../arte/ui/botao-quadrado.webp) center / 100% 100% no-repeat; color: #F3D98B; font-size: 26px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .12s, transform .12s; }
+.ui-bq { flex: none; display: grid; place-items: center; width: 48px; height: 48px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: url(../arte/ui/topo-botao.webp) center / 100% 100% no-repeat; color: #F3D98B; font-size: 26px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .12s, transform .12s; }
 .ui-bq:hover { filter: brightness(1.12); }
 .ui-bq:active { transform: translateY(1px); filter: brightness(.9); }
 .ui-bq:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
-.ui-bq .ui-ic { width: 56%; height: 50%; }
+.ui-bq .ui-ic { width: 56%; height: 50%; filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
 .ui-bq .ui-q { font: normal 700 1em/1 var(--letra-titulo); text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
 
 /* pergaminho com pinos de latão: os quadros da pausa, das regras e do extrato (dialog ou bloco). O miolo (.papel) rola por dentro.
@@ -119,7 +132,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 /* botão secundário de pergaminho (aros de latão), com ícone */
 .ui-sec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 2px; }
 .ui-sec > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-.ui-perg, .ui-folha .bt.tela-cheia.rotulo { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-width: 0; min-height: 50px; height: auto; padding: 0 4px; border: solid transparent; border-width: 8px 12px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 110 130 fill / 14px 18px stretch; background: none; color: #3b2615; font: 700 15px/1.1 var(--letra-texto); text-align: center; cursor: pointer; transition: filter .12s, transform .12s; }
+.ui-perg, .ui-folha .bt.tela-cheia.rotulo { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-width: 0; min-height: 50px; height: auto; padding: 0 4px; border: solid transparent; border-width: 8px 12px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 100 fill / 18px stretch; background: none; color: #3b2615; font: 700 15px/1.1 var(--letra-texto); text-align: center; cursor: pointer; transition: filter .12s, transform .12s; }
 .ui-perg:hover, .ui-folha .bt.tela-cheia.rotulo:hover { filter: brightness(1.05); }
 .ui-perg:active, .ui-folha .bt.tela-cheia.rotulo:active { transform: translateY(1px); }
 .ui-perg:focus-visible, .ui-folha .bt.tela-cheia.rotulo:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
@@ -177,7 +190,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 }
 
 /* balão de pergaminho da Trapaça (partida): abre logo abaixo da tampinha tocada. --bl, --bt e --bs (esquerda, topo e ponta) vêm da tela, medidos na tampinha */
-.balao { position: absolute; z-index: 6; top: var(--bt, 60px); left: var(--bl, 8px); box-sizing: border-box; width: min(300px, calc(100vw - 16px)); padding: 0 2px; border: solid transparent; border-width: 12px 14px; border-image: url(../arte/ui/cartao.webp) 70 85 fill / 12px 14px stretch; color: #3b2615; font-family: var(--letra-texto); text-align: left; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
+.balao { position: absolute; z-index: 6; top: var(--bt, 60px); left: var(--bl, 8px); box-sizing: border-box; width: min(300px, calc(100vw - 16px)); padding: 0 2px; border: solid transparent; border-width: 12px 14px; border-image: url(../arte/ui/cartao.webp) 78 fill / 14px stretch; color: #3b2615; font-family: var(--letra-texto); text-align: left; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
 .balao::before, .balao::after { content: ""; position: absolute; border: solid transparent; border-top-width: 0; }
 .balao::before { top: -22px; left: calc(var(--bs, 30px) - 14px - 11px); border-width: 0 11px 11px; border-bottom-color: #4a3220; }
 .balao::after { top: -19px; left: calc(var(--bs, 30px) - 14px - 8px); border-width: 0 8px 8px; border-bottom-color: #f1e2bd; }
@@ -207,3 +220,10 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 .q0 { --p: 0; } .q1 { --p: 1; } .q2 { --p: 2; } .q3 { --p: 3; } .q4 { --p: 4; } .q5 { --p: 5; } .q6 { --p: 6; } .q7 { --p: 7; } .q8 { --p: 8; } .q9 { --p: 9; } .q10 { --p: 10; } .q11 { --p: 11; } .q12 { --p: 12; } .q13 { --p: 13; } .q14 { --p: 14; } .q15 { --p: 15; } .q16 { --p: 16; } .q17 { --p: 17; } .q18 { --p: 18; } .q19 { --p: 19; } .q20 { --p: 20; }
 /* etiqueta de papel de pontas recortadas, em 9 fatias (Desafios, mesa de montagem) */
 .etq { padding: 0 4px; border: solid transparent; border-width: 7px 9px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 7px 9px stretch; color: #3A2615; font: 600 13px/1.3 var(--letra-texto); }
+
+/* letra entalhada dos títulos (como na placa "FASE 1/8"): contorno grosso de tinta por baixo do creme e um degrau curto embaixo. Vale sobre o que cada tela define */
+:is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .mapa > header h1, .mascate > header > h1, .regras > header h1, .fim h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q) {
+  color: #f8e2a8 !important; -webkit-text-stroke: .18em #3b1d0b; paint-order: stroke fill; text-shadow: 0 .14em 0 #3b1d0b, 0 .22em .12em rgba(0, 0, 0, .4) !important;
+}
+/* a fonte dos títulos do menu: os mesmos de cima, mais os cartões e o carimbo (tinta escura, sem contorno) */
+:is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .mapa > header h1, .mascate > header > h1, .regras > header h1, .fim h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q, .ui-cartao .ui-t1, .ui-selo .ui-t1) { font-family: var(--letra-menu) !important; }

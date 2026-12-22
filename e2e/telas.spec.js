@@ -25,18 +25,22 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
   await page.getByRole('button', { name: 'PULAR' }).click();
   await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
   await shot(page, 'treino-0', info);
-  for (let k = 0; k < 10; k++) {
-    await expect(page.locator('.partida.anim')).toHaveCount(0);
+  for (let k = 0; k < 90; k++) { // os 9 capítulos: lousas, jogadas guiadas e campo parado
+    await expect(page.locator('.partida.anim:not(.pausa)')).toHaveCount(0);
+    if (!(await page.locator('.partida.tut').count())) break;
     const seguir = page.locator('[data-k="licao"]');
-    if (await seguir.count()) { // o botão fica junto do balão
-      const b = await seguir.boundingBox(), f = await page.locator('.fala').boundingBox();
-      expect(b.y - (f.y + f.height)).toBeLessThan(40);
-      expect(b.y).toBeGreaterThan(f.y);
+    if (await seguir.count()) {
+      if (await page.locator('.partida:not(.lousa-on)').count()) { // no campo, o botão fica junto do balão
+        const b = await seguir.boundingBox(), f = await page.locator('.fala').boundingBox();
+        expect(b.y - (f.y + f.height)).toBeLessThan(40);
+        expect(b.y).toBeGreaterThan(f.y);
+      }
+      if (k === 0 || k === 1) await shot(page, `treino-lousa-${k}`, info);
       await seguir.click();
       continue;
     }
     await page.locator('.carta.dica').first().click();
-    if (k === 5) await shot(page, 'treino-5', info);
+    if (k === 4) await shot(page, 'treino-guiada', info);
     if (await page.locator('.casa.dica').count()) await page.locator('.casa.dica').click();
     else await a(page, 'desc').click();
   }
@@ -240,7 +244,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(erros).toEqual([]);
 });
 
-test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas com teclado', async ({ page }) => {
+test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas com teclado', async ({ page }, info) => {
   await voltar(page);
   await page.goto('/');
   await expect(page.locator('.ui-selo')).toContainText('NOVA JORNADA');
@@ -251,8 +255,24 @@ test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas 
   await page.getByRole('tab', { name: 'FORMAS' }).click();
   await expect(page.locator('.formas .forma')).toHaveCount(5);
   await page.getByRole('tab', { name: 'FORMAS' }).press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'FEIRA & LOJA' })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'FEIRA' })).toBeFocused();
   await expect(page.getByRole('tabpanel')).toContainText('Mascate');
+  await page.getByRole('tab', { name: 'APRENDER' }).click();
+  await expect(page.locator('.ap-item')).toHaveCount(9);
+  await page.locator('[data-cap="3"]').click(); // um capítulo só: lousas, jogada guiada e o campo parado
+  await expect(page.locator('.lousa h1')).toHaveText('4 TIPOS', { ignoreCase: true });
+  await a(page, 'licao').click();
+  await a(page, 'licao').click();
+  await page.locator('[data-h="0"]').click();
+  await page.locator('[data-i="8"]').click();
+  await expect(page.locator('.partida.pausa')).toBeVisible();
+  await expect(page.locator('.fala')).toContainText('120 pontos');
+  await shot(page, 'tutorial-pausa', info);
+  await a(page, 'licao').click(); // segue a jogada
+  await expect(page.locator('.fala')).toContainText('desceu');
+  await a(page, 'licao').click();
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('APRENDER');
+  await expect(page.locator('.ap-item.visto')).toHaveCount(1);
   await a(page, 'tutorial').click();
   await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
 });
