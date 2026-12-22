@@ -797,7 +797,7 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 | 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
 | 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" |
 | 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo |
-| 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer |
+| 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer **Substituído em 22/12/2026, ver §15.5** |
 | 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
 
 **Ordem segura:** primeiro a interface nova com as regras atuais, depois um ajuste por vez, cada um com teste e nova versão das regras. A exceção é o item 1: decida nos blocos cinza, porque ele muda o que aparece na tela.
@@ -995,7 +995,7 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 
 **Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. A tela de Título também entrou: com ela, toda a lista tem arte final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
-**Tutorial:** 10 passos curtos com a gralha, em `src/content/tutorial.js`. Começa sozinho depois da abertura, na primeira vez.
+**Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 8 capítulos com a gralha. Na 1ª vez rodam 1 a 5 (Fundamentos, Bolas e Xis, Cores, Símbolos, Números), sempre com "pular capítulo". 6 a 8 (Formas, Cartas de ação, Mascate/Tostões/termos) ficam na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. O código ainda é o de 10 passos.
 
 ### 15.6 Regras de usabilidade
 
