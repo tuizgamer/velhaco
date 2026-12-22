@@ -22,6 +22,7 @@ import './estilo/tutorial.css';
 import './estilo/titulo.css';
 import './estilo/evento.css';
 import './estilo/campo-pe.css';
+import './estilo/rua.css';
 import './estilo/girar.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import './estilo/abertura.css';

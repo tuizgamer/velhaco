@@ -184,6 +184,7 @@ Pontos conferidos:
 | Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
+| Chão da rua e topo a giz (partida, mapa, Mascate, eventos e fim, em pé) | `src/estilo/rua.css` |
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
 | Layout da partida no computador | `src/estilo/campo.css` |
 | Largura e coluna da partida | `src/estilo/partida.css` |
@@ -200,6 +201,7 @@ Pontos conferidos:
 | Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
 | Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
+| Arte do chão da rua, pedras e furo | `ferramentas/recortar-rua.py` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
 | Falas e poses da gralha | `src/pecas/mesa.js` função `gralha`; falas do tutorial `tut.<n>` |
 | Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js`; lousa `src/pecas/lousa.js` e `src/estilo/tutorial.css`; lista dos capítulos na aba Aprender de `ajuda.js` |

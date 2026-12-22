@@ -38,6 +38,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 13 | **Letras (20/12/2026), substitui a §16.6:** Fraunces 700 em títulos e botões principais; Nunito 400/600 e itálico no texto, nas falas e nos menus; Zilla Slab 700 com `tabular-nums` nos números, preços e T$. Todas OFL, servidas pelo próprio site (nunca pelo Google, por causa da CSP) |
 | 14 | **Partida no celular em pé (20/12/2026):** o botão principal de todo quadro (Continuar, Continuar partida, Entendi, Ir ao Mascate) é a placa de couro do menu: couro = seguir em frente. As Dicas na mesa (sinais e pontos nas casas vazias ao escolher uma carta) começam desligadas e se ligam no quadro de pausa. Música: o Forró da Feira nos menus, no mapa e nos eventos; o Repente da Velha nas fases contra Velha; o tema calmo no Mascate, na montagem e na recompensa |
 | 15 | **Celular só em pé (21/12/2026):** no celular o jogo fica sempre em pé; não existe layout de celular deitado. Deitado (aparelho de toque, paisagem, menos de 600 px de altura) mostra por cima um quadro "Vire o celular para jogar em pé", e o jogo segue por baixo, sem perder estado. O manifesto trava em `portrait` e a tela cheia tenta travar a orientação. O computador segue deitado. Substitui o parágrafo "Celular deitado" da §15.2 |
+| 16 | **O campo é o chão da rua (22/12/2026, VEL-119):** a partida sai da mesa de madeira e vai para as pedras da rua da Feira, com tudo escrito a giz e sem placa em volta de cada informação. Imagem aprovada: `referencias-design/campo-ideias/01b-chao-da-rua-novo.jpeg`; chão vazio: `01c-chao-vazio-novo.jpeg`. Regra para todas as telas: **madeira fora da partida** (Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa), **pedra dentro dela** (partida, mapa, Mascate, eventos, vitória e derrota). Tabuleiro e cartas sempre retos, vistos de cima. Vale para o celular em pé; o computador ganha a rua depois, com imagem própria. A luta contra Dona Risca terá o campo dela (§9.3), e outros campos serão vendidos por Tostões (§20.4) |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -161,9 +162,9 @@ A saída é uma só: subir a rua, vencer as Velhas no jogo delas e juntar as let
 
 | Lugar | O que é | Onde aparece |
 |---|---|---|
-| **O baú** | A porta da Feira. A tampa é a mesa onde tudo acontece | Título, menu, partida |
+| **O baú** | A porta da Feira. A rua fica dentro dele | Título, menu |
 | **O Caderno** | Diário de quem passou pela Feira. Anota pontos, regras e a história | Placar, Caderno, Opções |
-| **A rua (Caminho da Feira)** | As 8 fases, da entrada à mesa da Velha | Mapa |
+| **A rua (Caminho da Feira)** | As 8 fases, da entrada à mesa da Velha. O jogo é riscado a giz no chão dela | Partida, mapa, Mascate, eventos |
 | **O Mascate** | Vendedor que cruza o seu caminho entre as fases | Loja da partida |
 | **A praça** | Banco de madeira sob uma árvore, com um velho que sabe esperar | Parada "Banco da praça" |
 | **O Armazém** | Galpão fixo no fundo da Feira, com 4 vendedores | Loja fora da partida |
@@ -638,6 +639,7 @@ O Contraste não tem Molde.
 - Ao começar cada fase, a Velha daquela regra aparece por trás de Dona Risca.
 - Prêmio: a letra **O**, o final da história e um verso exclusivo (**Risco**).
 - Não cria regra nova: só combina as que existem.
+- **Campo próprio** ⏳ (decidido em 22/12/2026, VEL-120): a mesa dela, no fim da rua, pela ideia `campo-ideias/06-mesa-da-velha-novo.jpeg`, com tabuleiro e cartas retos. Quem vence libera o campo para usar sempre. Não é vendido. Até a arte ficar pronta, a luta usa o chão da rua.
 
 ---
 
@@ -863,9 +865,9 @@ A arte só começa depois que esta ordem estiver resolvida em blocos cinza, jog�
 
 | Ordem | Informação | Objeto da mesa | Regra |
 |---|---|---|---|
-| 1 | Tabuleiro | `#` de giz na madeira | O maior elemento da tela. Nada passa por cima dele |
+| 1 | Tabuleiro | `#` de giz no chão da rua (no computador, ainda na madeira) | O maior elemento da tela. Nada passa por cima dele |
 | 2 | Mão | Cartas na beira da mesa | Ao alcance do polegar |
-| 3 | Pontos / meta | **Plaquinha de preço**, escrita a giz | Número grande e barra. Muda de cara perto da meta |
+| 3 | Pontos / meta | Giz direto na pedra (no computador, **plaquinha de preço**) | Número grande e barra. Muda de cara perto da meta |
 | 4 | Prévia da conta | Giz direto na madeira | `Linha · O 60 × X 2 = 120`. Sempre no mesmo lugar |
 | 5 | Pontuou | **Carimbo** | Bate sozinho quando uma forma fecha, e só aí fica violeta. Não é botão. **Desligado no jogo desde 19/12/2026:** código e arte ficam guardados, e o menu DEV o liga para teste |
 | 6 | Jogadas que sobram | **Varal de bandeirinhas** + chama da lamparina | Cai uma por jogada, e a chama diminui. O número continua escrito. Precisa funcionar com **5 a 16** bandeirinhas (Pressa, Ladeira e Fôlego) |
@@ -920,7 +922,7 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 - **Tabuleiro 4×4:** casas de 84 na mesma largura.
 - **Mão com 8 cartas:** em leque, com pelo menos 44 px visíveis de cada carta.
 
-**Arte do celular,** pela imagem `v2_campo2_celular.jpg` (19/12/2026): tabuleiro em giz, chapas de ardósia nos botões, marcas em giz e mão em leque leve. O tabuleiro segue com 88% da largura, e não 74%. A lamparina e a gralha pousada na plaquinha só entram em telas com 800 px de altura ou mais; nas outras, o espaço é do jogo. O varal ficou de fora: as jogadas já estão contadas em cima da mão.
+**Arte do celular** (substituída em 22/12/2026 pelo chão da rua, decisão 16 da §0; o texto abaixo é histórico), pela imagem `v2_campo2_celular.jpg` (19/12/2026): tabuleiro em giz, chapas de ardósia nos botões, marcas em giz e mão em leque leve. O tabuleiro segue com 88% da largura, e não 74%. A lamparina e a gralha pousada na plaquinha só entram em telas com 800 px de altura ou mais; nas outras, o espaço é do jogo. O varal ficou de fora: as jogadas já estão contadas em cima da mão.
 
 **Celular deitado** (substituído em 21/12/2026: o celular fica só em pé e deitado mostra o aviso para virar, decisão 15 da §0; o texto abaixo é histórico) (menos de 600 px de altura; decidido em 20/12/2026): o tabuleiro fica à esquerda, com quase toda a altura, e o resto vai numa coluna à direita, na mesma ordem do celular em pé. As mãos da Velha não aparecem, por falta de espaço.
 
@@ -978,7 +980,7 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 | **Título** | Baú fechado, lamparina acesa | Logo, "Toque para começar" |
 | **Menu** | Tampa aberta, Caderno na folha de rosto | Continuar, Jogar, Armazém, Caderno, Opções, saldo, letras já ganhas |
 | **Escolha do baralho** | 4 baralhos sobre a mesa | Baralho, regra em 1 linha, 6 espaços, degrau da Ladeira |
-| **Partida** | A mesa | §15.1 |
+| **Partida** | O chão da rua | §15.1 |
 | **Fase completa** | Página do Caderno carimbada | Ganhos linha a linha, ir ao mapa |
 | **Mapa** | A rua desenhada numa tira de papel | Onde estou, 2 paradas, próxima fase, meta e prêmio |
 | **Mascate** | Caixinha do Pitaco aberta | 4 ofertas, saldo, minhas Trapaças na ordem, Moldes, rerrolar, seguir |
@@ -995,7 +997,7 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 
 **Estado em 19/12/2026:** todas as telas da lista existem em blocos cinza, sobre a arte já aprovada (madeira, peças da mesa e poses da gralha, recortadas por `ferramentas/recortar-mesa.py`). **Em 20/12/2026** entraram a arte das Velhas, Dona Risca e o final. No mesmo dia, Opções, Ajuda, Recompensa, Mesa de montagem e o menu da partida saíram dos blocos cinza, com a arte já aprovada. A tela de Título também entrou: com ela, toda a lista tem arte final. O som da v0.15.0 está ligado: efeitos na partida, no Mascate e nos menus, música da partida e música calma no resto. Volume e mudo nas Opções; o mudo também no menu da partida.
 
-**Topo no celular (decidido em 22/12/2026, revisto no mesmo dia):** peças pintadas, pela referência `v2_topo_ref.jpg`: botões ☰ e ?, placa entalhada com a fase (no tutorial, o nome do capítulo), moeda com os T$ e o placar num pergaminho com o trilho de latão em seis partes. No tutorial, "Pular capítulo" (placa entalhada) e SEGUIR (couro com selo) ficam lado a lado sob o balão. Substitui a ardósia única. O computador não muda.
+**Topo no celular (substituído em 22/12/2026 pelo giz na pedra, decisão 16 da §0; as peças do tutorial continuam):** peças pintadas, pela referência `v2_topo_ref.jpg`: botões ☰ e ?, placa entalhada com a fase (no tutorial, o nome do capítulo), moeda com os T$ e o placar num pergaminho com o trilho de latão em seis partes. No tutorial, "Pular capítulo" (placa entalhada) e SEGUIR (couro com selo) ficam lado a lado sob o balão. Substitui a ardósia única. O computador não muda.
 
 **Títulos do menu (decidido em 22/12/2026):** fonte Charman Serif Black (nome interno: Kalheuh Display), com Fraunces de reserva. Nos títulos de tela, botões e topo, letra creme com contorno grosso de tinta e um degrau curto embaixo. O usuário confirmou que tem a licença.
 
@@ -2790,6 +2792,7 @@ The only characters allowed are the digits 0 to 9 and "+2". No names, no signatu
 ### 20.4 Modos e prêmios
 
 - **Blitz:** 3 fases, sem loja, 1 Trapaça Rara à escolha por fase. **Zen:** sem meta e sem derrota. **Temporadas** de 4 semanas no ranking. **Mapa completo** com caminhos longos.
+- **Campos à venda** (ideia do usuário, 22/12/2026, VEL-120): outros fundos para a partida, por Tostões, só enfeite: lousa da feira, pano do camelô, folheto de cordel e barraca, nesta ordem de preferência. Todos nas medidas do chão da rua. Falta decidir preço e vendedor (recomendado: o Tipógrafo).
 - **Prêmios só visuais:** estilos de mesa, títulos ao lado do apelido, moldura de baralho por degrau, carimbo no Caderno para cada Velha e degrau.
 
 ---
