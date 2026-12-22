@@ -108,6 +108,11 @@
 .d-caos .fY { --moldura: url(../arte/cartas/moldura-caos-Y.webp) 52 / 11cqw round; }
 .d-caos .fG { --moldura: url(../arte/cartas/moldura-caos-G.webp) 52 / 11cqw round; }
 .d-caos .fB { --moldura: url(../arte/cartas/moldura-caos-B.webp) 52 / 11cqw round; }
+.d-caos .canto { mask: url(../arte/cartas/caos-trinca.webp) 0 0 / 400% 100% no-repeat; } /* número e símbolo trincados: pela máscara aparece o fundo */
+.d-caos .a-p2 .canto { mask: linear-gradient(#000 0 0) 0 0 / 46% 100% no-repeat, url(../arte/cartas/caos-trinca.webp) -37.5% 0 / 220% 190% no-repeat; } /* só o 2 trinca: o + cortado parecia ÷ */
+.d-caos .sb .canto { mask-position: 33.333% 0; }
+.d-caos .sc .canto { mask-position: 66.667% 0; }
+.d-caos .sd .canto { mask-position: 100% 0; }
 .d-caos .fR.sa .desenho { background-image: url(../arte/cartas/caos-a-R.webp); }
 .d-caos .fR.sb .desenho { background-image: url(../arte/cartas/caos-b-R.webp); }
 .d-caos .fR.sc .desenho { background-image: url(../arte/cartas/caos-c-R.webp); }

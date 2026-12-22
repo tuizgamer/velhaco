@@ -110,7 +110,7 @@ moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13, 6)
 moldura(folha2(204, 953, 532, 1346), 'ouro', 18, 5.5)
 
 # ---- Inicial em alta (cartas-inicial/, uma peça por imagem). O que ainda não chegou fica com o recorte da folha, feito acima.
-NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo'
+NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo', REF / 'cartas-monocromo'
 BRANCO_PURO, CINZA = np.array((255, 255, 255), float), (150, 150, 150)
 nova = lambda nome: next((p for d in NOVAS for p in d.glob(f'{nome}-novo.*')), None)
 ler_nova = lambda nome: Image.open(nova(nome)).convert('RGB')
@@ -275,11 +275,17 @@ for nome, tipo in {'07-pandeiro': 'a', '08-barraca': 'b', '09-azulejo': 'c', '10
     xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, FAM['R'])
     mono(xy, BRANCO, BRANCO, f'{tipo}-R')
     mono(xy, PRETO, PRETO, f'{tipo}-B')
-for nome, tipo in {'11-sapo': 'skip', '12-mao': 'p2'}.items():
+# sapo e mão: a figura inteira é da cor oposta à da carta. A mão branca é a do Inicial, em que o papel claro já desenha
+for nome, sai, cor in (('01-sapo-preto', 'skip-B', PRETO), ('02-sapo-branco', 'skip-R', BRANCO), ('03-mao-preta', 'p2-B', PRETO), ('12-mao', 'p2-R', BRANCO)):
     im = desenho_novo(nome)
-    xy = separar(im, np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0), TINTA, PAPEL, .1)
-    mono(xy * ((1, 0) if tipo == 'skip' else (0, 1)), BRANCO, BRANCO, f'{tipo}-R')  # na mão, o papel claro já desenha
-    mono(xy * (1, 0), PRETO, PRETO, f'{tipo}-B')
+    fundo = np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0)
+    if nome == '12-mao':
+        xy = separar(im, fundo, TINTA, PAPEL, .1) * (0, 1)
+    else:
+        v = cor - fundo
+        x = np.clip(((np.asarray(im, float) - fundo) @ v / (v @ v) - .1) / .85, 0, 1)
+        xy = np.dstack([x, 0 * x])
+    mono(xy, cor, cor, sai)
 for nome, sai in {'14-vassoura': 'clear', '15-pedras': 'pedra'}.items():  # sem Família: tinta e papel, com contorno claro para aparecer no preto
     xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, CINZA, .6)
     traco = np.pad(np.where(xy[..., 0] > .6, 255, 0).astype('uint8'), 12)
@@ -423,6 +429,20 @@ for col, tipo in enumerate(TIPOS):
         rgb[a == 0] = 0  # sem ruído de cor onde é transparente
         im = Image.fromarray(np.dstack([rgb, a.astype('uint8')]), 'RGBA')
         salvar(im, f'caos-{tipo}-{f}', 270)
+
+# Caos: a trinca do número e do símbolo, como a dos azulejos. É uma máscara com 4 desenhos, um por Tipo: por ela aparece o fundo
+TRINCAS = (
+    ([(0, 62), (26, 54), (44, 64), (70, 40), (92, 46), (120, 26)], [(44, 64), (52, 92), (46, 108)], [(0, 150), (40, 140), (72, 156), (120, 142)]),
+    ([(0, 30), (30, 44), (52, 40), (78, 66), (120, 74)], [(78, 66), (70, 88), (80, 108)], [(0, 164), (46, 152), (70, 136), (120, 150)]),
+    ([(0, 80), (34, 70), (58, 48), (84, 52), (120, 34)], [(58, 48), (50, 24), (58, 0)], [(20, 112), (44, 136), (76, 142), (96, 180)]),
+    ([(0, 44), (28, 38), (50, 58), (88, 62), (120, 86)], [(50, 58), (40, 84), (48, 108)], [(0, 138), (44, 146), (66, 164), (120, 158)]))
+im = Image.new('L', (480 * 4, 180 * 4), 255)
+d = ImageDraw.Draw(im)
+for k, linhas in enumerate(TRINCAS):
+    for j, pontos in enumerate(linhas):
+        d.line([((x + 120 * k) * 4, y * 4) for x, y in pontos], fill=0, width=12 if j == 1 else 18, joint='curve')
+im = im.resize((480, 180), Image.LANCZOS)
+Image.merge('RGBA', (*[Image.new('L', im.size, 0)] * 3, im)).save(SAI / 'caos-trinca.webp', lossless=True)
 
 # Caos, especiais (folha 8): as molduras e as janelas. Coringa 1, Limpar 2 e Pedra 1 (três pedras), como no Inicial
 folha8c = abrir_px('v2_folha8_caos_especiais.jpg')
