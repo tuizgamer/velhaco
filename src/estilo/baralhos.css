@@ -34,7 +34,7 @@
 .d-mono .a-pedra .desenho { background-image: url(../arte/cartas/mono-pedra.webp); }
 
 /* ---- Fauna (recortar-fauna.py): uma pintura por carta, borda fina, e a dieta no lugar do Tipo.
-   Na mesa, --corte escolhe a parte da pintura que aparece. As azuis, amarelas e vermelhas que faltam usam a pintura da folha. ---- */
+   Na mesa, --corte escolhe a parte da pintura que aparece. ---- */
 .d-fauna .num.fR { --moldura: url(../arte/cartas/moldura-fauna-R.webp) 104 / 13cqw stretch; }
 .d-fauna .num.fY { --moldura: url(../arte/cartas/moldura-fauna-Y.webp) 104 / 13cqw stretch; }
 .d-fauna .num.fG { --moldura: url(../arte/cartas/moldura-fauna-G.webp) 104 / 13cqw stretch; }
@@ -44,7 +44,7 @@
 .d-fauna .num .miolo { border-width: calc(5.1cqw + var(--aro, 0cqw)); }
 .d-fauna .num .miolo::before, .d-fauna .num .miolo::after { inset: calc(-5.1cqw - var(--aro, 0cqw)); }
 .d-fauna .num.vidro .miolo::before { opacity: .6; }
-.d-fauna .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center var(--corte, 40%); }
+.d-fauna .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center var(--corte); }
 .d-fauna .fG:is(.v0, .v4, .v8, .v9) { --corte: 37%; }
 .d-fauna .fG.v1 { --corte: 30%; }
 .d-fauna .fG.v2 { --corte: 18%; }
@@ -52,8 +52,32 @@
 .d-fauna .fG.v5 { --corte: 52%; }
 .d-fauna .fG.v6 { --corte: 29%; }
 .d-fauna .fB.v0 { --corte: 30%; }
+.d-fauna .fB.v1 { --corte: 56%; }
+.d-fauna .fB.v2 { --corte: 76%; }
+.d-fauna .fB.v3 { --corte: 18%; }
+.d-fauna .fB.v4 { --corte: 48%; }
+.d-fauna .fB.v5 { --corte: 57%; }
 .d-fauna .fB:is(.v6, .v7) { --corte: 9%; }
 .d-fauna .fB.v8 { --corte: 26%; }
+.d-fauna .fB.v9 { --corte: 52%; }
+.d-fauna .fY.v0 { --corte: 56%; }
+.d-fauna .fY.v1 { --corte: 33%; }
+.d-fauna .fY:is(.v2, .v6, .v7) { --corte: 44%; }
+.d-fauna .fY.v3 { --corte: 30%; }
+.d-fauna .fY.v4 { --corte: 26%; }
+.d-fauna .fY.v5 { --corte: 61%; }
+.d-fauna .fY.v8 { --corte: 61%; }
+.d-fauna .fY.v9 { --corte: 22%; }
+.d-fauna .fR.v0 { --corte: 78%; }
+.d-fauna .fR.v1 { --corte: 33%; }
+.d-fauna .fR.v2 { --corte: 7%; }
+.d-fauna .fR.v3 { --corte: 56%; }
+.d-fauna .fR.v4 { --corte: 74%; }
+.d-fauna .fR.v5 { --corte: 41%; }
+.d-fauna .fR.v6 { --corte: 44%; }
+.d-fauna .fR.v7 { --corte: 30%; }
+.d-fauna .fR.v8 { --corte: 70%; }
+.d-fauna .fR.v9 { --corte: 47%; }
 .d-fauna .num .canto { top: 0; left: 0; align-content: start; min-width: 27cqw; min-height: 47cqw; padding: 1cqw 2cqw; background: var(--miolo); border: solid var(--tinta); border-width: 0 .8cqw .8cqw 0; border-radius: 0 0 4cqw 0;
   mask: radial-gradient(circle at -2.5cqw -2.5cqw, transparent 8.8cqw, #000 9cqw); } /* o entalhe da borda no canto do papel */
 .d-fauna .num .canto i { width: max(11px, 19cqw); border-radius: 0; clip-path: none; mask: var(--dieta) center / contain no-repeat; }

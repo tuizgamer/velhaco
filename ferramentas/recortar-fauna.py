@@ -99,12 +99,20 @@ def pinturas(nome, linhas):
     return [im.crop((x[0], y[0], x[1], y[1])) for y in ys for x in xs]
 
 
-# imagem, linhas e a carta de cada pintura. '<' espelha: o rabo do quati ficava embaixo do número
+# imagem, linhas e a carta de cada pintura. '<' espelha: o rabo do quati e a cabeça da ariranha ficavam embaixo do número
 FOLHAS = (
     ('teste-A', 2, ('G2', 'G3', 'G7<', 'G6')),
     ('35-verde', 2, ('G0', 'G4', 'G8', 'G1')),
     ('36-verde', 1, ('G5', 'G9')),
     ('37-azul', 2, ('B0', 'B8', 'B6', 'B7')),
+    ('38-azul', 2, ('B1', 'B2<', 'B4', 'B3')),
+    ('39-azul', 1, ('B5', 'B9')),
+    ('40-amarelo', 2, ('Y6', 'Y2', 'Y7', 'Y3')),
+    ('41-amarelo', 2, ('Y1', 'Y5', 'Y9', 'Y0')),
+    ('42-amarelo', 1, ('Y4', 'Y8')),
+    ('43-vermelho', 2, ('R3', 'R7', 'R1', 'R5')),
+    ('44-vermelho', 2, ('R0', 'R4', 'R8', 'R9')),
+    ('45-vermelho', 1, ('R2', 'R6')),
 )
 
 if __name__ == '__main__':
@@ -112,9 +120,6 @@ if __name__ == '__main__':
         moldura(cor, sai)
     dietas()
     for nome, linhas, cartas in FOLHAS:
-        if not list(REF.glob(f'{nome}-novo.*')):
-            print(f'{nome}: ainda não chegou')
-            continue
         for im, carta in zip(pinturas(nome, linhas), cartas):
             if carta.endswith('<'):
                 im = im.transpose(Image.FLIP_LEFT_RIGHT)
