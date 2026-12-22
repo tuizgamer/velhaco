@@ -306,6 +306,7 @@ cor = (PRETO * (1 - luz) + BRANCO * luz) * a + BRANCO * (1 - a)
 salvar(Image.fromarray(np.dstack([cor, fora]).clip(0, 255).round().astype('uint8'), 'RGBA'), 'mono-wild', 340, 86)
 
 # ---- Fauna brasileira (folha 3): a janela inteira. O canto com número sai coberto pelo canto do jogo.
+# A Família verde já tem arte em alta: ferramentas/recortar-fauna.py.
 # coluna da folha de cada número, de 0 a 9 (as outras colunas são repetidas ou sem animal)
 folha3 = abrir('v2_folha3_animais.jpg')
 
@@ -314,7 +315,7 @@ def celula(col, lin):  # canto da carta na folha de 12 x 4
     return 57 + col * 206.95, 47 + lin * 258.4
 
 
-FAUNA = {'G': (0, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'B': (1, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'Y': (2, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'R': (3, [0, 1, 2, 3, 5, 6, 7, 8, 9, 11])}
+FAUNA = {'B': (1, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'Y': (2, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'R': (3, [0, 1, 2, 3, 5, 6, 7, 8, 9, 11])}
 for f, (lin, cols) in FAUNA.items():
     for n, col in enumerate(cols):
         x, y = celula(col, lin)

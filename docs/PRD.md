@@ -1173,7 +1173,7 @@ As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 
 **Camadas (22/12/2026).** A carta é uma pilha, do fundo para a frente: z0 papel, z1 desenho, z3 moldura, z4 vidro e latão, z5 Valor, Tipo e selo. Cada desenho tem posição e tamanho em % da largura da carta (`src/estilo/pecas.css`). A moldura passa por cima do desenho, então o braço do +2 some por baixo dela. **Sem nome escrito na carta**, na mão e na mesa: ele aparece na fala quando ela é escolhida. Os 4 Tipos são desenhados no CSS, do mesmo tamanho em todo aparelho.
 
-**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Prontos em 22/12/2026:** Inicial (19 imagens), Numerólogo (9 imagens: 4 réguas, o papel e 4 desenhos), Monocromo (3 imagens novas, os dois sapos e a mão preta; o resto usa os desenhos do Inicial numa tinta só; a carta preta é o negativo da branca, e o fio da borda é CSS) e Caos (16 imagens). Próximo: Fauna.
+**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Prontos em 22/12/2026:** Inicial (19 imagens), Numerólogo (9 imagens: 4 réguas, o papel e 4 desenhos), Monocromo (3 imagens novas, os dois sapos e a mão preta; o resto usa os desenhos do Inicial numa tinta só; a carta preta é o negativo da branca, e o fio da borda é CSS) e Caos (16 imagens). Em andamento: Fauna (§20.1).
 
 Ajustes para a arte final:
 1. **Número e símbolo maiores**, para ler no celular. O objeto fica centrado embaixo deles na mão, e à direita na mesa.
@@ -2707,7 +2707,15 @@ Já existe bastante arte de Fauna e Espaço em `Downloads\VELHACO`. Ela serve de
 
 #### Fauna brasileira: as 40 cartas (aprovadas em 19/12/2026)
 
-**Decidido em 19/12/2026:** este baralho sai depois do lançamento. **Já está no jogo, só para teste,** pelo menu DEV ou por `?baralho=fauna`: as 40 cartas fixas com as pinturas da folha, e os símbolos ● ▲ ■ ◆ no lugar de herbívoro, carnívoro, onívoro e insetívoro, até os ícones de dieta ficarem prontos.
+**Decidido em 19/12/2026:** este baralho sai depois do lançamento. **Já está no jogo, só para teste,** pelo menu DEV ou por `?baralho=fauna`: as 40 cartas fixas com as pinturas da folha, e um símbolo por dieta no lugar do Tipo: folha (herbívoro), presas (carnívoro), frutas (onívoro) e formiga (insetívoro).
+
+**Arte em alta, decidido em 22/12/2026:**
+- **Camadas:** cenário dividido entre os bichos, borda, bicho e canto de papel com o Valor e a dieta. São 16 cenários, um por dieta em cada habitat, em vez de 40 pinturas.
+- **Borda fina,** com cantos entalhados: faixa de cor com 2,5% da largura da carta, metade da amostra. É uma imagem só, recolorida para as 4 Famílias. Enquanto ela não chega, o recorte desenha uma igual.
+- **O bicho passa por cima da borda,** mas nunca sai da carta.
+- **Bicho misturado ao cenário (opção B):** sombra no chão ou no galho, luz do lugar e cor mais suave, feitas no recorte.
+- **Na mesa,** a carta quadrada é a mesma cena da mão, cortada embaixo.
+- **Pronto no jogo:** a Família verde (`ferramentas/recortar-fauna.py`). Azul, amarela e vermelha seguem com a pintura da folha.
 
 Lista do usuário, com 36 animais, mais 4 (marcados com 🆕) para completar 0 a 9 em cada cor. Dieta: H herbívoro, C carnívoro, O onívoro, I insetívoro. São 10 de cada, e cada número tem as 4 dietas, como no baralho Inicial. Dentro de cada dieta, o número cresce mais ou menos com o porte do animal.
 
