@@ -278,7 +278,8 @@ for nome, tipo in {'07-pandeiro': 'a', '08-barraca': 'b', '09-azulejo': 'c', '10
 for nome, tipo in {'11-sapo': 'skip', '12-mao': 'p2'}.items():
     im = desenho_novo(nome)
     xy = separar(im, np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0), TINTA, PAPEL, .1)
-    mono(xy * ((1, 0) if tipo == 'skip' else (0, 1)), BRANCO, BRANCO, tipo)  # na mão, o papel claro já desenha
+    mono(xy * ((1, 0) if tipo == 'skip' else (0, 1)), BRANCO, BRANCO, f'{tipo}-R')  # na mão, o papel claro já desenha
+    mono(xy * (1, 0), PRETO, PRETO, f'{tipo}-B')
 for nome, sai in {'14-vassoura': 'clear', '15-pedras': 'pedra'}.items():  # sem Família: tinta e papel, com contorno claro para aparecer no preto
     xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, CINZA, .6)
     traco = np.pad(np.where(xy[..., 0] > .6, 255, 0).astype('uint8'), 12)
@@ -301,6 +302,12 @@ salvar(Image.fromarray(np.dstack([cor, fora]).clip(0, 255).round().astype('uint8
 # ---- Fauna brasileira (folha 3): a janela inteira. O canto com número sai coberto pelo canto do jogo.
 # coluna da folha de cada número, de 0 a 9 (as outras colunas são repetidas ou sem animal)
 folha3 = abrir('v2_folha3_animais.jpg')
+
+
+def celula(col, lin):  # canto da carta na folha de 12 x 4
+    return 57 + col * 206.95, 47 + lin * 258.4
+
+
 FAUNA = {'G': (0, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'B': (1, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'Y': (2, [0, 1, 2, 4, 5, 6, 7, 8, 10, 11]), 'R': (3, [0, 1, 2, 3, 5, 6, 7, 8, 9, 11])}
 for f, (lin, cols) in FAUNA.items():
     for n, col in enumerate(cols):
