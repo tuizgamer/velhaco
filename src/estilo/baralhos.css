@@ -74,13 +74,12 @@
 .d-fauna .fR.v8 .desenho { background-image: url(../arte/cartas/fauna-R8.webp); }
 .d-fauna .fR.v9 .desenho { background-image: url(../arte/cartas/fauna-R9.webp); }
 
-/* ---- Numerólogo: moldura de régua; a janela de papel quadriculado, com o desenho, ocupa a carta (como na Fauna) ---- */
-.d-num .fR { --moldura: url(../arte/cartas/moldura-num-R.webp) 52 / 11cqw round; }
-.d-num .fY { --moldura: url(../arte/cartas/moldura-num-Y.webp) 52 / 11cqw round; }
-.d-num .fG { --moldura: url(../arte/cartas/moldura-num-G.webp) 52 / 11cqw round; }
-.d-num .fB { --moldura: url(../arte/cartas/moldura-num-B.webp) 52 / 11cqw round; }
-.d-num .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center; }
-.d-num .vidro .miolo::before { background-color: rgba(150, 205, 220, .25); }
+/* ---- Numerólogo: moldura de régua e papel quadriculado; o desenho fica solto por cima, no lugar de sempre ---- */
+.d-num .fR { --moldura: url(../arte/cartas/moldura-num-R.webp) 112 / 23.8cqw round; }
+.d-num .fY { --moldura: url(../arte/cartas/moldura-num-Y.webp) 112 / 23.8cqw round; }
+.d-num .fG { --moldura: url(../arte/cartas/moldura-num-G.webp) 112 / 23.8cqw round; }
+.d-num .fB { --moldura: url(../arte/cartas/moldura-num-B.webp) 112 / 23.8cqw round; }
+.d-num .num .miolo { background: url(../arte/cartas/num-grade.webp) 0 0 / 100% auto padding-box, linear-gradient(var(--janela, var(--miolo)), var(--janela, var(--miolo))) padding-box, var(--cor) border-box; }
 .d-num .fR.sa .desenho { background-image: url(../arte/cartas/num-a-R.webp); }
 .d-num .fR.sb .desenho { background-image: url(../arte/cartas/num-b-R.webp); }
 .d-num .fR.sc .desenho { background-image: url(../arte/cartas/num-c-R.webp); }

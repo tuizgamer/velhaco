@@ -686,7 +686,7 @@ A medição nova está na §14.
 |---|---|
 | Inicial | Feira: papel creme, moldura na cor da Família |
 | Monocromo | Xilogravura de cordel. A carta preta é toda preta com desenho claro, e a branca é o contrário. **Borda simples:** um só fio fino na cor oposta, igual em todas as 48, sem moldura desenhada. O usuário recusou as molduras da primeira versão em 19/12/2026, porque atrapalhavam a leitura. A hachura não faz falta aqui: preto e branco se distinguem sem cor. Cinza quer dizer "sem Família" (Pedra e Limpar). Prompts na §16.9, itens 9 e 10 |
-| Numerólogo | Caderno quadriculado: moldura de régua na cor da Família e janela de papel quadriculado, com o desenho embaixo à direita. Só numeradas; Pedra e as ações vêm do Inicial. Arte na folha 6, no jogo em 19/12/2026 |
+| Numerólogo | Caderno quadriculado: moldura de régua na cor da Família e janela de papel quadriculado, com o desenho embaixo à direita. Só numeradas; Pedra e as ações vêm do Inicial. Arte em alta desde 22/12/2026: papel, desenho e régua são camadas soltas (§16.5), e cada Família tem uma estampa própria na régua (listras, bolinhas, malha, linhas) |
 | Caos | Azulejo quebrado: moldura de azulejos rachados, um padrão por Família (listras, bolinhas, xadrez, ondas). Desenhos recoloridos pelas 4 Famílias; sapo, mão de cartas, Coringa, Limpar e Pedra próprios. Folhas 7 e 8, no jogo em 19/12/2026 |
 
 ---
@@ -1173,7 +1173,7 @@ As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 
 **Camadas (22/12/2026).** A carta é uma pilha, do fundo para a frente: z0 papel, z1 desenho, z3 moldura, z4 vidro e latão, z5 Valor, Tipo e selo. Cada desenho tem posição e tamanho em % da largura da carta (`src/estilo/pecas.css`). A moldura passa por cima do desenho, então o braço do +2 some por baixo dela. **Sem nome escrito na carta**, na mão e na mesa: ele aparece na fala quando ela é escolhida. Os 4 Tipos são desenhados no CSS, do mesmo tamanho em todo aparelho.
 
-**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Pronto em 22/12/2026** (19 imagens). Próximo: Numerólogo, com 9 imagens; depois Monocromo, Caos e Fauna.
+**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Prontos em 22/12/2026:** Inicial (19 imagens) e Numerólogo (9 imagens: 4 réguas, o papel e 4 desenhos). Próximo: Monocromo; depois Caos e Fauna.
 
 Ajustes para a arte final:
 1. **Número e símbolo maiores**, para ler no celular. O objeto fica centrado embaixo deles na mão, e à direita na mesa.
@@ -1825,7 +1825,7 @@ The padlock must be recognized at a glance even when shown very small, about 24 
 No people, no hands, no birds, no cards, no coins, no text, no letters, no numbers, no watermark.
 ```
 
-**18. Cartas do Numerólogo.** **Recebida e no jogo em 19/12/2026** (`v2_folha6_numerologo.jpg`). Hoje o baralho usa a arte do Inicial. O estilo é de caderno de aritmética: papel quadriculado, moldura de régua e os quatro objetos da feira desenhados como exercício de geometria. Só há cartas numeradas, então uma folha basta. Número e símbolo são escritos pelo jogo, por isso o canto vem vazio. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
+**18. Cartas do Numerólogo.** **Recebida e no jogo em 19/12/2026** (`v2_folha6_numerologo.jpg`). **Trocada em 22/12/2026** pela arte em alta (`cartas-numerologo/`), uma peça por imagem. O estilo é de caderno de aritmética: papel quadriculado, moldura de régua e os quatro objetos da feira desenhados como exercício de geometria. Só há cartas numeradas, então uma folha basta. Número e símbolo são escritos pelo jogo, por isso o canto vem vazio. Anexe, nesta ordem: `v2_cartas_aprovadas.jpg` e `v2_folha4_monocromo.jpg`.
 
 ```text
 The FIRST attached image shows the approved cards of the basic deck of a card game. The SECOND shows another deck of the same game, with the same four objects redrawn in another style. Draw a NEW deck for the same game: THE NUMEROLOGIST, a deck of pure arithmetic. Keep the same card layout and the same four objects, so that the player recognizes them at once, but redraw everything as if it came from an old school geometry notebook.

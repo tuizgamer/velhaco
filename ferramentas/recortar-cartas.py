@@ -36,10 +36,12 @@ def pintar(xy, a, b):
     return Image.fromarray(np.concatenate([rgb, alfa * 255], -1).clip(0, 255).round().astype('uint8'), 'RGBA')
 
 
-def salvar(im, nome, lado=320, q=76, piso=24):
+def salvar(im, nome, lado=320, q=76, piso=24, folga=0):  # folga: margem vazia, para o navegador não comer a beirada do traço
     if im.mode == 'RGBA':
         im = im.crop(im.getchannel('A').point(lambda v: 255 if v > piso else 0).getbbox())
     im.thumbnail((lado, lado), Image.LANCZOS)
+    if folga:
+        im = im.crop((-folga, -folga, im.width + folga, im.height + folga))
     im.save(SAI / f'{nome}.webp', quality=q, alpha_quality=70, method=6)
 
 
@@ -108,9 +110,9 @@ moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13, 6)
 moldura(folha2(204, 953, 532, 1346), 'ouro', 18, 5.5)
 
 # ---- Inicial em alta (cartas-inicial/, uma peça por imagem). O que ainda não chegou fica com o recorte da folha, feito acima.
-NOVAS = REF / 'cartas-inicial'
+NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo'
 BRANCO_PURO, CINZA = np.array((255, 255, 255), float), (150, 150, 150)
-nova = lambda nome: next(NOVAS.glob(f'{nome}-novo.*'), None)
+nova = lambda nome: next((p for d in NOVAS for p in d.glob(f'{nome}-novo.*')), None)
 ler_nova = lambda nome: Image.open(nova(nome)).convert('RGB')
 
 
@@ -145,7 +147,21 @@ def montar(faixa, espessura, canto, meia):
     return tudo
 
 
-def moldura_nova(nome, sai, lado, janela, canto, meia, modo='', raio=104, desvio=0):
+def reger_estampa(lado, janela, canto, meia, passo, a, b):
+    """Régua: as marcas e a estampa se repetem em passos diferentes, e um eixo só cortaria as bolinhas ao meio.
+    Aqui a estampa sai limpa (mediana de vários passos, onde as marcas somem), os eixos dela, a e b, vão para
+    canto e canto + meia, e as marcas voltam por cima. lado: o lado de cima inteiro da moldura."""
+    x = np.interp(np.arange(canto + meia), (0, janela, canto, canto + meia), (0, janela, a, b))
+    voltas = [x + k * passo for k in range(-6, 14)]
+    voltas = np.stack([np.where((v >= janela + 4) & (v < lado.shape[1] - janela - 4), v, np.nan) for v in voltas])
+    ok = ~np.isnan(voltas)
+    pega = lado[:, np.where(ok, voltas, 0).round().astype(int)]
+    limpa = np.nanmedian(np.where(ok[None, ..., None], pega, np.nan), 1)
+    marca = np.clip((95 - lado[:, :canto + meia].max(-1, keepdims=True)) / 50, 0, 1)
+    return (limpa * (1 - marca) + np.array(TINTA) * marca).round().astype('uint8')
+
+
+def moldura_nova(nome, sai, lado, janela, canto, meia, modo='', raio=104, desvio=0, estampa=None):
     """lado: 'C' (alto) ou 'B' (baixo). janela: da borda da carta até a janela, em px da imagem.
     desvio: empurra o desenho para o lado, para o enfeite do canto cair na diagonal. O CSS usa o corte e a largura impressos."""
     im = ler_nova(nome)
@@ -154,8 +170,12 @@ def moldura_nova(nome, sai, lado, janela, canto, meia, modo='', raio=104, desvio
     cheia = np.asarray(im).min(-1) < 235
     x0, y0 = np.where(cheia.mean(0) > .5)[0][0], np.where(cheia.mean(1) > .5)[0][0]
     faixa = np.asarray(im.crop((x0 - desvio, y0, x0 - desvio + canto + meia, y0 + janela))).copy()
+    if estampa:
+        faixa = reger_estampa(np.asarray(im, float)[y0:y0 + janela, x0:np.where(cheia.mean(0) > .5)[0][-1] + 1], janela, canto, meia, *estampa)
     if modo == 'fio':  # Limpar: só a faixa de fora e o primeiro fio
         faixa[118:, 118:] = np.median(faixa[20:60, canto:].reshape(-1, 3), 0)
+    if modo == 'regua':  # as marcas passam a sair do fio de dentro: na beirada, o latão da Dourada as cobria
+        faixa[:janela - 14, janela - 36:] = faixa[:janela - 14, janela - 36:][::-1]
     tudo = montar(faixa, janela, canto, meia)
     n = len(tudo)
     if modo == 'tinta':  # Coringa: só o traço; as 4 cores vêm do CSS
@@ -308,7 +328,6 @@ for k, nome in enumerate(('classico', 'noite', 'cordel', 'azulejo', 'roda', 'cum
 
 # ---- Numerólogo (folha 6) e Caos (folhas 7 e 8). Medidas na folha original (2304 px; a 8, 2688 px)
 
-FOLHA6 = {'x': (429, 811, 1194, 1576), 'y': (63, 473, 885, 1295), 'w': 299, 'h': 371}   # cartas da folha 6
 FOLHA7 = {'x': (496, 833, 1169, 1506), 'y': (74, 478, 882, 1287), 'w': 302, 'h': 371}   # cartas da folha 7, com a borda creme
 FOLHA8 = {'x': (111, 528, 945, 1362, 1779, 2196), 'y': (145, 774), 'w': 381, 'h': 593}  # cartas da folha 8
 FAMS, TIPOS = 'RYGB', 'abcd'
@@ -325,13 +344,21 @@ def carta_de(abrir_, f, col, lin, corte=0):
 
 
 # Numerólogo: moldura = régua (13% da largura); a janela de papel quadriculado, com o desenho, ocupa a carta
-folha6n = abrir_px('v2_folha6_numerologo.jpg')
-for lin, f in enumerate(FAMS):
-    moldura(carta_de(folha6n, FOLHA6, 0, lin), f'num-{f}', 20, 13)
-    for col, tipo in enumerate(TIPOS):
-        c = carta_de(folha6n, FOLHA6, col, lin)
-        e = 41
-        salvar(c.crop((e, e, c.width - e, c.height - e)), f'num-{tipo}-{f}', 300)
+# Numerólogo em alta (cartas-numerologo/): régua, grade do papel e desenhos soltos
+ESTAMPA = {'Y': (163.6, 501, 665), 'G': (107, 479, 640)}  # passo e dois eixos de espelho, em px; as listras não precisam
+for nome, f in {'01-regua-vermelha': 'R', '02-regua-amarela': 'Y', '03-regua-verde': 'G', '04-regua-azul': 'B'}.items():
+    if nova(nome):
+        moldura_nova(nome, f'num-{f}', 'C', 216, 467, 140, 'regua', estampa=ESTAMPA.get(f))
+if nova('05-papel'):  # só as linhas: a cor do papel vem do CSS, para o Vidro poder trocar
+    im = ler_nova('05-papel').resize((468, 624), Image.LANCZOS)
+    p = np.asarray(im, float)
+    a = np.clip((p[..., 0].max(0).mean() - 6 - p[..., 0]) / 50, 0, 1)
+    Image.fromarray(np.dstack([np.broadcast_to((0x9F, 0xB4, 0xB4), p.shape), a * 255]).round().astype('uint8'), 'RGBA').save(SAI / 'num-grade.webp', quality=80, method=6)
+for nome, tipo in {'06-pandeiro': 'a', '07-barraca': 'b', '08-azulejo': 'c', '09-pipa': 'd'}.items():
+    if nova(nome):
+        xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, FAM['R'])
+        for f, cor in FAM.items():
+            salvar(pintar(xy, TINTA, cor), f'num-{tipo}-{f}', q=86, folga=3)
 
 # Caos: só a linha vermelha tem os desenhos certos; as cores trocadas na arte voltam pelas 4 Famílias
 folha7c = abrir_px('v2_folha7_caos.jpg')
