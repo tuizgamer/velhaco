@@ -219,11 +219,11 @@ export function montar(el, params, ir) {
     tela.classList.toggle('tut', treino);
     const L0 = licao();
     tela.classList.toggle('lousa-on', !!L0?.lousa);
-    if (L0?.lousa) return lousaHtml(L0);
     tela.classList.toggle('guia', !!L0?.go);
     tela.classList.toggle('pausa', !!pausa);
     tela.classList.toggle('velha', !!b);
     tela.classList.toggle('anim', !!anim);
+    if (L0?.lousa) return lousaHtml(L0);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
     return (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
       + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe>T$${esc(run.coins)}</b></header>`
