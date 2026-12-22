@@ -113,7 +113,7 @@
   .partida .baralho .chapa > span { font-size: max(12px, 1.05 * var(--u)); letter-spacing: .03em; text-transform: uppercase; }
   .partida .baralho b { font-size: max(16px, 1.5 * var(--u)); }
   .partida > .fasefim { left: calc(var(--dir) + 1.4vw); right: 3.6vw; top: 42dvh; height: auto; padding: 0; font-size: var(--txt); }
-  .partida:has(.fasefim) .cont.desc, .partida:has(> .fasefim) .acoes { display: none; }
+  .partida:has(.fasefim:not(.so)) .cont.desc, .partida:has(> .fasefim:not(.so)) .acoes { display: none; }
 
   /* embaixo: a mão em fila; a partir de 6 cartas, uma cobre um pouco a outra */
   .partida .mao { left: 28vw; top: 81.6dvh; width: 44vw; height: 18.4dvh; align-items: flex-start; padding: 0; --cw: calc(8 * var(--u)); --step: min(8.15 * var(--u), (100cqw - var(--cw)) / (var(--n) - 1)); }

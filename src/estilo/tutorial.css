@@ -1,0 +1,52 @@
+/* Tutorial: a lousa (folha de papel por cima do campo), o foco na jogada guiada, o campo parado e a aba Aprender. Depois de regras.css. */
+.partida.lousa-on { position: relative; }
+.lousa { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: 10px; width: min(100%, 460px); margin: 0 auto; padding: max(10px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px)); }
+.lousa-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 46px; color: #f3e3c3; text-shadow: 0 1px 3px #000; }
+.lousa-topo b { display: block; font: 800 18px/1.2 var(--letra-texto); text-transform: uppercase; }
+.lousa-pontos { display: flex; gap: 4px; margin-top: 4px; }
+.lousa-pontos i { width: 16px; height: 6px; border: 1px solid #f3e3c3; border-radius: 3px; }
+.lousa-pontos i.on { background: #f3e3c3; }
+.lousa-folha { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; padding: 8px 12px; border: solid transparent; border-width: 12px 14px; border-image: url(../arte/ui/cartao.webp) 70 85 fill / 18px 22px stretch; color: var(--tinta); text-align: center; }
+.lousa-folha h1 { margin: 0; font: 800 clamp(20px, 6.4vw, 26px)/1.1 var(--letra-texto); text-transform: uppercase; }
+.lousa-folha p { margin: 0; font-size: 16px; line-height: 1.35; }
+.lousa-cartas { display: flex; justify-content: center; align-items: center; gap: 4px; }
+.lousa-cartas .carta { width: min(84px, 21vw); flex: none; }
+.lousa-sinal { font: 800 28px/1 var(--letra-texto); }
+.lousa-conta { display: flex; justify-content: center; gap: 24px; text-transform: uppercase; }
+.lousa-conta b { font-size: 26px; display: block; }
+.lousa-formas { display: grid; gap: 6px; text-align: left; }
+.lousa-formas .forma { padding: 0; border: 0; background: none; color: var(--tinta); display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; }
+.lousa-formas .mt { width: 52px; }
+.lousa-formas b { display: block; }
+.lousa-formas .forma p { font-size: 14px; line-height: 1.2; }
+.lousa-tampas { display: flex; justify-content: center; gap: 10px; }
+.lousa-tampas .tamp { display: block; width: 58px; height: 58px; }
+.lousa .gralha { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; height: auto; }
+.partida .lousa .gralha { display: grid; height: auto; order: 0; }
+.partida .lousa .gralha .ave { position: static; order: -1; width: 72px; height: 84px; display: block; transform: none; }
+.partida .lousa .fala { position: static; display: block; width: auto; margin: 0; padding: 8px 10px; font-size: 15px; line-height: 1.25; }
+.partida .lousa .fala::after { display: none; }
+.lousa-pe { display: grid; justify-items: center; }
+.lousa-pe .ui-placa { width: min(100%, 320px); }
+.lousa-topo .bt, .fasefim.treino .bt { font-size: 14px; }
+.lousa-topo .bt { min-height: 44px; flex: none; }
+.fasefim.treino.so { grid-template-columns: max-content; justify-content: end; }
+/* jogada guiada: só a carta e a casa pedidas ficam acesas (o ▼ também as marca) */
+.partida.guia .mao .carta:not(.dica):not(.sel) { opacity: .35; }
+.partida.guia:has(.casa.dica) .casa:not(.dica) { filter: brightness(.55); }
+/* campo parado: a forma fica visível, sem sumir, e a faixa mostra só a conta */
+.partida.pausa .casa.clr .carta { opacity: 1; }
+.partida.pausa .casa.clr { outline: 3px solid #fff; outline-offset: 1px; }
+.partida.tut.pausa .previa .msg { display: none; }
+@media (max-aspect-ratio: 4/5) { .partida.tut.pausa > .previa { margin-top: 48px; } } /* a conta fica abaixo dos botões */
+.partida.tut:has(.fams) > .fasefim.treino.so { visibility: hidden; } /* a escolha da cor do Coringa fica no mesmo lugar */
+
+/* aba Aprender das Regras */
+.regras .abas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ap-lista { display: grid; gap: 6px; }
+.ap-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; padding: 4px 10px; border: solid transparent; border-width: 8px 10px; border-image: url(../arte/ui/cartao.webp) 70 85 fill / 12px 14px stretch; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.ap-item b, .ap-item small { display: block; }
+.ap-item small { font-size: 14px; }
+.ap-item i { flex: none; font-style: normal; font-size: 14px; }
+.ap-item:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.galeria .lousa-amostra { position: relative; width: 390px; height: 700px; }

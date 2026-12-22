@@ -3,7 +3,7 @@ import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDif
 import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
-import { TUTORIAL, TUTORIAL_RUN } from '../content/tutorial.js';
+import { NA_PRIMEIRA, CAPITULOS, TUTORIAL_RUN, roteiro } from '../content/tutorial.js';
 import { TARGETS, MAX_MODS } from '../content/rules.js';
 import { t, num } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
@@ -14,7 +14,10 @@ import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { balaoTampa, quadroExtrato } from '../pecas/quadros.js';
 import { tampinha } from '../pecas/tampinha.js';
-import { botaoQ } from '../pecas/ui.js';
+import { botaoQ, placa } from '../pecas/ui.js';
+import { FORMAS, cartaForma } from '../pecas/formas.js';
+import { lousa, lousaTopo } from '../pecas/lousa.js';
+import { tampaArte } from '../pecas/tampinha.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
 import { criarPausa, leVeloz, lerDicas, ondeVai } from './base.js';
 import { falar, snd } from '../som/efeitos.js';
@@ -75,7 +78,10 @@ export function montar(el, params, ir) {
   const cores = DECKS[run.deckId].comp.cols;
   let veloz = leVeloz();
   if (!run.actions?.length || REC.seed !== run.seed) Object.assign(REC, { seed: run.seed, k: '', pts: 0, fechou: false });
-  let passo = 0; // do treino
+  // treino: params.cap é um capítulo só (aba Aprender); sem ele, os da 1ª vez
+  const cap = treino && Number.isInteger(params.cap) && CAPITULOS[params.cap] ? params.cap : undefined;
+  const passos = treino ? roteiro(cap) : [];
+  let passo = 0, pausa = null; // pausa: segue a animação parada no meio, para o jogador olhar o campo
   let sel = null, balao = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
   // as parcelas do ganho (só as que o motor guardou em run.gains e que valem alguma coisa), para o extrato
   const parcelas = () => {
@@ -88,19 +94,62 @@ export function montar(el, params, ir) {
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let chega = dona && !treino && !reduz; // a Velha da regra aparece atrás de Dona Risca só no 1º desenho da fase (sem movimento, nem aparece)
   vestir(run.deckId);
-  const licao = () => (treino ? TUTORIAL[passo] : null);
-  function lecionar(k) { // entra no passo k do treino
+  const licao = () => passos[passo] ?? null;
+  const zerado = run.moves; // jogadas de um capítulo novo
+  const visto = c => { const v = String(ler('velhaco.tutcaps') ?? '').replace(/[^0-7]/g, ''); if (!v.includes(c)) gravar('velhaco.tutcaps', v + c); };
+  function lecionar(k, pulou = false) { // entra no passo k do treino
+    const antes = passos[passo], s = passos[k];
+    if (antes && s.cap !== antes.cap && !pulou) visto(antes.cap);
+    if (k === 0 || s.cap !== antes.cap) Object.assign(run, structuredClone(TUTORIAL_RUN), { score: 0, moves: zerado, phase: 'play' });
     passo = k;
-    const s = TUTORIAL[k];
     if (s.mao) run.hand = [...s.mao];
     if (s.mesa) run.board = [...s.mesa];
+    if (s.lousa) ultima = '';
     previa = '';
-    msg = t('tut.' + k);
+    msg = t(s.k);
   }
+  // o leitor de tela ouve a lousa inteira, não só a fala
+  const narrar = () => { const L = licao(); say(L.lousa ? [t(L.k + '.t'), L.x ? t(L.k + '.x').replace(/<\/?b>/g, '') : '', msg].filter(Boolean).join('. ') : msg); };
   function formar() { // sai do treino
+    pausa = null;
+    if (cap !== undefined) return ir('ajuda', { aba: 'aprender', volta: params.volta });
     gravar('velhaco.tutdone', '1');
     if (jogou() || partidaSalva()) return ir('menu', {});
     ir('partida', { run: novaPartida('normal') });
+  }
+  function seguir() {
+    if (passo === passos.length - 1) { visto(licao().cap); return formar(); }
+    if (pausa) { const f = pausa; pausa = null; return f(); } // o resto da jogada; depois() avança
+    lecionar(passo + 1);
+    narrar();
+    desenhar();
+  }
+  function pularCapitulo() {
+    const k = passos.findIndex((x, i) => i > passo && x.cap !== licao().cap);
+    if (k < 0) return formar();
+    pausa = null;
+    anim = null;
+    clearTimeout(timer);
+    sel = null;
+    lecionar(k, true);
+    narrar();
+    desenhar();
+  }
+  // Pular capítulo e SEGUIR (o último passo joga de verdade ou volta às Regras)
+  const nomeCap = () => t('tut.cap.' + licao().cap);
+  const pularB = () => `<button class="bt" data-a="pcap" data-k="pcap">${esc(t('tut.pular'))}</button>`;
+  const rotulo = () => t(passo < passos.length - 1 ? 'shop.next' : cap === undefined ? 'tut.go' : 'back');
+  const MOSTRA = ['chao', 'torre', 'centro']; // tampinhas de exemplo na lousa do Mascate
+  function lousaHtml(L) {
+    const visual = (L.placar ? `<p class="lousa-conta"><span>${esc(t('hud.mv'))} <b>${zerado}</b></span><span>${esc(t('tut.meta'))} <b>${TUTORIAL_RUN.target}</b></span></p>` : '')
+      + (L.cartas ? `<div class="lousa-cartas">${L.cartas.map(c => carta(c)).join(L.sinal ? `<span class="lousa-sinal">${esc(L.sinal)}</span>` : '')}</div>` : '')
+      + (L.formas ? `<div class="lousa-formas">${FORMAS.map(cartaForma).join('')}</div>` : '')
+      + (L.tampas ? `<div class="lousa-tampas">${MOSTRA.map(tampaArte).join('')}${tampaArte('molde')}</div>` : '');
+    return lousa({
+      topo: lousaTopo(nomeCap(), L.cap, cap === undefined ? NA_PRIMEIRA : CAPITULOS.length, passo < passos.length - 1 ? pularB() : ''),
+      titulo: t(L.k + '.t'), visual, texto: L.x ? t(L.k + '.x') : '', fala: msg,
+      botoes: placa(rotulo(), '', { a: 'licao' }),
+    });
   }
   // o Compêndio mostra o que já passou pela mesa
   const registrar = formas => {
@@ -159,16 +208,21 @@ export function montar(el, params, ir) {
     const L = licao(), regra = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
     const vem = chega && b ? `<div class="risca-chega" aria-hidden="true"><i class="ret-${esc(b.id)}"></i><i class="ret-risca"></i></div>` : '';
     chega = false;
-    const aviso = L?.ler && !anim
-      ? `<div class="fasefim treino">${L.fim ? '' : `<button class="bt" data-a="formar" data-k="formar">${esc(t('m.skip'))}</button>`}<button class="bt forte" data-a="${L.fim ? 'formar' : 'licao'}" data-k="licao">${esc(t(L.fim ? 'tut.go' : 'shop.next'))}</button></div>`
+    const aviso = L && (!anim || pausa)
+      ? `<div class="fasefim treino${L.ler ? '' : ' so'}">${pularB()}${L.ler ? `<button class="bt forte" data-a="licao" data-k="licao">${esc(rotulo())}</button>` : ''}</div>`
       : !anim && run.phase !== 'play'
       ? quadroExtrato({ pulo: run.gains.pulo ? ganho() : '', pontos: run.score, meta: run.target, forma: REC.pts ? { nome: shapeName(REC.k), pts: REC.pts } : null, parcelas: parcelas(), total: run.gain, cta: t(run.phase === 'map' ? 'end.map' : 'ms.ir') })
       : '';
     // zona do polegar: contadores, Descartar (com o nº de descartes) e o baralho, sobre a ardósia
     const dock = `<div class="dock"><div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: run.moves, max: maxJ })}${contador({ tipo: 'desc', label: t('hud.dc'), left: run.disc, max: maxD })}</div>`
       + `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(`${t('aria.disc')} (${run.disc})`)}</button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div></div>`;
-    tela.classList.toggle('velha', !!b);
     tela.classList.toggle('tut', treino);
+    const L0 = licao();
+    tela.classList.toggle('lousa-on', !!L0?.lousa);
+    if (L0?.lousa) return lousaHtml(L0);
+    tela.classList.toggle('guia', !!L0?.go);
+    tela.classList.toggle('pausa', !!pausa);
+    tela.classList.toggle('velha', !!b);
     tela.classList.toggle('anim', !!anim);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
     return (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
@@ -206,22 +260,24 @@ export function montar(el, params, ir) {
     music.lvl = 0;
     if (perto()) snd('beat');
     if (run.phase === 'lost' || run.phase === 'victory') return irFim();
-    if (treino && !licao().ler) lecionar(passo + 1);
+    if (treino && (!licao().ler || licao().para)) lecionar(passo + 1);
     if (run.phase !== 'play') { REC.fechou = true; snd('win'); if (run.gains.pulo) msg = t('pt.pulo.msg', { n: run.gains.bonus }); say(`${ganho()}. ${msg}`); }
     desenhar();
   }
   // mostra cada quadro pelo seu tempo; um toque pula para o fim
   function tocar(frames) {
     let k = 0;
-    if (!veloz && frames.length) snd('score'); // sem animação: um som só
-    const passo = () => {
-      if (k >= frames.length || !veloz) return depois();
+    let parar = !!passos[passo + 1]?.para; // o passo seguinte explica com o campo parado no quadro da forma
+    if (!veloz && frames.length && !parar) snd('score'); // sem animação: um som só
+    const quadros = () => {
+      if (k >= frames.length || (!veloz && !parar)) return depois();
       anim = { f: frames[k++] };
       if (anim.f.shapes) { music.lvl = anim.f.lvl; snd('score', anim.f.lvl); if (anim.f.ctr.length) snd('contraste'); }
+      if (parar && anim.f.shapes) { parar = false; lecionar(passo + 1); pausa = quadros; say(msg); return desenhar(); }
       desenhar();
-      timer = setTimeout(passo, anim.f.wait * veloz * (reduz ? 0.5 : 1));
+      timer = setTimeout(quadros, anim.f.wait * veloz * (reduz ? 0.5 : 1));
     };
-    passo();
+    quadros();
   }
   const pular = () => { clearTimeout(timer); depois(); };
 
@@ -239,7 +295,7 @@ export function montar(el, params, ir) {
 
   function escolher(h) {
     const c = run.hand[h];
-    if (!c || run.phase !== 'play' || licao()?.ler) return;
+    if (!c || run.phase !== 'play' || licao()?.ler || licao()?.lousa) return;
     previa = '';
     if (licao()?.go && licao().go[0] !== h) { snd('bad'); previa = t('msg.tuthint'); return desenhar(); }
     if (sel === h) sel = null;
@@ -298,10 +354,11 @@ export function montar(el, params, ir) {
 
   raiz.addEventListener('click', e => {
     if (balao != null && !e.target.closest('.balao, [data-m]')) fechaBalao(); // um toque fora fecha o balão
-    if (anim) return pular(); // qualquer toque na tela pula a animação
+    if (anim && !pausa) return pular(); // qualquer toque na tela pula a animação
     const b = e.target.closest('button[data-a],button[data-h],button[data-i],button[data-w],button[data-m]');
     if (!b) return;
     const d = b.dataset;
+    if (pausa && !d.a) return; // campo parado: só os botões
     if (d.h == null && d.i == null && d.a !== 'desc') snd(d.a === 'prox' ? 'coin' : 'sel'); // carta, casa e descarte tocam o próprio som
     if (P.agir(b)) return;
     if (d.a === 'pausa') { aberto = 'pausa'; P.abrir(); }
@@ -315,11 +372,12 @@ export function montar(el, params, ir) {
     else if (d.a === 'menu') ir('menu', {});
     else if (d.a === 'mapa') ir('mapa', { run, ver: true });
     else if (d.a === 'formar') formar();
-    else if (d.a === 'licao') { lecionar(passo + 1); say(msg); desenhar(); }
+    else if (d.a === 'licao') seguir();
+    else if (d.a === 'pcap') pularCapitulo();
   });
 
   const tecla = e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || P.aberto()) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || P.aberto() || pausa || licao()?.lousa) return;
     if (e.key === 'Escape' && balao != null) { e.preventDefault(); return fechaBalao()?.focus(); }
     const k = e.key.toLowerCase(), seta = SETA[e.key];
     const acao = /^[1-8]$/.test(k) ? () => escolher(+k - 1) : { d: descartar, escape: () => { sel = null; previa = ''; desenhar(); } }[k];
@@ -338,6 +396,7 @@ export function montar(el, params, ir) {
   else { registrar([]); if (!run.dev) { ver('deck', [run.deckId]); if (bossOf(run)) ver('boss', dona ? [bossOf(run), 'risca'] : [bossOf(run)]); } }
   perto();
   desenhar();
-  say(treino ? msg : bossOf(run) ? (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule : '');
+  if (treino) narrar();
+  else say(bossOf(run) ? (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule : '');
   return () => { music.boss = 0; music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
 }
