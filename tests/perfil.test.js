@@ -84,7 +84,7 @@ describe('perfil: fim da partida', () => {
 
 describe('treino', () => {
   // as contas que a gralha diz, capítulo a capítulo
-  const CONTAS = [[0, 0, 33], [72], [30], [120], [48, 180], [99], [0, 0, 21, 0], []];
+  const CONTAS = [[0, 0, 33], [72], [30], [120], [48, 180], [99], [0, 0, 21, 0], [], []];
   it.each(CONTAS.map((c, i) => [i, c]))('capítulo %i: cada jogada vale no motor', (c, contas) => {
     const run = Object.assign(createRun('TREINO', { specials: [] }), structuredClone(TUTORIAL_RUN)), pontos = [];
     for (const s of roteiro(c)) {

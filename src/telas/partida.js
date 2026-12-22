@@ -3,7 +3,7 @@ import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDif
 import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
-import { NA_PRIMEIRA, CAPITULOS, TUTORIAL_RUN, roteiro } from '../content/tutorial.js';
+import { CAPITULOS, TUTORIAL_RUN, roteiro } from '../content/tutorial.js';
 import { TARGETS, MAX_MODS } from '../content/rules.js';
 import { t, num } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
@@ -96,7 +96,7 @@ export function montar(el, params, ir) {
   vestir(run.deckId);
   const licao = () => passos[passo] ?? null;
   const zerado = run.moves; // jogadas de um capítulo novo
-  const visto = c => { const v = String(ler('velhaco.tutcaps') ?? '').replace(/[^0-7]/g, ''); if (!v.includes(c)) gravar('velhaco.tutcaps', v + c); };
+  const visto = c => { const v = String(ler('velhaco.tutcaps') ?? '').replace(/[^0-8]/g, ''); if (!v.includes(c)) gravar('velhaco.tutcaps', v + c); };
   function lecionar(k, pulou = false) { // entra no passo k do treino
     const antes = passos[passo], s = passos[k];
     if (antes && s.cap !== antes.cap && !pulou) visto(antes.cap);
@@ -146,7 +146,7 @@ export function montar(el, params, ir) {
       + (L.formas ? `<div class="lousa-formas">${FORMAS.map(cartaForma).join('')}</div>` : '')
       + (L.tampas ? `<div class="lousa-tampas">${MOSTRA.map(tampaArte).join('')}${tampaArte('molde')}</div>` : '');
     return lousa({
-      topo: lousaTopo(nomeCap(), L.cap, cap === undefined ? NA_PRIMEIRA : CAPITULOS.length, passo < passos.length - 1 ? pularB() : ''),
+      topo: lousaTopo(nomeCap(), L.cap, CAPITULOS.length, passo < passos.length - 1 ? pularB() : ''),
       titulo: t(L.k + '.t'), visual, texto: L.x ? t(L.k + '.x') : '', fala: msg,
       botoes: placa(rotulo(), '', { a: 'licao' }),
     });

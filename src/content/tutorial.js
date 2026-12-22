@@ -1,4 +1,4 @@
-// Tutorial guiado pela gralha, em 8 capítulos (PRD §15.5). Cartas fixas; a fala de cada passo é tut.<capítulo>.<passo>.
+// Tutorial guiado pela gralha, em 9 capítulos (PRD §15.5). Cartas fixas; a fala de cada passo é tut.<capítulo>.<passo>.
 // lousa = folha por cima do campo (título em .t; texto extra em .x, se x:1), com cartas, formas ou tampinhas.
 // ler = só a fala e SEGUIR, com o campo parado; para = o campo para no quadro em que a forma do passo anterior fecha.
 // go = [carta da mão, casa]; ds = pede um descarte; mesa, mao e monte trocam o que está no campo, na mão e no monte.
@@ -7,7 +7,6 @@ const skip = { c: 'R', a: 'skip' }, p2 = { c: 'Y', a: 'p2' }, wild = { c: 'W', a
 const base = (...c) => [E, E, E, E, E, E, ...c]; // só a linha de baixo
 
 export const TUTORIAL_RUN = { deck: [K('B', 'd', 1), K('Y', 'c', 7), K('G', 'a', 3)], hand: [], board: Array(9).fill(null), disc: 3, target: 250, tutorial: true };
-export const NA_PRIMEIRA = 5; // capítulos que rodam sozinhos na 1ª vez; os outros ficam na aba Aprender
 export const CAPITULOS = [
   [ // 0 Fundamentos
     { lousa: 1, x: 1, placar: 1 },
@@ -69,12 +68,16 @@ export const CAPITULOS = [
     { lousa: 1, x: 1 },
     { lousa: 1, x: 1 },
     { lousa: 1, x: 1 },
+  ],
+  [ // 8 A Feira
+    { lousa: 1, x: 1 },
+    { lousa: 1, x: 1 },
     { lousa: 1, x: 1 },
   ],
 ];
 
 const passos = c => CAPITULOS[c].map((s, n) => ({ ...s, cap: c, k: `tut.${c}.${n}` }));
-// cap = um capítulo (aba Aprender); sem cap = os da 1ª vez, com a lousa de despedida no fim
+// cap = um capítulo (aba Aprender); sem cap = todos (1ª vez), com a lousa de despedida no fim
 export const roteiro = cap => (cap === undefined
-  ? [...Array.from({ length: NA_PRIMEIRA }, (_, c) => passos(c)).flat(), { lousa: 1, cap: NA_PRIMEIRA - 1, k: 'tut.fim' }]
+  ? [...CAPITULOS.flatMap((_, c) => passos(c)), { lousa: 1, cap: CAPITULOS.length - 1, k: 'tut.fim' }]
   : passos(cap));

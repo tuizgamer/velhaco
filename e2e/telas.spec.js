@@ -25,7 +25,7 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
   await page.getByRole('button', { name: 'PULAR' }).click();
   await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
   await shot(page, 'treino-0', info);
-  for (let k = 0; k < 60; k++) { // capítulos 1 a 5: lousas, jogadas guiadas e campo parado
+  for (let k = 0; k < 90; k++) { // os 9 capítulos: lousas, jogadas guiadas e campo parado
     await expect(page.locator('.partida.anim:not(.pausa)')).toHaveCount(0);
     if (!(await page.locator('.partida.tut').count())) break;
     const seguir = page.locator('[data-k="licao"]');
@@ -258,7 +258,7 @@ test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas 
   await expect(page.getByRole('tab', { name: 'FEIRA' })).toBeFocused();
   await expect(page.getByRole('tabpanel')).toContainText('Mascate');
   await page.getByRole('tab', { name: 'APRENDER' }).click();
-  await expect(page.locator('.ap-item')).toHaveCount(8);
+  await expect(page.locator('.ap-item')).toHaveCount(9);
   await page.locator('[data-cap="3"]').click(); // um capítulo só: lousas, jogada guiada e o campo parado
   await expect(page.locator('.lousa h1')).toHaveText('4 TIPOS', { ignoreCase: true });
   await a(page, 'licao').click();
