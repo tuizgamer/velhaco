@@ -104,10 +104,12 @@ FOLHAS = (
     ('teste-A', 2, ('G2', 'G3', 'G7<', 'G6')),
     ('35-verde', 2, ('G0', 'G4', 'G8', 'G1')),
     ('36-verde', 1, ('G5', 'G9')),
+    ('37-azul', 2, ('B0', 'B8', 'B6', 'B7')),
 )
 
 if __name__ == '__main__':
-    moldura('#3E9B4F', 'G')
+    for sai, cor in {'R': '#D8343F', 'Y': '#F2A71B', 'G': '#3E9B4F', 'B': '#2477C9'}.items():
+        moldura(cor, sai)
     dietas()
     for nome, linhas, cartas in FOLHAS:
         if not list(REF.glob(f'{nome}-novo.*')):

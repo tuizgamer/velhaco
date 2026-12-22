@@ -33,27 +33,32 @@
 .d-mono .a-clear .desenho { background-image: url(../arte/cartas/mono-clear.webp); }
 .d-mono .a-pedra .desenho { background-image: url(../arte/cartas/mono-pedra.webp); }
 
-/* ---- Fauna: a pintura ocupa a janela; o canto de papel cobre o número que veio na arte ---- */
-.d-fauna .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center 40%; }
-.d-fauna .num .canto { top: 0; left: 0; align-content: start; min-width: 25cqw; min-height: 43cqw; padding: 1cqw 2cqw; background: var(--miolo); border: solid var(--tinta); border-width: 0 .8cqw .8cqw 0; border-radius: 0 0 4cqw 0; }
-.d-fauna .casa .canto { min-height: 0; }
-.d-fauna .vidro .miolo::before { opacity: .6; }
-/* Família verde em alta (recortar-fauna.py): uma pintura por carta e borda fina. Na mesa, --corte escolhe a parte da pintura que aparece.
-   As outras três seguem com a pintura da folha até a arte chegar. */
+/* ---- Fauna (recortar-fauna.py): uma pintura por carta, borda fina, e a dieta no lugar do Tipo.
+   Na mesa, --corte escolhe a parte da pintura que aparece. As azuis, amarelas e vermelhas que faltam usam a pintura da folha. ---- */
+.d-fauna .num.fR { --moldura: url(../arte/cartas/moldura-fauna-R.webp) 104 / 13cqw stretch; }
+.d-fauna .num.fY { --moldura: url(../arte/cartas/moldura-fauna-Y.webp) 104 / 13cqw stretch; }
 .d-fauna .num.fG { --moldura: url(../arte/cartas/moldura-fauna-G.webp) 104 / 13cqw stretch; }
-.d-fauna .num.fG::before { clip-path: none; }
-.d-fauna .num.fG .miolo { border-width: 5.1cqw; }
-.d-fauna .num.fG .desenho { background-position: center var(--corte, 64%); }
+.d-fauna .num.fB { --moldura: url(../arte/cartas/moldura-fauna-B.webp) 104 / 13cqw stretch; }
+.d-fauna .num.ouro { --aro: 3.8cqw; } /* o latão fica na beirada da carta, e a borda fina inteira, dentro dele */
+.d-fauna .num::before { inset: var(--aro, 0cqw); clip-path: none; }
+.d-fauna .num .miolo { border-width: calc(5.1cqw + var(--aro, 0cqw)); }
+.d-fauna .num .miolo::before, .d-fauna .num .miolo::after { inset: calc(-5.1cqw - var(--aro, 0cqw)); }
+.d-fauna .num.vidro .miolo::before { opacity: .6; }
+.d-fauna .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center var(--corte, 40%); }
+.d-fauna .fG:is(.v0, .v4, .v8, .v9) { --corte: 37%; }
+.d-fauna .fG.v1 { --corte: 30%; }
 .d-fauna .fG.v2 { --corte: 18%; }
 .d-fauna .fG:is(.v3, .v7) { --corte: 48%; }
+.d-fauna .fG.v5 { --corte: 52%; }
 .d-fauna .fG.v6 { --corte: 29%; }
-.d-fauna .num.fG .canto { mask: radial-gradient(circle at -2.5cqw -2.5cqw, transparent 8.8cqw, #000 9cqw); /* o entalhe da borda no canto do papel */ min-width: 27cqw; min-height: 47cqw; }
-.d-fauna .vidro.fG .miolo::before { inset: -5.1cqw; }
-.d-fauna .fG:is(.ouro, .vidro.mais) .miolo::after { inset: 0; } /* o latão cobria a borda fina: fica logo dentro dela */
-/* o selo sumia nas folhas do cenário: ganha um papelzinho */
-.d-fauna .fG .selo-esp { top: 5cqw; right: 5cqw; padding: .5cqw 1.5cqw; border-radius: 3cqw; background: var(--miolo); font-size: max(10px, 11cqw); }
-/* dieta no lugar do Tipo */
+.d-fauna .fB.v0 { --corte: 30%; }
+.d-fauna .fB:is(.v6, .v7) { --corte: 9%; }
+.d-fauna .fB.v8 { --corte: 26%; }
+.d-fauna .num .canto { top: 0; left: 0; align-content: start; min-width: 27cqw; min-height: 47cqw; padding: 1cqw 2cqw; background: var(--miolo); border: solid var(--tinta); border-width: 0 .8cqw .8cqw 0; border-radius: 0 0 4cqw 0;
+  mask: radial-gradient(circle at -2.5cqw -2.5cqw, transparent 8.8cqw, #000 9cqw); } /* o entalhe da borda no canto do papel */
 .d-fauna .num .canto i { width: max(11px, 19cqw); border-radius: 0; clip-path: none; mask: var(--dieta) center / contain no-repeat; }
+.d-fauna .num .selo-esp { top: 5cqw; right: 5cqw; padding: .5cqw 1.5cqw; border-radius: 3cqw; background: var(--miolo); font-size: max(10px, 11cqw); } /* sumia nas folhas do cenário: ganha um papelzinho */
+.d-fauna .casa .num .selo-esp { top: auto; bottom: 5cqw; } /* em cima, cobria o bico do tucano e o rabo do quati */
 .d-fauna .sa { --dieta: url(../arte/cartas/dieta-a.webp); }
 .d-fauna .sb { --dieta: url(../arte/cartas/dieta-b.webp); }
 .d-fauna .sc { --dieta: url(../arte/cartas/dieta-c.webp); }

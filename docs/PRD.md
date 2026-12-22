@@ -2713,7 +2713,8 @@ Já existe bastante arte de Fauna e Espaço em `Downloads\VELHACO`. Ela serve de
 - **Método A, aprovado pelo usuário:** bicho e lugar numa pintura só, com 4 ou 2 cartas por imagem (11 imagens no total). As camadas separadas foram testadas e reprovadas: o bicho parecia flutuar. O canto de papel e a borda ficam por cima; o canto pode cobrir um pedaço pequeno do corpo, mas nunca a cabeça.
 - **Borda fina,** igual à carta de referência do usuário (`34-moldura-forma.png`): dois fios paralelos que fazem a mesma curva nos cantos e um leque preto em cada canto. A faixa de cor tem 2,6% da largura da carta, metade da referência. O recorte a desenha, e a cor muda por Família.
 - **Na mesa,** a carta quadrada mostra uma parte da mesma pintura.
-- **No jogo:** preguiça, tucano, anta e quati (`ferramentas/recortar-fauna.py`). As outras 6 verdes usam a arte de teste até chegarem as imagens 35 e 36. Azul, amarela e vermelha seguem com a pintura da folha.
+- **Especiais:** o latão da Dourada fica na beirada da carta, com a borda fina inteira dentro dele; as cantoneiras do Vidro+ ficam nas quinas. O selo tem um papelzinho: em cima na mão, embaixo na mesa.
+- **No jogo** (`ferramentas/recortar-fauna.py`): as 10 verdes e 4 azuis (tartaruga, tubarão, aruanã e peixe-boi). As outras 26 usam a pintura da folha, já com a borda fina, até chegarem as imagens 38 a 45.
 
 Lista do usuário, com 36 animais, mais 4 (marcados com 🆕) para completar 0 a 9 em cada cor. Dieta: H herbívoro, C carnívoro, O onívoro, I insetívoro. São 10 de cada, e cada número tem as 4 dietas, como no baralho Inicial. Dentro de cada dieta, o número cresce mais ou menos com o porte do animal.
 
