@@ -3,8 +3,8 @@
 .d-mono .fR { --cor: #1b1726; --hach: none; }
 .d-mono .fB { --cor: #f6f0df; --hach: none; }
 /* um fio só, na cor oposta: o traço é CSS, nítido em qualquer tamanho */
-.d-mono .carta::before { inset: 5cqw; border: 0; border-radius: 3cqw; padding: .9cqw; clip-path: none; background: var(--fio, currentColor);
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.d-mono .carta::before { inset: round(5cqw, 1px); border: .9cqw solid transparent; border-image: none; border-radius: 3cqw; clip-path: none; background: var(--fio, linear-gradient(currentColor 0 0)) border-box;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0) border-box; }
 .d-mono .carta.fR { --miolo: #1b1726; color: #f6f0df; }
 .d-mono .carta.fB { --miolo: #f6f0df; }
 .d-mono .sc .desenho { --a: 50cqw; } /* o azulejo cheio encostava no Tipo */
@@ -15,19 +15,24 @@
 .d-mono .fR.sb .desenho { background-image: url(../arte/cartas/mono-b-R.webp); }
 .d-mono .fR.sc .desenho { background-image: url(../arte/cartas/mono-c-R.webp); }
 .d-mono .fR.sd .desenho { background-image: url(../arte/cartas/mono-d-R.webp); }
-.d-mono .fR.a-skip .desenho { background-image: url(../arte/cartas/mono-skip-R.webp); }
-.d-mono .fR.a-p2 .desenho { background-image: url(../arte/cartas/mono-p2-R.webp); }
 .d-mono .fB.sa .desenho { background-image: url(../arte/cartas/mono-a-B.webp); }
 .d-mono .fB.sb .desenho { background-image: url(../arte/cartas/mono-b-B.webp); }
 .d-mono .fB.sc .desenho { background-image: url(../arte/cartas/mono-c-B.webp); }
 .d-mono .fB.sd .desenho { background-image: url(../arte/cartas/mono-d-B.webp); }
-.d-mono .fB.a-skip .desenho { background-image: url(../arte/cartas/mono-skip-B.webp); }
-.d-mono .fB.a-p2 .desenho { background-image: url(../arte/cartas/mono-p2-B.webp); }
+/* Pular e +2: a janela é preta nas duas cores; na branca, a moldura branca diz a Família */
+.d-mono .a-skip, .d-mono .a-p2 { --janela: #1b1726; }
+.d-mono .fB:is(.a-skip, .a-p2) { --fio: linear-gradient(#1b1726 0 0); color: #f6f0df; }
+.d-mono .fB.a-p2 .miolo { overflow: clip; } /* o braço acaba na janela: aqui não há moldura por cima */
+.d-mono .a-skip .desenho { background-image: url(../arte/cartas/mono-skip.webp); }
+.d-mono .a-p2 .desenho { background-image: url(../arte/cartas/mono-p2.webp); }
 .d-caos .a-wild .miolo { background: none; }
 .d-mono .a-wild .miolo { background: linear-gradient(90deg, #1b1726 50%, #f6f0df 0) padding-box, var(--cor) border-box; }
 .d-mono .a-wild.fW { --cor: linear-gradient(90deg, #1b1726 50%, #f6f0df 0); --fio: linear-gradient(90deg, #f6f0df 50%, #1b1726 0); }
+.d-mono .a-wild.fB .miolo { background: linear-gradient(90deg, #f6f0df 50%, #1b1726 0) padding-box, var(--cor) border-box; } /* a metade oposta fica à direita da gralha */
 .d-mono .a-wild .desenho { background-image: url(../arte/cartas/mono-wild.webp); }
-.d-mono .a-clear, .d-mono .a-pedra { --cor: #8b8989; --janela: #8b8989; --fio: #1b1726; }
+/* sem Família (Limpar e Pedra): metade branca em cima, metade preta embaixo; o Coringa se divide de lado */
+.d-mono :is(.a-clear, .a-pedra) { --fio: linear-gradient(#1b1726 50%, #f6f0df 0); }
+.d-mono :is(.a-clear, .a-pedra) .miolo { background: linear-gradient(#f6f0df 50%, #1b1726 0) border-box; }
 .d-mono .a-clear .desenho { background-image: url(../arte/cartas/mono-clear.webp); }
 .d-mono .a-pedra .desenho { background-image: url(../arte/cartas/mono-pedra.webp); }
 

@@ -278,17 +278,17 @@ for nome, tipo in {'07-pandeiro': 'a', '08-barraca': 'b', '09-azulejo': 'c', '10
 for nome, tipo in {'11-sapo': 'skip', '12-mao': 'p2'}.items():
     im = desenho_novo(nome)
     xy = separar(im, np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0), TINTA, PAPEL, .1)
-    mono(xy * ((1, 0) if tipo == 'skip' else (0, 1)), BRANCO, BRANCO, f'{tipo}-R')  # na mão, o papel claro já desenha
-    mono(xy * (1, 0), PRETO, PRETO, f'{tipo}-B')
-for nome, sai, claro in (('14-vassoura', 'clear', BRANCO), ('15-pedras', 'pedra', (0xC4, 0xC0, 0xB8))):
-    xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, CINZA, .6 if sai == 'clear' else .38)
-    if sai == 'clear':  # o miolo da vassoura é papel: o que o fundo não alcança por fora do traço
-        g = np.pad(np.where(xy[..., 0] > .3, 255, 0).astype('uint8'), 9)
-        g = Image.fromarray(g).filter(ImageFilter.MaxFilter(7))
-        ImageDraw.floodfill(g, (0, 0), 128)
-        g = g.point(lambda v: 0 if v == 128 else 255).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(1))
-        xy[..., 1] = np.maximum(xy[..., 1], np.minimum(np.asarray(g, float)[9:-9, 9:-9] / 255, 1 - xy[..., 0]))
-    salvar(pintar(xy, TINTA, claro), f'mono-{sai}', 340, 86, 110)
+    mono(xy * ((1, 0) if tipo == 'skip' else (0, 1)), BRANCO, BRANCO, tipo)  # na mão, o papel claro já desenha
+for nome, sai in {'14-vassoura': 'clear', '15-pedras': 'pedra'}.items():  # sem Família: tinta e papel, com contorno claro para aparecer no preto
+    xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, CINZA, .6)
+    traco = np.pad(np.where(xy[..., 0] > .6, 255, 0).astype('uint8'), 12)
+    g = Image.fromarray(traco).filter(ImageFilter.MaxFilter(7))
+    ImageDraw.floodfill(g, (0, 0), 128)  # o miolo é papel: o que o fundo não alcança por fora do traço
+    miolo = np.asarray(g.point(lambda v: 0 if v == 128 else 255).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(1)), float)
+    volta = np.asarray(Image.fromarray(traco).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1)), float)
+    xy = np.pad(xy, ((12, 12), (12, 12), (0, 0)))
+    xy[..., 1] = np.minimum(np.maximum.reduce([xy[..., 1], miolo / 255, volta / 255]), 1 - xy[..., 0])
+    salvar(pintar(xy, TINTA, BRANCO), f'mono-{sai}', 340, 86, 110)
 im = sem_magenta(desenho_novo('13-gralha'))  # em cinza, com um contorno claro para aparecer na metade preta
 im = im.crop((-12, -12, im.width + 12, im.height + 12))
 luz = np.clip((np.asarray(im.convert('RGB').convert('L'), float) - 30) / 170, 0, 1)[..., None]
