@@ -38,16 +38,16 @@
 .d-fauna .num .canto { top: 0; left: 0; align-content: start; min-width: 25cqw; min-height: 43cqw; padding: 1cqw 2cqw; background: var(--miolo); border: solid var(--tinta); border-width: 0 .8cqw .8cqw 0; border-radius: 0 0 4cqw 0; }
 .d-fauna .casa .canto { min-height: 0; }
 .d-fauna .vidro .miolo::before { opacity: .6; }
-/* Família verde em alta (recortar-fauna.py): uma pintura por carta e borda fina. Na mesa, --y escolhe a parte da pintura que aparece.
+/* Família verde em alta (recortar-fauna.py): uma pintura por carta e borda fina. Na mesa, --corte escolhe a parte da pintura que aparece.
    As outras três seguem com a pintura da folha até a arte chegar. */
 .d-fauna .num.fG { --moldura: url(../arte/cartas/moldura-fauna-G.webp) 104 / 13cqw stretch; }
 .d-fauna .num.fG::before { clip-path: none; }
 .d-fauna .num.fG .miolo { border-width: 5.1cqw; }
-.d-fauna .num.fG .desenho { background-position: center var(--y, 64%); }
-.d-fauna .fG.v2 { --y: 18%; }
-.d-fauna .fG:is(.v3, .v7) { --y: 48%; }
-.d-fauna .fG.v6 { --y: 29%; }
-.d-fauna .num.fG .canto { z-index: 2; /* a borda passa por cima e entalha o canto do papel */ min-width: 27cqw; min-height: 47cqw; }
+.d-fauna .num.fG .desenho { background-position: center var(--corte, 64%); }
+.d-fauna .fG.v2 { --corte: 18%; }
+.d-fauna .fG:is(.v3, .v7) { --corte: 48%; }
+.d-fauna .fG.v6 { --corte: 29%; }
+.d-fauna .num.fG .canto { mask: radial-gradient(circle at -2.5cqw -2.5cqw, transparent 8.8cqw, #000 9cqw); /* o entalhe da borda no canto do papel */ min-width: 27cqw; min-height: 47cqw; }
 .d-fauna .vidro.fG .miolo::before { inset: -5.1cqw; }
 .d-fauna .fG:is(.ouro, .vidro.mais) .miolo::after { inset: 0; } /* o latão cobria a borda fina: fica logo dentro dela */
 /* o selo sumia nas folhas do cenário: ganha um papelzinho */

@@ -2,7 +2,7 @@
 Uso: python ferramentas/recortar-fauna.py   (precisa de Pillow e numpy)
 
 Cada imagem traz 4 ou 2 pinturas prontas, com o bicho e o lugar juntos, separadas por um vão branco. A borda, o canto
-de papel e os símbolos de dieta são camadas do jogo. A mesma pintura serve à mão e à mesa, onde o CSS mostra só uma parte (--y).
+de papel e os símbolos de dieta são camadas do jogo. A mesma pintura serve à mão e à mesa, onde o CSS mostra só uma parte (--corte).
 """
 from pathlib import Path
 import numpy as np
