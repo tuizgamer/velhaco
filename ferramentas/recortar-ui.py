@@ -114,6 +114,13 @@ for folha, total, nomes, lado, junta in (
     ('ev-moldura.jpg', 3, {'ev-moldura': 1}, 900, 71),
     ('ev-fita.jpg', 3, {'ev-fita': 1}, 1000, 71),
     ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
+    ('topo-quadrado.jpg', 1, {'topo-botao': 0}, 192, 71),
+    ('topo-fase.jpg', 1, {'topo-fase': 0}, 700, 71),
+    ('topo-moeda.jpg', 1, {'topo-moeda': 0}, 420, 71),
+    ('topo-moldura.jpg', 1, {'topo-moldura': 0}, 900, 71),
+    ('topo-trilho.jpg', 1, {'topo-trilho': 0}, 1200, 71),
+    ('topo-pular.jpg', 1, {'topo-pular': 0}, 480, 71),
+    ('topo-seguir.jpg', 1, {'topo-seguir': 0}, 900, 71),
 ):
     achadas = (traco if folha in GIZ | TRACO else pecas)(folha, junta)
     print(folha, len(achadas), [im.size for im in achadas])

@@ -1,7 +1,7 @@
 /* Partida no celular em pé (UX de dez/2026): barra do topo com ☰ e ?, tabuleiro maior, faixa de inspeção acima da mão e a zona do polegar numa ardósia.
    Só vale em pé (a mesma condição do menu inicial); o computador segue em campo.css. Depois de campo.css e ui.css. */
 @media (max-aspect-ratio: 4/5) {
-  :root { --h-barra: 56px; --h-placa: 52px; --h-tamp: 52px; --h-previa: 52px; --h-cont: 34px; --h-mao: 112px; --h-acoes: 70px; }
+  :root { --h-barra: 56px; --h-placa: 66px; --h-tamp: 52px; --h-previa: 52px; --h-cont: 34px; --h-mao: 112px; --h-acoes: 70px; }
   .partida { --larg: min(88vw, 378px, 100dvh - var(--fixo) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   /* sem a lamparina e a gralha pousada: o topo é só a barra */
   .partida:not(.tut)::before { content: none; }
@@ -61,28 +61,34 @@
   .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   /* treino: Pular e Seguir seguem sob o balão (campo.css); a faixa fica vazia */
   .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
-  /* topo numa ardósia só: ☰, a fase e os T$ em cima; o placar e a barra de meta embaixo. As Regras ficam no ☰ (o "?" sai) */
-  .partida > .barra, .partida:not(.tut) > .barra { position: relative; z-index: 1; grid-template-columns: 48px minmax(0, 1fr) minmax(48px, auto); height: 52px; padding: 6px 12px 0; }
-  .partida .barra .aj { display: none; }
-  .partida .barra span { grid-column: 2; width: auto; height: auto; border: 0; border-image: none; color: var(--giz); font: 800 15px/1.1 var(--letra-texto); text-transform: uppercase; }
-  .partida .barra b { grid-column: 3; width: auto; height: auto; padding: 0 4px; background: none; text-align: right; font-size: 17px; color: #F3D98B; }
-  .partida > .placa { height: 100px; margin: -52px 0 0; padding: 40px 14px 0; border: solid transparent; border-width: 10px 15px; border-image: url(../arte/ui/ardosia.webp) 100 110 fill / 18px 24px stretch; background: none; }
+  /* topo com as peças pintadas (referencias-design/v2_topo_ref.jpg): [☰] [?] [placa da fase] [moeda] e o placar no pergaminho */
+  .partida > .barra, .partida:not(.tut) > .barra { padding: 4px 4px 0; }
+  .partida .barra .ui-bq { background-image: url(../arte/ui/topo-botao.webp); }
+  .partida .barra .ui-bq .ui-ic { filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
+  .partida .lousa-topo .bt { padding: 0 14px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; }
+  .partida .barra span { width: min(100%, 176px); height: auto; aspect-ratio: 700 / 195; padding: 7px 18px 0; border: 0; border-image: none; background: url(../arte/ui/topo-fase.webp) center / 100% 100% no-repeat; font-size: clamp(13px, 4.1vw, 18px); white-space: normal; text-align: center; }
+  .partida .barra b { --t: 108px; height: calc(.338 * var(--t)); padding: 0 6px 0 32px; background-image: url(../arte/ui/topo-moeda.webp); }
+  .partida > .placa { align-content: center; gap: 1px; margin: 2px 2px 0; padding: 0 2px; border: solid transparent; border-width: 12px 14px; border-image: url(../arte/ui/topo-moldura.webp) 44 fill / 16px stretch; background: none; }
   .partida > .placa:is(.perto, .batida) { filter: drop-shadow(0 0 7px rgba(255, 205, 110, .85)); }
-  /* treino: o nome do capítulo no lugar da fase, o Pular no canto e o SEGUIR inteiro sob o balão */
-  .partida.tut { position: relative; }
-  .partida.tut > .barra { grid-template-columns: minmax(0, 1fr) 132px; }
-  .partida.tut .barra :is(.bq, .ui-bq, b) { display: none; }
-  .partida.tut .barra span { grid-column: 1; justify-self: start; }
-  .partida.tut > .fasefim.treino { grid-template-columns: minmax(0, 1fr); margin-top: -8px; }
-  .partida.tut > .fasefim.treino .bt.forte { font-size: 18px; }
-  .partida.tut > .fasefim.treino [data-a="pcap"] { position: fixed; z-index: 6; top: calc(env(safe-area-inset-top, 0px) + 9px); right: 14px; width: 124px; }
+  .partida > .placa .num { color: #4a2a16; text-shadow: none; line-height: 1; }
+  .partida > .placa .prog { height: 15px; margin: 0 -6px; width: calc(100% + 12px); padding: 4px 3.6%; border: 0; background: url(../arte/ui/topo-trilho.webp) center / 100% 100% no-repeat; }
+  .partida > .placa .prog::-webkit-progress-bar { background: none; }
+  .partida > .placa .prog::-webkit-progress-value { background: linear-gradient(#ffd566, #c5861b); }
+  .partida > .placa .prog::-moz-progress-bar { background: linear-gradient(#ffd566, #c5861b); }
+  /* treino: Pular na placa entalhada e SEGUIR no couro com o selo, lado a lado sob o balão */
+  .partida.tut .barra span { font-size: clamp(12px, 3.6vw, 15px); line-height: 1; }
+  .partida.tut > .fasefim.treino { grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: -4px; }
+  .partida.tut > .fasefim.treino.so { grid-template-columns: 136px; }
+  .partida.tut > .fasefim.treino [data-a="pcap"] { height: 54px; padding: 0 12px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; line-height: 1.05; }
+  .partida.tut > .fasefim.treino .bt.forte { position: relative; height: 54px; padding: 0 0 0 30px; border-width: 17px 19px; border-image: url(../arte/ui/topo-seguir.webp) 90 100 fill / 17px 19px stretch; font-size: 18px; line-height: 20px; white-space: nowrap; }
+  .partida.tut > .fasefim.treino .bt.forte::before { content: ""; position: absolute; left: -16px; top: 50%; width: 46px; height: 52px; transform: translateY(-50%); background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; }
+  .partida.tut > .fasefim.treino .bt.forte::after { content: " ▶"; font-size: 13px; }
 }
 
 /* celular em pé baixo (360 x 640): tudo encolhe, mas os alvos de toque seguem com 44 px */
 @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  :root { --h-barra: 52px; --h-placa: 46px; --h-tamp: 44px; --h-previa: 48px; --h-cont: 28px; --h-mao: 96px; --h-acoes: 66px; }
-  .partida .barra span { height: 44px; border-width: 6px 12px; }
-  .partida .barra b { --t: 104px; }
+  :root { --h-barra: 52px; --h-placa: 58px; --h-tamp: 44px; --h-previa: 48px; --h-cont: 28px; --h-mao: 96px; --h-acoes: 66px; }
+  .partida .barra b { --t: 100px; }
   .partida > .dock { border-width: 8px 14px; }
   .partida .extrato .papel { max-height: calc(100dvh - 16px - 46px - 70px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
   .dock .acoes { height: 48px; }
