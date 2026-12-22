@@ -23,7 +23,6 @@
 .d-mono .fR.a-p2 .desenho { background-image: url(../arte/cartas/mono-p2-R.webp); }
 .d-mono .fB.a-skip .desenho { background-image: url(../arte/cartas/mono-skip-B.webp); }
 .d-mono .fB.a-p2 .desenho { background-image: url(../arte/cartas/mono-p2-B.webp); }
-.d-caos .a-wild .miolo { background: none; }
 .d-mono .a-wild .miolo { background: linear-gradient(90deg, #1b1726 50%, #f6f0df 0) padding-box, var(--cor) border-box; }
 .d-mono .a-wild.fW { --cor: linear-gradient(90deg, #1b1726 50%, #f6f0df 0); --fio: linear-gradient(90deg, #f6f0df 50%, #1b1726 0); }
 .d-mono .a-wild.fB .miolo { background: linear-gradient(90deg, #f6f0df 50%, #1b1726 0) padding-box, var(--cor) border-box; } /* a metade oposta fica à direita da gralha */
@@ -104,26 +103,41 @@
 .d-num .fB.sd .desenho { background-image: url(../arte/cartas/num-d-B.webp); }
 
 /* ---- Caos: azulejo quebrado. Desenhos recoloridos pelas Famílias; especiais com a moldura própria ---- */
-.d-caos .fR { --moldura: url(../arte/cartas/moldura-caos-R.webp) 52 / 11cqw round; }
-.d-caos .fY { --moldura: url(../arte/cartas/moldura-caos-Y.webp) 52 / 11cqw round; }
-.d-caos .fG { --moldura: url(../arte/cartas/moldura-caos-G.webp) 52 / 11cqw round; }
-.d-caos .fB { --moldura: url(../arte/cartas/moldura-caos-B.webp) 52 / 11cqw round; }
 .d-caos .canto { mask: url(../arte/cartas/caos-trinca.webp) 0 0 / 400% 100% no-repeat; } /* número e símbolo trincados: pela máscara aparece o fundo */
 .d-caos .a-p2 .canto { mask: linear-gradient(#000 0 0) 0 0 / 46% 100% no-repeat, url(../arte/cartas/caos-trinca.webp) -37.5% 0 / 220% 190% no-repeat; } /* só o 2 trinca: o + cortado parecia ÷ */
 .d-caos .sb .canto { mask-position: 33.333% 0; }
 .d-caos .sc .canto { mask-position: 66.667% 0; }
 .d-caos .sd .canto { mask-position: 100% 0; }
-/* arte em alta: a moldura é uma imagem inteira, uma para a mão e outra, quadrada, para a mesa. Ela é mais larga que as outras: o canto e o desenho entram um pouco */
-.d-caos .fR::before { border-image: none; clip-path: none; background: var(--mao) 0 0 / 100% 100% border-box; }
-.d-caos .casa .fR::before { background-image: var(--mesa); }
+/* a moldura é uma imagem inteira, uma para a mão e outra, quadrada, para a mesa. Ela é mais larga que as outras: o canto e o desenho entram um pouco */
+.d-caos .carta::before { border-image: none; clip-path: none; background: var(--mao) 0 0 / 100% 100% border-box; }
+.d-caos .casa .carta::before { background-image: var(--mesa); }
 .d-caos .fR { --mao: url(../arte/cartas/moldura-caos-R.webp); --mesa: url(../arte/cartas/moldura-caos-R-mesa.webp); }
-.d-caos .fR.acao { --mao: url(../arte/cartas/moldura-caos-acao-R.webp); --mesa: url(../arte/cartas/moldura-caos-acao-R-mesa.webp); }
-.d-caos .fR .miolo { background: linear-gradient(var(--janela, var(--miolo)) 0 0) padding-box; } /* sem cor atrás da moldura: ela vazava na beirada */
-.d-caos .fR.acao .miolo { background: url(../arte/cartas/caos-fundo-R.webp) center / cover padding-box; }
-.d-caos .fR .canto { top: 6.5cqw; left: 7.5cqw; padding-bottom: 2cqw; } /* folga para a máscara não cortar o pé do Tipo */
-.d-caos .fR .selo-esp { top: 6cqw; right: 6.5cqw; }
-.d-caos .fR.sa .desenho { --x: 5cqw; --y: 6cqw; --l: 66cqw; --a: 60cqw; }
-.d-caos .casa .fR.sa .desenho { --x: 4cqw; --y: 4cqw; --l: 50cqw; --a: 52cqw; }
+.d-caos .fY { --mao: url(../arte/cartas/moldura-caos-Y.webp); --mesa: url(../arte/cartas/moldura-caos-Y-mesa.webp); }
+.d-caos .fG { --mao: url(../arte/cartas/moldura-caos-G.webp); --mesa: url(../arte/cartas/moldura-caos-G-mesa.webp); }
+.d-caos .fB { --mao: url(../arte/cartas/moldura-caos-B.webp); --mesa: url(../arte/cartas/moldura-caos-B-mesa.webp); }
+.d-caos .fR.acao { --mao: url(../arte/cartas/moldura-caos-acao-R.webp); --mesa: url(../arte/cartas/moldura-caos-acao-R-mesa.webp); --fundo: url(../arte/cartas/caos-fundo-R.webp); }
+.d-caos .fY.acao { --mao: url(../arte/cartas/moldura-caos-acao-Y.webp); --mesa: url(../arte/cartas/moldura-caos-acao-Y-mesa.webp); --fundo: url(../arte/cartas/caos-fundo-Y.webp); }
+.d-caos .fG.acao { --mao: url(../arte/cartas/moldura-caos-acao-G.webp); --mesa: url(../arte/cartas/moldura-caos-acao-G-mesa.webp); --fundo: url(../arte/cartas/caos-fundo-G.webp); }
+.d-caos .fB.acao { --mao: url(../arte/cartas/moldura-caos-acao-B.webp); --mesa: url(../arte/cartas/moldura-caos-acao-B-mesa.webp); --fundo: url(../arte/cartas/caos-fundo-B.webp); }
+.d-caos .a-wild.fW { --mao: url(../arte/cartas/moldura-caos-wild.webp); --mesa: url(../arte/cartas/moldura-caos-wild-mesa.webp); }
+.d-caos .a-wild.carta { --fundo: url(../arte/cartas/caos-fundo-wild.webp); } /* na mesa, a moldura é a da Família escolhida */
+.d-caos .a-clear { --mao: url(../arte/cartas/moldura-caos-clear.webp); --mesa: url(../arte/cartas/moldura-caos-clear-mesa.webp); --fundo: url(../arte/cartas/caos-fundo-cinza.webp); }
+.d-caos .a-pedra { --mao: url(../arte/cartas/moldura-caos-pedra.webp); --mesa: url(../arte/cartas/moldura-caos-pedra-mesa.webp); --fundo: url(../arte/cartas/caos-fundo-cinza.webp); }
+.d-caos .miolo { background: linear-gradient(var(--janela, var(--miolo)) 0 0) padding-box; } /* sem cor atrás da moldura: ela vazava na beirada */
+.d-caos .acao .miolo { background: var(--fundo) center / cover padding-box; }
+.d-caos .canto { top: 6.5cqw; left: 7.5cqw; padding-bottom: 2cqw; } /* folga para a máscara não cortar o pé do Tipo */
+.d-caos .selo-esp { top: 6cqw; right: 6.5cqw; }
+.d-caos .num .desenho { --x: 7cqw; --y: 7cqw; --l: 60cqw; --a: 58cqw; }
+.d-caos .num.sa .desenho { --x: 5cqw; --y: 6cqw; --l: 66cqw; --a: 60cqw; }
+.d-caos .num.sc .desenho { --l: 54cqw; --a: 54cqw; }
+.d-caos .num.sd .desenho { --x: 5cqw; --l: 52cqw; --a: 76cqw; }
+.d-caos .casa .num .desenho { --x: 6cqw; --y: 6cqw; --l: 44cqw; --a: 50cqw; }
+.d-caos .casa .num.sa .desenho { --x: 4cqw; --y: 4cqw; --l: 50cqw; --a: 52cqw; }
+.d-caos .casa .num.sd .desenho { --x: 5cqw; --a: 64cqw; }
+.d-caos .casa .num.sd.esp .desenho { --a: 52cqw; }
+.d-caos .acao .desenho { inset: 8cqw; }
+.d-caos .a-p2 .desenho { inset: 36cqw 8cqw 3cqw; background-position: center bottom; }
+.d-caos .casa .a-p2 .desenho { inset: 28cqw 5cqw 3cqw 40cqw; background-position: right bottom; }
 .d-caos .fR.sa .desenho { background-image: url(../arte/cartas/caos-a-R.webp); }
 .d-caos .fR.sb .desenho { background-image: url(../arte/cartas/caos-b-R.webp); }
 .d-caos .fR.sc .desenho { background-image: url(../arte/cartas/caos-c-R.webp); }
@@ -142,9 +156,3 @@
 .d-caos .fB.sd .desenho { background-image: url(../arte/cartas/caos-d-B.webp); }
 .d-caos .a-skip .desenho { background-image: url(../arte/cartas/caos-skip.webp); }
 .d-caos .a-p2 .desenho { background-image: url(../arte/cartas/caos-p2.webp); }
-.d-caos .a-wild .desenho { inset: 0; background: url(../arte/cartas/caos-wild.webp) center 40% / cover; }
-.d-caos .a-clear .desenho { inset: 0; background-image: url(../arte/cartas/caos-clear.webp); background-size: cover; }
-.d-caos .a-pedra .desenho { inset: 0; background-image: url(../arte/cartas/caos-pedra.webp); background-size: cover; }
-.d-caos .a-wild.fW { --moldura: url(../arte/cartas/moldura-caos-wild.webp) 52 / 11cqw stretch; }
-.d-caos .a-clear { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-clear.webp) 52 / 11cqw round; }
-.d-caos .a-pedra { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-pedra.webp) 52 / 11cqw round; }
