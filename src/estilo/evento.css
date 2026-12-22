@@ -73,7 +73,7 @@
   /* retrato: moldura de madeira em arco, papel por dentro, a fita com o texto na base */
   .ev-ret { position: relative; display: block; box-sizing: border-box; justify-self: center; align-self: stretch; min-height: 0; max-width: 92%; aspect-ratio: .82; margin: 4px 0 30px; }
   .ev-ret::after { content: ""; position: absolute; inset: 0; z-index: 1; background: url(../arte/ui/ev-moldura.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); pointer-events: none; }
-  .ev-ret .pessoa { position: absolute; inset: 21% 15% 8% 15%; margin: 0; flex: none; min-height: 0; max-height: none; border-radius: 50% 50% 0 0 / 22% 22% 0 0; background: var(--p) center top / 100% auto no-repeat, linear-gradient(#f4e8cb, #e0cb9c); filter: none; overflow: hidden; }
+  .ev-ret .pessoa { position: absolute; inset: 12% 9% 4% 9%; margin: 0; flex: none; min-height: 0; max-height: none; border-radius: 50% 50% 0 0 / 16% 16% 0 0; background: var(--p) center top / 100% auto no-repeat, linear-gradient(#f4e8cb, #e0cb9c); filter: none; overflow: hidden; }
   .ev-fita { position: absolute; left: 50%; width: max(118%, min(320px, calc(100vw - 16px))); box-sizing: border-box; transform: translateX(-50%); bottom: -26px; z-index: 2; display: block; margin: 0; padding: 9px 18% 13px; background: url(../arte/ui/ev-fita.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); color: #2a1c10; font: 600 14px/1.2 var(--letra-texto); text-align: center; text-wrap: balance; }
   .ev-texto { display: none; }
   .evento .corpo { align-self: start; max-height: 100%; margin: 0; padding: 4px 6px 10px; border-width: 20px; border-image-width: 24px; }
