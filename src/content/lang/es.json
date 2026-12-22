@@ -203,7 +203,6 @@
   "rl.6": "En el <b>Buhonero</b> haces 1 compra por visita, y los precios suben en cada fase. Puedes relanzar el puesto, vender Trampas (mitad de precio) y tener 5 como máximo. Los T$ guardados dan intereses. Acabados: Brillo +30 Bolas, Holo +5 Equis, Prisma Equis ×1,5.",
   "rl.7": "Al alcanzar la meta, puntaje, tablero y mano continúan y las metas son totales. El tablero siempre es 3×3 (el 4×4 se compra en el Buhonero). Descartes: 3 por fase.",
   "card.ice": "Bloque de hielo",
-  "lbl.pedra": "Piedra",
   "molde.short": "+{chips} Bolas, +{xis} Equis por nivel",
   "card.pedra": "Bloque de piedra",
   "act.pedra": "Piedra (bloque fijo)",

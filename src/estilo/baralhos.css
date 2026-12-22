@@ -1,10 +1,10 @@
 /* Arte de cada baralho. A classe d-<id> fica no <html> (vestir) ou em volta de um exemplo. Vem depois de pecas.css. */
 /* ---- Monocromo: Preto usa as classes da Família R, e Branco, as da B ---- */
-.d-mono .fR { --cor: #1b1726; --hach: none; --moldura: url(../arte/cartas/moldura-mono-R.webp); }
-.d-mono .fB { --cor: #f6f0df; --hach: none; --moldura: url(../arte/cartas/moldura-mono-B.webp); }
+.d-mono .fR { --cor: #1b1726; --hach: none; --moldura: url(../arte/cartas/moldura-mono-R.webp) 52 / 11cqw round; }
+.d-mono .fB { --cor: #f6f0df; --hach: none; --moldura: url(../arte/cartas/moldura-mono-B.webp) 52 / 11cqw round; }
 .d-mono .carta.fR { --miolo: #1b1726; color: #f6f0df; }
 .d-mono .carta.fB { --miolo: #f6f0df; }
-.d-mono .num .desenho { width: 52cqw; }
+.d-mono .sc .desenho { --a: 50cqw; } /* o azulejo cheio encostava no Tipo */
 .d-mono .vidro { --janela: var(--cor); }
 .d-mono .vidro .miolo::before { opacity: .35; }
 .d-mono .fR .selo-esp { color: #f2a71b; }
@@ -20,18 +20,19 @@
 .d-mono .fB.sd .desenho { background-image: url(../arte/cartas/mono-d-B.webp); }
 .d-mono .fB.a-skip .desenho { background-image: url(../arte/cartas/mono-skip-B.webp); }
 .d-mono .fB.a-p2 .desenho { background-image: url(../arte/cartas/mono-p2-B.webp); }
+.d-mono .a-wild .miolo, .d-caos .a-wild .miolo { background: none; }
 .d-mono .a-wild .desenho { inset: 0; background-image: url(../arte/cartas/mono-wild.webp); background-size: cover; }
 .d-mono .a-clear .desenho { inset: 0; background-image: url(../arte/cartas/mono-clear.webp); background-size: cover; }
 .d-mono .a-pedra .desenho { inset: 0; background-image: url(../arte/cartas/mono-pedra.webp); background-size: cover; }
-.d-mono .a-wild.fW { --moldura: url(../arte/cartas/moldura-mono-wild.webp); }
-.d-mono .a-clear { --janela: #8b8989; --moldura: url(../arte/cartas/moldura-mono-clear.webp); }
-.d-mono .a-pedra { --janela: #8b8989; --moldura: url(../arte/cartas/moldura-mono-pedra.webp); }
+.d-mono .a-wild.fW { --moldura: url(../arte/cartas/moldura-mono-wild.webp) 52 / 11cqw stretch; }
+.d-mono .a-clear { --janela: #8b8989; --moldura: url(../arte/cartas/moldura-mono-clear.webp) 52 / 11cqw round; }
+.d-mono .a-pedra { --janela: #8b8989; --moldura: url(../arte/cartas/moldura-mono-pedra.webp) 52 / 11cqw round; }
 
 /* ---- Fauna: a pintura ocupa a janela; o canto de papel cobre o número que veio na arte ---- */
 .d-fauna .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center 40%; }
-.d-fauna .num .canto { top: 0; left: 0; z-index: 2; align-content: start; min-width: 25cqw; min-height: 43cqw; padding: 1cqw 2cqw; background: var(--miolo); border: solid var(--tinta); border-width: 0 .8cqw .8cqw 0; border-radius: 0 0 4cqw 0; }
+.d-fauna .num .canto { top: 0; left: 0; align-content: start; min-width: 25cqw; min-height: 43cqw; padding: 1cqw 2cqw; background: var(--miolo); border: solid var(--tinta); border-width: 0 .8cqw .8cqw 0; border-radius: 0 0 4cqw 0; }
 .d-fauna .casa .canto { min-height: 0; }
-.d-fauna .vidro .miolo::before { z-index: 1; opacity: .6; }
+.d-fauna .vidro .miolo::before { opacity: .6; }
 .d-fauna .fG.v0 .desenho { background-image: url(../arte/cartas/fauna-G0.webp); }
 .d-fauna .fG.v1 .desenho { background-image: url(../arte/cartas/fauna-G1.webp); }
 .d-fauna .fG.v2 .desenho { background-image: url(../arte/cartas/fauna-G2.webp); }
@@ -74,13 +75,12 @@
 .d-fauna .fR.v9 .desenho { background-image: url(../arte/cartas/fauna-R9.webp); }
 
 /* ---- Numerólogo: moldura de régua; a janela de papel quadriculado, com o desenho, ocupa a carta (como na Fauna) ---- */
-.d-num .fR { --moldura: url(../arte/cartas/moldura-num-R.webp); }
-.d-num .fY { --moldura: url(../arte/cartas/moldura-num-Y.webp); }
-.d-num .fG { --moldura: url(../arte/cartas/moldura-num-G.webp); }
-.d-num .fB { --moldura: url(../arte/cartas/moldura-num-B.webp); }
+.d-num .fR { --moldura: url(../arte/cartas/moldura-num-R.webp) 52 / 11cqw round; }
+.d-num .fY { --moldura: url(../arte/cartas/moldura-num-Y.webp) 52 / 11cqw round; }
+.d-num .fG { --moldura: url(../arte/cartas/moldura-num-G.webp) 52 / 11cqw round; }
+.d-num .fB { --moldura: url(../arte/cartas/moldura-num-B.webp) 52 / 11cqw round; }
 .d-num .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center; }
-.d-num .canto { z-index: 2; }
-.d-num .vidro .miolo::before { z-index: 1; background: linear-gradient(rgba(150,205,220,.25), rgba(150,205,220,.25)), linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 31% 42%, transparent 43% 50%, rgba(255,255,255,.75) 51% 55%, transparent 56%); }
+.d-num .vidro .miolo::before { background-color: rgba(150, 205, 220, .25); }
 .d-num .fR.sa .desenho { background-image: url(../arte/cartas/num-a-R.webp); }
 .d-num .fR.sb .desenho { background-image: url(../arte/cartas/num-b-R.webp); }
 .d-num .fR.sc .desenho { background-image: url(../arte/cartas/num-c-R.webp); }
@@ -99,10 +99,10 @@
 .d-num .fB.sd .desenho { background-image: url(../arte/cartas/num-d-B.webp); }
 
 /* ---- Caos: azulejo quebrado. Desenhos recoloridos pelas Famílias; especiais com a moldura própria ---- */
-.d-caos .fR { --moldura: url(../arte/cartas/moldura-caos-R.webp); }
-.d-caos .fY { --moldura: url(../arte/cartas/moldura-caos-Y.webp); }
-.d-caos .fG { --moldura: url(../arte/cartas/moldura-caos-G.webp); }
-.d-caos .fB { --moldura: url(../arte/cartas/moldura-caos-B.webp); }
+.d-caos .fR { --moldura: url(../arte/cartas/moldura-caos-R.webp) 52 / 11cqw round; }
+.d-caos .fY { --moldura: url(../arte/cartas/moldura-caos-Y.webp) 52 / 11cqw round; }
+.d-caos .fG { --moldura: url(../arte/cartas/moldura-caos-G.webp) 52 / 11cqw round; }
+.d-caos .fB { --moldura: url(../arte/cartas/moldura-caos-B.webp) 52 / 11cqw round; }
 .d-caos .fR.sa .desenho { background-image: url(../arte/cartas/caos-a-R.webp); }
 .d-caos .fR.sb .desenho { background-image: url(../arte/cartas/caos-b-R.webp); }
 .d-caos .fR.sc .desenho { background-image: url(../arte/cartas/caos-c-R.webp); }
@@ -121,9 +121,9 @@
 .d-caos .fB.sd .desenho { background-image: url(../arte/cartas/caos-d-B.webp); }
 .d-caos .a-skip .desenho { background-image: url(../arte/cartas/caos-skip.webp); }
 .d-caos .a-p2 .desenho { background-image: url(../arte/cartas/caos-p2.webp); }
-.d-caos .a-wild .desenho { background-image: url(../arte/cartas/caos-wild.webp); }
+.d-caos .a-wild .desenho { inset: 0; background: url(../arte/cartas/caos-wild.webp) center 40% / cover; }
 .d-caos .a-clear .desenho { inset: 0; background-image: url(../arte/cartas/caos-clear.webp); background-size: cover; }
 .d-caos .a-pedra .desenho { inset: 0; background-image: url(../arte/cartas/caos-pedra.webp); background-size: cover; }
-.d-caos .a-wild.fW { --moldura: url(../arte/cartas/moldura-caos-wild.webp); }
-.d-caos .a-clear { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-clear.webp); }
-.d-caos .a-pedra { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-pedra.webp); }
+.d-caos .a-wild.fW { --moldura: url(../arte/cartas/moldura-caos-wild.webp) 52 / 11cqw stretch; }
+.d-caos .a-clear { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-clear.webp) 52 / 11cqw round; }
+.d-caos .a-pedra { --janela: #d9cdb0; --moldura: url(../arte/cartas/moldura-caos-pedra.webp) 52 / 11cqw round; }

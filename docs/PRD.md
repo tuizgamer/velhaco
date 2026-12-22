@@ -1146,7 +1146,7 @@ MÃO (3:4)                 TABULEIRO (quadrada)
 │     │       │   │       │    │ arte │   │
 │     │ arte  │   │       │    └──────┘   │
 │     └───────┘   │       └───────────────┘
-│      Nome       │       moldura = Família
+│                 │       moldura = Família
 └─────────────────┘       (cor + hachura)
 ```
 
@@ -1169,10 +1169,14 @@ As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 
 **Guardado para o futuro:** o Vidro B, um vitral (§20.3).
 
-**No jogo desde 19/12/2026.** `ferramentas/recortar-cartas.py` recorta moldura e desenho das folhas aprovadas; o número e o símbolo são texto do jogo, porque as combinações ainda são sorteadas (VEL-30). Os ajustes 1 a 4 abaixo já valem. Falta a moldura trabalhada da Dourada+ e as cantoneiras do Vidro+: por enquanto, elas usam a arte da versão simples, com a marca dobrada.
+**No jogo desde 19/12/2026.** `ferramentas/recortar-cartas.py` recorta moldura e desenho das folhas aprovadas; o número e o símbolo são texto do jogo, porque as combinações ainda são sorteadas (VEL-30). Os ajustes 1 a 4 abaixo já valem. Desde 22/12/2026, a Dourada+ e o Vidro+ têm moldura própria.
+
+**Camadas (22/12/2026).** A carta é uma pilha, do fundo para a frente: z0 papel, z1 desenho, z3 moldura, z4 vidro e latão, z5 Valor, Tipo e selo. Cada desenho tem posição e tamanho em % da largura da carta (`src/estilo/pecas.css`). A moldura passa por cima do desenho, então o braço do +2 some por baixo dela. **Sem nome escrito na carta**, na mão e na mesa: ele aparece na fala quando ela é escolhida. Os 4 Tipos são desenhados no CSS, do mesmo tamanho em todo aparelho.
+
+**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Pronto em 22/12/2026** (19 imagens). Próximo: Numerólogo, com 9 imagens; depois Monocromo, Caos e Fauna.
 
 Ajustes para a arte final:
-1. **Número e símbolo maiores**, para ler no celular. O objeto desce e vai para a direita.
+1. **Número e símbolo maiores**, para ler no celular. O objeto fica centrado embaixo deles na mão, e à direita na mesa.
 2. **Hachura maior, com menos repetições,** também nas cartas de ação, que saíram sem ela.
 3. Barraca verde com cortina **verde**, e não azul. Amarelo com bolinhas **cheias**, e não anéis.
 4. No Vidro e no Vidro+, o reflexo passa **por trás** do número e do símbolo.

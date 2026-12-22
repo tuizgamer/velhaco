@@ -203,7 +203,6 @@
   "rl.6": "At the <b>Peddler</b> you make 1 purchase per visit, and prices rise each round. You can reroll the stall, sell Tricks (half price) and hold 5 at most. Saved T$ earn interest. Finishes: Shine +30 Os, Holo +5 Xs, Prism Xs ×1.5.",
   "rl.7": "When you hit the goal, score, board and hand carry on and goals are totals. The board is always 3×3 (the 4×4 is bought at the Peddler). Discards: 3 per round.",
   "card.ice": "Ice block",
-  "lbl.pedra": "Stone",
   "molde.short": "+{chips} Os, +{xis} Xs per level",
   "card.pedra": "Stone block",
   "act.pedra": "Stone (fixed block)",

@@ -70,3 +70,8 @@
   --letra-texto: 'Nunito', system-ui, sans-serif;
   --letra-numero: 'Zilla Slab', Georgia, serif;
 }
+/* só 0 a 9 e +: o Valor das cartas */
+@font-face {
+  font-family: 'Nunito Numeros'; font-style: normal; font-weight: 800; font-display: swap;
+  src: url('../fontes/nunito-numeros-800.woff2') format('woff2');
+}
