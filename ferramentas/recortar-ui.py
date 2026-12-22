@@ -111,6 +111,8 @@ for folha, total, nomes, lado, junta in (
     ('aba2-ic-gold.jpg', 3, {'aba2-ic-gold': 0}, 256, 71),
     ('aba2-ic-type.jpg', 3, {'aba2-ic-type': 1}, 256, 71),
     ('aba2-ic-thrift.jpg', 3, {'aba2-ic-thrift': 0}, 256, 71),
+    ('ev-moldura.jpg', 3, {'ev-moldura': 1}, 900, 71),
+    ('ev-fita.jpg', 3, {'ev-fita': 1}, 1000, 71),
     ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
 ):
     achadas = (traco if folha in GIZ | TRACO else pecas)(folha, junta)
