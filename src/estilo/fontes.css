@@ -59,8 +59,14 @@
   src: url('../fontes/zilla-slab-latin-ext-700.woff2') format('woff2');
   unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
+/* Charman (Propertype): o pacote baixado diz uso pessoal; o usuário confirmou em 22/12/2026 que tem a licença. O nome interno do arquivo é Kalheuh Display */
+@font-face {
+  font-family: 'Charman'; font-style: normal; font-weight: 700 900; font-display: swap;
+  src: url('../fontes/charman-900.woff2') format('woff2');
+}
 :root {
   --letra-titulo: 'Fraunces', Georgia, serif;
+  --letra-menu: 'Charman', 'Kalheuh Display', var(--letra-titulo);
   --letra-texto: 'Nunito', system-ui, sans-serif;
   --letra-numero: 'Zilla Slab', Georgia, serif;
 }

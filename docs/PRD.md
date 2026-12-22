@@ -997,6 +997,8 @@ A carta escolhida sobe. Os descartes são contados em giz em cima do saco, e o b
 
 **Topo no celular (decidido em 22/12/2026, revisto no mesmo dia):** peças pintadas, pela referência `v2_topo_ref.jpg`: botões ☰ e ?, placa entalhada com a fase (no tutorial, o nome do capítulo), moeda com os T$ e o placar num pergaminho com o trilho de latão em seis partes. No tutorial, "Pular capítulo" (placa entalhada) e SEGUIR (couro com selo) ficam lado a lado sob o balão. Substitui a ardósia única. O computador não muda.
 
+**Títulos do menu (decidido em 22/12/2026):** fonte Charman Serif Black (nome interno: Kalheuh Display), com Fraunces de reserva. Nos títulos de tela, botões e topo, letra creme com contorno grosso de tinta e um degrau curto embaixo. O usuário confirmou que tem a licença.
+
 **Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 9 capítulos com a gralha: Fundamentos, Bolas e Xis, Cores, Símbolos, Números, Formas, Cartas de ação, Mascate/Tostões/termos e A Feira. Na 1ª vez rodam todos (pedido do usuário em 22/12/2026), sempre com "pular capítulo"; depois cada um se revê na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. Roteiro em `src/content/tutorial.js`, lousa em `src/pecas/lousa.js` (VEL-117).
 
 ### 15.6 Regras de usabilidade
