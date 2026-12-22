@@ -324,15 +324,44 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     if (parada === 'mascate') await page.locator('.seguir').click();
     else if (parada !== 'tesouro') {
       await shot(page, `parada-${parada}`, info);
-      await page.locator('[data-o][aria-disabled="false"]').first().or(page.locator('[data-o="-1"]')).first().click();
+      if (parada === 'evento') await page.locator('[data-o="-1"]').click(); // seguir sem escolher age de uma vez
+      else {
+        if (parada === 'banco') { // ← leva ao menu e "Continuar" volta ao mesmo evento
+          await a(page, 'voltar').click();
+          await a(page, 'cont').click();
+          await expect(page.locator('.evento')).toBeVisible();
+        }
+        await expect(a(page, 'ok')).toHaveAttribute('aria-disabled', 'true'); // sem escolha, a placa de confirmar está apagada
+        await page.locator('[data-o][aria-disabled="false"]').first().click(); // tocar só seleciona
+        await expect(page.locator('[role="radio"][aria-checked="true"]')).toHaveCount(1);
+        await shot(page, `parada-${parada}-escolha`, info);
+        await a(page, 'ok').click();
+      }
     }
     const m = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.corpo')].some(c => c.scrollWidth > c.clientWidth + 1));
     expect(m).toBe(false);
     await page.locator('[data-no="0"]').click();
+    await a(page, 'ok').click();
     await expect(page.locator('.cont.jog b')).toBeVisible();
     await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
     expect(erros).toEqual([]);
   });
+
+test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, RICO);
+  await page.setViewportSize(info.project.name === 'phone' ? { width: 360, height: 740 } : { width: 1366, height: 768 });
+  await page.goto('/');
+  await a(page, 'recompensa').click();
+  await expect(a(page, 'levar')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('.ev-op').nth(1).click();
+  await expect(page.locator('.ev-op').nth(1)).toHaveAttribute('aria-checked', 'true');
+  await expect(a(page, 'levar')).not.toHaveAttribute('aria-disabled', 'true');
+  await shot(page, 'recompensa-escolha', info);
+  await a(page, 'levar').click();
+  await expect(a(page, 'baralhos')).toBeVisible(); // sem outra recompensa na fila, volta ao menu
+  expect(erros).toEqual([]);
+});
 
 test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder a partida', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'só o aparelho de toque mostra o aviso');
@@ -346,7 +375,6 @@ test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder
     await page.setViewportSize({ width, height });
     await expect(page.locator('#girar')).toBeVisible();
     await expect(page.locator('#girar')).toContainText('Vire o celular para jogar em pé');
-    await a(page, 'ok').click();
     await expect(page.locator('#tela')).toHaveJSProperty('inert', true);
     await shot(page, `girar-${width}`, info);
   }

@@ -19,6 +19,7 @@ import './estilo/mascate.css';
 import './estilo/folhas.css';
 import './estilo/regras.css';
 import './estilo/titulo.css';
+import './estilo/evento.css';
 import './estilo/campo-pe.css';
 import './estilo/girar.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
