@@ -101,36 +101,48 @@ def camada(q, larg, cx, px, pe, py, chao, atras=None, vira=False):
     return out
 
 
-def moldura(cor, sai):
-    """Borda fina provisória, até a imagem chegar: faixa de cor, fio com quadradinhos, faixa de cor e janela de cantos cavados.
-    Vira border-image: canto de 12% da largura (72 px) e um trecho liso no meio, que estica."""
-    e, n = 4 * 6, 152  # desenha 4x maior; 6 px por 1%
-    c = Image.new('RGBA', (n * 4, n * 4), cor)
-    d, t = ImageDraw.Draw(c), n * 4
-    v = lambda u: round(u * e)
-    fio, jan, raio, traco = 2.45, 5.1, 4, .8
-    d.rectangle((v(fio), v(fio), t - 1 - v(fio), t - 1 - v(fio)), outline=TINTA, width=v(traco))
-    for x in (v(fio), t - v(fio + 3.2)):
-        for y in (v(fio), t - v(fio + 3.2)):
-            d.rectangle((x, y, x + v(3.2) - 1, y + v(3.2) - 1), fill=TINTA)
+def leque(lado):
+    """O leque preto do canto, tirado da carta de referência do usuário (canto de baixo à esquerda) e virado para o de cima."""
+    im = Image.open(REF / '34-moldura-forma.png').convert('L').crop((36, 564, 61, 590))
+    im = im.resize((im.width * 16, im.height * 16), Image.BICUBIC).filter(ImageFilter.GaussianBlur(5)).point(lambda v: 255 if v < 82 else 0)
+    ImageDraw.floodfill(im, (75, im.height - 75), 128)  # só o leque: as linhas da borda passam perto
+    im = im.point(lambda v: 255 if v == 128 else 0)
+    return im.crop(im.getbbox()).transpose(Image.FLIP_TOP_BOTTOM).resize((lado, lado), Image.LANCZOS)
 
-    def buraco(borda, r):  # a janela, com os 4 cantos comidos por um círculo
+
+def moldura(cor, sai):
+    """Borda fina da carta de referência do usuário (34-moldura-forma.png), com a faixa de fora 50% mais estreita:
+    dois fios paralelos, que fazem a mesma curva para dentro nos cantos, e um leque preto em cada canto.
+    Vira border-image: canto de 13% da largura (104 px) e um trecho liso no meio, que estica."""
+    e, n = 8 * 4, 216  # desenha 4x maior; 8 px por 1%
+    t = n * 4
+    v = lambda u: round(u * e)
+    fora, fio = 2.6, .8  # largura da faixa de cor e do traço
+    c = Image.new('RGBA', (t, t), cor)
+
+    def dentro(borda, raio):  # retângulo com os 4 cantos comidos por um círculo, todos com centro na ponta do leque
         m = Image.new('L', c.size, 0)
         dm = ImageDraw.Draw(m)
-        dm.rectangle((borda, borda, t - 1 - borda, t - 1 - borda), fill=255)
-        for x in (borda, t - borda):
-            for y in (borda, t - borda):
+        b, o, r = v(borda), v(fora), v(raio)
+        dm.rectangle((b, b, t - 1 - b, t - 1 - b), fill=255)
+        for x in (o, t - 1 - o):
+            for y in (o, t - 1 - o):
                 dm.ellipse((x - r, y - r, x + r, y + r), fill=0)
         return m
-    c.paste(TINTA, (0, 0), buraco(v(jan - .7), v(raio)))
-    fora = Image.new('L', c.size, 0)
-    ImageDraw.Draw(fora).rounded_rectangle((0, 0, t - 1, t - 1), v(5.5), fill=255)
-    c.putalpha(ImageChops.subtract(fora, buraco(v(jan), v(raio + .7))))
+    for borda, raio, tom in ((fora, 6, TINTA), (fora + fio, 6 + fio, cor), (fora + 2.1, 8.1, TINTA)):
+        c.paste(tom, (0, 0), dentro(borda, raio))
+    canto = Image.new('L', c.size, 0)
+    canto.paste(leque(v(4.6)), (v(fora), v(fora)))
+    for vira in (None, Image.FLIP_LEFT_RIGHT, Image.FLIP_TOP_BOTTOM, Image.ROTATE_180):
+        c.paste(TINTA, (0, 0), canto.transpose(vira) if vira is not None else canto)
+    folha = Image.new('L', c.size, 0)
+    ImageDraw.Draw(folha).rounded_rectangle((0, 0, t - 1, t - 1), v(5.5), fill=255)
+    c.putalpha(ImageChops.subtract(folha, dentro(fora + 2.1 + fio, 8.1 + fio)))
     c.resize((n, n), Image.LANCZOS).save(SAI / f'moldura-fauna-{sai}.webp', lossless=True)
 
 
 def dietas():
-    """Símbolos em máscara: a folha, b presas, c frutas, d formiga. As presas são desenhadas aqui (as da imagem pareciam um dente de siso)."""
+    """Símbolos em máscara: a folha, b presas, c frutas, d formiga. As presas são desenhadas aqui, como as da carta de referência."""
     s = nova('01-simbolos').convert('L')
     lado = s.height
     for i, sai in ((0, 'a'), (2, 'c'), (3, 'd')):
@@ -138,10 +150,12 @@ def dietas():
     m = Image.new('L', (1000, 1000), 0)
     d = ImageDraw.Draw(m)
     curva = lambda a, b, c: [tuple((1 - t) ** 2 * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k] for k in (0, 1)) for t in np.linspace(0, 1, 40)]
-    dente = curva((30, 170), (10, 640), (330, 970)) + curva((330, 970), (270, 560), (300, 190))
+    dente = curva((20, 150), (-30, 620), (250, 960)) + curva((250, 960), (270, 600), (225, 250))
     d.polygon(dente, fill=255)
     d.polygon([(1000 - x, y) for x, y in dente], fill=255)
-    d.polygon(curva((20, 190), (500, -60), (980, 190)) + curva((980, 250), (500, 150), (20, 250)), fill=255)
+    d.polygon(curva((20, 150), (500, 60), (980, 150)) + curva((980, 300), (500, 210), (20, 300)), fill=255)
+    for x in (370, 500, 630):  # os dentes miúdos do meio
+        d.polygon([(x - 46, 230), (x + 46, 230), (x + 14, 400), (x - 14, 400)], fill=255)
     guardar_dieta(m, 'b')
 
 

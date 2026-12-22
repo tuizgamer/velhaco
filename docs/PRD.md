@@ -2711,7 +2711,7 @@ Já existe bastante arte de Fauna e Espaço em `Downloads\VELHACO`. Ela serve de
 
 **Arte em alta, decidido em 22/12/2026:**
 - **Camadas:** cenário dividido entre os bichos, borda, bicho e canto de papel com o Valor e a dieta. São 16 cenários, um por dieta em cada habitat, em vez de 40 pinturas.
-- **Borda fina,** com cantos entalhados: faixa de cor com 2,5% da largura da carta, metade da amostra. É uma imagem só, recolorida para as 4 Famílias. Enquanto ela não chega, o recorte desenha uma igual.
+- **Borda fina,** igual à carta de referência do usuário (`34-moldura-forma.png`): dois fios paralelos que fazem a mesma curva nos cantos e um leque preto em cada canto. A faixa de cor tem 2,6% da largura da carta, metade da referência. O recorte a desenha, e a cor muda por Família.
 - **O bicho passa por cima da borda,** mas nunca sai da carta.
 - **Bicho misturado ao cenário (opção B):** sombra no chão ou no galho, luz do lugar e cor mais suave, feitas no recorte.
 - **Na mesa,** a carta quadrada é a mesma cena da mão, cortada embaixo.
