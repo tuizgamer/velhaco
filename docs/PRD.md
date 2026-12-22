@@ -1173,7 +1173,7 @@ As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 
 **Camadas (22/12/2026).** A carta é uma pilha, do fundo para a frente: z0 papel, z1 desenho, z3 moldura, z4 vidro e latão, z5 Valor, Tipo e selo. Cada desenho tem posição e tamanho em % da largura da carta (`src/estilo/pecas.css`). A moldura passa por cima do desenho, então o braço do +2 some por baixo dela. **Sem nome escrito na carta**, na mão e na mesa: ele aparece na fala quando ela é escolhida. Os 4 Tipos são desenhados no CSS, do mesmo tamanho em todo aparelho.
 
-**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Prontos em 22/12/2026:** Inicial (19 imagens) e Numerólogo (9 imagens: 4 réguas, o papel e 4 desenhos). Próximo: Monocromo; depois Caos e Fauna.
+**Arte em alta (22/12/2026).** O usuário decidiu gerar de novo as peças do Inicial, uma por imagem, porque os recortes das folhas ficam no limite da resolução (a carta chega a 390 px reais). **Prontos em 22/12/2026:** Inicial (19 imagens), Numerólogo (9 imagens: 4 réguas, o papel e 4 desenhos) e Monocromo (nenhuma imagem nova: usa os desenhos do Inicial numa tinta só; a carta preta é o negativo da branca, e o fio da borda é CSS). Próximo: Caos; depois Fauna.
 
 Ajustes para a arte final:
 1. **Número e símbolo maiores**, para ler no celular. O objeto fica centrado embaixo deles na mão, e à direita na mesa.

@@ -262,48 +262,41 @@ if nova('19-vidro'):  # fundo preto: quanto mais claro, mais opaco. O Vidro+ é 
         g = Image.fromarray(np.dstack([cor, a * 255]).round().astype('uint8'), 'RGBA').resize((420, 560), Image.LANCZOS)
         g.save(SAI / f'reflexo-{sai}.webp', quality=86, alpha_quality=90, method=6)
 
-# ---- Monocromo (folhas 4 e 5): Preto usa as classes da Família R, e Branco, as da B
+# ---- Monocromo: os desenhos do Inicial em alta, numa tinta só. Preto usa as classes da Família R, e Branco, as da B.
+# A carta preta é o negativo da branca. O fio da borda é feito no CSS.
 PRETO, BRANCO = np.array((0x1B, 0x17, 0x26), float), np.array((0xF6, 0xF0, 0xDF), float)
-folha4, folha5 = abrir('v2_folha4_monocromo.jpg'), abrir('v2_folha5_monocromo_especiais.jpg')
 
 
-def uma_tinta(im, fundo, tinta, nome, escala=2):
-    im = im.resize((im.width * escala, im.height * escala), Image.LANCZOS)
-    p = np.asarray(im, float)
-    x = np.clip(((p - fundo) @ (tinta - fundo)) / ((tinta - fundo) @ (tinta - fundo)), 0, 1)
-    x[x < .12] = 0
-    salvar(Image.fromarray(np.concatenate([np.broadcast_to(tinta, p.shape), x[..., None] * 255], -1).round().astype('uint8'), 'RGBA'), nome)
+def mono(xy, tinta, cor, sai):
+    salvar(pintar(xy, tinta, cor), f'mono-{sai}', q=86, folga=3)
 
 
-def celula(col, lin):  # canto da carta na folha de 12 x 4
-    return 57 + col * 206.95, 47 + lin * 258.4
-
-
-DESENHO = {'a': (34, 72, 156, 196), 'b': (34, 74, 158, 190), 'c': (48, 88, 154, 190), 'd': (40, 46, 152, 206), 'skip': (16, 66, 166, 198), 'p2': (38, 66, 160, 226)}
-for fam, lin, fundo, tinta, cols in (('R', 0, PRETO, BRANCO, {'d': 0, 'b': 1, 'c': 2, 'a': 3, 'skip': 10, 'p2': 11}), ('B', 1, BRANCO, PRETO, {'b': 0, 'd': 1, 'a': 2, 'c': 3, 'skip': 10, 'p2': 11})):
-    for tipo, col in cols.items():
-        x, y = celula(col, lin)
-        a, b, c, d = DESENHO[tipo]
-        im = folha4(x + a, y + b, x + c, y + d)
-        if tipo in 'abd':  # apaga o símbolo da carta
-            ImageDraw.Draw(im).rectangle((0, 0, round(22 * im.width / (c - a)), round(16 * im.width / (c - a)) if tipo != 'd' else round(42 * im.width / (c - a))), fill=tuple(int(v) for v in fundo))
-        uma_tinta(im, fundo, tinta, f'mono-{tipo}-{fam}')
-    x, y = celula(10, lin)
-    im = folha4(x, y, x + 186, y + 238)
-    e = round(im.width * .085)
-    im.paste(tuple(int(v) for v in fundo), (e, e, im.width - e, im.height - e))
-    moldura(im, f'mono-{fam}', 14, 13)
-for nome, x in {'wild': 62, 'clear': 477, 'pedra': 891}.items():
-    im = folha5(x, 294.5, x + 378, 809.5)
-    w, h = im.size
-    salvar(im.crop((round(w * .075), round(h * .1), round(w * .925), round(h * .93))), f'mono-{nome}', 360)
-    e = round(w * .085)
-    if nome == 'wild':
-        im.paste(tuple(int(v) for v in PRETO), (e, e, w // 2, h - e))
-        im.paste(tuple(int(v) for v in BRANCO), (w // 2, e, w - e, h - e))
-    else:
-        im.paste(im.getpixel((w // 2, round(h * .07))), (e, e, w - e, h - e))
-    moldura(im, f'mono-{nome}', 26, 13)
+for nome, tipo in {'07-pandeiro': 'a', '08-barraca': 'b', '09-azulejo': 'c', '10-pipa': 'd'}.items():
+    xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, FAM['R'])
+    mono(xy, BRANCO, BRANCO, f'{tipo}-R')
+    mono(xy, PRETO, PRETO, f'{tipo}-B')
+for nome, tipo in {'11-sapo': 'skip', '12-mao': 'p2'}.items():
+    im = desenho_novo(nome)
+    xy = separar(im, np.median(np.asarray(im, float)[:40].reshape(-1, 3), 0), TINTA, PAPEL, .1)
+    mono(xy * ((1, 0) if tipo == 'skip' else (0, 1)), BRANCO, BRANCO, f'{tipo}-R')  # na mão, o papel claro já desenha
+    mono(xy * (1, 0), PRETO, PRETO, f'{tipo}-B')
+for nome, sai, claro in (('14-vassoura', 'clear', BRANCO), ('15-pedras', 'pedra', (0xC4, 0xC0, 0xB8))):
+    xy = separar(desenho_novo(nome), BRANCO_PURO, TINTA, CINZA, .6 if sai == 'clear' else .38)
+    if sai == 'clear':  # o miolo da vassoura é papel: o que o fundo não alcança por fora do traço
+        g = np.pad(np.where(xy[..., 0] > .3, 255, 0).astype('uint8'), 9)
+        g = Image.fromarray(g).filter(ImageFilter.MaxFilter(7))
+        ImageDraw.floodfill(g, (0, 0), 128)
+        g = g.point(lambda v: 0 if v == 128 else 255).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(1))
+        xy[..., 1] = np.maximum(xy[..., 1], np.minimum(np.asarray(g, float)[9:-9, 9:-9] / 255, 1 - xy[..., 0]))
+    salvar(pintar(xy, TINTA, claro), f'mono-{sai}', 340, 86, 110)
+im = sem_magenta(desenho_novo('13-gralha'))  # em cinza, com um contorno claro para aparecer na metade preta
+im = im.crop((-12, -12, im.width + 12, im.height + 12))
+luz = np.clip((np.asarray(im.convert('RGB').convert('L'), float) - 30) / 170, 0, 1)[..., None]
+alfa = im.getchannel('A')
+fora = np.asarray(alfa.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1)), float)
+a = np.asarray(alfa, float)[..., None] / 255
+cor = (PRETO * (1 - luz) + BRANCO * luz) * a + BRANCO * (1 - a)
+salvar(Image.fromarray(np.dstack([cor, fora]).clip(0, 255).round().astype('uint8'), 'RGBA'), 'mono-wild', 340, 86)
 
 # ---- Fauna brasileira (folha 3): a janela inteira. O canto com número sai coberto pelo canto do jogo.
 # coluna da folha de cada número, de 0 a 9 (as outras colunas são repetidas ou sem animal)

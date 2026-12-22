@@ -1,7 +1,10 @@
 /* Arte de cada baralho. A classe d-<id> fica no <html> (vestir) ou em volta de um exemplo. Vem depois de pecas.css. */
 /* ---- Monocromo: Preto usa as classes da Família R, e Branco, as da B ---- */
-.d-mono .fR { --cor: #1b1726; --hach: none; --moldura: url(../arte/cartas/moldura-mono-R.webp) 52 / 11cqw round; }
-.d-mono .fB { --cor: #f6f0df; --hach: none; --moldura: url(../arte/cartas/moldura-mono-B.webp) 52 / 11cqw round; }
+.d-mono .fR { --cor: #1b1726; --hach: none; }
+.d-mono .fB { --cor: #f6f0df; --hach: none; }
+/* um fio só, na cor oposta: o traço é CSS, nítido em qualquer tamanho */
+.d-mono .carta::before { inset: 5cqw; border: 0; border-radius: 3cqw; padding: .9cqw; clip-path: none; background: var(--fio, currentColor);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .d-mono .carta.fR { --miolo: #1b1726; color: #f6f0df; }
 .d-mono .carta.fB { --miolo: #f6f0df; }
 .d-mono .sc .desenho { --a: 50cqw; } /* o azulejo cheio encostava no Tipo */
@@ -20,13 +23,13 @@
 .d-mono .fB.sd .desenho { background-image: url(../arte/cartas/mono-d-B.webp); }
 .d-mono .fB.a-skip .desenho { background-image: url(../arte/cartas/mono-skip-B.webp); }
 .d-mono .fB.a-p2 .desenho { background-image: url(../arte/cartas/mono-p2-B.webp); }
-.d-mono .a-wild .miolo, .d-caos .a-wild .miolo { background: none; }
-.d-mono .a-wild .desenho { inset: 0; background-image: url(../arte/cartas/mono-wild.webp); background-size: cover; }
-.d-mono .a-clear .desenho { inset: 0; background-image: url(../arte/cartas/mono-clear.webp); background-size: cover; }
-.d-mono .a-pedra .desenho { inset: 0; background-image: url(../arte/cartas/mono-pedra.webp); background-size: cover; }
-.d-mono .a-wild.fW { --moldura: url(../arte/cartas/moldura-mono-wild.webp) 52 / 11cqw stretch; }
-.d-mono .a-clear { --janela: #8b8989; --moldura: url(../arte/cartas/moldura-mono-clear.webp) 52 / 11cqw round; }
-.d-mono .a-pedra { --janela: #8b8989; --moldura: url(../arte/cartas/moldura-mono-pedra.webp) 52 / 11cqw round; }
+.d-caos .a-wild .miolo { background: none; }
+.d-mono .a-wild .miolo { background: linear-gradient(90deg, #1b1726 50%, #f6f0df 0) padding-box, var(--cor) border-box; }
+.d-mono .a-wild.fW { --cor: linear-gradient(90deg, #1b1726 50%, #f6f0df 0); --fio: linear-gradient(90deg, #f6f0df 50%, #1b1726 0); }
+.d-mono .a-wild .desenho { background-image: url(../arte/cartas/mono-wild.webp); }
+.d-mono .a-clear, .d-mono .a-pedra { --cor: #8b8989; --janela: #8b8989; --fio: #1b1726; }
+.d-mono .a-clear .desenho { background-image: url(../arte/cartas/mono-clear.webp); }
+.d-mono .a-pedra .desenho { background-image: url(../arte/cartas/mono-pedra.webp); }
 
 /* ---- Fauna: a pintura ocupa a janela; o canto de papel cobre o número que veio na arte ---- */
 .d-fauna .num .desenho { inset: 0; width: auto; height: auto; background-size: cover; background-position: center 40%; }
