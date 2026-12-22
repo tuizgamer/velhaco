@@ -141,7 +141,7 @@ export function montar(el, params, ir) {
   const rotulo = () => t(passo < passos.length - 1 ? 'shop.next' : cap === undefined ? 'tut.go' : 'back');
   const MOSTRA = ['chao', 'torre', 'centro']; // tampinhas de exemplo na lousa do Mascate
   function lousaHtml(L) {
-    const visual = (L.placar ? `<p class="lousa-conta"><span>${esc(t('hud.mv'))} <b>${zerado}</b></span><span>${esc(t('tut.meta'))} <b>${TUTORIAL_RUN.target}</b></span></p>` : '')
+    const visual = (L.placar ? `<p class="lousa-conta"><span>${esc(t('hud.mv'))} <b>${zerado}</b></span><span>${esc(t('tut.meta'))} <b>${TUTORIAL_RUN.target}</b></span></p><div class="lousa-velha" aria-hidden="true">${'<i></i>'.repeat(9)}</div>` : '')
       + (L.cartas ? `<div class="lousa-cartas">${L.cartas.map(c => carta(c)).join(L.sinal ? `<span class="lousa-sinal">${esc(L.sinal)}</span>` : '')}</div>` : '')
       + (L.formas ? `<div class="lousa-formas">${FORMAS.map(cartaForma).join('')}</div>` : '')
       + (L.tampas ? `<div class="lousa-tampas">${MOSTRA.map(tampaArte).join('')}${tampaArte('molde')}</div>` : '');

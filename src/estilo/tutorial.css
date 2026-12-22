@@ -1,18 +1,33 @@
 /* Tutorial: a lousa (folha de papel por cima do campo), o foco na jogada guiada, o campo parado e a aba Aprender. Depois de regras.css. */
 .partida.lousa-on { position: relative; }
 .lousa { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: 10px; width: min(100%, 460px); margin: 0 auto; padding: max(10px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px)); }
-.lousa-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 46px; color: #f3e3c3; text-shadow: 0 1px 3px #000; }
-.lousa-topo b { display: block; font: 800 18px/1.2 var(--letra-texto); text-transform: uppercase; }
-.lousa-pontos { display: flex; gap: 4px; margin-top: 4px; }
-.lousa-pontos i { width: 16px; height: 6px; border: 1px solid #f3e3c3; border-radius: 3px; }
+.lousa-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; color: #f3e3c3; text-shadow: 0 1px 3px #000; }
+.lousa-topo > span { flex: 1; min-width: 0; display: grid; gap: 6px; justify-items: center; }
+@media (max-aspect-ratio: 4/5) {
+  .lousa::before { content: ""; position: absolute; left: 0; top: 0; width: 70px; height: 62px; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; pointer-events: none; }
+  .lousa-topo { padding-left: 54px; }
+}
+.lousa-topo b { display: grid; place-items: center; width: 100%; min-height: 46px; border: solid transparent; border-width: 7px 10px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; font: 800 15px/1.15 var(--letra-texto); text-align: center; text-transform: uppercase; }
+.lousa-pontos { display: flex; gap: 4px; }
+.lousa-pontos i { width: 14px; height: 5px; border-radius: 3px; background: rgba(243, 227, 195, .3); }
 .lousa-pontos i.on { background: #f3e3c3; }
 .lousa-folha { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; padding: 8px 12px; border: solid transparent; border-width: 12px 14px; border-image: url(../arte/ui/cartao.webp) 70 85 fill / 18px 22px stretch; color: var(--tinta); text-align: center; }
 .lousa-folha h1 { margin: 0; font: 800 clamp(20px, 6.4vw, 26px)/1.1 var(--letra-texto); text-transform: uppercase; }
 .lousa-folha p { margin: 0; font-size: 16px; line-height: 1.35; }
 .lousa-cartas { display: flex; justify-content: center; align-items: center; gap: 4px; }
 .lousa-cartas .carta { width: min(84px, 21vw); flex: none; }
+.lousa-cartas:has(> .carta:first-child:nth-last-child(4)) { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px 14px; }
+.lousa-cartas:has(> .carta:first-child:nth-last-child(3)) { align-self: center; padding-bottom: 8px; border-bottom: 4px solid var(--tinta); }
 .lousa-sinal { font: 800 28px/1 var(--letra-texto); }
-.lousa-conta { display: flex; justify-content: center; gap: 24px; text-transform: uppercase; }
+.lousa-conta { display: flex; justify-content: center; gap: 12px; text-transform: uppercase; }
+.lousa-conta > span { min-width: 108px; border: solid transparent; border-width: 7px 10px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; color: #f3e3c3; font-size: 14px; }
+.lousa-velha { align-self: center; display: grid; grid-template-columns: repeat(3, 58px); grid-auto-rows: 58px; }
+.lousa-velha i { border: solid var(--tinta); border-width: 0 2px 2px 0; background: center / 48px 48px no-repeat; }
+.lousa-velha i:nth-child(3n) { border-right: 0; }
+.lousa-velha i:nth-child(n+7) { border-bottom: 0; }
+.lousa-velha i:nth-child(7) { background-image: url(../arte/cartas/moldura-R.webp); }
+.lousa-velha i:nth-child(8) { background-image: url(../arte/cartas/moldura-Y.webp); }
+.lousa-velha i:nth-child(9) { background-image: url(../arte/cartas/moldura-G.webp); }
 .lousa-conta b { font-size: 26px; display: block; }
 .lousa-formas { display: grid; gap: 6px; text-align: left; }
 .lousa-formas .forma { padding: 0; border: 0; background: none; color: var(--tinta); display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; }
@@ -21,14 +36,15 @@
 .lousa-formas .forma p { font-size: 14px; line-height: 1.2; }
 .lousa-tampas { display: flex; justify-content: center; gap: 10px; }
 .lousa-tampas .tamp { display: block; width: 58px; height: 58px; }
-.lousa .gralha { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; height: auto; }
+.lousa .gralha { position: relative; z-index: 1; display: grid; grid-template-columns: 100px minmax(0, 1fr); align-items: end; gap: 12px; height: auto; margin-top: -34px; }
 .partida .lousa .gralha { display: grid; height: auto; order: 0; }
-.partida .lousa .gralha .ave { position: static; order: -1; width: 72px; height: 84px; display: block; transform: none; }
-.partida .lousa .fala { position: static; display: block; width: auto; margin: 0; padding: 8px 10px; font-size: 15px; line-height: 1.25; }
-.partida .lousa .fala::after { display: none; }
+.partida .lousa .gralha .ave { position: static; order: -1; width: 100px; height: 122px; display: block; transform: none; }
+.partida .lousa .fala { position: relative; inset: auto; display: grid; align-content: center; width: auto; min-height: 76px; margin: 0; padding: 10px 12px; border: 2px solid var(--tinta); border-radius: 16px; font-size: 15px; line-height: 1.25; }
+.partida .lousa .fala::after { content: ""; display: block; position: absolute; inset: auto auto 22px -8px; width: 13px; height: 13px; background: inherit; border: solid var(--tinta); border-width: 0 0 2px 2px; transform: rotate(45deg); }
 .lousa-pe { display: grid; justify-items: center; }
 .lousa-pe .ui-placa { width: min(100%, 320px); }
-.lousa-topo .bt, .fasefim.treino .bt { font-size: 14px; }
+.lousa-topo .bt, .fasefim.treino .bt { font-size: 14px; border: solid transparent; border-width: 7px 10px; border-radius: 0; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; background: none; color: #f3e3c3; }
+.fasefim.treino .bt.forte { background: none; box-shadow: none; border-width: 7px 18px 7px 26px; border-image: url(../arte/ui/placa-couro.webp) 48 107 48 122 fill / 14px 28px 14px 32px stretch; color: #F3D98B; font-weight: 800; text-transform: uppercase; }
 .lousa-topo .bt { min-height: 44px; flex: none; }
 .fasefim.treino.so { grid-template-columns: max-content; justify-content: end; }
 /* jogada guiada: só a carta e a casa pedidas ficam acesas (o ▼ também as marca) */
@@ -36,8 +52,11 @@
 .partida.guia:has(.casa.dica) .casa:not(.dica) { filter: brightness(.55); }
 /* campo parado: a forma fica visível, sem sumir, e a faixa mostra só a conta */
 .partida.pausa .casa.clr .carta { opacity: 1; }
-.partida.pausa .casa.clr { outline: 3px solid #fff; outline-offset: 1px; }
+.partida.pausa .casa.clr { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 16px 4px rgba(255, 236, 190, .8); }
 .partida.tut.pausa .previa .msg { display: none; }
+.partida.tut.pausa > .previa { border: solid transparent; border-width: 8px 14px; border-image: url(../arte/mesa/etiqueta.webp) 24 fill / 12px stretch; background: none; color: var(--tinta); }
+.partida.tut.pausa > .previa .conta { color: var(--tinta); text-shadow: none; font-weight: 800; }
+.partida.tut.pausa > .previa .tit { display: none; }
 @media (max-aspect-ratio: 4/5) { .partida.tut.pausa > .previa { margin-top: 48px; } } /* a conta fica abaixo dos botões */
 .partida.tut:has(.fams) > .fasefim.treino.so { visibility: hidden; } /* a escolha da cor do Coringa fica no mesmo lugar */
 
