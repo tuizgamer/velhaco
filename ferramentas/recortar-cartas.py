@@ -110,7 +110,7 @@ moldura(folha2(2044, 106, 2372, 499), 'pedra', 22, 13, 6)
 moldura(folha2(204, 953, 532, 1346), 'ouro', 18, 5.5)
 
 # ---- Inicial em alta (cartas-inicial/, uma peça por imagem). O que ainda não chegou fica com o recorte da folha, feito acima.
-NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo', REF / 'cartas-monocromo'
+NOVAS = REF / 'cartas-inicial', REF / 'cartas-numerologo', REF / 'cartas-monocromo', REF  # REF: para pedir 'pasta/nome', quando o nome se repete
 BRANCO_PURO, CINZA = np.array((255, 255, 255), float), (150, 150, 150)
 nova = lambda nome: next((p for d in NOVAS for p in d.glob(f'{nome}-novo.*')), None)
 ler_nova = lambda nome: Image.open(nova(nome)).convert('RGB')
@@ -473,3 +473,70 @@ def objeto_creme(im, nome, ruido=7):
 for nome, col, lin in (('skip', 0, 1), ('p2', 4, 1)):
     c = carta_de(folha8c, FOLHA8, col, lin, BORDA + 42)
     objeto_creme(c, f'caos-{nome}')
+
+
+# ---- Caos em alta (cartas-caos/): a moldura não se repete, então cada uma sai inteira em dois formatos, mão (3:4) e mesa (quadrada)
+def encurtar(faixa, alvo):
+    """Tira linhas de um lado da moldura onde as duas pontas do corte se parecem mais, para a emenda não aparecer."""
+    h, melhor = len(faixa), None
+    if h - alvo < h * .05:
+        return np.asarray(Image.fromarray(faixa).resize((faixa.shape[1], alvo), Image.LANCZOS))
+    p = np.asarray(Image.fromarray(faixa).filter(ImageFilter.GaussianBlur(3)), float)
+    for tira in range(round((h - alvo) * .9), round((h - alvo) * 1.1) + 1, 3):  # até 10% a mais ou a menos: o resto é estica
+        for y in range(30, h - tira - 30, 3):
+            erro = np.abs(p[y - 24:y + 24:4] - p[y + tira - 24:y + tira + 24:4]).mean() + abs(tira - h + alvo) / h * 20
+            if melhor is None or erro < melhor[0]:
+                melhor = erro, y, tira
+    _, y, tira = melhor
+    x = np.concatenate([faixa[:y], faixa[y + tira:]])
+    return np.asarray(Image.fromarray(x).resize((faixa.shape[1], alvo), Image.LANCZOS))
+
+
+def moldura_caos(nome, sai, fundo=''):
+    p = np.asarray(ler_nova(nome))
+    cheia = p.min(-1) < 225
+    xs, ys = np.where(cheia.mean(0) > .5)[0], np.where(cheia.mean(1) > .5)[0]
+    p = p[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+    h, w = p.shape[:2]
+    ink = p.max(-1) < 90
+    col, lin = ink[h * 3 // 10:h * 7 // 10].mean(0), ink[:, w * 3 // 10:w * 7 // 10].mean(1)
+    corte = .6
+    e, d = np.where(col[:w // 2] > corte)[0][-1] + 1, w // 2 + np.where(col[w // 2:] > corte)[0][0]
+    c, b = np.where(lin[:h // 2] > corte)[0][-1] + 1, h // 2 + np.where(lin[h // 2:] > corte)[0][0]
+    print(nome, 'janela', [round(v / w * 100, 1) for v in (e, w - d, c, h - b)], 'proporção', round(w / h, 2))
+    q = round(w * .22)  # canto
+    if fundo:
+        Image.fromarray(p[c:b, e:d]).resize((330, round(330 * (b - c) / (d - e))), Image.LANCZOS).save(SAI / f'{fundo}.webp', quality=82, method=6)
+    for sufixo, alto in (('', w * 4 / 3), ('-mesa', w)):
+        alto = round(alto)
+        miolo = alto - 2 * q
+        out = np.zeros((alto, w, 3), 'uint8')
+        out[:q], out[-q:] = p[:q], p[-q:]
+        for a_, b_ in ((0, q), (w - q, w)):
+            out[q:-q, a_:b_] = encurtar(p[q:h - q, a_:b_], miolo)
+        # janela transparente: o retângulo de dentro, menos o que o canto do azulejo avança nele
+        clara = np.zeros((alto, w), 'uint8')
+        clara[c + 2:alto - (h - b) - 2, e + 2:d - 2] = 255
+        if not fundo:
+            esc = Image.fromarray(((out.min(-1) < 170) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3))
+            canto = np.zeros_like(clara)
+            for fy in (slice(0, q), slice(-q, None)):
+                for fx in (slice(0, q), slice(-q, None)):
+                    canto[fy, fx] = 255
+            clara[(np.asarray(esc) > 0) & (canto > 0)] = 0
+        masc = Image.new('L', (w, alto), 0)
+        ImageDraw.Draw(masc).rounded_rectangle((3, 3, w - 4, alto - 4), w * .06, fill=255)
+        a_ = np.minimum(np.asarray(masc), 255 - clara)
+        Image.fromarray(np.dstack([out, a_]), 'RGBA').resize((420, round(420 * alto / w)), Image.LANCZOS).save(SAI / f'moldura-{sai}{sufixo}.webp', quality=84, alpha_quality=90, method=6)
+
+
+for nome, *medidas in (('01-moldura-vermelha', 'caos-R'), ('02-moldura-amarela', 'caos-Y'), ('03-moldura-verde', 'caos-G'), ('04-moldura-azul', 'caos-B'),
+                       ('05-acao-vermelha', 'caos-acao-R', 'caos-fundo-R'), ('06-acao-amarela', 'caos-acao-Y', 'caos-fundo-Y'),
+                       ('07-acao-verde', 'caos-acao-G', 'caos-fundo-G'), ('08-acao-azul', 'caos-acao-B', 'caos-fundo-B')):
+    if nova(f'cartas-caos/{nome}'):
+        moldura_caos(f'cartas-caos/{nome}', *medidas)
+if nova('cartas-caos/11-pandeiro'):
+    xy = separar(desenho_novo('cartas-caos/11-pandeiro'), BRANCO_PURO, TINTA, FAM['R'])
+    xy[:, :158] = 0  # a ponta da trinca encostava no Tipo, na mesa
+    for f, cor in FAM.items():
+        salvar(pintar(xy, TINTA, cor), f'caos-a-{f}', 380, q=86, folga=3)

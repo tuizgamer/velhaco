@@ -113,6 +113,17 @@
 .d-caos .sb .canto { mask-position: 33.333% 0; }
 .d-caos .sc .canto { mask-position: 66.667% 0; }
 .d-caos .sd .canto { mask-position: 100% 0; }
+/* arte em alta: a moldura é uma imagem inteira, uma para a mão e outra, quadrada, para a mesa. Ela é mais larga que as outras: o canto e o desenho entram um pouco */
+.d-caos .fR::before { border-image: none; clip-path: none; background: var(--mao) 0 0 / 100% 100% border-box; }
+.d-caos .casa .fR::before { background-image: var(--mesa); }
+.d-caos .fR { --mao: url(../arte/cartas/moldura-caos-R.webp); --mesa: url(../arte/cartas/moldura-caos-R-mesa.webp); }
+.d-caos .fR.acao { --mao: url(../arte/cartas/moldura-caos-acao-R.webp); --mesa: url(../arte/cartas/moldura-caos-acao-R-mesa.webp); }
+.d-caos .fR .miolo { background: linear-gradient(var(--janela, var(--miolo)) 0 0) padding-box; } /* sem cor atrás da moldura: ela vazava na beirada */
+.d-caos .fR.acao .miolo { background: url(../arte/cartas/caos-fundo-R.webp) center / cover padding-box; }
+.d-caos .fR .canto { top: 6.5cqw; left: 7.5cqw; padding-bottom: 2cqw; } /* folga para a máscara não cortar o pé do Tipo */
+.d-caos .fR .selo-esp { top: 6cqw; right: 6.5cqw; }
+.d-caos .fR.sa .desenho { --x: 5cqw; --y: 6cqw; --l: 66cqw; --a: 60cqw; }
+.d-caos .casa .fR.sa .desenho { --x: 4cqw; --y: 4cqw; --l: 50cqw; --a: 52cqw; }
 .d-caos .fR.sa .desenho { background-image: url(../arte/cartas/caos-a-R.webp); }
 .d-caos .fR.sb .desenho { background-image: url(../arte/cartas/caos-b-R.webp); }
 .d-caos .fR.sc .desenho { background-image: url(../arte/cartas/caos-c-R.webp); }
