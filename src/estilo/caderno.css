@@ -12,6 +12,8 @@
 .mt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 56px; aspect-ratio: 1; }
 .q { display: grid; place-items: center; border: 2px solid var(--tinta); border-radius: 3px; font-size: 12px; font-style: normal; font-weight: 700; color: var(--tinta); }
 .q.on { background: var(--tinta); color: #fff3dc; }
+/* sem símbolo, a casa cheia é hachura de tinta (o Contraste, com símbolos, segue em tinta chapada) */
+.q.on:empty { background: repeating-linear-gradient(135deg, #2b211d 0 2px, #54443b 2px 3.5px); }
 /* abertura: o quadro todo é o botão */
 .abertura { max-width: 1120px; }
 .ab-toque.bt { display: grid; align-content: center; gap: 10px; width: 100%; min-height: 60dvh; padding: 0; background: none; border: 0; font-weight: 400; }

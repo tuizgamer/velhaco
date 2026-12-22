@@ -12,6 +12,7 @@ import './estilo/mesa.css';
 import './estilo/caderno.css';
 import './estilo/ui.css';
 import './estilo/folhas.css';
+import './estilo/regras.css';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
@@ -25,8 +26,9 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra, aba } from './pecas/ui.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
+import { FORMAS, cartaForma } from './pecas/formas.js';
 import { bandeja } from './pecas/amostra.js';
 import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
@@ -75,7 +77,9 @@ const blocos = () => [
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
     + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
-    + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+    + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(selo(t('m.nova'), t('in.phase', { n: 1, max: 8 })), 'selo, sem partida') + item(placa(t('m.play'), t('in.phase', { n: 1, max: 8 }), { a: 'baralhos' }), 'placa JOGAR com a fase') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+  bloco('Regras: abas de papel (a aberta é de couro claro, com alfinete) e cartões de forma', item(`<div class="regras"><nav class="abas" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')
+    + FORMAS.map(fm => item(`<div class="regras"><div class="formas">${cartaForma(fm)}</div></div>`, fm[0])).join('')),
   bloco('Armazém: abas dos vendedores (tábua, ícone solto, selo na selecionada)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
   bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
     + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), sub: t('pa.dicas.d'), on: true, a: 'dicas' })}</div>`, 'interruptor ligado (com subtítulo)')

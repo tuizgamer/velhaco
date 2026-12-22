@@ -746,5 +746,13 @@
   "dk.aviso": "Game in progress will be abandoned.",
   "dk.fil": "Row {n} of {max}",
   "dk.conf.t": "Abandon the game?",
-  "dk.conf.d": "The game in progress (round {n}) will be erased. This cannot be undone."
+  "dk.conf.d": "The game in progress (round {n}) will be erased. This cannot be undone.",
+  "m.nova": "NEW JOURNEY",
+  "aj.abas": "Rules sections",
+  "aj.aba.jogar": "HOW TO PLAY",
+  "aj.aba.formas": "SHAPES",
+  "aj.aba.feira": "FAIR & SHOP",
+  "aj.formas": "WAYS TO SCORE",
+  "aj.n.T": "T shape",
+  "aj.n.Z": "Zigzag"
 }

@@ -746,5 +746,13 @@
   "dk.aviso": "La partida en curso se abandonará.",
   "dk.fil": "Fila {n} de {max}",
   "dk.conf.t": "¿Abandonar la partida?",
-  "dk.conf.d": "La partida en curso (fase {n}) se borrará. No se puede deshacer."
+  "dk.conf.d": "La partida en curso (fase {n}) se borrará. No se puede deshacer.",
+  "m.nova": "NUEVA JORNADA",
+  "aj.abas": "Secciones de las reglas",
+  "aj.aba.jogar": "CÓMO JUGAR",
+  "aj.aba.formas": "FORMAS",
+  "aj.aba.feira": "FERIA Y TIENDA",
+  "aj.formas": "FORMAS DE PUNTUAR",
+  "aj.n.T": "Forma T",
+  "aj.n.Z": "Zigzag"
 }

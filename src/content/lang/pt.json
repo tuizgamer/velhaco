@@ -746,5 +746,13 @@
   "dk.aviso": "Partida em andamento será abandonada.",
   "dk.fil": "Fileira {n} de {max}",
   "dk.conf.t": "Abandonar a partida?",
-  "dk.conf.d": "A partida em andamento (fase {n}) será apagada. Não dá para desfazer."
+  "dk.conf.d": "A partida em andamento (fase {n}) será apagada. Não dá para desfazer.",
+  "m.nova": "NOVA JORNADA",
+  "aj.abas": "Seções das regras",
+  "aj.aba.jogar": "COMO JOGAR",
+  "aj.aba.formas": "FORMAS",
+  "aj.aba.feira": "FEIRA & LOJA",
+  "aj.formas": "FORMAS DE PONTUAR",
+  "aj.n.T": "Forma T",
+  "aj.n.Z": "Zigue-Zague"
 }

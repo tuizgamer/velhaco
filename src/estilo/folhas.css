@@ -42,8 +42,6 @@
 
 /* Regras */
 .regras { --fw: 920px; }
-.regras .formas { border-bottom: 2px dashed rgba(23, 19, 31, .28); }
-.regras .forma:last-child { border-bottom: 0; }
 
 /* Mesa de montagem: cartas pousadas no papel; o vazio é a moldura tracejada de tinta; o custo da troca vai numa etiqueta de papel */
 .mesa-montagem { --fw: 920px; }

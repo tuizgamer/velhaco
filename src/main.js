@@ -17,6 +17,7 @@ import './estilo/feira.css';
 import './estilo/mapa.css';
 import './estilo/mascate.css';
 import './estilo/folhas.css';
+import './estilo/regras.css';
 import './estilo/titulo.css';
 import './estilo/campo-pe.css';
 import './estilo/girar.css';

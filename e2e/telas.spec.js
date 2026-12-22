@@ -240,6 +240,23 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(erros).toEqual([]);
 });
 
+test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas com teclado', async ({ page }) => {
+  await voltar(page);
+  await page.goto('/');
+  await expect(page.locator('.ui-selo')).toContainText('NOVA JORNADA');
+  await expect(a(page, 'baralhos')).toContainText('FASE 1/8');
+  await a(page, 'ajuda').click();
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('COMO JOGAR');
+  await expect(page.getByRole('tabpanel')).toContainText('Cada carta tem');
+  await page.getByRole('tab', { name: 'FORMAS' }).click();
+  await expect(page.locator('.formas .forma')).toHaveCount(5);
+  await page.getByRole('tab', { name: 'FORMAS' }).press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'FEIRA & LOJA' })).toBeFocused();
+  await expect(page.getByRole('tabpanel')).toContainText('Mascate');
+  await a(page, 'tutorial').click();
+  await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
+});
+
 // toda tela, em cada idioma e tamanho: sem erro, sem rolagem lateral, alvos de 44 px e texto dentro da caixa
 const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'] };
 for (const lang of Object.keys(LANGS))

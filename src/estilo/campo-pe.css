@@ -18,8 +18,10 @@
   .dev { top: 108px; right: auto; left: 0; } /* o menu DEV sai de cima da moeda */
 
   /* faixa de inspeção, logo acima da mão */
-  .partida > .previa { height: calc(var(--h-previa) - 8px); margin: 4px 6px; padding: 0 12px; background: rgba(28, 19, 12, .62); border-radius: 12px; font-size: 15px; line-height: 17px; color: var(--giz); }
-  .partida.tut > .previa { background: none; }
+  .partida > .previa { height: calc(var(--h-previa) - 8px); margin: 4px 6px; padding: 0 12px; background: none; font-size: 15px; line-height: 17px; color: var(--giz); }
+  /* balão de papel rasgado (campo-batalha-novo-2.jpg); no treino a fala é da gralha e fica sem papel */
+  .partida:not(.tut) > .previa { background: linear-gradient(#f3e5c2, #e9d6aa); color: #2a1a0e; border-radius: 0; clip-path: polygon(0 12%, 1.5% 0, 3% 8%, 97% 0, 98.5% 9%, 100% 2%, 100% 88%, 98.5% 100%, 97% 92%, 3% 100%, 1.5% 91%, 0 98%); }
+  .partida:not(.tut) > .previa :is(p, .pk) { text-shadow: none; }
   .partida .previa b { font-weight: 700; }
   .partida .previa .fams { gap: 10px; }
 
