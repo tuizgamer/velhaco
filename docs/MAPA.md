@@ -198,7 +198,7 @@ Pontos conferidos:
 | Compra, venda e fusão no Armazém | regra `src/meta/armazem.js`; tela `src/telas/armazem.js`; preços `src/content/economy.js` |
 | Música de uma tela | `src/main.js` função `tocar`; faixas e volume em `src/som/musica.js` |
 | Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
-| Arte de carta | `ferramentas/recortar-cartas.py` gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
+| Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
 | Falas e poses da gralha | `src/pecas/mesa.js` função `gralha`; falas do tutorial `tut.<n>` |
