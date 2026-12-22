@@ -300,7 +300,10 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await a(page, 'cont').click();
     await expect(page.locator('.trilha li')).toHaveCount(8);
     await shot(page, `mapa-${parada}`, info);
-    await page.locator(`[data-no="${no}"]`).click();
+    if (info.project.name === 'phone') expect(await page.evaluate(() => { const c = document.querySelector('.mapa .corpo'); return c.scrollHeight - c.clientHeight; })).toBeLessThanOrEqual(1); // cabe sem rolar: só o mapa encolhe
+    await page.locator(`[data-no="${no}"]`).click(); // tocar só marca (brilho dourado)
+    await expect(page.locator(`[data-no="${no}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await a(page, 'ok').click();
     if (parada === 'mascate') await page.locator('.seguir').click();
     else if (parada !== 'tesouro') {
       await shot(page, `parada-${parada}`, info);
@@ -326,6 +329,7 @@ test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder
     await page.setViewportSize({ width, height });
     await expect(page.locator('#girar')).toBeVisible();
     await expect(page.locator('#girar')).toContainText('Vire o celular para jogar em pé');
+    await a(page, 'ok').click();
     await expect(page.locator('#tela')).toHaveJSProperty('inert', true);
     await shot(page, `girar-${width}`, info);
   }

@@ -82,7 +82,7 @@ const blocos = () => [
     + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor desligado')
     + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('pa.sair'), 'ic-porta', { a: 'menu' })}</div>`, 'botões de pergaminho')
     + item(`<div class="ui-folha estatica">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div>`, 'etiquetas de ligação')
-    + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros')),
+    + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros') + item(placa(t('mp.ok.stop'), '', { a: 'ok' }, false, 'seg'), 'placa com seta: confirmar parada, próximo')),
   bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), deck: t('deck.inicial.name'), meta: 90, velha: '', dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa')
     + item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('shop.title'), ctx: t('deck.inicial.name'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa no Mascate')
     + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
