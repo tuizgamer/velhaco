@@ -9,7 +9,7 @@
 
   /* barra: [☰] [?] [FASE n/8] [moeda T$] */
   .partida .barra, .partida:not(.tut) .barra { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 4px 4px 0; }
-  .partida .barra span { grid-column: 3; justify-self: center; display: grid; place-items: center; width: min(100%, 150px); height: 46px; padding: 0; border: solid transparent; border-width: 7px 13px; border-image: url(../arte/ui/placa-madeira.webp) 120 150 fill / 14px 20px stretch; color: #F3D98B; font: 700 clamp(13px, 4.3vw, 19px)/1 var(--letra-titulo); letter-spacing: .02em; white-space: nowrap; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
+  .partida .barra span { grid-column: 3; justify-self: center; display: grid; place-items: center; width: min(100%, 150px); height: 46px; padding: 0; border: solid transparent; border-width: 7px 13px; border-image: url(../arte/ui/topo-pular.webp) 92 102 fill / 24px 27px stretch; color: #F3D98B; font: 700 clamp(13px, 4.3vw, 19px)/1 var(--letra-titulo); letter-spacing: .02em; white-space: nowrap; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
   .partida .barra b { --t: 112px; grid-column: 4; display: grid; align-items: center; justify-items: center; width: var(--t); height: calc(.3313 * var(--t)); margin: 0; padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); white-space: nowrap; }
 
   /* barra de meta: o placar no meio e a etiqueta (QUASE, META BATIDA) à direita */
@@ -29,7 +29,7 @@
   .partida > .mao { position: relative; z-index: 1; margin-bottom: -10px; }
 
   /* zona do polegar: contadores, Descartar e baralho numa ardósia de 9 fatias */
-  .partida > .dock { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: calc(var(--h-cont) + var(--h-acoes)); margin: 0 -4px; padding: 0; border: solid transparent; border-width: 10px 15px; border-image: url(../arte/ui/ardosia.webp) 100 110 fill / 24px 28px stretch; }
+  .partida > .dock { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: calc(var(--h-cont) + var(--h-acoes)); margin: 0 -4px; padding: 0; border: solid transparent; border-width: 10px 15px; border-image: url(../arte/ui/ardosia.webp) 100 fill / 28px stretch; }
   .dock .conts { flex: 1 1 auto; display: flex; justify-content: space-between; align-items: center; height: auto; padding: 0 2px; gap: 8px; }
   .dock .cont { gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #F3E3C3; }
   .dock .cont .marcas { gap: 2px; min-width: 0; }
@@ -39,7 +39,7 @@
   .dock .acoes { flex: none; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 10px; height: 52px; padding: 0; }
   html:not(.sem-carimbo) .dock .acoes { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .6fr); }
   .dock .acoes > * { height: 100%; }
-  .partida .dock .acoes .bt.desc, .partida .dock .baralho { position: relative; border: 0 solid transparent; border-image: url(../arte/ui/botao-quadrado.webp) 120 fill / 14px stretch; border-radius: 0; color: #F3E3C3; text-shadow: 0 2px 0 rgba(30, 15, 5, .85); }
+  .partida .dock .acoes .bt.desc, .partida .dock .baralho { position: relative; border: 0 solid transparent; border-image: url(../arte/ui/topo-pular.webp) 92 102 fill / 24px 27px stretch; border-radius: 0; color: #F3E3C3; text-shadow: 0 2px 0 rgba(30, 15, 5, .85); }
   .partida .dock .acoes .bt.desc { display: block; padding: 0 6px 0 44px; background: none; font: 700 clamp(14px, 4.4vw, 18px)/1 var(--letra-titulo); letter-spacing: .02em; text-align: center; text-transform: uppercase; white-space: nowrap; }
   .partida .dock .acoes .bt.desc::before { content: ""; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 30px; background: url(../arte/ui/ic-saco.webp) center / contain no-repeat; }
   .partida .dock .acoes .bt.desc[aria-disabled="true"] { opacity: .55; border-style: solid; }
@@ -63,8 +63,6 @@
   .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
   /* topo com as peças pintadas (referencias-design/v2_topo_ref.jpg): [☰] [?] [placa da fase] [moeda] e o placar no pergaminho */
   .partida > .barra, .partida:not(.tut) > .barra { padding: 4px 4px 0; }
-  .partida .barra .ui-bq { background-image: url(../arte/ui/topo-botao.webp); }
-  .partida .barra .ui-bq .ui-ic { filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
   .partida .lousa-topo .bt { padding: 0 14px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; }
   .partida .barra span { width: min(100%, 176px); height: auto; aspect-ratio: 700 / 195; padding: 7px 18px 0; border: 0; border-image: none; background: url(../arte/ui/topo-fase.webp) center / 100% 100% no-repeat; font-size: clamp(13px, 4.1vw, 18px); white-space: normal; text-align: center; }
   .partida .barra b { --t: 108px; height: calc(.338 * var(--t)); padding: 0 6px 0 32px; background-image: url(../arte/ui/topo-moeda.webp); }

@@ -74,8 +74,8 @@
   /* saldo e tela cheia: no canto de cima à direita, sob o varal */
   .topo { position: absolute; right: calc(max(0px, (var(--w) - 100vw) / 2) + 1.6 * var(--p)); top: calc(2.2 * var(--p)); flex-direction: row-reverse; gap: calc(1.2 * var(--p)); margin: 0; }
   .menu .saldo { --t: calc(8.8 * var(--p)); font-size: max(16px, calc(.19 * var(--t))); }
-  .menu .bt.tela-cheia { width: max(44px, 3.2 * var(--p)); height: max(44px, 3.2 * var(--p)); background: url(../arte/ui/botao-quadrado.webp) center / 100% 100% no-repeat; }
-  .menu .tela-cheia::before { width: 60%; height: 60%; }
+  .menu .bt.tela-cheia { width: max(44px, 3.2 * var(--p)); height: max(44px, 3.2 * var(--p)); background: url(../arte/ui/topo-botao.webp) center / 100% 100% no-repeat; }
+  .menu .tela-cheia::before { width: 60%; height: 60%; filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
   .util { position: absolute; left: calc(52.6 * var(--p)); top: calc(42.8 * var(--p)); width: calc(18.6 * var(--p)); margin: 0; }
   .menu .gralha { --dir: calc(50vw - 25.4 * var(--p)); position: absolute; right: 1.5vw; bottom: 3dvh; display: grid; justify-items: center; gap: calc(1.2 * var(--p)); width: min(calc(19 * var(--p)), calc(var(--dir) - 3vw)); }
   .menu .fala { font-size: max(14px, 1.1 * var(--p)); padding: 10px 14px; }

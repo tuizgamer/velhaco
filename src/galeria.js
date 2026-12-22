@@ -81,7 +81,7 @@ const blocos = () => [
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
-    + [['m.boss', 'ic-velha'], ['m.arm', 'ic-saco'], ['m.nb', 'ic-livro'], ['aria.rules', 'ic-pergaminho']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
+    + [['m.boss', 'des-velha'], ['m.arm', 'des-saco'], ['m.nb', 'des-livro'], ['aria.rules', 'des-regras']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
     + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(selo(t('m.nova'), t('in.phase', { n: 1, max: 8 })), 'selo, sem partida') + item(placa(t('m.play'), t('in.phase', { n: 1, max: 8 }), { a: 'baralhos' }), 'placa JOGAR com a fase') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
   bloco('Regras: abas de papel (a aberta é de couro claro, com alfinete) e cartões de forma', item(`<div class="regras"><nav class="abas" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')

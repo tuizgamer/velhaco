@@ -21,7 +21,7 @@
 .mapa .duas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 /* cartão de papel com tachinhas de latão; o marcado brilha em dourado */
-.parada.pp { --c: 1; position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 76px; padding: 2px calc(14px * var(--c)); border: solid transparent; border-width: calc(9px * var(--c)) calc(12px * var(--c)); border-image: url(../arte/ui/cartao.webp) 70 85 fill / calc(9px * var(--c)) calc(12px * var(--c)) stretch; background: none; color: var(--tinta); text-align: left; text-shadow: none; filter: brightness(.82) saturate(.8); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .12s; }
+.parada.pp { --c: 1; position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 76px; padding: 2px calc(14px * var(--c)); border: solid transparent; border-width: calc(9px * var(--c)) calc(12px * var(--c)); border-image: url(../arte/ui/cartao.webp) 78 fill / calc(12px * var(--c)) stretch; background: none; color: var(--tinta); text-align: left; text-shadow: none; filter: brightness(.82) saturate(.8); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .12s; }
 .parada.pp::before, .parada.pp::after { content: ""; position: absolute; top: 50%; width: calc(12px * var(--c)); aspect-ratio: 1; translate: 0 -50%; background: url(../arte/ui/pino-latao.webp) center / contain no-repeat; pointer-events: none; }
 .parada.pp::before { left: calc(-8px * var(--c)); }
 .parada.pp::after { right: calc(-8px * var(--c)); }
