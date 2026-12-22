@@ -2710,12 +2710,10 @@ Já existe bastante arte de Fauna e Espaço em `Downloads\VELHACO`. Ela serve de
 **Decidido em 19/12/2026:** este baralho sai depois do lançamento. **Já está no jogo, só para teste,** pelo menu DEV ou por `?baralho=fauna`: as 40 cartas fixas com as pinturas da folha, e um símbolo por dieta no lugar do Tipo: folha (herbívoro), presas (carnívoro), frutas (onívoro) e formiga (insetívoro).
 
 **Arte em alta, decidido em 22/12/2026:**
-- **Camadas:** cenário dividido entre os bichos, borda, bicho e canto de papel com o Valor e a dieta. São 16 cenários, um por dieta em cada habitat, em vez de 40 pinturas.
+- **Método A, aprovado pelo usuário:** bicho e lugar numa pintura só, com 4 ou 2 cartas por imagem (11 imagens no total). As camadas separadas foram testadas e reprovadas: o bicho parecia flutuar. O canto de papel e a borda ficam por cima; o canto pode cobrir um pedaço pequeno do corpo, mas nunca a cabeça.
 - **Borda fina,** igual à carta de referência do usuário (`34-moldura-forma.png`): dois fios paralelos que fazem a mesma curva nos cantos e um leque preto em cada canto. A faixa de cor tem 2,6% da largura da carta, metade da referência. O recorte a desenha, e a cor muda por Família.
-- **O bicho passa por cima da borda,** mas nunca sai da carta.
-- **Bicho misturado ao cenário (opção B):** sombra no chão ou no galho, luz do lugar e cor mais suave, feitas no recorte.
-- **Na mesa,** a carta quadrada é a mesma cena da mão, cortada embaixo.
-- **Pronto no jogo:** a Família verde (`ferramentas/recortar-fauna.py`). Azul, amarela e vermelha seguem com a pintura da folha.
+- **Na mesa,** a carta quadrada mostra uma parte da mesma pintura.
+- **No jogo:** preguiça, tucano, anta e quati (`ferramentas/recortar-fauna.py`). As outras 6 verdes usam a arte de teste até chegarem as imagens 35 e 36. Azul, amarela e vermelha seguem com a pintura da folha.
 
 Lista do usuário, com 36 animais, mais 4 (marcados com 🆕) para completar 0 a 9 em cada cor. Dieta: H herbívoro, C carnívoro, O onívoro, I insetívoro. São 10 de cada, e cada número tem as 4 dietas, como no baralho Inicial. Dentro de cada dieta, o número cresce mais ou menos com o porte do animal.
 
