@@ -1133,7 +1133,7 @@ A lousa é **preta** no cavalete do Pitaco (Mascate e tutorial) e **verde** na b
 - Vale para **Pausa, Regras e Extrato da fase**. É uma folha arrancada do caderninho, por cima do jogo escurecido.
 - **Papel e tinta, sem couro, sem selo e sem tábua.** O botão principal fica **dentro da folha**, no pé: uma faixa cheia de tinta (`#17131F`) com letra creme em Fraunces. A tábua embaixo da folha foi testada e recusada em 23/12/2026.
 - **Do tamanho da tela.** No computador a folha é larga, com duas colunas; no celular é alta, com uma.
-- Interruptor de latão, sem verde: as cores vivas são das cartas. LIGADO e DESLIGADO escritos.
+- Interruptor de latão, sem verde: as cores vivas são das cartas. Ligado e desligado se distinguem **sem palavra e sem depender da cor** (preenchimento, posição e sinal); o leitor de tela continua dizendo o estado.
 
 #### A moeda
 
