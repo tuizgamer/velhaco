@@ -4,6 +4,7 @@ import { FINISHES, RARITY, modById } from '../content/mods.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
 import { FORMAS, mini } from './formas.js';
+import { comSimbolos } from './simbolos.js';
 import { botaoPerg, botaoTinta, etiquetaLig, linhaAcao, placa, troca } from './ui.js';
 
 // enfeite de tinta: '' = arabesco (acima do título), 'fino' = divisória com flores, 'trac' = fio fino (a arte está em ui.css, .arabesco)
@@ -40,5 +41,5 @@ export const quadroConfirma = ({ titulo, texto, sim, nao }) => `<div class="conf
 export const balaoTampa = m => {
   const d = modById(m.id), fin = m.fin && m.fin !== 'base' ? FINISHES[m.fin] : null;
   return `<div class="balao" id="balao-tamp" role="group" aria-label="${esc(d.name)}"><p class="bl-n"><b>${esc(d.name)}</b> <span class="bl-r">&bull; ${esc(RARITY[d.rarity].name)}</span></p>`
-    + `<p class="bl-d">${esc(d.desc)}</p>${fin ? `<p class="bl-d"><b>&#10022; ${esc(fin.name)}:</b> ${esc(fin.desc)}</p>` : ''}</div>`;
+    + `<p class="bl-d">${comSimbolos(esc(d.desc))}</p>${fin ? `<p class="bl-d"><b>&#10022; ${esc(fin.name)}:</b> ${comSimbolos(esc(fin.desc))}</p>` : ''}</div>`;
 };

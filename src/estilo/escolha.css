@@ -113,7 +113,7 @@
   .baralhos .previa-b { --cw: clamp(40px, 10.5vw, 52px); }
 }
 /* setas de latão e régua do pedestal (o celular em pé põe cada uma no lugar) */
-.regua { display: flex; align-items: center; justify-content: space-evenly; justify-self: center; width: min(70%, 240px); height: 30px; margin: 0 0 8px; border: solid transparent; border-width: 0 17px; border-image: url(../arte/ui/regua.webp) 0 95 fill / 0 17px stretch; }
+.regua { display: flex; align-items: center; justify-content: space-evenly; justify-self: center; width: min(70%, 240px); height: 30px; margin: 0 0 8px; border: solid transparent; border-width: 0 17px; border-image: url(../arte/ui/regua.webp) 0 95 fill / 0 17px stretch; background: linear-gradient(#6a4028 0 0) center / calc(100% - 16px) calc(100% - 10px) no-repeat border-box; }
 .regua i { width: 12px; height: 12px; background: url(../arte/ui/regua-ponto.webp) center / contain no-repeat; }
 .regua i.on { width: 30px; height: 30px; background-image: url(../arte/ui/regua-pino.webp); }
 .ped-seta { width: 44px; height: 86px; padding: 0; border: 0; background: url(../arte/ui/seta-esq.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); cursor: pointer; -webkit-tap-highlight-color: transparent; }

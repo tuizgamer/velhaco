@@ -9,7 +9,10 @@
 dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex; flex-direction: column; }
 .folha-rua.estatica, .folha-rua.extrato { position: relative; }
 .folha-rua::backdrop { background: rgba(8, 10, 16, .55); }
-.folha-rua::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: calc(var(--w) * .087); border-image: url(../arte/ui/folha-rua-cel.webp) 80 fill stretch;
+/* o forro tapa o fio da emenda no zoom de 125%/150%; --fatia é a largura da borda, e o recuo de 10px poupa a beirada rasgada */
+.folha-rua { --fatia: calc(var(--w) * .087); }
+.folha-rua::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: var(--fatia);
+  background: linear-gradient(#f5eedb 0 0) center / calc(100% - 2 * var(--fatia) + 6px) calc(100% - 8px) no-repeat border-box, linear-gradient(#f5eedb 0 0) center / calc(100% - 8px) calc(100% - 2 * var(--fatia) + 6px) no-repeat border-box; border-image: url(../arte/ui/folha-rua-cel.webp) 80 fill stretch;
   -webkit-mask: url(../arte/ui/furo-rua.webp) left top / var(--furo) calc(var(--furo) * .833) round no-repeat, linear-gradient(#000 0 0) left bottom / 100% calc(100% - var(--furo) * .833 + 1px) no-repeat;
   mask: url(../arte/ui/furo-rua.webp) left top / var(--furo) calc(var(--furo) * .833) round no-repeat, linear-gradient(#000 0 0) left bottom / 100% calc(100% - var(--furo) * .833 + 1px) no-repeat; mask-origin: border-box; }
 .folha-rua .papel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
@@ -111,7 +114,8 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
     --w: min(77vw, 137dvh); --furo: calc(var(--w) * .0386); --ico: calc(var(--w) * .045); --txt: max(18px, calc(var(--w) * .026)); --linha: max(48px, calc(var(--w) * .082)); --trilho: max(64px, calc(var(--w) * .072));
     padding: calc(var(--w) * .045) calc(var(--w) * .052) calc(var(--w) * .035) calc(var(--w) * .067);
   }
-  .folha-rua:not(.extrato)::before { border-width: calc(var(--w) * .078); border-image-source: url(../arte/ui/folha-rua-pc.webp); border-image-slice: 125 fill;
+  .folha-rua:not(.extrato) { --fatia: calc(var(--w) * .078); }
+  .folha-rua:not(.extrato)::before { border-image-source: url(../arte/ui/folha-rua-pc.webp); border-image-slice: 125 fill;
     -webkit-mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat;
     mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat; mask-origin: border-box; }
   .folha-rua:not(.extrato) .fr-topo h2 { font-size: calc(var(--w) * .047); }

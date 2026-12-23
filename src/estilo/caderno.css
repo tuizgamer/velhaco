@@ -17,7 +17,7 @@
 /* abertura: o quadro todo é o botão */
 .abertura { max-width: 1120px; }
 .ab-toque.bt { display: grid; align-content: center; gap: 10px; width: 100%; min-height: 60dvh; padding: 0; background: none; border: 0; font-weight: 400; }
-.ab-toque .bloco { justify-self: center; width: min(100%, 560px); padding: 4px 8px; background: none; border: 26px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 26px stretch; border-radius: 0; color: var(--tinta); font-size: 18px; font-weight: 600; line-height: 1.35; text-align: center; }
+.ab-toque .bloco { justify-self: center; width: min(100%, 560px); padding: 4px 8px; background: var(--forro-folha); border: 26px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 26px stretch; border-radius: 0; color: var(--tinta); font-size: 18px; font-weight: 600; line-height: 1.35; text-align: center; }
 @media (min-width: 900px) and (min-height: 900px) { .ab-toque .bloco { width: min(100%, 720px); font-size: 24px; } }
 .abertura > footer { justify-content: center; }
 .abertura > footer .bt { background: rgba(24, 18, 22, .6); border-color: #efe6d6; color: #efe6d6; }
@@ -53,7 +53,8 @@
 .n1 { --s: url(../arte/mesa/selo-1.webp); } .n2 { --s: url(../arte/mesa/selo-2.webp); } .n3 { --s: url(../arte/mesa/selo-3.webp); }
 .ach.off .medalha { filter: grayscale(1); opacity: .4; }
 /* celular: a página em pé da pintura (v2_caderno_celular.jpg) no lugar da folha; cantos e lombada ficam, o meio estica. Para trocar o fundo, só esta regra */
-.caderno::before { border-width: 54px 40px 54px 56px; border-image: url(../arte/mesa/livro-celular.webp) 110 80 110 112 fill / 54px 40px 54px 56px stretch; }
+.caderno::before { border-width: 54px 40px 54px 56px; border-image: url(../arte/mesa/livro-celular.webp) 110 80 110 112 fill / 54px 40px 54px 56px stretch;
+  background: linear-gradient(#f4e6c8 0 0) left 50px top 10px / calc(100% - 60px) calc(100% - 20px) no-repeat border-box, linear-gradient(#5a3a22 0 0) left 10px center / 40px calc(100% - 28px) no-repeat border-box; }
 .caderno .corpo { margin: 24px 9.5% 22px 13%; padding-right: 2px; }
 /* as quatro abas de pergaminho saem de trás da página: a aberta é mais alta, clara e sublinhada */
 .caderno::before { z-index: 1; }

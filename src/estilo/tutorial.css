@@ -46,10 +46,10 @@
 .lousa .ave { order: -1; height: 96px; }
 .lousa .fala { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 8px 12px; border: 2px solid var(--tinta); border-radius: 16px; font-size: var(--tx); line-height: 1.25; }
 .lousa .fala::after { content: ""; position: absolute; inset: auto auto min(18px, 30%) -8px; width: 13px; height: 13px; background: var(--miolo); border: solid var(--tinta); border-width: 0 0 2px 2px; transform: rotate(45deg); }
-.lousa-pe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.lousa-pe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; } /* Voltar, Pular e Seguir */
 /* tábuas do Mascate (.ms-tabua em cavalete.css): a madeira ocupa o botão inteiro */
 .lousa .ms-tabua { --th: 100%; --madeira: url(../arte/ui/ms-tabua-rer.webp); height: 48px; font-size: 16px; text-wrap: balance; cursor: pointer; }
-.lousa .ms-acao { --madeira: url(../arte/ui/ms-tabua-comprar.webp); grid-column: 2; color: #ffe9b0; }
+.lousa .ms-acao { --madeira: url(../arte/ui/ms-tabua-comprar.webp); grid-column: 3; color: #ffe9b0; }
 /* celular em pé (campo-ideias/tl-a-celular, 1512 x 2688): a cena tem --sw x --s; em tela mais alta, o meio da ardósia estica (3 faixas: os 19% de cima e os 40% de baixo não mudam) */
 @media (max-aspect-ratio: 4/5) {
   .lousa { --s: min(100dvh, 177.78vw); --sw: calc(var(--s) * .5625); --x0: calc((100% - var(--sw)) / 2); --tx: max(14px, calc(.041 * var(--sw))); --th1: max(20px, calc(.09 * var(--sw))); --cap: max(14px, calc(.037 * var(--sw)));
@@ -77,6 +77,10 @@
   .lousa .ms-tabua { position: absolute; bottom: max(calc(env(safe-area-inset-bottom, 0px) + 2px), calc(.054 * var(--s) - max(44px, .053 * var(--s)) / 2)); height: max(44px, calc(.053 * var(--s))); font-size: max(14px, calc(.042 * var(--sw))); }
   .lousa .ms-rer { left: calc(var(--x0) + .052 * var(--sw)); width: calc(.438 * var(--sw)); }
   .lousa .ms-acao { left: calc(var(--x0) + .518 * var(--sw)); width: calc(.429 * var(--sw)); }
+  /* com Voltar e Pular juntos, os três dividem a fileira; sozinho, o Voltar fica no lugar do Pular */
+  .lousa .ms-volta:has(+ .ms-rer) { width: calc(.25 * var(--sw)); }
+  .lousa .ms-volta + .ms-rer { left: calc(var(--x0) + .318 * var(--sw)); width: calc(.31 * var(--sw)); }
+  .lousa .ms-volta + .ms-rer ~ .ms-acao { left: calc(var(--x0) + .644 * var(--sw)); width: calc(.31 * var(--sw)); }
 }
 /* em pé mas pouco alto (perto de 9:16, sem sobra de ardósia): o tabuleiro e a letra do placar encolhem para caber sem rolar */
 @media (max-aspect-ratio: 4/5) and (min-aspect-ratio: 53/100) {
@@ -116,10 +120,21 @@
   .lousa .ms-tabua { position: absolute; bottom: calc(.07 * var(--s)); height: max(44px, calc(.07 * var(--s))); padding: 0 calc(.012 * var(--sw)); font-size: max(18px, calc(.013 * var(--sw))); }
   .lousa .ms-rer { left: calc(var(--x0) + .327 * var(--sw)); width: calc(.166 * var(--sw)); }
   .lousa .ms-acao { left: calc(var(--x0) + .799 * var(--sw)); width: calc(.166 * var(--sw)); }
+  .lousa .ms-volta:has(+ .ms-rer) { width: calc(.13 * var(--sw)); }
+  .lousa .ms-volta + .ms-rer { left: calc(var(--x0) + .467 * var(--sw)); }
 }
-.fasefim.treino .bt { font-size: 14px; border: solid transparent; border-width: 7px 10px; border-radius: 0; border-image: url(../arte/ui/topo-pular.webp) 92 102 fill / 24px 27px stretch; background: none; color: #f3e3c3; }
-.fasefim.treino .bt.forte { background: var(--forro-couro); box-shadow: none; border-width: 7px 18px 7px 26px; border-image: url(../arte/ui/placa-couro.webp) 114 148 114 180 fill / 1140px 1480px 1140px 1800px round; color: #F3D98B; font-weight: 800; text-transform: uppercase; }
-.fasefim.treino.so { grid-template-columns: max-content; justify-content: end; }
+/* No campo, a fala e os botões do treino são um bilhete só: o papel da folha-rua, sem os furos (a .gralha é a vaga; o bilhete cresce dentro dela) */
+.bilhete { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--ave, 64px) minmax(0, 1fr); grid-template-areas: "ave fala" "ave pe"; align-items: start; column-gap: 8px; padding: 12px 14px 6px 8px; color: var(--tinta); text-align: left; text-shadow: none; }
+.bilhete::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: 22px; border-image: url(../arte/ui/folha-rua-cel.webp) 80 fill stretch;
+  background: linear-gradient(#f5eedb 0 0) center / calc(100% - 38px) calc(100% - 8px) no-repeat border-box, linear-gradient(#f5eedb 0 0) center / calc(100% - 8px) calc(100% - 38px) no-repeat border-box; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.bilhete .ave { grid-area: ave; width: 100%; height: 72px; }
+.bilhete .fala { grid-area: fala; padding: 0; border-radius: 0; background: none; box-shadow: none; font-size: clamp(14px, 4vw, 17px); line-height: 1.28; }
+.bilhete .fala::after { display: none; }
+.bl-pe { grid-area: pe; display: flex; align-items: center; gap: 14px; min-height: 44px; margin-top: 2px; }
+.bl-link { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); font: 600 15px/1.2 var(--letra-texto); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bl-link:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
+.bl-pe .ui-tinta { width: auto; min-width: 100px; min-height: 44px; margin: 0 0 0 auto; padding: 4px 16px; font-size: 18px; }
+@media (max-width: 400px) { .bilhete { grid-template-areas: "ave fala" "pe pe"; } .bl-pe { padding-left: 8px; } }
 /* jogada guiada: só a carta e a casa pedidas ficam acesas (o ▼ também as marca) */
 .partida.guia .mao .carta:not(.dica):not(.sel) { opacity: .35; }
 .partida.guia:has(.casa.dica) .casa:not(.dica) { filter: brightness(.55); }
@@ -127,15 +142,17 @@
 .partida.pausa .casa.clr .carta { opacity: 1; }
 .partida.pausa .casa.clr { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 16px 4px rgba(255, 236, 190, .8); }
 .partida.tut.pausa .previa .msg { display: none; }
-.partida.tut.pausa > .previa { border: solid transparent; border-width: 8px 14px; border-image: url(../arte/mesa/etiqueta.webp) 24 fill / 12px stretch; background: none; color: var(--tinta); }
+.partida.tut.pausa > .previa { border: solid transparent; border-width: 8px 14px; border-image: url(../arte/mesa/etiqueta.webp) 24 fill / 12px stretch; background: var(--forro-faixa); color: var(--tinta); }
 .partida.tut.pausa > .previa .conta { color: var(--tinta); text-shadow: none; font-weight: 800; }
-@media (max-aspect-ratio: 4/5) { .partida.tut.pausa > .previa { margin-top: 48px; } } /* a conta fica abaixo dos botões */
-.partida.tut:has(.fams) > .fasefim.treino.so { visibility: hidden; } /* a escolha da cor do Coringa fica no mesmo lugar */
+/* campo parado: o "+33" sobe para cima da casa e não esconde o número da carta; na fileira de cima fica no pé da casa */
+.partida.tut.pausa .pop { top: auto; bottom: calc(100% + 2px); padding: 0 .25em; }
+.partida.tut.pausa .casa:nth-child(-n+3) .pop { bottom: 2px; }
+@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .partida.tut.pausa .pop { font-size: 18px; } }
 
 /* aba Aprender das Regras */
 .regras .abas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ap-lista { display: grid; gap: 6px; }
-.ap-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; padding: 4px 10px; border: solid transparent; border-width: 8px 10px; border-image: url(../arte/ui/cartao.webp) 78 fill / 14px stretch; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.ap-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; padding: 4px 10px; border: solid transparent; border-width: 8px 10px; border-image: url(../arte/ui/cartao.webp) 78 fill / 14px stretch; background: var(--forro-cartao); color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
 .ap-item b, .ap-item small { display: block; }
 .ap-item small { font-size: 14px; }
 .ap-item i { flex: none; font-style: normal; font-size: 14px; }

@@ -172,3 +172,24 @@ cv2.circle(m, (96 * 4, 105 * 4), 45 * 4, 0, -1, cv2.LINE_AA)
 m = cv2.resize(m, (192, 160), interpolation=cv2.INTER_AREA) / 255
 salvar(rgba(TINTA, m), 'furo-rua.webp')
 salvar(rgba(TINTA, m.T), 'furo-rua-pc.webp')  # o computador tem os furos à esquerda
+
+# ---- Bola e Xis (só a linha de cima da folha): recorte por contorno, 2 px para dentro (sem o cinza do fundo).
+# As `-claras`, para fundo escuro, trocam as duas cores: ficha creme, sinal em tinta ----
+im = ler('ds-bola-xis-novo.jpeg')
+for nome, x0, x1 in (('bola', 690, 1046), ('xis', 1640, 2001)):
+    r = im[120:506, x0 - 8:x1 + 8]
+    lum = r @ np.array([.3, .59, .11], 'float32')
+    cs, _ = cv2.findContours((lum < 120).astype('uint8'), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    m = np.zeros(lum.shape, 'uint8')
+    cv2.drawContours(m, [max(cs, key=cv2.contourArea)], -1, 255, -1)
+    alfa = cv2.GaussianBlur(cv2.erode(m, np.ones((5, 5), 'uint8')), (0, 0), .8) / 255
+    dentro = alfa > .99
+    escuro, creme = (np.median(r[dentro & c], 0) for c in (lum < 80, lum > 180))
+    t = np.clip((lum - escuro @ [.3, .59, .11]) / ((creme - escuro) @ [.3, .59, .11]), 0, 1)[..., None]
+    bx0, by0, bx1, by1 = caixa(alfa > .1)
+    k = 124 / max(bx1 - bx0, by1 - by0)
+    for sufixo, a, b in (('', escuro, creme), ('-clara', creme, escuro)):
+        peca = rgba(a + (b - a) * t, alfa).crop((bx0, by0, bx1, by1)).convert('RGBa').resize((round((bx1 - bx0) * k), round((by1 - by0) * k)), Image.LANCZOS).convert('RGBA')
+        q = Image.new('RGBA', (128, 128))
+        q.paste(peca, ((128 - peca.width) // 2, (128 - peca.height) // 2))
+        salvar(q, f'{nome}{sufixo}.webp', 92)

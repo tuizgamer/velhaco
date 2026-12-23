@@ -198,10 +198,10 @@ test('Mascate: cada peça no lugar dela na imagem da gralha com o cavalete', asy
   await pontuar(page);
   await page.locator('[data-a="prox"]').click();
   await page.locator('.oferta.l2').click();
-  // centro x e y, em % da tela, medidos em campo-ideias/ms4 (celular e computador)
+  // centro x e y, em % da tela, medidos em campo-ideias/ms4 (celular e computador); a lousa (tábua, Suas Trapaças e vagas) segue a hierarquia do VEL-128
   const pecas = ['.ms-menu .ui-ic', 'h1', '.oferta.l1 .tamp', '.oferta.l2 .tamp', '.oferta.l3 .tamp', '.oferta.l4 .tamp', '.ms-acao', 'h2', '.tamps .tamp:nth-child(1)', '.ms-rer', '.seguir'];
-  const REF = phone ? [[9.8, 7.3], [50, 7.3], [14.6, 43.9], [30.2, 46.7], [69.8, 46.6], [85.7, 44], [50, 72.4], [50, 78.5], [26.7, 82.7], [27.3, 94.6], [73, 94.6]]
-    : [[4, 6.8], [50, 7.4], [11.6, 51.9], [19.8, 58.1], [43.2, 57.8], [51.1, 52.4], [79.1, 50.8], [79.1, 61.9], [67.8, 68.9], [70.4, 89.5], [88.1, 89.4]];
+  const REF = phone ? [[9.8, 7.3], [50, 7.3], [14.6, 43.9], [30.2, 46.7], [69.8, 46.6], [85.7, 44], [64, 73.5], [39, 83.4], [24.5, 79.4], [27.3, 94.6], [73, 94.6]]
+    : [[4, 6.8], [50, 7.4], [11.6, 51.9], [19.8, 58.1], [43.2, 57.8], [51.1, 52.4], [84.2, 54.4], [72.3, 71.7], [67.8, 64.8], [70.4, 89.5], [88.1, 89.4]];
   for (const [i, s] of pecas.entries()) {
     const b = await page.locator(`.mascate ${s}`).boundingBox();
     expect.soft(Math.abs((b.x + b.width / 2) / w * 100 - REF[i][0]), `${s} x`).toBeLessThan(2);

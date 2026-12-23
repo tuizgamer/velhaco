@@ -9,6 +9,7 @@ import * as CON from '../meta/conquistas.js';
 import { banco, colecao, numeros, guardarNumeros, velhas, ler } from '../meta/perfil.js';
 import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
+import { comSimbolos } from '../pecas/simbolos.js';
 import { botao, quadro, abas } from '../pecas/quadro.js';
 import { carta, nomeCor } from '../pecas/carta.js';
 import { tampaArte } from '../pecas/tampinha.js';
@@ -81,7 +82,7 @@ function conquistas() {
 // uma entrada do Compêndio: vista (peça + nome + texto), compacta "#NN ???" (a dica fica no title) ou trancada com a condição escrita
 let seq = 0;
 const entrada = (visto, { peca = '', nome, desc, dica, trava }) => { const n = String(++seq).padStart(2, '0'); return visto
-  ? `<div class="bloco cp${peca ? '' : ' sem'}">${peca ? `<span class="mini">${peca}</span>` : ''}<div><b>${esc(nome)}</b><p>${rico(desc)}</p></div></div>`
+  ? `<div class="bloco cp${peca ? '' : ' sem'}">${peca ? `<span class="mini">${peca}</span>` : ''}<div><b>${esc(nome)}</b><p>${comSimbolos(rico(desc))}</p></div></div>`
   : trava ? `<div class="bloco cp"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t('cp.locked'))}</b><p>${esc(t('unl.' + trava))}</p></div></div>`
     : `<div class="bloco cp nv" title="${esc(t(dica))}"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t('cp.hidden', { n }))}</b><small>${esc(t('cp.unseen'))}</small></div></div>`; };
 

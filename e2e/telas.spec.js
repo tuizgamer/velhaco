@@ -30,10 +30,9 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
     if (!(await page.locator('.partida.tut').count())) break;
     const seguir = page.locator('[data-k="licao"]');
     if (await seguir.count()) {
-      if (await page.locator('.partida:not(.lousa-on)').count()) { // no campo, o botão fica junto do balão
-        const b = await seguir.boundingBox(), f = await page.locator('.fala').boundingBox();
-        expect(b.y - (f.y + f.height)).toBeLessThan(40);
-        expect(b.y).toBeGreaterThan(f.y);
+      if (await page.locator('.partida:not(.lousa-on)').count()) { // no campo, o botão vai no mesmo bilhete, abaixo da fala
+        const b = await page.locator('.bilhete [data-k="licao"]').boundingBox(), f = await page.locator('.bilhete .fala').boundingBox();
+        expect(b.y).toBeGreaterThanOrEqual(f.y + f.height);
       }
       if (k === 0 || k === 1) await shot(page, `treino-lousa-${k}`, info);
       await seguir.click();
@@ -495,5 +494,47 @@ test('derrota: cada texto e botão no lugar dele na imagem', async ({ page }, in
     expect.soft(Math.abs((b.y + b.height / 2) / h * 100 - REF[i][1]), `${s} y`).toBeLessThan(1);
   }
   await expect(page.locator('.fim-tabua')).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
+test('tutorial: Voltar refaz o capítulo do começo, sem marcar como visto', async ({ page }) => {
+  const erros = vigiar(page);
+  await voltar(page);
+  await page.goto('/');
+  await a(page, 'ajuda').click();
+  await page.getByRole('tab', { name: 'APRENDER' }).click();
+  await page.locator('[data-cap="0"]').click();
+  await expect(a(page, 'vcap')).toHaveCount(0); // 1º passo: não há para onde voltar
+  const jogarLinha = async () => {
+    await a(page, 'licao').click();
+    await a(page, 'licao').click();
+    await expect(page.locator('.casa .carta')).toHaveCount(0); // mesa limpa
+    await expect(page.locator('.placa')).toContainText('0 / 250');
+    for (const i of [6, 7, 8]) { await page.locator('.carta.dica').click(); await page.locator(`[data-i="${i}"]`).click(); }
+    await expect(page.locator('.partida.pausa')).toBeVisible();
+    await expect(page.locator('.previa .conta .sr')).toHaveText('Linha de 3: 11 Bolas × 3 Xis = 33');
+  };
+  await jogarLinha();
+  await a(page, 'vcap').click(); // com o campo parado
+  await expect(page.locator('.lousa h1')).toBeVisible();
+  await jogarLinha(); // o capítulo recomeça limpo e se joga de novo até o fim
+  await a(page, 'licao').click();
+  await page.locator('.carta.dica').first().click();
+  await a(page, 'desc').click();
+  await a(page, 'licao').click();
+  await expect(page.locator('.ap-item.visto')).toHaveCount(1);
+  // no 1º passo de um capítulo, Voltar leva ao anterior
+  await a(page, 'tutorial').click();
+  await a(page, 'pcap').click();
+  await expect(page.locator('.lousa-topo b')).toHaveText('Bolas e Xis');
+  await a(page, 'vcap').click();
+  await expect(page.locator('.lousa-topo b')).toHaveText('Fundamentos');
+  await expect(a(page, 'vcap')).toHaveCount(0);
+  for (let k = 0; k < 8; k++) await a(page, 'pcap').click(); // último capítulo (A Feira), depois a despedida
+  for (let k = 0; k < 3; k++) await a(page, 'licao').click();
+  await expect(a(page, 'pcap')).toHaveCount(0);
+  await a(page, 'vcap').click();
+  await expect(page.locator('.fala')).not.toContainText('Agora, valendo');
+  await expect(a(page, 'pcap')).toBeVisible();
   expect(erros).toEqual([]);
 });

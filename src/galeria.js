@@ -37,6 +37,7 @@ import { opcaoEv, opcaoRw } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
 import { FORMAS, cartaForma } from './pecas/formas.js';
 import { bandeja } from './pecas/amostra.js';
+import { bola, xis, comSimbolos } from './pecas/simbolos.js';
 import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 import { letra } from './pecas/caderno.js';
@@ -72,6 +73,7 @@ const blocos = () => [
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
   bloco('Lousa do tutorial', item(`<div class="lousa-amostra">${lousa({ topo: lousaTopo(t('tut.cap.2'), 2, 9), titulo: t('tut.2.1.t'), visual: `<div class="lousa-cartas">${NUM.slice(0, 3).map(c => carta(c)).join(`<span class="lousa-sinal">${giz('+')}</span>`)}</div>`, fala: t('tut.2.1'), botoes: `<button class="ms-tabua ms-rer">${esc(t('tut.pular'))}</button><button class="ms-tabua ms-acao">${esc(t('shop.next'))}</button>` })}</div>`, 'com 3 cartas')),
   bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
+  bloco('Bilhete do tutorial (no campo)', item(gralha(t('tut.0.5'), 'asas', `<button class="bl-link">${esc(t('tut.voltar'))}</button><button class="bl-link">${esc(t('tut.pular'))}</button>${botaoTinta(t('shop.next'), { a: 'licao' })}`), 'com SEGUIR')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
   bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
     + [1, 2, 3, 4, 5, 6].map(d => item(par([16, 16], [d, d]), `descartes ${d}`)).join('')
@@ -81,6 +83,7 @@ const blocos = () => [
     ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }],
   ].map(([l, o, r, sel]) => item(`<div class="g-oferta">${oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, sel)}</div>`, l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Bola e Xis (claros na pedra e na lousa, escuros no papel)', item(`<p class="simbn">${bola()}11 ${xis()}3</p>`, 'claros') + item(`<div class="folha-rua estatica"><p>${comSimbolos(esc(t('tut.1.2')))}</p></div>`, 'no texto, escuros')),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
     + [['m.boss', 'des-velha'], ['m.arm', 'des-saco'], ['m.nb', 'des-livro'], ['aria.rules', 'des-regras']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')

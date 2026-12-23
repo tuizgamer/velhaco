@@ -5,6 +5,7 @@ import { modById, RARITY } from '../content/mods.js';
 import { MAX_MODS, REROLL_BASE } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
+import { comSimbolos } from '../pecas/simbolos.js';
 import { oferta, nomeOferta, dadosOferta, acabamento } from '../pecas/oferta.js';
 import { saldoT } from '../pecas/quadro.js';
 import { botaoQ } from '../pecas/ui.js';
@@ -43,7 +44,7 @@ export function montar(el, { run }, ir) {
     const e = escolhida();
     if (!e) return `<p class="ms-dica">${esc(dica())}</p>`;
     return `<b class="ms-nome" data-cabe>${esc(e.nome)}</b><span class="ms-tipo">${esc(e.tipo)}</span>`
-      + `<p class="ms-desc">${esc(e.desc)}${e.fin ? `<span>${esc(e.fin)}</span>` : ''}</p>`
+      + `<p class="ms-desc">${comSimbolos(esc(e.desc))}${e.fin ? `<span class="ms-fin">${comSimbolos(esc(e.fin))}</span>` : ''}</p>`
       + `<button class="ms-tabua ms-acao" type="button" data-a="${e.a}" data-k="acao" aria-disabled="${!!e.motivo}"><span data-cabe>${esc(e.acao)}</span></button>`;
   }
   function desenhar(tocado) { // tocado: botão que acabou de ser tocado (no celular o toque nem sempre dá foco)

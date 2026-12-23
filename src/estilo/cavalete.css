@@ -15,7 +15,8 @@ html:has(.mascate) { background: #131b30; }
 .ms-fundo { top: var(--ea); height: var(--s); background: url(../arte/mesa/mascate-cel.webp) 0 0 / 100% 100% no-repeat; -webkit-mask: linear-gradient(transparent, #000 min(var(--ea), 4%)); mask: linear-gradient(transparent, #000 min(var(--ea), 4%)); }
 .ms-chao { bottom: 0; height: calc(.135 * var(--s)); background: url(../arte/mesa/mascate-cel.webp) center bottom / var(--sw) var(--s) no-repeat; -webkit-mask: linear-gradient(transparent, #000 25%); mask: linear-gradient(transparent, #000 25%); }
 .ms-cav { --b: calc(var(--sw) / 1080); left: calc(var(--x0) + .1032 * var(--sw)); width: calc(.7943 * var(--sw)); top: calc(var(--ea) + .5729 * var(--s)); height: calc(.3356 * var(--s) + var(--eb));
-  border: solid transparent; border-width: calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)); border-image: url(../arte/mesa/cavalete.webp) 90 80 130 fill / calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)) stretch; }
+  border: solid transparent; border-width: calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)); border-image: url(../arte/mesa/cavalete.webp) 90 80 130 fill / calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)) stretch;
+  background: linear-gradient(#2d2f34 0 0) center top calc(30 * var(--b)) / calc(100% - 60 * var(--b)) calc(100% - 130 * var(--b)) no-repeat border-box; }
 
 /* cabeçalho */
 .mascate header > .ui-bq.ms-menu { position: absolute; left: calc(var(--x0) + .0979 * var(--sw)); top: calc(var(--ea) + .0721 * var(--s)); translate: -50% -50%; display: grid; place-items: center; width: max(44px, .12 * var(--sw)); height: max(44px, .067 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
@@ -66,7 +67,7 @@ html:has(.mascate) { background: #131b30; }
 .ms-nome { grid-area: n; font-size: max(20px, calc(.066 * var(--sw))); line-height: .92; } /* o maior nome nos 3 idiomas tem 9,1em: cabe numa linha */
 .ms-tipo { grid-area: t; align-self: center; color: rgba(247, 241, 227, .8); font: 800 max(14px, calc(.032 * var(--sw)))/1.05 var(--letra-texto); text-transform: uppercase; text-wrap: balance; }
 .ms-desc { grid-area: d; margin-top: calc(.15 * var(--eb)); font-size: max(14px, calc(.04 * var(--sw) + .05 * var(--eb))); line-height: 1.1; text-wrap: pretty; }
-.ms-desc span { display: block; }
+.ms-desc .ms-fin { display: block; }
 .ms-quadro > .ms-dica { grid-area: 1 / 1 / -1 / -1; align-self: center; text-wrap: balance; }
 
 /* tábuas: o botão tem pelo menos 44px de toque; a madeira (::before) fica no tamanho da pintura */

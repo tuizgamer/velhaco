@@ -201,6 +201,7 @@ Pontos conferidos:
 | Largura e coluna da partida | `src/estilo/partida.css` |
 | Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo: `src/estilo/folha-rua.css` (folha de papel, furos por máscara; Pausa, Regras e Extrato da fase; peças `troca`, `linhaAcao`, `etiquetaLig`, `botaoTinta` em `ui.js`). A confirmação segue no pergaminho (`ui.css`, `.ui-folha`) |
 | Arte da Pausa (folha, ícones e botão a tinta, interruptor) e a moeda (`ui/moeda.webp`, uma só em todas as telas; também dentro de `ui/saldo.webp`) | `ferramentas/recortar-folha-rua.py [pasta das imagens]`, rodado depois do `recortar-ui.py` |
+| Símbolos de Bola e Xis (nos textos e na conta) | `src/pecas/simbolos.js` (`bola`, `xis`, `comSimbolos`); claro ou escuro pelas variáveis `--bola`/`--xis` em `src/estilo/ui.css`; arte `ui/bola*`, `ui/xis*`, seção no fim de `ferramentas/recortar-folha-rua.py` |
 | Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |
 | Número de equilíbrio (meta, preço, custo) | `src/content/rules.js` (partida), `economy.js` (coleção e Armazém), `ladeira.js` (degraus e Feira sem fim) |
 | Efeito de uma Velha (chefe) | dados `src/content/bosses.js`; efeito em `src/engine/run.js`, `board.js`, `score.js` |
@@ -215,7 +216,7 @@ Pontos conferidos:
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
 | Arte do chão da rua (fundos do celular e do computador, cova, saco, monte, gralha pousada) e da barraca dos eventos (fundo, ✓, moeda de giz do preço, carta dourada, seta; no computador, fundo, tábuas e ferramentas) | `ferramentas/recortar-rua.py` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
-| Falas e poses da gralha | `src/pecas/mesa.js` função `gralha`; falas do tutorial `tut.<n>` |
+| Falas e poses da gralha | `src/pecas/mesa.js` função `gralha` (com 3º argumento vira o bilhete do treino: fala, Voltar, Pular capítulo e SEGUIR; estilo `.bilhete` em `tutorial.css`, posição em `campo-pc.css`, `campo-pe.css` e `mesa.css`); falas do tutorial `tut.<n>` |
 | Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js`; lousa `src/pecas/lousa.js` e `src/estilo/tutorial.css` (cena pintada `src/arte/mesa/lousa-cel.webp` e `lousa-pc.webp`, geradas por `ferramentas/recortar-lousa.py`; tábuas do Mascate); lista dos capítulos na aba Aprender de `ajuda.js` |
 | Dica quando perde | `src/engine/tips.js` |
 | O que é salvo e como | `src/meta/perfil.js` (único lugar que grava) |

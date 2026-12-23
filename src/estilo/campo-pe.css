@@ -92,12 +92,12 @@
   /* extrato da fase (folha-rua.css): a mão e a zona de baixo ficam escondidas */
   .partida:has(> .fasefim:not(.treino)) :is(.previa, .mao, .dock) { visibility: hidden; }
 
-  /* treino: a gralha com a fala e Pular/Seguir no lugar das tampinhas; o tabuleiro encolhe e desce */
-  .raiz .partida.tut { --gh: min(116px, 17dvh); --larg: min(35.9dvh, 46.9dvh - var(--gh) - 50px, 78vw); }
-  .raiz .partida.tut > .gralha { position: absolute; left: 4px; right: 4px; top: 16.6%; height: var(--gh); align-items: end; }
+  /* treino: o bilhete (gralha, fala e botões) no lugar das tampinhas; o tabuleiro encolhe e desce e não muda de um passo para o outro */
+  .raiz .partida.tut { --gh: min(116px, 17dvh); --larg: min(35.9dvh, 46.9dvh - var(--gh) - 54px, 78vw); }
+  /* campo parado: a conta logo abaixo do tabuleiro, baixa o bastante para não tocar na mão */
+  .raiz .partida.tut.pausa > .previa { top: calc(16.6% + var(--gh) + 48px + var(--larg) + 6px); translate: -50% 0; border-width: 4px 14px; }
+  .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 6px; right: 6px; top: 16.6%; display: block; height: calc(var(--gh) + 46px); }
   .raiz .partida.tut > .area { top: calc(16.6% + var(--gh) + 48px); translate: -50% 0; }
-  .raiz .partida.tut > .fasefim.treino { position: absolute; left: 8px; right: 8px; top: calc(16.6% + var(--gh)); grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 10px; height: 46px; padding: 0; }
-  .raiz .partida.tut > .fasefim.treino.so { grid-template-columns: 136px; }
 
   /* menu DEV: na pedra à direita */
   html:has(.partida) .dev { top: 23%; right: 2px; translate: 0 -50%; }

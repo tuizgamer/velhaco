@@ -1082,6 +1082,8 @@ Vence a que ganhar em 1 a 3. A pergunta 4 só desempata.
 
 Revisado em 23/12/2026. Reúne o que as telas aprovadas já fazem. Tela nova parte daqui; se precisar quebrar uma regra, a mudança é decidida antes e entra aqui.
 
+Bolas e Xis têm símbolo próprio desenhado (para não se lerem como o número 0 e a letra X), sempre antes da palavra nos textos e no lugar dela na faixa da conta, que usa a letra de texto.
+
 #### Princípios
 
 1. **Cor forte = dá para jogar.** Vermelho, amarelo, verde e azul saturados aparecem **só nas cartas**. Cenário, papel e botões nunca usam essas 4 cores cheias.
