@@ -1,5 +1,5 @@
 /* Evento, Banco e Recompensa (evento-*-novo.jpg, recompensa-novo.jpg): cartões de papel que se selecionam (borda dourada e ✓) e uma placa de couro que confirma.
-   Os cartões (.ev-op, src/pecas/opcao.js) valem em qualquer tela; o resto do desenho do celular em pé está no bloco do fim. Depois de feira.css e folhas.css. */
+   Os cartões (.ev-op, src/pecas/opcao.js) valem em qualquer tela; o desenho em pé da Recompensa está no bloco do fim e o do evento em barraca.css e barraca-pc.css. Depois de feira.css e folhas.css. */
 .ev-ret { display: contents; }
 .ev-fita { display: none; }
 .ev-lista { display: grid; gap: 10px; }
@@ -34,7 +34,7 @@
 /* galeria: o cartão sozinho sobre a folha */
 .galeria .item > :is(.ev-lista, .recompensa) { width: 290px; padding: 12px; background: var(--miolo); color: var(--tinta); border-radius: 6px; }
 
-/* computador: o cartão cresce com a tela, a confirmação ao lado de "seguir sem escolher" */
+/* computador: a Recompensa (o evento é a barraca, em barraca-pc.css) */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .ev-lista { gap: calc(1 * var(--u)); }
   .ev-op > .ui-ic { height: calc(3.6 * var(--u)); }
@@ -42,54 +42,31 @@
   .ev-op .mt { width: calc(3.2 * var(--u)); }
   .ev-op > .uma { --cw: calc(2.6 * var(--u)); width: calc(2.6 * var(--u)); }
   .recompensa .ev-lista { margin-top: calc(.8 * var(--u)); }
-  .ev-cap { font-size: max(12px, .9 * var(--u)); }
-  .ev-falta { font-size: max(12px, .9 * var(--u)); }
   .ev-ck { width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); margin-top: calc(-1.1 * var(--u)); right: calc(1.2 * var(--u)); }
   .ev-ck::after { left: 32%; top: 12%; width: 22%; height: 46%; }
   .ev-op.ev-op.ev-op { padding-right: calc(4.4 * var(--u)); }
-  .evento > header .ui-bq { width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); }
-  .evento > footer { gap: calc(1.4 * var(--u)); }
-  .evento > footer .tabuleta { width: calc(24 * var(--u)); }
-  .evento > footer .ui-placa { --q: calc(.36 * var(--u)); width: calc(66 * var(--q)); min-height: calc(5.6 * var(--u)); height: auto; }
-  .evento > footer .ui-placa .ui-t1 { font-size: max(16px, calc(4 * var(--q))); white-space: nowrap; }
-  .evento > footer .ui-placa .ui-t1::after { content: " \25B6"; }
   .recompensa > footer .ui-placa .ui-t1::after { content: " \25B6"; }
   .recompensa .corpo .ev-lista > .opcao.ev-op { min-height: calc(6.4 * var(--u)); margin-top: 0; }
   .recompensa .ev-lista { gap: calc(.8 * var(--u)); }
   .recompensa .ev-op .uma { width: calc(4.6 * var(--u)); }
 }
 
-/* celular em pé: [voltar de madeira] TÍTULO [saldo]; retrato na moldura com a fita; a folha com os cartões; madeira e couro embaixo */
+/* celular em pé: os cartões e a Recompensa (o evento é a barraca, em barraca.css) */
 @media (max-aspect-ratio: 4/5) {
-  :is(.evento, .recompensa).balcao { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
-  .evento.balcao { grid-template-rows: 56px minmax(110px, 1fr) minmax(0, auto) auto; }
-  :is(.evento, .recompensa)::after { display: none; }
-  :is(.evento, .recompensa).balcao > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: 8px; align-self: end; min-height: 56px; padding: env(safe-area-inset-top, 0px) 0 0; }
-  :is(.evento, .recompensa).balcao > header > .ui-bq { grid-column: 1; grid-row: auto; justify-self: start; }
-  :is(.evento, .recompensa).balcao > header > h1 { grid-column: 2; text-align: center; color: #f0cf7a; font: 700 clamp(19px, 5.6vw, 26px)/1.02 var(--letra-titulo); letter-spacing: .02em; text-wrap: balance; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
-  :is(.evento, .recompensa).balcao > header > .saldo { --t: 112px; grid-column: 3; grid-row: auto; justify-self: end; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  .recompensa.balcao { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
+  .recompensa::after { display: none; }
+  .recompensa.balcao > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: 8px; align-self: end; min-height: 56px; padding: env(safe-area-inset-top, 0px) 0 0; }
+  .recompensa.balcao > header > .ui-bq { grid-column: 1; grid-row: auto; justify-self: start; }
+  .recompensa.balcao > header > h1 { grid-column: 2; text-align: center; color: #f0cf7a; font: 700 clamp(19px, 5.6vw, 26px)/1.02 var(--letra-titulo); letter-spacing: .02em; text-wrap: balance; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
+  .recompensa.balcao > header > .saldo { --t: 112px; grid-column: 3; grid-row: auto; justify-self: end; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
 
-  .evento.evento { display: grid; grid-template-columns: minmax(0, 1fr); }
-  /* retrato: moldura de madeira em arco, papel por dentro, a fita com o texto na base */
-  .ev-ret { position: relative; display: block; box-sizing: border-box; justify-self: center; align-self: stretch; min-height: 0; max-width: 92%; aspect-ratio: .82; margin: 4px 0 30px; }
-  .ev-ret::after { content: ""; position: absolute; inset: 0; z-index: 1; background: url(../arte/ui/ev-moldura.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); pointer-events: none; }
-  .ev-ret .pessoa { position: absolute; inset: 13% 9% 6% 9%; margin: 0; flex: none; min-height: 0; max-height: none; border-radius: 50% 50% 0 0 / 16% 16% 0 0; background: var(--p) center top / 100% auto no-repeat, linear-gradient(#f4e8cb, #e0cb9c); filter: none; overflow: hidden; }
-  .ev-fita { position: absolute; left: 50%; width: max(118%, min(320px, calc(100vw - 16px))); box-sizing: border-box; transform: translateX(-50%); bottom: -26px; z-index: 2; display: block; margin: 0; padding: 9px 18% 13px; background: url(../arte/ui/ev-fita.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); color: #2a1c10; font: 600 14px/1.2 var(--letra-texto); text-align: center; text-wrap: balance; }
-  .ev-texto { display: none; }
-  .evento .corpo { align-self: start; max-height: 100%; margin: 0; padding: 4px 6px 10px; border-width: 20px; border-image-width: 24px; }
-  .evento .ev-lista { gap: 8px; }
-  .evento .parada.ev-op { min-height: 56px; padding-block: 7px; font-size: 15px; }
   .ev-ck { right: 8px; }
   .ev-op.ev-op.ev-op { padding-right: 42px; column-gap: 10px; }
-  .evento.evento > footer { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr); align-items: stretch; gap: 10px; padding: 8px 0 0; }
-  /* SEGUIR SEM ESCOLHER: placa de madeira pequena */
-  .evento footer .tabuleta.tabuleta.tabuleta { display: grid; place-content: center; width: auto; min-height: 62px; padding: 0; border: solid transparent; border-width: 7px 13px; border-radius: 0; border-image: url(../arte/ui/topo-pular.webp) 92 102 fill / 24px 27px stretch; background: none; filter: none; color: #F3D98B; font: 700 clamp(11.5px, 3.3vw, 14px)/1.1 var(--letra-titulo); letter-spacing: .02em; text-align: center; text-transform: uppercase; text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
-  /* CONFIRMAR ESCOLHA ▶ e LEVAR CARTA ▶: placa de couro */
-  :is(.evento, .recompensa) > footer .ui-placa { --q: clamp(3.4px, 1vw, 4.2px); width: 100%; height: auto; min-height: 62px; margin: 0 auto; }
-  :is(.evento, .recompensa) > footer .ui-placa .ui-t1 { font-size: clamp(13px, 3.8vw, 16px); line-height: 1.1; text-wrap: balance; }
-  .recompensa > footer .ui-placa .ui-t1 { font-size: clamp(16px, 5vw, 21px); }
-  :is(.evento, .recompensa) > footer .ui-placa .ui-t1::after { content: " \25B6"; font-size: .8em; }
-  :is(.evento, .recompensa) > footer .ui-placa[aria-disabled="true"] { filter: saturate(.4) brightness(.75); opacity: 1; }
+  /* LEVAR CARTA ▶: placa de couro */
+  .recompensa > footer .ui-placa { --q: clamp(3.4px, 1vw, 4.2px); width: 100%; height: auto; min-height: 62px; margin: 0 auto; }
+  .recompensa > footer .ui-placa .ui-t1 { font-size: clamp(16px, 5vw, 21px); line-height: 1.1; text-wrap: balance; }
+  .recompensa > footer .ui-placa .ui-t1::after { content: " \25B6"; font-size: .8em; }
+  .recompensa > footer .ui-placa[aria-disabled="true"] { filter: saturate(.4) brightness(.75); opacity: 1; }
 
   /* Recompensa: a folha vai até o fim e leva a placa dentro */
   .recompensa::before { grid-area: 3 / 1 / 5 / 2; border-width: 20px; border-image-width: 26px; }
@@ -103,12 +80,6 @@
   .recompensa .ev-op b { font-size: 15.5px; }
 }
 @media (min-height: 760px) and (max-aspect-ratio: 4/5) {
-  :is(.evento, .recompensa).balcao { grid-template-rows: 100px auto minmax(0, 1fr) auto; }
-  .evento.balcao { grid-template-rows: 100px minmax(110px, 1fr) minmax(0, auto) auto; }
-  :is(.evento, .recompensa)::after { display: block; left: -8px; width: 70px; height: 56px; }
-}
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  .ev-ret { margin-bottom: 28px; }
-  .evento .parada.ev-op { min-height: 48px; padding-block: 4px; font-size: 14px; }
-  .evento .ev-lista { gap: 6px; }
+  .recompensa.balcao { grid-template-rows: 100px auto minmax(0, 1fr) auto; }
+  .recompensa::after { display: block; left: -8px; width: 70px; height: 56px; }
 }

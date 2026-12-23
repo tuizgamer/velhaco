@@ -77,61 +77,59 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   await abrir(page);
   await pontuar(page);
   await page.locator('[data-a="prox"]').click();
-  const saldo = page.locator('.mascate header b'), comprar = page.locator('.oferta .bt[aria-disabled="false"]'), seguir = page.locator('.seguir');
+  const saldo = page.locator('.mascate header b'), ofertas = page.locator('.oferta'), acao = page.locator('.ms-acao'), seguir = page.locator('.seguir'), suas = page.locator('.mascate .tamp[data-m]');
   await expect(saldo).toHaveText('T$17');
-  await expect(page.locator('.oferta')).toHaveCount(4);
+  await expect(ofertas).toHaveCount(4);
+  await expect(acao).toHaveCount(0); // nada escolhido: só a dica
   await shot(page, 'mascate', info);
   await page.locator('[data-a="rer"]').click();
   await expect(saldo).toHaveText('T$16');
-  const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first(); // uma Trapaça (o Molde é a última)
-  await expect(trap).toHaveText(/^T\$\d+$/); // só o preço
-  await trap.click(); // 1º toque: só pergunta, não gasta
-  await expect(trap).toHaveText(/^CONFIRMAR/); // no celular em pé: CONFIRMAR, ✓ e o preço dentro do botão
+  const trap = page.locator('.oferta:not(.molde)').first();
+  await trap.click(); // tocar só escolhe
+  await expect(trap).toHaveAttribute('aria-pressed', 'true');
   await expect(trap).toBeFocused();
-  await expect(page.locator('.oferta.pergunta')).toHaveCount(1);
-  await expect(page.locator('.fala')).toContainText('Toque de novo');
+  await expect(trap).toHaveText(/^T\$\d+$/); // só o preço na etiqueta
+  await expect(acao).toHaveText(/^COMPRAR T\$\d+$/);
   await expect(saldo).toHaveText('T$16');
-  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0);
-  await shot(page, 'mascate-confirma', info);
-  await trap.click(); // 2º toque: compra
-  await expect(comprar).toHaveCount(0); // 1 compra por rodada
+  await expect(suas).toHaveCount(0);
+  await shot(page, 'mascate-escolha', info);
+  await acao.click(); // a tábua compra
+  await expect(ofertas).toHaveCount(3); // a comprada sai da asa
+  await expect(suas).toHaveCount(1);
+  await expect(page.locator('.ms-dica')).toContainText('Compra feita');
   await expect(page.locator('[data-a="rer"]')).toHaveAttribute('aria-disabled', 'true'); // e rerrolar não libera outra: fica apagado, com o motivo
-  await expect(page.locator('[data-a="rer"]')).toHaveAccessibleName(/Compra da rodada feita/);
-  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  await expect(page.locator('[data-a="rer"]')).toHaveAccessibleName(/Já comprou/);
+  await ofertas.first().click(); // 1 compra por rodada
+  await expect(acao).toHaveText('TRAVADO');
+  await expect(acao).toHaveAttribute('aria-disabled', 'true');
   await shot(page, 'mascate-comprou', info);
   await expect(seguir).toHaveText('PRÓXIMA RODADA');
   await seguir.click();
   await expect(seguir).toHaveText('SEGUIR');
-  await expect(comprar).not.toHaveCount(0); // ofertas novas
+  await expect(ofertas).toHaveCount(4); // ofertas novas
   const tamp = page.locator('.mascate .tamp[data-m="0"]'), vender = page.locator('[data-a="vender"]');
   await tamp.click();
-  await expect(vender).toHaveText(/^\+T\$\d+$/);
-  await vender.click(); // 1º toque: só pergunta
-  await expect(vender).toHaveText('CONFIRMAR');
-  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
-  await tamp.click(); // tocar em outro controle cancela a pergunta
+  await expect(vender).toHaveText(/^VENDER T\$\d+$/);
+  await tamp.click(); // tocar de novo solta
   await expect(vender).toHaveCount(0);
   await tamp.click();
-  await expect(vender).toHaveText(/^\+T\$\d+$/);
   await vender.click();
-  await vender.click(); // 2º toque: vende
-  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0);
+  await expect(suas).toHaveCount(0);
   await seguir.click();
   await expect(page.locator('.barra span')).toHaveText('FASE 3/8');
   await expect(jogadas(page)).toHaveText('12');
   expect(erros).toEqual([]);
 });
 
-test('Mascate: comprar o Molde gasta T$ mas não ocupa a bandeja, e a fala explica onde foi', async ({ page }, info) => {
+test('Mascate: comprar o Molde gasta T$ mas não ocupa a bandeja, e o quadro explica onde foi', async ({ page }, info) => {
   await abrir(page);
   await pontuar(page);
   await page.locator('[data-a="prox"]').click();
-  const molde = page.locator('.oferta:last-child .bt[aria-disabled="false"]');
-  await molde.click();
-  await molde.click(); // 2º toque: compra
+  await page.locator('.oferta.molde').click();
+  await page.locator('.ms-acao').click();
   await expect(page.locator('.mascate header b')).not.toHaveText('T$17');
   await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(0); // Molde não é Trapaça: nada entra na bandeja
-  await expect(page.locator('.fala')).toContainText(/Molde de \w+, agora Nv 1\. Molde não ocupa espaço de Trapaça/);
+  await expect(page.locator('.ms-dica')).toContainText(/Molde de \w+, agora Nv 1\. Molde não ocupa espaço de Trapaça/);
   await shot(page, 'mascate-molde', info);
 });
 
@@ -148,9 +146,8 @@ test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça
   await shot(page, 'mascate-pausa', info);
   await q.locator('[data-a="fechar"]').click();
   await expect(page.locator('[data-a="pausa"]')).toBeFocused();
-  const trap = page.locator('.oferta:not(:last-child) .bt[aria-disabled="false"]').first();
-  await trap.click(); // 1º toque: confirmar
-  await trap.click(); // 2º toque: compra
+  await page.locator('.oferta:not(.molde)').first().click();
+  await page.locator('.ms-acao').click();
   await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
   await page.locator('.seguir').click();
   await page.locator('.seguir').click();
@@ -176,22 +173,40 @@ for (const lang of Object.keys(LANGS))
     await abrir(page);
     await pontuar(page);
     await page.locator('[data-a="prox"]').click();
+    await page.locator('.oferta.molde').click(); // o texto mais comprido do quadro
     for (const [w, h] of info.project.name === 'phone' ? [[360, 640], [390, 844]] : [[1024, 768], [1366, 650], [1920, 1080]]) {
       await page.setViewportSize({ width: w, height: h });
       await shot(page, `mascate-${w}-${lang}`, info);
       const m = await page.evaluate(() => {
-        const corpo = document.querySelector('.ms-corpo'), ofertas = document.querySelector('.ofertas'), pe = document.querySelector('.mascate footer').getBoundingClientRect();
+        const botoes = [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect());
         return {
-          lado: document.documentElement.scrollWidth > innerWidth || corpo.scrollWidth > corpo.clientWidth, pe: pe.bottom <= innerHeight,
-          rola: corpo.scrollHeight > corpo.clientHeight + 1 || (matchMedia('(max-aspect-ratio: 4/5)').matches && ofertas.scrollHeight > ofertas.clientHeight + 1), // em pé, só a estante rola
-          pequenos: [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect()).filter(r => r.width && r.height && (r.width < 43.9 || r.height < 43.9)).length, // botão escondido (☰ no computador) não conta
+          rola: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight,
+          fora: botoes.filter(r => r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1).length,
+          pequenos: botoes.filter(r => r.width < 43.9 || r.height < 43.9).length,
           estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
-      expect(m).toMatchObject({ lado: false, pe: true, pequenos: 0, estouram: [] });
-      if (h > 640) expect(m.rola).toBe(false); // só a tela mais baixa rola
+      expect(m).toEqual({ rola: false, fora: 0, pequenos: 0, estouram: [] });
     }
   });
+
+test('Mascate: cada peça no lugar dela na imagem da gralha com o cavalete', async ({ page }, info) => {
+  const phone = info.project.name === 'phone', [w, h] = phone ? [360, 640] : [1920, 1080];
+  await page.setViewportSize({ width: w, height: h });
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('.oferta.l2').click();
+  // centro x e y, em % da tela, medidos em campo-ideias/ms4 (celular e computador)
+  const pecas = ['.ms-menu .ui-ic', 'h1', '.oferta.l1 .tamp', '.oferta.l2 .tamp', '.oferta.l3 .tamp', '.oferta.l4 .tamp', '.ms-acao', 'h2', '.tamps .tamp:nth-child(1)', '.ms-rer', '.seguir'];
+  const REF = phone ? [[9.8, 7.3], [50, 7.3], [14.6, 43.9], [30.2, 46.7], [69.8, 46.6], [85.7, 44], [50, 72.4], [50, 78.5], [26.7, 82.7], [27.3, 94.6], [73, 94.6]]
+    : [[4, 6.8], [50, 7.4], [11.6, 51.9], [19.8, 58.1], [43.2, 57.8], [51.1, 52.4], [79.1, 50.8], [79.1, 61.9], [67.8, 68.9], [70.4, 89.5], [88.1, 89.4]];
+  for (const [i, s] of pecas.entries()) {
+    const b = await page.locator(`.mascate ${s}`).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / w * 100 - REF[i][0]), `${s} x`).toBeLessThan(2);
+    expect.soft(Math.abs((b.y + b.height / 2) / h * 100 - REF[i][1]), `${s} y`).toBeLessThan(s === '.ms-acao' ? 4 : 2); // a tábua desce quando a descrição tem 2 linhas
+  }
+});
 
 test('joga até o fim da fase ou da partida', async ({ page }, info) => {
   test.setTimeout(180_000);
@@ -247,11 +262,23 @@ for (const [w, h] of [[360, 640], [390, 844]])
       expect(m.pequenos).toEqual([]);
       if (w === 390) {
         const b = await page.locator('.tabuleiro').boundingBox();
-        expect(b.width / w).toBeGreaterThanOrEqual(0.86);
-        expect(b.width / w).toBeLessThanOrEqual(0.9);
+        expect(b.width / w).toBeGreaterThanOrEqual(0.66); // o # da pintura do chão da rua (campo-pe.css)
+        expect(b.width / w).toBeLessThanOrEqual(0.7);
       }
       await shot(page, `partida-${w}${velha ? '-velha' : ''}`, info);
     });
+
+test('celular em pé: cada peça no lugar dela na imagem do chão da rua', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await abrir(page);
+  // centro x e y, em % da tela, medidos em campo-ideias/01b
+  const REF = { '.mn .ui-ic': [8.8, 4.4], '.barra span': [50, 4.5], '.placa .num': [50, 12.5], '.tamps': [50, 23.1], '.tabuleiro': [50, 45.9], '.mao .carta:first-child': [12, 74.9], '.bt.desc': [27.1, 92.6], '.baralho': [73.6, 92.6] };
+  for (const [s, [x, y]] of Object.entries(REF)) {
+    const b = await page.locator(s).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - x), `${s} x`).toBeLessThan(2);
+    expect.soft(Math.abs((b.y + b.height / 2) / 6.4 - y), `${s} y`).toBeLessThan(2);
+  }
+});
 
 for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
   for (const lang of w === 1920 ? ['pt'] : Object.keys(LANGS))
@@ -264,28 +291,30 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       await numerada(page);
       await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
       const m = await page.evaluate(() => {
-        const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
-        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.mn', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
-        const junto = ['.ave .fala', '.previa .carimbo', '.baralho .baralho .chapa']; // o balão sai da gralha; a conta passa ao lado do cabo do carimbo
+        const r = s => { const e = document.querySelector(s); return e?.getClientRects().length ? e.getBoundingClientRect() : null; }, tab = r('.tabuleiro'), mao = r('.mao');
+        const pecas = ['.placa .num', '.placa .prog', '.barra span', '.barra b', '.velha-l', '.tamps', '.ave', '.fala', '.previa .msg', '.bt.desc', '.cont.jog', '.cont.jog .marcas', '.cont.desc', '.cont.desc .marcas', '.registro', '.baralho', '.aj', '.mn', '.tabuleiro', '.mao .carta:first-child', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const junto = ['.cont.jog .cont.jog .marcas', '.cont.desc .cont.desc .marcas']; // os riscos são do próprio contador
         const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
         return {
           rolou: scrollY, rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
           tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
           batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
-          lugar: Object.fromEntries(['.placa', '.tamps', '.tabuleiro', '.bt.desc', '.baralho'].map(s => [s, perc(s)])),
-          jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top,
-          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
+          lugar: Object.fromEntries(['.placa .num', '.tamps', '.tabuleiro', '.bt.desc', '.baralho', '.registro .tit', '.cont.jog', '.bt.desc .qt'].map(s => [s, perc(s)])),
+          cortados: [...document.querySelectorAll('.velha-l span + span, .previa')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
-      expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], jogEmCima: true, cortados: [], estouram: [] });
-      expect(m.tab).toBeCloseTo(Math.min(0.63, 0.42 * w / h), 2);
+      expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], cortados: [], estouram: [] });
+      expect(m.tab).toBeCloseTo(Math.min(0.6, 0.37 * w / h), 2);
+      // no computador o contador DESCARTES some; o número fica ao lado do saco e o nome do botão continua dizendo quantos restam
+      await expect(page.locator('.cont.desc')).toBeHidden();
+      await expect(page.locator('.bt.desc')).toHaveAccessibleName(/\(\d+\)/);
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
-        expect(m.carta).toBeCloseTo(154, -1);
-        // centro x, centro y e largura, em % da tela, medidos na imagem de campo aprovada (PRD §15.3)
-        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.8, 88.2, 11.6], '.baralho': [90.7, 74.9, 11.4] };
+        expect(m.carta).toBeCloseTo(161, -1);
+        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01f (o placar e as jogadas mudam de largura com o número: só o centro)
+        const REF = { '.placa .num': [15.7, 39.1], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22], '.registro .tit': [84.5, 15.8, 10.6], '.cont.jog': [86.4, 58.3], '.bt.desc .qt': [18.1, 88.6, 1.8] };
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });
@@ -340,6 +369,21 @@ test('o extrato da fase traz a pontuação, a maior forma, as parcelas e o total
   await expect(f).toContainText(/Maior forma: .+ \(\+\d+ pts\)/);
   await expect(f).toContainText('TOTAL RECEBIDO');
   await expect(f.locator('[data-a="prox"]')).toBeVisible();
+  await expect(page.locator('.registro li').first()).toHaveText(/^\D.*\+[\d.]+$/); // o Extrato do computador: a forma e os pontos
+});
+
+test('celular: a frase de instrução some depois da 1ª carta, e escolher uma carta não escreve nada', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await abrir(page);
+  const faixa = page.locator('.previa .msg');
+  await expect(faixa).toHaveText('Escolha uma carta e depois uma casa.');
+  await numerada(page);
+  await expect(faixa).toHaveText('Escolha uma carta e depois uma casa.');
+  await page.locator('.casa.alvo').first().click();
+  await expect(page.locator('.partida.anim')).toHaveCount(0);
+  await expect(faixa).toHaveText('');
+  await numerada(page);
+  await expect(faixa).toHaveText('');
 });
 
 test('joga uma carta só com o teclado', async ({ page }) => {

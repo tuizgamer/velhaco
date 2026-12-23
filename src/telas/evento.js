@@ -28,7 +28,7 @@ export function montar(el, { run }, ir) {
     return [0, 1].map(i => [cap('T$' + EV.afiador[i]), o(i), EV.afiador[i]]);
   };
   const html = () => quadro({
-    cls: 'balcao feira evento', titulo: t(`ev.${run.ev}.name`), saldo: run.coins, bq: true,
+    cls: `balcao feira evento${t(`ev.${run.ev}.name`).length > 17 ? ' longo' : ''}`, titulo: t(`ev.${run.ev}.name`), saldo: run.coins, bq: true,
     topo: `<div class="ev-ret"><span class="pessoa" data-p="${esc(run.ev)}" aria-hidden="true"></span><p class="ev-fita">${esc(t(`ev.${run.ev}.text`))}</p></div>`,
     corpo: `<p class="ev-texto">${esc(t(`ev.${run.ev}.text`))}</p><div class="ev-lista" role="radiogroup" aria-label="${esc(t('ev.opcoes'))}">${opcoes().map(([icone, texto, custo], i) => {
       const off = !evOk(run, i);

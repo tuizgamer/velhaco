@@ -5,7 +5,7 @@ import './estilo/pecas.css';
 import './estilo/baralhos.css';
 import './estilo/tela.css';
 import './estilo/partida.css';
-import './estilo/mascate.css';
+import './estilo/cavalete.css';
 import './estilo/armazem.css';
 import './estilo/escolha.css';
 import './estilo/mesa.css';
@@ -75,9 +75,9 @@ const blocos = () => [
     + [1, 2, 3, 4, 5, 6].map(d => item(par([16, 16], [d, d]), `descartes ${d}`)).join('')
     + item(par([0, 12], [0, 3]), 'zero') + item(par([1, 12], [1, 3]), '1 sobrando')),
   bloco('Oferta do Mascate', [
-    ['dá para comprar', { id: 'diag', fin: 'base', price: 4, ok: 0 }, {}], ['com acabamento', { id: 'mono', fin: 'prisma', price: 14, ok: 0 }, {}], ['comprada', { id: 'plus', fin: 'base', price: 4, ok: 1 }, { bought: 1 }],
-    ['travada', { id: 'zero', fin: 'holo', price: 9, ok: 0 }, { bought: 1 }], ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['falta dinheiro', { id: 'repete', fin: 'brilho', price: 120, ok: 0 }, {}], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }, {}], ['pedindo confirmação', { id: 'diag', fin: 'base', price: 4, ok: 0 }, {}, true],
-  ].map(([l, o, r, conf]) => item(oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, conf), l)).join('')),
+    ['dá para comprar', { id: 'diag', fin: 'base', price: 4, ok: 0 }], ['escolhida', { id: 'mono', fin: 'prisma', price: 14, ok: 0 }, {}, true], ['travada', { id: 'zero', fin: 'holo', price: 9, ok: 0 }, { bought: 1 }],
+    ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }],
+  ].map(([l, o, r, sel]) => item(`<div class="g-oferta">${oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, sel)}</div>`, l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')

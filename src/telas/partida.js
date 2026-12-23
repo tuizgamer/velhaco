@@ -1,12 +1,12 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
-import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf } from '../engine/index.js';
+import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, SPECIALS } from '../engine/index.js';
 import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
 import { CAPITULOS, TUTORIAL_RUN, roteiro } from '../content/tutorial.js';
 import { TARGETS, MAX_MODS } from '../content/rules.js';
 import { t, num } from '../i18n.js';
-import { esc, rico } from '../pecas/esc.js';
+import { esc } from '../pecas/esc.js';
 import { carta, nomeCarta, nomeCor, vestir } from '../pecas/carta.js';
 import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
@@ -59,9 +59,9 @@ const conta = l => (l.length > 1 ? t('pt.formas', { n: l.length, pts: l.reduce((
 const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreShape(B, n, sh, 0, mods, rules).pts, 0);
 
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
-const REC = { seed: '', k: '', pts: 0, fechou: false };
-// faixa de inspeção: o que a carta escolhida faz (o Coringa mostra as Famílias no lugar)
-const inspecao = c => (c.a === 'pedra' ? rico(t('hint.pedra')) : c.a ? esc(t('cp.d.' + c.a)) : c.e ? rico(t('hint.' + c.e)) : rico(t('msg.sel', { what: nomeCarta(c) })));
+const REC = { seed: '', k: '', pts: 0, fechou: false, blind: undefined, log: [] }; // log: { p: pontos, ks: formas } das jogadas da fase, a mais nova primeiro (Extrato do computador); sem ks = o que já havia
+
+const USOS = ['skip', 'p2', 'clear', ...SPECIALS]; // cartas com a frase uso.<id>
 
 export function montar(el, params, ir) {
   const velha = typeof params.velha === 'string' && bossById(params.velha) ? params.velha : null;
@@ -77,7 +77,9 @@ export function montar(el, params, ir) {
   const eq = colecao().backs.eq; // verso equipado no Armazém
   const cores = DECKS[run.deckId].comp.cols;
   let veloz = leVeloz();
-  if (!run.actions?.length || REC.seed !== run.seed) Object.assign(REC, { seed: run.seed, k: '', pts: 0, fechou: false });
+  if (!run.actions?.length || REC.seed !== run.seed) Object.assign(REC, { seed: run.seed, k: '', pts: 0, fechou: false, blind: undefined });
+  // fase nova limpa o Extrato; sem registro (página recarregada), a lista começa com o total que já havia
+  if (REC.blind !== run.blind) Object.assign(REC, { log: REC.blind === undefined && run.score && !treino ? [{ p: run.score }] : [], blind: run.blind });
   // treino: params.cap é um capítulo só (aba Aprender); sem ele, os da 1ª vez
   const cap = treino && Number.isInteger(params.cap) && CAPITULOS[params.cap] ? params.cap : undefined;
   const passos = treino ? roteiro(cap) : [];
@@ -100,7 +102,7 @@ export function montar(el, params, ir) {
   function lecionar(k, pulou = false) { // entra no passo k do treino
     const antes = passos[passo], s = passos[k];
     if (antes && s.cap !== antes.cap && !pulou) visto(antes.cap);
-    if (k === 0 || s.cap !== antes.cap) Object.assign(run, structuredClone(TUTORIAL_RUN), { score: 0, moves: zerado, phase: 'play' });
+    if (k === 0 || s.cap !== antes.cap) { Object.assign(run, structuredClone(TUTORIAL_RUN), { score: 0, moves: zerado, phase: 'play' }); REC.log = []; }
     passo = k;
     if (s.mao) run.hand = [...s.mao];
     if (s.mesa) run.board = [...s.mesa];
@@ -176,6 +178,20 @@ export function montar(el, params, ir) {
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
   const cheio = () => run.phase === 'play' && isFull(run.board) && !run.hand.some(c => c.a === 'clear'); // só resta descartar
 
+  // carta especial ou de ação que o jogador ainda não jogou neste aparelho: uma linha dizendo o que ela faz (o Coringa já mostra as Famílias)
+  const especie = c => (c?.a && c.a !== 'wild' ? c.a : c?.e || '');
+  const usadas = () => String(ler('velhaco.usadas') ?? '').split(',').filter(k => USOS.includes(k));
+  const novidade = c => { const k = especie(c); return USOS.includes(k) && !usadas().includes(k) ? t('uso.' + k) : ''; };
+  const usou = c => { if (!treino && novidade(c)) gravar('velhaco.usadas', [...usadas(), especie(c)].join(',')); };
+  // a faixa do celular fica vazia: só a instrução até a 1ª carta da partida, a carta nova e os avisos de jogada impossível
+  function avisoFaixa() {
+    if (previa && previa !== t('msg.start')) return previa;
+    const nova = sel != null && novidade(run.hand[sel]);
+    if (nova) return nova;
+    if (cheio()) return t('pt.cheio');
+    return run.actions.some(a => a.t === 'place') ? '' : t('msg.start');
+  }
+
   function html() {
     const ativa = !anim && run.phase === 'play', n = run.size, rules = rulesOf(run), B = anim ? anim.f.board : run.board;
     const c = ativa && sel != null ? run.hand[sel] : null;
@@ -200,12 +216,13 @@ export function montar(el, params, ir) {
     const fala = [treino ? msg : '', previa || (c?.a && !treino ? nomeCarta(c) : treino ? '' : msg)].filter(Boolean).join(' ');
     const pv = c?.a === 'wild'
       ? `<div class="fams"><span class="pk" data-cabe>${esc(t('pk'))}</span>${cores.map(f => `<button class="fam f${f}" data-w="${f}" data-k="w${f}" aria-pressed="${f === wc}" aria-label="${esc(nomeCor(f))}">${f === wc ? '<span class="chk">✓</span>' : ''}</button>`).join('')}</div>`
-      : `<p class="conta">${esc(ultima || '–')}</p><p class="msg">${treino ? esc(fala) : previa ? esc(previa) : c ? inspecao(c) : esc(msg)}</p>`; // no celular, um de cada vez (a conta enquanto pontua, o resto na faixa); no computador, a fala é da gralha
+      : `<p class="conta">${esc(ultima || '–')}</p><p class="msg">${esc(treino ? fala : avisoFaixa())}</p>`; // um de cada vez: a conta enquanto pontua, o aviso no resto do tempo (no treino a fala é da gralha)
 
     const bid = bossOf(run), b = bid && bossById(bid);
+    const nomeForma = ks => (!ks ? t('pt.ext.antes') : ks.length > 1 ? t('pt.ext.formas', { n: ks.length }) : shapeName(ks[0]));
     const nm = Math.max(5, Math.min(8, run.hand.length));
     const dc = ativa && sel != null && run.disc > 0;
-    const L = licao(), regra = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
+    const L = licao(), velhaNome = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}` : '', regra = b ? `${velhaNome}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
     const vem = chega && b ? `<div class="risca-chega" aria-hidden="true"><i class="ret-${esc(b.id)}"></i><i class="ret-risca"></i></div>` : '';
     chega = false;
     const aviso = L && (!anim || pausa)
@@ -215,7 +232,7 @@ export function montar(el, params, ir) {
       : '';
     // zona do polegar: contadores, Descartar (com o nº de descartes) e o baralho, sobre a ardósia
     const dock = `<div class="dock"><div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: run.moves, max: maxJ })}${contador({ tipo: 'desc', label: t('hud.dc'), left: run.disc, max: maxD })}</div>`
-      + `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}">${esc(`${t('aria.disc')} (${run.disc})`)}</button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div></div>`;
+      + `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}"><span class="rot">${esc(t('aria.disc'))}<span class="qt" data-n="${esc(run.disc)}">${esc(` (${run.disc})`)}</span></span></button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div></div>`;
     tela.classList.toggle('tut', treino);
     const L0 = licao();
     tela.classList.toggle('lousa-on', !!L0?.lousa);
@@ -226,14 +243,16 @@ export function montar(el, params, ir) {
     if (L0?.lousa) return lousaHtml(L0);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
     return (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
-      + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe>T$${esc(run.coins)}</b></header>`
+      + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
-      + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span>${esc(regra)}</span></div>` : '')
+      + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '')
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === balao, i === balao)).join('')}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
-      + `<div class="previa${anim ? ' agora' : ''}"><span class="tit">${esc(t('pt.conta.tit'))}</span>${pv}</div>`
+      + `<div class="previa${anim ? ' agora' : ''}">${pv}</div>`
       + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '')
       + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || !!licao()?.ler || (semUso(x) && !run.disc), dica: ativa && sel == null && (licao()?.go?.[0] === h || !!licao()?.ds) })).join('')}</div>`
+      // as linhas novas só entram quando a animação da pontuação termina; o leitor de tela já ouve a pontuação
+      + `<div class="registro" aria-hidden="true"><span class="tit">${esc(t('pt.conta.tit'))}</span><ol>${REC.log.slice(anim ? anim.novas : 0, (anim ? anim.novas : 0) + 3).map(l => `<li><span>${esc(nomeForma(l.ks))}</span><b>${esc('+' + num(l.p))}</b></li>`).join('')}</ol></div>`
       + dock + aviso + vem;
   }
 
@@ -265,13 +284,13 @@ export function montar(el, params, ir) {
     desenhar();
   }
   // mostra cada quadro pelo seu tempo; um toque pula para o fim
-  function tocar(frames) {
+  function tocar(frames, novas) { // novas: linhas do Extrato que esperam o fim
     let k = 0;
     let parar = !!passos[passo + 1]?.para; // o passo seguinte explica com o campo parado no quadro da forma
     if (!veloz && frames.length && !parar) snd('score'); // sem animação: um som só
     const quadros = () => {
       if (k >= frames.length || (!veloz && !parar)) return depois();
-      anim = { f: frames[k++] };
+      anim = { f: frames[k++], novas };
       if (anim.f.shapes) { music.lvl = anim.f.lvl; snd('score', anim.f.lvl); if (anim.f.ctr.length) snd('contraste'); }
       if (parar && anim.f.shapes) { parar = false; lecionar(passo + 1); pausa = quadros; say(msg); return desenhar(); }
       desenhar();
@@ -286,11 +305,13 @@ export function montar(el, params, ir) {
     const formas = [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => shapeName(s.k))))].join(', ');
     registrar(res.frames.flatMap(f => (f.shapes || []).map(s => s.k)));
     if (REC.fechou) Object.assign(REC, { k: '', pts: 0, fechou: false });
+    const novas = run.score > antes ? 1 : 0;
+    if (novas) REC.log.unshift({ p: run.score - antes, ks: [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => s.k)))] });
     for (const f of res.frames) for (const sh of f.shapes || []) if (sh.pts > REC.pts) Object.assign(REC, { k: sh.k, pts: sh.pts });
     const fez = formas ? t('pt.fez', { pts: run.score - antes, formas }) : '';
     if (!treino) msg = cheio() ? t('pt.cheio') : fez || t('msg.start');
     say([nome, fez, cheio() ? t('pt.cheio') : ''].filter(Boolean).join(' '));
-    tocar(res.frames);
+    tocar(res.frames, novas);
   }
 
   function escolher(h) {
@@ -302,7 +323,7 @@ export function montar(el, params, ir) {
     else if (semUso(c) && !run.disc) previa = t('pt.semuso');
     else { sel = h; if (c.a === 'wild') wc = cores[0]; if (semUso(c)) previa = t('pt.sodesc'); }
     snd(previa && sel !== h ? 'bad' : 'sel');
-    say([sel === h ? nomeCarta(c) : '', previa].filter(Boolean).join('. '));
+    say([sel === h ? nomeCarta(c) : '', sel === h ? novidade(c) : '', previa].filter(Boolean).join('. '));
     desenhar();
   }
   function colocar(i) {
@@ -314,6 +335,7 @@ export function montar(el, params, ir) {
     if (!res) { snd('bad'); previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
     previa = '';
+    usou(c);
     snd('place');
     if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes, wait: 350 }); // o gelo racha antes de sumir
     resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));

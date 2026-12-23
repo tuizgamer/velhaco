@@ -100,7 +100,7 @@ flowchart LR
   menu & baralhos & fim & partida & mascate --> ui
   baralhos & armazem & recompensa & caderno & partida --> amostra
   partida & caderno --> carta
-  partida & menu & mascate --> mesaP
+  partida & menu --> mesaP
   partida & mascate --> quadros
   partida & mascate & menu & fim & evento & mapa & recompensa & caderno & armazem & baralhos & mesa & opcoes & ajuda & desafios --> base
   mascate --> oferta
@@ -120,13 +120,13 @@ flowchart LR
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
 | `mapa.js` (Caminho da Feira) | `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-pc`, `mapa-celular`, `marca-*` |
-| `evento.js` (Banco, praça) | `feira.css` | `ev.` | `mesa/pessoa-*`, `marca-evento` |
-| `partida.js` (partida em blocos) | `partida.css`, `campo.css` (PC), `campo-pe.css` (celular em pé), `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/*` (lamparina, caixote, carimbo, gralha, maos-*), `tabuleiro-tampas`; `cartas/*` |
-| `mascate.js` (Mascate) | `mascate.css`, `feira.css` | `shop.`, `ms.`, `mod.` | `mesa/caixa`, `barbante`, `etiqueta`, `correia-*`; `ui/placa-couro`, `pergaminho` |
+| `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*`, `marca-evento` |
+| `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
+| `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
 | `fim.js` (vitória e derrota) | `fim.css` | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/velha-venceu`, `velha-empate`, `gralha-asas`, `gralha-triste`, `corda`, `lamparina`, `bandeira-*` |
 | `base.js` (quadros Pausa e Regras) | `ui.css` (`.ui-folha`), `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | (só CSS) |
 
-Fontes: `src/estilo/fontes.css` (Fraunces, Nunito, Zilla Slab; arquivos em `src/fontes/`).
+Fontes: `src/estilo/fontes.css` (Fraunces, Nunito, Zilla Slab; Scapholene em `--letra-giz`, o que é escrito a giz na partida, sem modificar o arquivo; arquivos em `src/fontes/`).
 
 ## 3. Camadas
 
@@ -184,8 +184,15 @@ Pontos conferidos:
 | Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
+| Chão da rua e topo a giz (partida, mapa e fim, em pé) | `src/estilo/rua.css` |
+| Mascate: a gralha com as ofertas penduradas e o cavalete, cada item em fração da cena (o cavalete estica no celular alto) | `src/estilo/cavalete.css`; arte `mesa/mascate-*`, `mesa/cavalete`, `ui/ms-*`; oferta em `src/pecas/oferta.js`; quadro (nome, descrição, tábua) em `src/telas/mascate.js`; recorte `ferramentas/recortar-mascate-rua.py` |
+| Partida a giz: o que celular em pé e computador têm igual (letra de giz, trilho, riscos, ícones) | `src/estilo/campo-giz.css` |
+| Evento e Banco como barraca de feira, em pé (textos e áreas de toque sobre o fundo pintado) | `src/estilo/barraca.css`; arte `mesa/barraca.webp` e `mesa/pessoa-*` |
+| A mesma barraca no computador (palco 16:9 que estica até 10%; ☰ no lugar da seta; ferramentas na parede só na Ourives) | `src/estilo/barraca-pc.css`; arte `mesa/barraca-pc.webp`, `ui/ev-tabua*`, `ui/ev-ferr-*`, `ui/ms-menu`, `ui/ms-moeda` |
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
-| Layout da partida no computador | `src/estilo/campo.css` |
+| Layout da partida no computador | `src/estilo/campo-pc.css` |
+| Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
+| Descartes no computador (número ao lado do saco, sem o contador DESCARTES) | `.qt` em `src/telas/partida.js`; `campo-pc.css` |
 | Largura e coluna da partida | `src/estilo/partida.css` |
 | Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo `src/estilo/ui.css` (`.ui-folha`) |
 | Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |
@@ -200,6 +207,7 @@ Pontos conferidos:
 | Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
 | Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
+| Arte do chão da rua (fundos do celular e do computador, cova, moeda, saco, monte, gralha pousada) e da barraca dos eventos (fundo, ✓, moedas, carta dourada, seta; no computador, fundo, tábuas e ferramentas) | `ferramentas/recortar-rua.py` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
 | Falas e poses da gralha | `src/pecas/mesa.js` função `gralha`; falas do tutorial `tut.<n>` |
 | Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js`; lousa `src/pecas/lousa.js` e `src/estilo/tutorial.css`; lista dos capítulos na aba Aprender de `ajuda.js` |

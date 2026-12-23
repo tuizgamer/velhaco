@@ -64,10 +64,23 @@
   font-family: 'Charman'; font-style: normal; font-weight: 700 900; font-display: swap;
   src: url('../fontes/charman-900.woff2') format('woff2');
 }
+/* Letra do giz. A licença (src/fontes/LICENSE-Scapholene.txt) permite uso comercial e proíbe modificar: vai o .ttf original, sem converter nem recortar.
+   A faixa de pesos evita o negrito inventado pelo navegador. */
+@font-face {
+  font-family: 'Scapholene'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('../fontes/scapholene.ttf') format('truetype');
+}
+/* o 0 e o 1 da Scapholene se leem como Ø e 7 (+15 virava +75): estes dois vêm da Nunito itálica */
+@font-face {
+  font-family: 'Scapholene'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('../fontes/nunito-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+30-31;
+}
 :root {
   --letra-titulo: 'Fraunces', Georgia, serif;
   --letra-menu: 'Charman', 'Kalheuh Display', var(--letra-titulo);
   --letra-texto: 'Nunito', system-ui, sans-serif;
+  --letra-giz: 'Scapholene', 'Nunito', system-ui, sans-serif; /* só o que é escrito a giz, e nunca menor que ~20px: o traço é fino */
   --letra-numero: 'Zilla Slab', Georgia, serif;
 }
 /* só 0 a 9 e +: o Valor das cartas */

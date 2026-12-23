@@ -75,7 +75,7 @@ def traco(nome, junta=71):
 
 def salvar(im, nome, lado):
     im = im.copy()
-    if nome in ('aba2-off', 'aba2-on', 'ev-moldura'):  # a folha traz uma legenda ("(1) Normal", "Variation 2") embaixo da peça: corta no primeiro vão vazio
+    if nome in ('aba2-off', 'aba2-on'):  # a folha traz uma legenda ("(1) Normal", "Variation 2") embaixo da peça: corta no primeiro vão vazio
         vazio = [y for y in range(im.height) if not np.asarray(im.getchannel('A'))[y].any()]
         if vazio:
             im = im.crop((0, 0, im.width, vazio[0]))
@@ -171,7 +171,7 @@ def latao(im):
 
 
 # nome: (largura, canto, bordas em faixa?)
-PAINEIS = {'pergaminho': (872, 100, True), 'cartao': (900, 78, True), 'cartao-b': (900, 78, True), 'ardosia': (849, 100, False)}
+PAINEIS = {'pergaminho': (872, 100, True), 'cartao': (900, 78, True), 'cartao-b': (900, 78, True)}
 # nome: (moldura lateral, (meia faixa lisa, meia faixa onde o degradê acaba)), em px da imagem final
 CALMAS = {'topo-pular': (42, (3, 42))}
 GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg', 'slot-vazio.jpg', *(f'../repintar-celular/{n}-novo.jpg' for n in ('13-des-velha', '14-des-saco', '15-des-livro', '16-des-regras'))}  # os des- vêm em papel branco: a mesma conta serve
@@ -195,19 +195,13 @@ for folha, total, nomes, lado, junta in (
     ('aba2-tabua.jpg', 3, {'aba2-off': 0, 'aba2-on': 1}, 900, 71),
     ('aba2-selo.jpg', 6, {'aba2-selo': 1}, 400, 71),
     ('aba2-ic-deck.jpg', 3, {'aba2-ic-deck': 2}, 256, 71),
-    ('ev-moldura.jpg', 3, {'ev-moldura': 1}, 900, 71),
-    ('ev-fita.jpg', 3, {'ev-fita': 1}, 1000, 71),
     ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
     ('topo-quadrado.jpg', 1, {'topo-botao': 0}, 192, 71),
-    ('topo-fase.jpg', 1, {'topo-fase': 0}, 700, 71),
     ('topo-moeda.jpg', 1, {'topo-moeda': 0}, 420, 71),
-    ('topo-moldura.jpg', 1, {'topo-moldura': 0}, 900, 71),
-    ('topo-trilho.jpg', 1, {'topo-trilho': 0}, 1200, 71),
     ('topo-pular.jpg', 1, {'topo-pular': 0}, 480, 71),
     ('topo-seguir.jpg', 1, {'topo-seguir': 0}, 900, 71),
     ('../repintar-celular/02-pergaminho-novo.jpg', 3, {'pergaminho': 0}, 900, 71),
     ('../repintar-celular/03-cartao-novo.jpg', 2, {'cartao': 0, 'cartao-b': 1}, 900, 71),
-    ('../repintar-celular/04-ardosia-novo.jpg', 3, {'ardosia': 1}, 900, 71),
     ('../repintar-celular/06-ic-dicas-novo.jpg', 3, {'ic-dicas': 0}, 256, 71),
     ('../repintar-celular/07-ic-limpar-novo.jpg', 3, {'ic-limpar': 0}, 256, 71),
     ('../repintar-celular/08-ic-trocar-novo.jpg', 3, {'ic-trocar': 0}, 256, 71),

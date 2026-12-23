@@ -1,0 +1,23 @@
+/* Dentro da partida o mundo é o chão da rua e tudo se escreve a giz (madeira só fora dela). Só no celular em pé. O topo da partida também vale no computador (campo-giz.css). Depois de campo-pe.css. */
+@media (max-aspect-ratio: 4/5) {
+  :root { --giz-rua: #F7F1E3; --sombra-giz: 0 1px 2px rgba(8, 10, 16, .9), 0 0 6px rgba(8, 10, 16, .6); }
+  html:has(:is(.mapa, .fim)) { background: #242c3a url(../arte/mesa/rua-celular.webp) left bottom / max(100vw, 59.6dvh) auto no-repeat; } /* 6% maior que a tela e presa embaixo */
+  html:has(.partida) { background: #242c3a url(../arte/mesa/rua-celular.webp) 0 0 / 100vw 100dvh no-repeat; } /* esticado: % da pintura = % da tela */
+
+  /* a lamparina traz madeira pintada nas beiradas */
+  .mapa.balcao::after, .fim::before { content: none; }
+  .balcao.mapa > header { padding-left: 0; }
+
+  /* cabeçalhos a giz: sem tábua, sem o contorno marrom do ui.css */
+  html :is(.mapa > header h1, .fim > h1, .partida .barra span, .partida .barra b, .partida .ui-bq .ui-q) { color: var(--giz-rua) !important; -webkit-text-stroke: 0; text-shadow: var(--sombra-giz) !important; }
+  html :is(.partida, .mapa) .ui-bq { background: none; }
+  .ui-bq:focus-visible { outline-color: #fff; }
+  :is(.partida, .mapa) .ui-bq :is(.ic-menu, .ic-voltar) { background: var(--giz-rua); filter: drop-shadow(0 1px 1px rgba(8, 10, 16, .9)); -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat; }
+  .ui-bq .ic-menu { --mascara: url(../arte/ui/ic-menu.webp); }
+  .ui-bq .ic-voltar { --mascara: url(../arte/ui/ic-voltar.webp); }
+
+  /* saldo: só a moeda (o quadrado da esquerda de topo-moeda) e o número */
+  html :is(.balcao.feira > header > .saldo) { display: flex; align-items: center; justify-content: flex-end; gap: 4px; width: auto; height: auto; padding: 0 2px; background: none; color: var(--giz-rua); font: 700 19px/1 var(--letra-numero); text-shadow: var(--sombra-giz); }
+  .balcao.feira > header > .saldo::before { content: ""; flex: none; width: 30px; height: 30px; background: url(../arte/ui/topo-moeda.webp) left center / auto 100% no-repeat; clip-path: circle(47%); }
+
+}
