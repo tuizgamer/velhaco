@@ -18,7 +18,7 @@
   .partida .caiu1 .carta { --de: -109%; } .partida .caiu2 .carta { --de: -217%; } .partida .caiu3 .carta { --de: -326%; }
   .partida .casa.alvo { outline-color: var(--giz); outline-offset: -9px; background: none; border-radius: 12px; }
   .partida .tabuleiro.n4 { --lig: 14px; --gz: 18px; }
-  .partida .m { width: 3px; border: 0; border-radius: 2px; background: rgba(239, 230, 214, .25); }
+  .partida .m { width: 3px; border: 0; border-radius: 2px; background: var(--giz50); }
   .partida .desc .m { width: 4px; }
   .partida .marcas { gap: 3px; }
   .partida .m.cheia { background: var(--giz); }

@@ -22,3 +22,7 @@
   .abertura .ab-toque .bloco { font-size: 24px; }
   .abertura > footer:has(.ui-placa) { flex-direction: row; justify-content: center; gap: 24px; }
 }
+/* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .abertura > footer .bt.ab-pular { font-size: 18px; }
+}

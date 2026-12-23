@@ -4,8 +4,9 @@
 .tela.mapa > header, .tela.mapa > footer, .mapa .corpo, .mapa .mp-escolha, .mapa .duas { display: contents; }
 .mapa h2 { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* a Nunito do jogo para em 600: o traço dá o peso dos títulos da pintura */
-html .tela.mapa.balcao > header > h1, .mapa > header > .saldo::after, .c-fase, .c-premio, .mapa .p-t b { -webkit-text-stroke: .028em currentColor; }
-html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
+.mapa > header > .saldo::after, .c-fase, .c-premio, .mapa .p-t b { -webkit-text-stroke: .028em currentColor; }
+/* o título é a giz, como os outros */
+html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; }
 .trilha { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .trilha li { position: absolute; width: calc(10.91 * var(--u)); height: calc(10.91 * var(--u)); translate: -50% -50%; border-radius: 50%; pointer-events: auto; }
 .op { position: absolute; inset: 0; border-radius: 50%; }
@@ -49,7 +50,7 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
     --eb: min(var(--sobra), .1274 * var(--s)); --ea: calc(var(--sobra) - var(--eb)); --x0: calc((100% - var(--sw)) / 2);
     --sb: calc(var(--s) + var(--eb) / .3185); --tb: calc(var(--ea) + .6815 * (var(--s) - var(--sb)));
     position: relative; isolation: isolate; display: block; width: 100%; max-width: none; height: var(--alt); margin: var(--sat) 0 0; padding: 0; overflow: clip;
-    color: #f3e7cc; font-family: var(--letra-texto); text-shadow: 0 2px 3px rgba(0, 0, 0, .7);
+    color: var(--giz); font-family: var(--letra-texto); text-shadow: 0 2px 3px rgba(0, 0, 0, .7);
   }
   .tela.mapa::before, .tela.mapa::after { content: none; }
 
@@ -61,12 +62,12 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
   .tela.mapa > .mp-menu { position: absolute; left: calc(var(--x0) + .0972 * var(--sw)); top: calc(var(--ea) + .0727 * var(--s)); translate: -50% -50%; display: grid; place-items: center; width: max(44px, .12 * var(--sw)); height: max(44px, .067 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
   .tela.mapa > .mp-menu .ui-ic { width: calc(.0635 * var(--sw)); height: calc(.0312 * var(--s)); background: url(../arte/ui/ms-menu.webp) center / 100% 100% no-repeat; }
   .tela.mapa > .mp-menu:focus-visible { outline: 3px solid #fff; }
-  html .tela.mapa.balcao > header > h1 { position: absolute; left: 50%; top: calc(var(--ea) + .0731 * var(--s)); translate: -50% -50%; flex: none; width: max-content; margin: 0; color: #f3e7cc !important; font: 800 calc(.0537 * var(--sw))/1 var(--letra-texto); font-family: var(--letra-texto) !important; letter-spacing: 0; text-align: center; white-space: nowrap; text-shadow: 0 2px 3px rgba(0, 0, 0, .7) !important; }
-  html:lang(es) .tela.mapa.balcao > header > h1 { font-size: calc(.0495 * var(--sw)); } /* o título mais comprido não encosta na moeda */
+  html .tela.mapa.balcao > header > h1 { position: absolute; left: 50%; top: calc(var(--ea) + .0731 * var(--s)); translate: -50% -50%; flex: none; width: max-content; margin: 0; color: var(--giz) !important; font: 400 calc(.052 * var(--sw))/1 var(--letra-giz); font-family: var(--letra-giz) !important; letter-spacing: 0; text-align: center; white-space: nowrap; text-shadow: var(--sombra-giz) !important; }
+  html:lang(es) .tela.mapa.balcao > header > h1 { font-size: calc(.048 * var(--sw)); } /* o título mais comprido não encosta na moeda */
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   html .tela.mapa.balcao > header > .saldo { position: absolute; right: calc(var(--x0) + .062 * var(--sw)); top: calc(var(--ea) + .075 * var(--s)); translate: 0 -50%; display: flex; align-items: center; gap: calc(.008 * var(--sw)); width: auto; height: auto; padding: 0; background: none; font-size: 0; }
   html .tela.mapa.balcao > header > .saldo::before { content: ""; width: max(24px, calc(.066 * var(--sw))); height: auto; aspect-ratio: 1; clip-path: none; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
-  .mapa > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; color: #f3e7cc; font: 800 calc(.046 * var(--sw))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
+  .mapa > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; color: var(--giz); font: 800 calc(.046 * var(--sw))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
 
   /* os pratos: a cena inteira, por cima do fundo. --mx/--my vêm do mapa.js */
   .mapa .rua { position: absolute; left: var(--x0); top: var(--ea); width: var(--sw); height: var(--s); container-type: inline-size; pointer-events: none; text-shadow: none; }
@@ -78,10 +79,10 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
   .trilha li.velha.d3 > b { font-size: calc(2.4 * var(--u)); }
 
   /* o que a parada deu: entre o papel e as pedras */
-  .mapa .mp-fala { position: absolute; left: 50%; top: calc(var(--ea) + .7065 * var(--s)); translate: -50% -50%; box-sizing: border-box; width: max-content; max-width: calc(.96 * var(--sw)); margin: 0; padding: 0 8px; border-radius: 8px; background: rgba(19, 27, 48, .88); color: #f3e7cc; font: 600 max(14px, calc(.035 * var(--sw)))/1.05 var(--letra-texto); text-align: center; text-wrap: balance; }
+  .mapa .mp-fala { position: absolute; left: 50%; top: calc(var(--ea) + .7065 * var(--s)); translate: -50% -50%; box-sizing: border-box; width: max-content; max-width: calc(.96 * var(--sw)); margin: 0; padding: 0 8px; border-radius: 8px; background: rgba(19, 27, 48, .88); color: var(--giz); font: 600 max(14px, calc(.035 * var(--sw)))/1.05 var(--letra-texto); text-align: center; text-wrap: balance; }
 
   /* as pedras: o botão é a pedra pintada; o giz só na escolhida */
-  .mapa .parada, .pd-nota { position: absolute; top: calc(var(--tb) + .7414 * var(--sb)); box-sizing: border-box; width: calc(.408 * var(--sw)); height: calc(.1354 * var(--sb)); min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: #f3e7cc; font: 600 14px/1.1 var(--letra-texto); text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
+  .mapa .parada, .pd-nota { position: absolute; top: calc(var(--tb) + .7414 * var(--sb)); box-sizing: border-box; width: calc(.408 * var(--sw)); height: calc(.1354 * var(--sb)); min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--giz); font: 600 14px/1.1 var(--letra-texto); text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
   .mapa .parada { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .mapa .parada:nth-child(1), .pd-nota.e { left: calc(var(--x0) + .067 * var(--sw)); }
   .mapa .parada:nth-child(2), .pd-nota.d, .mapa .mp-ro { left: calc(var(--x0) + .528 * var(--sw)); }
@@ -123,7 +124,7 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
   #tela > .mapa {
     --sw: min(100vw, 195.56dvh); --s: min(100dvh, 61.875vw);
     position: fixed; left: calc((100vw - var(--sw)) / 2); top: calc((100dvh - var(--s)) / 2); display: block; width: var(--sw); max-width: none; height: var(--s);
-    margin: 0; padding: 0; overflow: clip; color: #f3e7cc; font-family: var(--letra-texto); text-shadow: 0 2px 3px rgba(0, 0, 0, .7);
+    margin: 0; padding: 0; overflow: clip; color: var(--giz); font-family: var(--letra-texto); text-shadow: 0 2px 3px rgba(0, 0, 0, .7);
   }
   #tela > .mapa::before, #tela > .mapa::after { content: none; }
   .mp-fundo { position: absolute; inset: 0; z-index: -1; background: url(../arte/mesa/mapa-rua-pc.webp) 0 0 / 100% 100% no-repeat; pointer-events: none;
@@ -135,11 +136,11 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
   #tela > .mapa > .mp-menu { position: absolute; left: 4.72%; top: 8.07%; translate: -50% -50%; display: grid; place-items: center; width: max(44px, .045 * var(--sw)); height: max(44px, .065 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
   #tela > .mapa > .mp-menu .ui-ic { width: calc(.032 * var(--sw)); height: calc(.0503 * var(--s)); background: url(../arte/ui/ms-menu.webp) center / 100% 100% no-repeat; filter: none; -webkit-mask: none; mask: none; }
   #tela > .mapa > .mp-menu:focus-visible { outline: 3px solid #fff; }
-  html #tela > .mapa.balcao > header > h1 { position: absolute; left: 50.04%; top: 7.97%; translate: -50% -50%; flex: none; width: max-content; margin: 0; scale: .86 1; color: #f3e7cc !important; font: 800 calc(.039 * var(--sw))/1 var(--letra-texto); font-family: var(--letra-texto) !important; letter-spacing: 0; text-align: center; white-space: nowrap; text-shadow: 0 2px 3px rgba(0, 0, 0, .7) !important; }
+  html #tela > .mapa.balcao > header > h1 { position: absolute; left: 50.04%; top: 7.97%; translate: -50% -50%; flex: none; width: max-content; margin: 0; color: var(--giz) !important; font: 400 calc(.039 * var(--sw))/1 var(--letra-giz); font-family: var(--letra-giz) !important; letter-spacing: 0; text-align: center; white-space: nowrap; text-shadow: var(--sombra-giz) !important; }
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   html #tela > .mapa.balcao > header > .saldo { position: absolute; right: 3.01%; top: 7.97%; translate: 0 -50%; display: flex; align-items: center; gap: calc(.003 * var(--sw)); width: auto; height: auto; padding: 0; background: none; font-size: 0; }
   html #tela > .mapa.balcao > header > .saldo::before { content: ""; width: max(24px, calc(.0513 * var(--sw))); height: auto; aspect-ratio: 1; clip-path: none; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
-  #tela > .mapa > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; color: #f3e7cc; font: 800 calc(.038 * var(--sw))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
+  #tela > .mapa > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; color: var(--giz); font: 800 calc(.038 * var(--sw))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
 
   /* os pratos. --x/--y/--d (centro e diâmetro em % da pintura) vêm do mapa.js; o 8º é maior e o que está nele cresce junto */
   .mapa .rua { position: absolute; inset: 0; pointer-events: none; text-shadow: none; }
@@ -153,10 +154,10 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
   .trilha .pl-c { background-image: url(../arte/ui/mp-carimbo-pc.webp); }
 
   /* o que a parada deu: na pedra do chão, embaixo da tábua */
-  .mapa .mp-fala { position: absolute; left: 81.21%; top: 95.4%; translate: -50% -50%; width: calc(.3 * var(--sw)); margin: 0; color: #f3e7cc; font: 600 max(14px, calc(.0145 * var(--sw)))/1.1 var(--letra-texto); text-align: center; text-wrap: balance; }
+  .mapa .mp-fala { position: absolute; left: 81.21%; top: 95.4%; translate: -50% -50%; width: calc(.3 * var(--sw)); margin: 0; color: var(--giz); font: 600 max(14px, calc(.0145 * var(--sw)))/1.1 var(--letra-texto); text-align: center; text-wrap: balance; }
 
   /* as pedras: o botão é o contorno de giz da imagem */
-  .mapa .parada, .pd-nota { position: absolute; top: 78.44%; box-sizing: border-box; width: 27.46%; height: 17.13%; margin: 0; padding: 0; border: 0; background: none; color: #f3e7cc; font: 600 14px/1.1 var(--letra-texto); text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
+  .mapa .parada, .pd-nota { position: absolute; top: 78.44%; box-sizing: border-box; width: 27.46%; height: 17.13%; margin: 0; padding: 0; border: 0; background: none; color: var(--giz); font: 600 14px/1.1 var(--letra-texto); text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
   .mapa .parada { cursor: pointer; }
   .mapa .parada:nth-child(1), .pd-nota.e { left: 4.7%; }
   .mapa .parada:nth-child(2), .pd-nota.d, .mapa .mp-ro { left: 35.12%; }

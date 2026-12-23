@@ -2,7 +2,7 @@
    Posição e tamanho ficam em campo-pe.css e campo-pc.css. Depois de campo.css e ui.css; antes daqueles dois. */
 @media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .raiz > .partida {
-    --giz-rua: #DEDCD0; --sombra-giz: 0 1px 2px rgba(8, 10, 16, .9), 0 0 5px rgba(8, 10, 16, .5);
+    --sombra-giz: 0 1px 2px rgba(8, 10, 16, .9), 0 0 5px rgba(8, 10, 16, .5);
     position: relative; display: block; width: 100%; max-width: none; padding: 0; overflow: clip; color: var(--giz-rua); text-shadow: var(--sombra-giz); font-synthesis: none;
   }
   /* os quadros de papel e couro seguem sem a sombra do giz */
@@ -72,7 +72,7 @@
   .raiz .partida .bt.desc .rot { position: absolute; translate: -50% -50%; }
   .raiz .partida .qt { display: none; } /* o número já está em DESCARTES */
   .raiz .partida .bt.desc::before { content: ""; position: absolute; inset: auto; translate: -50% -50%; }
-  .raiz .partida .bt.desc[aria-disabled="false"] { color: #fff; text-shadow: 0 0 6px rgba(255, 248, 225, .9), var(--sombra-giz); background: radial-gradient(closest-side, rgba(255, 236, 190, .2), transparent); }
+  .raiz .partida .bt.desc[aria-disabled="false"] { color: var(--giz); text-shadow: 0 0 6px rgba(255, 248, 225, .9), var(--sombra-giz); background: radial-gradient(closest-side, rgba(255, 236, 190, .2), transparent); }
   .raiz .partida .bt.desc[aria-disabled="false"]::before { filter: brightness(1.2) drop-shadow(0 0 4px rgba(255, 240, 200, .7)); }
   .raiz .partida .bt.desc:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 

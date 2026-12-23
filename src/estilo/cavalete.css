@@ -6,7 +6,7 @@ html:has(.mascate) { background: #131b30; }
   --s: min(100dvh, 177.78vw); --sw: calc(var(--s) * .5625); --sobra: calc(100dvh - var(--s));
   --eb: clamp(0px, (var(--sobra) - .03 * var(--s)) * .7, .11 * var(--s)); --ea: calc(var(--sobra) - var(--eb)); --tb: calc(var(--ea) + var(--eb)); --x0: calc((100% - var(--sw)) / 2);
   position: relative; display: block; width: 100%; max-width: none; height: 100dvh; margin: 0; padding: 0; overflow: clip;
-  color: #f1e3c4; font: 600 max(14px, calc(.037 * var(--sw)))/1.2 var(--letra-texto);
+  color: var(--giz); font: 600 max(14px, calc(.037 * var(--sw)))/1.2 var(--letra-texto);
 }
 .mascate :is(header, footer, .ms-corpo, .ofertas, .tamps) { display: contents; }
 
@@ -24,7 +24,7 @@ html:has(.mascate) { background: #131b30; }
 .mascate header h1 { position: absolute; left: 50%; top: calc(var(--ea) + .0735 * var(--s)); translate: -50% -50%; flex: none; margin: 0; color: #f3e3c3; font: 700 calc(.081 * var(--sw))/1 var(--letra-titulo); white-space: nowrap; text-shadow: 0 2px 4px rgba(0, 0, 0, .6); }
 .ms-sub { position: absolute; left: 50%; top: calc(var(--ea) + .1215 * var(--s)); translate: -50% -50%; width: max-content; max-width: 96%; margin: 0; font: 600 max(14px, calc(.0385 * var(--sw)))/1.2 var(--letra-texto); text-align: center; text-wrap: balance; text-shadow: 0 1px 3px #000; }
 /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
-.mascate header > .saldo { position: absolute; right: calc(var(--x0) + .063 * var(--sw)); top: calc(var(--ea) + .0748 * var(--s)); translate: 0 -50%; display: flex; align-items: center; gap: calc(.013 * var(--sw)); width: auto; height: auto; padding: 0; background: none; color: #f3e3c3; font-size: 0; text-shadow: 0 2px 3px #000; }
+.mascate header > .saldo { position: absolute; right: calc(var(--x0) + .063 * var(--sw)); top: calc(var(--ea) + .0748 * var(--s)); translate: 0 -50%; display: flex; align-items: center; gap: calc(.013 * var(--sw)); width: auto; height: auto; padding: 0; background: none; color: var(--giz); font-size: 0; text-shadow: 0 2px 3px #000; }
 .mascate header > .saldo::before { content: ""; width: max(24px, calc(.0622 * var(--sw))); aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
 .mascate header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font: 700 calc(.0585 * var(--sw))/1 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; }
 
@@ -65,7 +65,7 @@ html:has(.mascate) { background: #131b30; }
 .ms-quadro > * { min-width: 0; margin: 0; }
 .ms-nome { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
 .ms-nome { grid-area: n; font-size: max(20px, calc(.066 * var(--sw))); line-height: .92; } /* o maior nome nos 3 idiomas tem 9,1em: cabe numa linha */
-.ms-tipo { grid-area: t; align-self: center; color: rgba(247, 241, 227, .8); font: 800 max(14px, calc(.032 * var(--sw)))/1.05 var(--letra-texto); text-transform: uppercase; text-wrap: balance; }
+.ms-tipo { grid-area: t; align-self: center; color: var(--giz80); font: 800 max(14px, calc(.032 * var(--sw)))/1.05 var(--letra-texto); text-transform: uppercase; text-wrap: balance; }
 .ms-desc { grid-area: d; margin-top: calc(.15 * var(--eb)); font-size: max(14px, calc(.04 * var(--sw) + .05 * var(--eb))); line-height: 1.1; text-wrap: pretty; }
 .ms-desc .ms-fin { display: block; }
 .ms-quadro > .ms-dica { grid-area: 1 / 1 / -1 / -1; align-self: center; text-wrap: balance; }
@@ -87,7 +87,7 @@ html:has(.mascate) { background: #131b30; }
 
 /* suas Trapaças: o fio, o título e as 5 vagas */
 .ms-fio { position: absolute; left: calc(var(--x0) + .18 * var(--sw)); width: calc(.6376 * var(--sw)); top: calc(var(--tb) + .7555 * var(--s)); height: calc(.0149 * var(--s)); background: url(../arte/ui/ms-fio.webp) center / 100% 100% no-repeat; }
-.mascate h2 { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); top: calc(var(--tb) + .8345 * var(--s)); translate: 0 -50%; margin: 0; color: rgba(247, 241, 227, .8); font: 800 max(14px, calc(.032 * var(--sw)))/1 var(--letra-texto); text-transform: uppercase; white-space: nowrap; } /* legenda, embaixo das tampinhas */
+.mascate h2 { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); top: calc(var(--tb) + .8345 * var(--s)); translate: 0 -50%; margin: 0; color: var(--giz80); font: 800 max(14px, calc(.032 * var(--sw)))/1 var(--letra-texto); text-transform: uppercase; white-space: nowrap; } /* legenda, embaixo das tampinhas */
 .mascate .tamps .tamp { --d: calc(.095 * var(--sw)); position: absolute; left: calc(var(--x0) + var(--x) * var(--sw)); top: calc(var(--tb) + .794 * var(--s)); translate: -50% -50%; width: max(44px, var(--d)); height: max(44px, var(--d)); min-width: 0; min-height: 0; margin: 0; padding: max(0px, (44px - var(--d)) / 2); outline: 0; background-origin: content-box; background-clip: content-box; }
 .mascate .tamps .tamp.vazia { width: calc(.0992 * var(--sw)); height: calc(.0939 * var(--sw)); padding: 0; background: url(../arte/ui/ms-vaga.webp) center / 100% 100% no-repeat; border: 0; opacity: 1; }
 .mascate .tamps .tamp:focus-visible { outline: 3px solid #fff; border-radius: 50%; }
@@ -112,7 +112,7 @@ html:has(.mascate) { background: #131b30; }
   .mascate header > .ui-bq.ms-menu { left: calc(var(--x0) + .0404 * var(--sw)); top: calc(var(--ea) + .0681 * var(--s)); width: max(44px, .045 * var(--sw)); height: max(44px, .065 * var(--s)); }
   .mascate header > .ui-bq.ms-menu .ui-ic { width: calc(.0271 * var(--sw)); height: calc(.041 * var(--s)); }
   .mascate header h1 { top: calc(var(--ea) + .0755 * var(--s)); font-size: calc(.0298 * var(--sw)); }
-  .ms-sub { top: calc(var(--ea) + .1335 * var(--s)); font-size: max(14px, calc(.0168 * var(--sw))); }
+  .ms-sub { top: calc(var(--ea) + .1335 * var(--s)); font-size: max(18px, calc(.0168 * var(--sw))); }
   .mascate header > .saldo { right: calc(var(--x0) + .0264 * var(--sw)); top: calc(var(--ea) + .0705 * var(--s)); gap: calc(.0058 * var(--sw)); }
   .mascate header > .saldo::before { width: calc(.0266 * var(--sw)); }
   .mascate header > .saldo::after { font-size: calc(.026 * var(--sw)); }
@@ -120,6 +120,7 @@ html:has(.mascate) { background: #131b30; }
   .oferta .of-p { padding-top: calc(.004 * var(--sw)); }
   .of-p b { font-size: calc(.021 * var(--sw)); }
   .of-p small { font-size: max(12px, calc(.0145 * var(--sw))); }
+  .mascate .of-p small { font-size: max(18px, calc(.0145 * var(--sw))); } /* só no Mascate: na galeria a peça é menor */
   .oferta.l1 { --ax: 15.85%; --aw: 71.27%; --cy: 36.03%; --ch: 40.9%; --ey: 81.38%; }
   .oferta.l2 { --ax: 13.87%; --aw: 72.26%; --cy: 38.59%; --ch: 39.39%; --ey: 81.87%; }
   .oferta.l3 { --ax: 15.36%; --aw: 71.27%; --cy: 37.54%; --ch: 39.93%; --ey: 81.42%; }
@@ -139,7 +140,7 @@ html:has(.mascate) { background: #131b30; }
   .ms-desc { margin-top: calc(.018 * var(--s)); font-size: max(18px, calc(.0165 * var(--sw))); line-height: 1.25; }
   .ms-quadro > .ms-acao { --th: calc(.0655 * var(--s)); width: calc(.1666 * var(--sw)); font-size: calc(.019 * var(--sw)); }
   .ms-tabua { font-size: calc(.019 * var(--sw)); }
-  .ms-rer small { font-size: max(14px, calc(.0125 * var(--sw))); }
+  .ms-rer small { font-size: max(18px, calc(.0125 * var(--sw))); }
   .mascate footer > .ms-tabua { --th: calc(.0734 * var(--s)); top: calc(var(--ea) + .8952 * var(--s)); }
   .mascate footer > .ms-rer { left: calc(var(--x0) + .6176 * var(--sw)); width: calc(.1722 * var(--sw)); }
   .mascate footer > .seguir { left: calc(var(--x0) + .7991 * var(--sw)); width: calc(.1641 * var(--sw)); }

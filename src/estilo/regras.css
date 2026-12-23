@@ -34,11 +34,13 @@
 /* computador: as abas centradas sobre a folha, o saldo no canto, tudo na escala do Armazém */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .regras .abas { grid-area: 2 / 2; position: relative; z-index: 2; justify-self: center; width: min(100%, calc(56 * var(--u))); margin-bottom: calc(-.4 * var(--u)); gap: calc(1 * var(--u)); }
-  .aba-p { min-height: calc(5 * var(--u)); border-width: calc(.9 * var(--u)) calc(1.1 * var(--u)); border-image-width: calc(1.2 * var(--u)) calc(1.4 * var(--u)); font-size: max(14px, 1.25 * var(--u)); }
+  .aba-p { min-height: calc(5 * var(--u)); border-width: calc(.9 * var(--u)) calc(1.1 * var(--u)); border-image-width: calc(1.2 * var(--u)) calc(1.4 * var(--u)); font-size: max(18px, 1.25 * var(--u)); }
   .aba-p[aria-selected="true"] { min-height: calc(5.8 * var(--u)); }
   .aba-p[aria-selected="true"]::after { width: calc(2.6 * var(--u)); top: calc(-1.8 * var(--u)); right: 0; }
   .regras .painel > h2 { font-size: max(20px, 2 * var(--u)); margin-bottom: calc(.8 * var(--u)); }
-  .regras .nota-r { font-size: max(15px, 1.05 * var(--u)); }
+  .regras .nota-r { font-size: max(18px, 1.05 * var(--u)); }
   .regras > header .ui-bq { width: max(44px, 3.7 * var(--u)); height: max(44px, 3.7 * var(--u)); }
   .regras > header { gap: calc(1.6 * var(--u)); }
+  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
+  .regras .ap-item, .regras .ap-item :is(small, i) { font-size: 18px; }
 }

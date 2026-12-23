@@ -223,6 +223,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   await voltar(page, RICO);
   await page.goto('/');
   await a(page, 'baralhos').click();
+  await expect(page.locator('.saldo')).toBeVisible({ visible: info.project.name === 'phone' }); // no computador esta tela não mostra saldo
   await monte('mono').click();
   await expect(page.locator('.previa-b .d-mono .carta')).toHaveCount(6);
   await page.waitForLoadState('networkidle');

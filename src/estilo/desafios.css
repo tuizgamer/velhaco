@@ -60,10 +60,13 @@
   .velhas .molduras.solo { grid-template-columns: minmax(0, 1fr); justify-content: center; }
   .velhas .v-grande { width: auto; height: calc(38 * var(--u)); }
   .velhas .v-rot { display: block; }
-  .velhas .corpo { grid-area: 2 / 4 / 4 / 5; margin: calc(2.6 * var(--u)) calc(2.6 * var(--u)) calc(1.4 * var(--u)); padding: 0 6px 18px; font-size: max(15px, 1.15 * var(--u)); }
+  .velhas .corpo { grid-area: 2 / 4 / 4 / 5; margin: calc(2.6 * var(--u)) calc(2.6 * var(--u)) calc(1.4 * var(--u)); padding: 0 6px 18px; font-size: max(18px, 1.15 * var(--u)); }
   .velhas .corpo h2 { font-size: max(18px, 1.5 * var(--u)); }
   .velhas > footer { grid-area: 5 / 4; align-self: stretch; justify-self: stretch; width: auto; padding: 0; }
   .velhas > footer .ui-placa { --q: calc(.4 * var(--u)); width: min(100%, calc(68 * var(--q))); }
+  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
+  .velhas .v-rot, .velhas .cab .etq { font-size: 18px; }
+  .velhas > footer .ui-placa .ui-t1 { font-size: max(18px, 3.2 * var(--q)); }
 }
 
 /* celular em pé (UX de dez/2026): barra única (voltar de madeira e título), as seis molduras com plaqueta, cera e alfinete, a folha sem rolagem e a placa de couro. Mesma condição de campo-pe.css */
