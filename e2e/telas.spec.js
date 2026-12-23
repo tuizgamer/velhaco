@@ -67,6 +67,31 @@ test('com animação: o Título escurece até o menu, JOGAR aproxima a feira, e 
   expect(erros).toEqual([]);
 });
 
+test('menu: passar por um folheto soa como folha, o seguinte corta o som e recomeça, e o clique não repete', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.addInitScript(() => {
+    for (const [k, v] of [['velhaco.abertura', '1'], ['velhaco.tutdone', '1'], ['velhaco.lang', 'pt'], ['velhaco.vol.mus', '0']]) localStorage.setItem(k, v);
+    window.folhas = [];
+    for (const m of ['start', 'stop']) {
+      const f = AudioBufferSourceNode.prototype[m];
+      AudioBufferSourceNode.prototype[m] = function (...x) { if (Math.abs(this.buffer.duration - 0.3) < 0.01) window.folhas.push(m); return f.apply(this, x); };
+    }
+  });
+  await page.goto('/');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.menu')).toBeVisible();
+  await expect(page.locator('.veu')).toHaveCount(0);
+  await page.mouse.move(1, 1);
+  await page.evaluate(() => { window.folhas.length = 0; });
+  await a(page, 'desafios').hover();
+  await a(page, 'armazem').hover();
+  expect(await page.evaluate(() => window.folhas)).toEqual(['start', 'stop', 'start']);
+  await a(page, 'armazem').click();
+  await expect(page.locator('.armazem')).toBeVisible();
+  expect(await page.evaluate(() => window.folhas.length)).toBe(3);
+  expect(erros).toEqual([]);
+});
+
 test('joga, volta ao menu e continua a mesma partida depois de recarregar', async ({ page }) => {
   await voltar(page);
   await page.goto('/');

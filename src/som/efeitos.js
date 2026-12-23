@@ -38,26 +38,29 @@ function tone(f, d, ty, at) {
   o.stop(t + d);
 }
 
-// folha virando: chiado de papel que sobe quando ela levanta e desce quando assenta
-let chiado;
+// folha virando: chiado de papel que sobe quando ela levanta e desce quando assenta; uma nova corta a que ainda soa
+let chiado, calar;
 function folha() {
+  if (AC.state !== 'running') return; // passar o mouse não libera o áudio: sem isto as folhas se acumulariam até o 1º toque
+  calar?.();
   if (!chiado) {
-    chiado = AC.createBuffer(1, AC.sampleRate * 0.7, AC.sampleRate);
+    chiado = AC.createBuffer(1, AC.sampleRate * 0.3, AC.sampleRate);
     chiado.getChannelData(0).forEach((_, i, a) => { a[i] = Math.random() * 2 - 1; });
   }
-  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime, v = 0.35 * vol.sfx / 10;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), corta = AC.createGain(), t = AC.currentTime, v = 0.35 * vol.sfx / 10;
   s.buffer = chiado;
   f.type = 'bandpass';
   f.Q.value = 0.6;
   f.frequency.setValueAtTime(600, t);
-  f.frequency.linearRampToValueAtTime(2200, t + 0.3);
-  f.frequency.linearRampToValueAtTime(800, t + 0.7);
+  f.frequency.linearRampToValueAtTime(2200, t + 0.13);
+  f.frequency.linearRampToValueAtTime(800, t + 0.3);
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(v, t + 0.24);
-  g.gain.linearRampToValueAtTime(v * 0.45, t + 0.42);
-  g.gain.linearRampToValueAtTime(0, t + 0.7);
-  s.connect(f).connect(g).connect(AC.destination);
+  g.gain.linearRampToValueAtTime(v, t + 0.1);
+  g.gain.linearRampToValueAtTime(v * 0.45, t + 0.18);
+  g.gain.linearRampToValueAtTime(0, t + 0.3);
+  s.connect(f).connect(g).connect(corta).connect(AC.destination);
   s.start(t);
+  calar = () => { corta.gain.setTargetAtTime(0, AC.currentTime, 0.005); s.stop(AC.currentTime + 0.03); }; // some em 30 ms, sem estalo
 }
 
 const SFX = {

@@ -36,12 +36,16 @@ export function montar(el, _, ir) {
     esmaecer(() => ir(nome, params), { espera: anda ? tempo('espera') : 0, dura: tempo('entrar') * (rapido ? 0.15 : 1) });
     return false;
   };
-  return ligar(el, html, d => {
+  // passar o mouse (ou encostar o dedo) num folheto soa como folha: no clique o som já cairia na tela seguinte
+  const passou = e => { const f = e.target.closest('.ui-folheto'); if (f && !f.contains(e.relatedTarget)) snd('folha'); };
+  el.addEventListener('pointerover', passou);
+  const { soltar } = ligar(el, html, d => {
     if (d.a === 'cont') return entrar(ondeVai(salva), { run: salva });
     if (d.a === 'baralhos') return entrar('baralhos');
     if (d.a === 'tut') return entrar('partida', { tutorial: true });
     if (d.a === 'som') { toggleMute(); snd('sel'); }
     else if (d.a === 'tela') return agirTela(el.querySelector('[data-a="tela"]'));
     else ir(d.a, {});
-  }).soltar;
+  });
+  return () => { el.removeEventListener('pointerover', passou); soltar(); };
 }

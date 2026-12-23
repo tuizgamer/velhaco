@@ -8,8 +8,8 @@ const atr = d => Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join
 // botão principal: placa de madeira com o selo de cera à esquerda; `sub` é a 2ª linha (ex.: a fase)
 // `off` apaga a placa (aria-disabled): o toque não age e a tela avisa com o som de recusa
 export const placa = (texto, sub, dados, off = false, cls = '') => `<button class="ui-placa${cls ? ' ' + esc(cls) : ''}" type="button" ${atr(dados)}${off ? ' aria-disabled="true"' : ''}><span class="ui-tx"><span class="ui-t1" data-cabe>${esc(texto)}</span>${sub ? `<span class="ui-t2" data-cabe>${esc(sub)}</span>` : ''}</span></button>`;
-// folheto de cordel do menu, preso ao barbante (o canto levanta com o mouse em cima, e o toque soa como folha virando): `nome` escolhe a capa (desafios, armazem, caderno, regras)
-export const folheto = (texto, nome, dados) => `<button class="ui-folheto fo-${esc(nome)}" type="button" data-som="folha" ${atr(dados)}><span class="fo-folha" aria-hidden="true"><i class="fo-capa"></i><i class="fo-canto"></i></span><span class="ui-t1" data-cabe>${esc(texto)}</span></button>`;
+// folheto de cordel do menu, preso ao barbante (o canto levanta com o mouse em cima, com o som de folha, em menu.js): `nome` escolhe a capa (desafios, armazem, caderno, regras)
+export const folheto = (texto, nome, dados) => `<button class="ui-folheto fo-${esc(nome)}" type="button" ${atr(dados)}><span class="fo-folha" aria-hidden="true"><i class="fo-capa"></i><i class="fo-canto"></i></span><span class="ui-t1" data-cabe>${esc(texto)}</span></button>`;
 // tampinha redonda sem texto: tipo 'opcoes' | 'som' | 'mudo'
 export const tampa = (tipo, dados, aria) => `<button class="ui-tampa ${esc(tipo)}" type="button" ${atr(dados)} aria-label="${esc(aria)}"></button>`;
 // botão quadrado de madeira (topo da partida): `icone` é o nome do desenho (ic-menu) ou `texto` (o "?"), sempre com `aria`

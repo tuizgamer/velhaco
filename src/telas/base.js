@@ -25,7 +25,7 @@ export function ligar(el, html, agir, depois) {
     const b = e.target.closest('button');
     if (!el.contains(b)) return; // o toque que trouxe até aqui ainda está subindo da tela anterior
     if (b.getAttribute('aria-disabled') === 'true') return snd('bad');
-    snd(b.dataset.som ?? 'sel');
+    snd('sel');
     if (agir(b.dataset) !== false && vivo) desenhar(); // `ir` já soltou esta tela
   };
   el.addEventListener('click', clique);
