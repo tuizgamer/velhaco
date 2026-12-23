@@ -92,5 +92,5 @@ if __name__ == '__main__':
         guardar(im, f'mais-{cor}')
     guardar(paineis('16-limpar-ideias-novo.jpeg')[0], 'limpar')
     guardar(nova('17-pedra-novo.jpeg'), 'pedra')
-    guardar(nova('18-coringa-novo.jpeg'), 'coringa')
+    guardar(ImageOps.mirror(nova('18-coringa-novo.jpeg')), 'coringa')  # espelhada: o canto cobria a cabeça da gralha
     simbolos()

@@ -2777,7 +2777,7 @@ The only characters allowed are the digits 0 to 9 and "+2". No names, no signatu
 
 **Nomes trocados,** porque se repetiam: a carta rara Cometa (também é Tipo) virou **Meteoro**; a rara Buraco negro (agora é o desenho do Limpar) virou **Quasar**; a Trapaça Eclipse (também é Velha) virou **Ocultação**, que é a lua passando na frente de uma estrela. As raras e as Trapaças ainda não estão no código.
 
-**Arte, borda infinita:** sem moldura, com o espaço preto até a beirada. A única borda é o canto creme de recorte curvo, com o número e o símbolo no tom escuro da Família. O canto é camada do jogo; o resto é pintura.
+**Arte, borda infinita:** sem moldura, com o espaço preto até a beirada. A única borda é o canto de recorte curvo na cor da Família, com o número e o símbolo claros (escuros no Amarelo). Era creme até 23/12/2026: astros como Urano e Io enganavam sobre a Família. O canto é camada do jogo; o resto é pintura.
 
 | Ação | Desenho |
 |---|---|

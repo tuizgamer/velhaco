@@ -128,20 +128,17 @@
 .d-fauna .fR.v8 .desenho { background-image: url(../arte/cartas/fauna-R8.webp); }
 .d-fauna .fR.v9 .desenho { background-image: url(../arte/cartas/fauna-R9.webp); }
 
-/* ---- Espaço (recortar-espaco.py): sem moldura, o desenho no preto até a beirada, e o canto creme com o símbolo do astro. ---- */
+/* ---- Espaço (recortar-espaco.py): sem moldura, o desenho no preto até a beirada, e o canto na cor da Família com o símbolo do astro. ---- */
 .d-espaco .carta::before { display: none; }
 .d-espaco .carta .miolo { border: 0; border-radius: 5.5cqw; overflow: hidden; background: #000; }
 .d-espaco .carta .miolo::before, .d-espaco .carta .miolo::after { inset: 0; }
 .d-espaco .carta .desenho { inset: 0; width: auto; height: auto; background-position: center; background-size: cover; }
-.d-espaco .carta .canto { top: 0; left: 0; width: 38cqw; height: 56cqw; align-content: start; gap: 0; padding: 2.5cqw 13cqw 0 0; background: url(../arte/cartas/espaco-canto.svg) 0 0 / 100% 100% no-repeat; }
+.d-espaco .carta .canto { top: 0; left: 0; width: 38cqw; height: 56cqw; align-content: start; gap: 0; padding: 2.5cqw 13cqw 0 0; background: var(--cor); color: #FFF8E8; mask: url(../arte/cartas/espaco-canto.svg) 0 0 / 100% 100% no-repeat; }
 .d-espaco .num .canto b { font-size: max(12px, 26cqw); }
 .d-espaco .num .canto i { width: max(9px, 16cqw); border-radius: 0; clip-path: none; mask: var(--corpo) center / contain no-repeat; }
 .d-espaco .carta.a-p2 .canto { height: 44cqw; padding: 5cqw 9cqw 0 0; }
 .d-espaco .a-p2 .canto b { font-size: max(13px, 20cqw); }
-.d-espaco .fR .canto { color: #6B1420; }
-.d-espaco .fY .canto { color: #7A4E10; }
-.d-espaco .fB .canto { color: #12325C; }
-.d-espaco .fG .canto { color: #1E5233; }
+.d-espaco .fY .canto { color: #2B1A05; } /* claro no amarelo não se lê */
 .d-espaco .carta .selo-esp { top: 5cqw; right: 5cqw; padding: .5cqw 1.5cqw; border-radius: 3cqw; background: #F6ECD6; font-size: max(10px, 11cqw); } /* no preto o selo sumia */
 .d-espaco .sa { --corpo: url(../arte/cartas/corpo-a.webp); }
 .d-espaco .sb { --corpo: url(../arte/cartas/corpo-b.webp); }
