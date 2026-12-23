@@ -24,7 +24,7 @@
   .raiz .partida .barra span { left: 10.05%; top: 23.15%; width: max-content; font: 600 calc(3.85 * var(--u))/1 var(--letra-giz); text-transform: uppercase; white-space: nowrap; }
   .raiz .partida.tut .barra span { max-width: 17vw; font-size: calc(1.9 * var(--u)); line-height: 1.1; text-align: center; white-space: normal; }
   .raiz .partida .barra b { left: 25.05%; top: 23%; gap: calc(.35 * var(--u)); }
-  .raiz .partida .barra b::before { width: calc(3.07 * var(--u)); height: calc(3.07 * var(--u)); background-image: url(../arte/ui/moeda-pc.webp); }
+  .raiz .partida .barra b::before { width: max(24px, 3.07 * var(--u)); height: max(24px, 3.07 * var(--u)); }
   .raiz .partida .barra b::after { font-size: calc(2.65 * var(--u)); }
 
   /* placar e o trilho largo embaixo dele */

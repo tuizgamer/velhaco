@@ -65,7 +65,7 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
   html:lang(es) .tela.mapa.balcao > header > h1 { font-size: calc(.0495 * var(--sw)); } /* o título mais comprido não encosta na moeda */
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   html .tela.mapa.balcao > header > .saldo { position: absolute; right: calc(var(--x0) + .062 * var(--sw)); top: calc(var(--ea) + .075 * var(--s)); translate: 0 -50%; display: flex; align-items: center; gap: calc(.008 * var(--sw)); width: auto; height: auto; padding: 0; background: none; font-size: 0; }
-  html .tela.mapa.balcao > header > .saldo::before { content: ""; width: calc(.066 * var(--sw)); height: auto; aspect-ratio: 94 / 96; clip-path: none; background: url(../arte/ui/ms-moeda.webp) center / 100% 100% no-repeat; }
+  html .tela.mapa.balcao > header > .saldo::before { content: ""; width: max(24px, calc(.066 * var(--sw))); height: auto; aspect-ratio: 1; clip-path: none; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
   .mapa > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; color: #f3e7cc; font: 800 calc(.046 * var(--sw))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
 
   /* os pratos: a cena inteira, por cima do fundo. --mx/--my vêm do mapa.js */
@@ -138,7 +138,7 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
   html #tela > .mapa.balcao > header > h1 { position: absolute; left: 50.04%; top: 7.97%; translate: -50% -50%; flex: none; width: max-content; margin: 0; scale: .86 1; color: #f3e7cc !important; font: 800 calc(.039 * var(--sw))/1 var(--letra-texto); font-family: var(--letra-texto) !important; letter-spacing: 0; text-align: center; white-space: nowrap; text-shadow: 0 2px 3px rgba(0, 0, 0, .7) !important; }
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   html #tela > .mapa.balcao > header > .saldo { position: absolute; right: 3.01%; top: 7.97%; translate: 0 -50%; display: flex; align-items: center; gap: calc(.003 * var(--sw)); width: auto; height: auto; padding: 0; background: none; font-size: 0; }
-  html #tela > .mapa.balcao > header > .saldo::before { content: ""; width: calc(.0513 * var(--sw)); height: auto; aspect-ratio: 94 / 96; clip-path: none; background: url(../arte/ui/ms-moeda.webp) center / 100% 100% no-repeat; }
+  html #tela > .mapa.balcao > header > .saldo::before { content: ""; width: max(24px, calc(.0513 * var(--sw))); height: auto; aspect-ratio: 1; clip-path: none; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
   #tela > .mapa > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; color: #f3e7cc; font: 800 calc(.038 * var(--sw))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
 
   /* os pratos. --x/--y/--d (centro e diâmetro em % da pintura) vêm do mapa.js; o 8º é maior e o que está nele cresce junto */

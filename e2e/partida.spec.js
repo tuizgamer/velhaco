@@ -141,7 +141,8 @@ test('Mascate no celular em pé: ☰ abre a pausa do jogo e o balão da Trapaça
   await page.locator('[data-a="prox"]').click();
   await page.locator('[data-a="pausa"]').click(); // o mesmo quadro de pausa da partida
   const q = page.locator('dialog[open]');
-  await expect(q).toContainText('PAUSA • MASCATE');
+  await expect(q.locator('h2')).toHaveText('PAUSA');
+  await expect(q.locator('.fr-topo p')).toHaveText('MASCATE');
   await expect(q.locator('[data-a="menu"]')).toBeVisible(); // Salvar e sair
   await shot(page, 'mascate-pausa', info);
   await q.locator('[data-a="fechar"]').click();
@@ -378,14 +379,14 @@ test('quadro de pausa: interruptores guardam a escolha, as regras abrem e voltam
   const lido = k => page.evaluate(x => localStorage.getItem(x), k);
   await page.locator('[data-a="pausa"]').click();
   const q = page.locator('dialog[open]'), sw = a => q.locator(`[data-a="${a}"]`);
-  await expect(q).toContainText('PAUSA • FASE 1/8');
-  await expect(q).toContainText('Baralho Inicial • Meta: 90 pts');
+  await expect(q.locator('h2')).toHaveText('PAUSA');
+  await expect(q.locator('.fr-topo p')).toHaveText('FASE 1/8');
   await shot(page, 'pausa', info);
   await expect(sw('dicas')).toHaveAttribute('aria-checked', 'true');
-  await expect(sw('dicas')).toContainText('LIGADO');
+  await expect(sw('dicas')).toHaveCSS('background-image', /troca-on/); // sem palavra: o desenho diz o estado
   await sw('dicas').click();
   await expect(sw('dicas')).toHaveAttribute('aria-checked', 'false');
-  await expect(sw('dicas')).toContainText('DESLIGADO');
+  await expect(sw('dicas')).toHaveCSS('background-image', /troca-off/);
   expect(await lido('velhaco.dicas')).toBe('0');
   await sw('mus').click(); // Música desligada = volume 0; ligar volta ao último
   await expect(sw('mus')).toHaveAttribute('aria-checked', 'false');
@@ -401,7 +402,7 @@ test('quadro de pausa: interruptores guardam a escolha, as regras abrem e voltam
   await expect(q.locator('.ui-forma')).toHaveCount(5);
   await shot(page, 'regras', info);
   await q.locator('[data-a="fechar-r"]').click();
-  await expect(q).toContainText('PAUSA • FASE 1/8');
+  await expect(q.locator('.fr-topo p')).toHaveText('FASE 1/8');
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(page.locator('[data-a="pausa"]')).toBeFocused();

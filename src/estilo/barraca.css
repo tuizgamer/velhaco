@@ -20,7 +20,7 @@
   html #tela .evento.longo > header > h1 { font-size: calc(52 * var(--k)); }
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   html #tela .evento.balcao > header > .saldo { position: absolute; right: 13.6%; top: 8.17%; translate: 0 -50%; display: flex; align-items: center; gap: 0; scale: .77 1; transform-origin: right; width: auto; height: auto; padding: 0; background: none; color: #322d3c; font: 700 calc(55 * var(--k))/1 var(--letra-texto); font-size: 0; text-shadow: none; white-space: nowrap; }
-  html #tela .evento.balcao > header > .saldo::before { content: ""; flex: none; margin-right: calc(13 * var(--k)); width: calc(70 * var(--k)); height: calc(55 * var(--k)); background: url(../arte/ui/moeda-ouro.webp) center / 100% 100% no-repeat; clip-path: none; }
+  html #tela .evento.balcao > header > .saldo::before { content: ""; flex: none; margin-right: calc(13 * var(--k)); width: calc(max(24px, 55 * var(--k)) / .77); height: max(24px, 55 * var(--k)); background: url(../arte/ui/moeda.webp) center / 100% 100% no-repeat; clip-path: none; }
   #tela .evento > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: calc(47 * var(--k)); font-variant-numeric: lining-nums tabular-nums; -webkit-text-stroke: .2em #e9dcbd; paint-order: stroke fill; } /* contorno creme: com 3 dígitos o número passa por cima da listra roxa */
 
   /* quem atende: atrás do balcão, cortado na linha do fundo (y=836). --w x --h = o pedaço visível da imagem, em pontos da pintura */

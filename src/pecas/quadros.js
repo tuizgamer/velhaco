@@ -1,22 +1,21 @@
-// Quadros de pergaminho da partida: pausa (☰), regras (?) e extrato da fase (CSS em ui.css, .ui-folha). Só devolvem HTML.
+// Quadros da partida: pausa (☰, folha-rua.css), regras (?) e extrato da fase (pergaminho, ui.css, .ui-folha). Só devolvem HTML.
 import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
 import { FORMAS, mini } from './formas.js';
-import { botaoPerg, etiquetaLig, placa, troca } from './ui.js';
+import { botaoPerg, botaoTinta, etiquetaLig, linhaAcao, placa, troca } from './ui.js';
 
 // enfeite de tinta: '' = arabesco (acima do título), 'fino' = divisória com flores, 'trac' = fio fino (a arte está em ui.css, .arabesco)
 const arabesco = (cls = '') => `<i class="arabesco ${cls}" aria-hidden="true"></i>`;
 // "Limpar: tira uma carta" → nome em negrito e o resto
 const nomeEfeito = s => { const [n, ...r] = s.split(': '); return r.length ? `<b>${esc(n)}:</b> ${esc(r.join(': '))}` : esc(s); };
 
-// o: { fase, deck, meta, ctx (texto no lugar de "Baralho • Meta", ex.: no Mascate), velha, dicas, mus, sfx, rapido, tela (HTML do botão de tela cheia ou ''), mapa, treino }
-export const quadroPausa = o => `<div class="papel">${arabesco()}<h2 class="ui-titulo" id="t-pausa">${esc(t('pa.titulo', { fase: o.fase }))}</h2>`
-  + `<p class="ui-pilula" data-cabe>${esc(o.ctx ?? t('pa.ctx', { deck: o.deck, meta: o.meta }))}</p>${o.velha ? `<p class="ui-velha">${esc(o.velha)}</p>` : ''}${arabesco('fino')}`
-  + `<div class="ui-ajustes">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), sub: t('pa.dicas.d'), on: o.dicas, a: 'dicas' })}${troca({ icone: 'ic-musica', nome: t('cfg.mus'), on: o.mus, a: 'mus' })}${troca({ icone: 'ic-som', nome: t('cfg.sfx'), on: o.sfx, a: 'sfx' })}${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: o.rapido, a: 'rapido' })}</div>${arabesco('trac')}`
-  + `<div class="ui-sec">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t(o.treino ? 'aria.menu' : 'pa.sair'), 'ic-porta', { a: 'menu' })}${o.mapa ? botaoPerg(t('mp.hud'), 'ic-pergaminho', { a: 'mapa' }) : ''}${o.treino ? botaoPerg(t('pa.pular'), 'ic-pular', { a: 'formar' }) : ''}${o.tela}</div></div>`
-  + placa(t('pa.cont'), '', { a: 'fechar' });
+// Pausa: folha de papel (folha-rua.css). o: { fase, dicas, mus, sfx, rapido, tela (HTML do botão de tela cheia ou ''), mapa, treino }. O CONTINUAR fica fora do miolo que rola
+export const quadroPausa = o => `<div class="papel"><header class="fr-topo"><h2 id="t-pausa">${esc(t('pa.titulo'))}</h2><p>${esc(o.fase)}</p></header><div class="fr-corpo">`
+  + `<div class="fr-ajustes">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), on: o.dicas, a: 'dicas' })}${troca({ icone: 'ic-musica', nome: t('cfg.mus'), on: o.mus, a: 'mus' })}${troca({ icone: 'ic-som', nome: t('cfg.sfx'), on: o.sfx, a: 'sfx' })}${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: o.rapido, a: 'rapido' })}</div>`
+  + `<div class="fr-acoes">${linhaAcao(t('pa.regras'), 'ic-livro', { a: 'regras' })}${o.tela}${linhaAcao(t(o.treino ? 'aria.menu' : 'pa.sair'), 'ic-porta', { a: 'menu' })}${o.mapa ? linhaAcao(t('mp.hud'), 'ic-pergaminho', { a: 'mapa' }) : ''}${o.treino ? linhaAcao(t('pa.pular'), 'tinta-pular', { a: 'formar' }) : ''}</div></div></div>`
+  + botaoTinta(t('pa.cont'), { a: 'fechar' });
 
 // eq: bônus do "=" no baralho em uso (10, ou 15 no Numerólogo)
 export const quadroRegras = ({ eq }) => `<div class="papel regras-q">${arabesco()}<h2 class="ui-titulo" id="t-regras">${esc(t('rg.titulo'))}</h2>${arabesco('fino')}`

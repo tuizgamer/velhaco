@@ -169,12 +169,12 @@ export function montar(el, params, ir) {
   let dicas = lerDicas();
   const say = s => { document.getElementById('aviso').textContent = s; };
 
-  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="ui-folha" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>';
+  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>';
   const raiz = el.firstChild, [tela, dlg, dlgR] = raiz.children;
   let aberto = 'pausa'; // o botão do topo que abriu o quadro (o foco volta a ele)
   const P = criarPausa({
     dlg, dlgR, run, ir,
-    info: () => { const b = bossOf(run) && bossById(bossOf(run)); return { fase: faseTxt(), deck: t(`deck.${run.deckId}.name`), meta: run.target, velha: b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : '', mapa: !!run.map, treino }; },
+    info: () => ({ fase: faseTxt(), mapa: !!run.map, treino }),
     mudou: () => { dicas = lerDicas(); veloz = leVeloz(); desenhar(); },
     aoFechar: () => tela.querySelector(`[data-k="${aberto}"]`)?.focus(),
   });

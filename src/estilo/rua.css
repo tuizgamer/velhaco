@@ -11,8 +11,8 @@
   .ui-bq .ic-menu { --mascara: url(../arte/ui/ic-menu.webp); }
   .ui-bq .ic-voltar { --mascara: url(../arte/ui/ic-voltar.webp); }
 
-  /* saldo: só a moeda (o quadrado da esquerda de topo-moeda) e o número */
+  /* saldo: a moeda e o número */
   html :is(.balcao.feira > header > .saldo) { display: flex; align-items: center; justify-content: flex-end; gap: 4px; width: auto; height: auto; padding: 0 2px; background: none; color: var(--giz-rua); font: 700 19px/1 var(--letra-numero); text-shadow: var(--sombra-giz); }
-  .balcao.feira > header > .saldo::before { content: ""; flex: none; width: 30px; height: 30px; background: url(../arte/ui/topo-moeda.webp) left center / auto 100% no-repeat; clip-path: circle(47%); }
+  .balcao.feira > header > .saldo::before { content: ""; flex: none; width: 30px; height: 30px; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
 
 }

@@ -12,6 +12,7 @@ import './estilo/mesa.css';
 import './estilo/caderno.css';
 import './estilo/ui.css';
 import './estilo/folhas.css';
+import './estilo/folha-rua.css';
 import './estilo/evento.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
@@ -30,7 +31,7 @@ import { giz } from './pecas/giz.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, etiquetaLig, seta, barra, aba, abaPapel } from './pecas/ui.js';
+import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, seta, barra, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
 import { opcaoEv, opcaoRw } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
@@ -89,13 +90,14 @@ const blocos = () => [
     + FORMAS.map(fm => item(`<div class="regras"><div class="formas">${cartaForma(fm)}</div></div>`, fm[0])).join('')),
   bloco('Armazém: abas dos vendedores (tábua, ícone solto, selo na selecionada)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
   bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
-    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), sub: t('pa.dicas.d'), on: true, a: 'dicas' })}</div>`, 'interruptor ligado (com subtítulo)')
-    + item(`<div class="ui-folha estatica">${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor desligado')
-    + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('pa.sair'), 'ic-porta', { a: 'menu' })}</div>`, 'botões de pergaminho')
+    + item(`<div class="folha-rua estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), on: true, a: 'dicas' })}${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor ligado e desligado')
+    + item(`<div class="folha-rua estatica">${botaoTinta(t('pa.cont'), { a: 'fechar' })}${botaoTinta(t('pa.cont'), { a: 'fechar' }, true)}</div>`, 'botão de tinta: escuro e claro')
+    + item(`<div class="folha-rua estatica"><div class="fr-icones">${['ic-dicas', 'ic-musica', 'ic-som', 'ic-rapido', 'ic-livro', 'ic-porta', 'ic-pergaminho', 'tinta-tela-abrir', 'tinta-tela-sair', 'tinta-pular', 'tinta-trocar', 'tinta-limpar', 'tinta-voltar'].map(i => `<i class="ui-ic ${i}" aria-hidden="true"></i>`).join('')}</div></div>`, 'ícones de tinta')
+    + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('arm.mesa'), 'ic-play', { a: 'mesa' })}</div>`, 'botões de pergaminho')
     + item(`<div class="ui-folha estatica">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div>`, 'etiquetas de ligação')
     + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros') + item(placa(t('mp.ok.stop'), '', { a: 'ok' }, false, 'seg'), 'placa com seta: confirmar parada, próximo')),
-  bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), deck: t('deck.inicial.name'), meta: 90, velha: '', dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa')
-    + item(`<div class="ui-folha estatica">${quadroPausa({ fase: t('shop.title'), ctx: t('deck.inicial.name'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: false })}</div>`, 'pausa no Mascate')
+  bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: true, treino: false })}</div>`, 'pausa')
+    + item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('shop.title'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: true })}</div>`, 'pausa no treino')
     + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
   bloco('Escolha do baralho (celular em pé): pedestal, setas, régua e confirmação', item(`<div class="monte">${bandeja('mono', '', { nome: t('dk.name.mono') })}</div>`, 'pedestal')

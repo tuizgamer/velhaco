@@ -24,7 +24,7 @@ html:has(.mascate) { background: #131b30; }
 .ms-sub { position: absolute; left: 50%; top: calc(var(--ea) + .1215 * var(--s)); translate: -50% -50%; width: max-content; max-width: 96%; margin: 0; font: 600 max(14px, calc(.0385 * var(--sw)))/1.2 var(--letra-texto); text-align: center; text-wrap: balance; text-shadow: 0 1px 3px #000; }
 /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
 .mascate header > .saldo { position: absolute; right: calc(var(--x0) + .063 * var(--sw)); top: calc(var(--ea) + .0748 * var(--s)); translate: 0 -50%; display: flex; align-items: center; gap: calc(.013 * var(--sw)); width: auto; height: auto; padding: 0; background: none; color: #f3e3c3; font-size: 0; text-shadow: 0 2px 3px #000; }
-.mascate header > .saldo::before { content: ""; width: calc(.0622 * var(--sw)); aspect-ratio: 94 / 96; background: url(../arte/ui/ms-moeda.webp) center / 100% 100% no-repeat; }
+.mascate header > .saldo::before { content: ""; width: max(24px, calc(.0622 * var(--sw))); aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
 .mascate header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font: 700 calc(.0585 * var(--sw))/1 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ofertas: o botão vai do cordão à etiqueta. --ax/--aw: o cordão e a etiqueta dentro dele; --cy/--ch: a tampa; --ey: onde começa o papel. .l1 a .l4 = a vaga na asa */

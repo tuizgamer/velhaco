@@ -117,11 +117,6 @@ salvar(anel, 'ui/ms-anel.webp', KC)
 salvar(solta(683, 2150, 833, 2292), 'ui/ms-vaga.webp', KC)
 salvar(solta(272, 2028, 1236, 2068), 'ui/ms-fio.webp', KC)
 salvar(solta(100, 152, 196, 236), 'ui/ms-menu.webp', KC)
-x0, y0, x1, y1 = 1224, 153, 1318, 249
-a = CEL[y0:y1, x0:x1]
-d = (np.abs(a - CELV[y0:y1, x0:x1]).max(2) > 40).astype('uint8')
-c = cv2.convexHull(max(cv2.findContours(d, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea))
-salvar(np.dstack([a, mascara(d.shape, lambda m: cv2.drawContours(m, [c], -1, 255, -1, cv2.LINE_AA))]), 'ui/ms-moeda.webp', KC)
 
 
 def tabua(nome, caixa, limpo, brilho=0):

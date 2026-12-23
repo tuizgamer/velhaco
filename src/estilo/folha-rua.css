@@ -1,0 +1,73 @@
+/* A Pausa: folha de caderno arrancada, por cima do jogo (campo-ideias/ds-pausa-*). Papel e tinta, sem couro. --w é a largura e a unidade das peças.
+   A folha é um ::before (border-image: cantos inteiros, miolo estica) com os furos vazados por máscara; o conteúdo fica por cima, sem máscara. Depois de ui.css. */
+.folha-rua {
+  --w: min(calc(100vw - 16px), 460px); --furo: calc(var(--w) * .0736); --ico: clamp(28px, calc(var(--w) * .09), 34px); --txt: clamp(17px, calc(var(--w) * .052), 20px);
+  --linha: max(48px, calc(var(--w) * .13)); --trilho: clamp(58px, calc(var(--w) * .19), 64px);
+  box-sizing: border-box; width: var(--w); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: calc(var(--w) * .11) calc(var(--w) * .075) calc(var(--w) * .07);
+  border: 0; overflow: visible; isolation: isolate; background: none; color: var(--tinta); font-family: var(--letra-texto); line-height: 1.2; text-shadow: none;
+}
+dialog.folha-rua[open], .folha-rua.estatica { display: flex; flex-direction: column; }
+.folha-rua.estatica { position: relative; }
+.folha-rua::backdrop { background: rgba(8, 10, 16, .55); }
+.folha-rua::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: calc(var(--w) * .087); border-image: url(../arte/ui/folha-rua-cel.webp) 80 fill stretch;
+  -webkit-mask: url(../arte/ui/furo-rua.webp) left top / var(--furo) calc(var(--furo) * .833) round no-repeat, linear-gradient(#000 0 0) left bottom / 100% calc(100% - var(--furo) * .833 + 1px) no-repeat;
+  mask: url(../arte/ui/furo-rua.webp) left top / var(--furo) calc(var(--furo) * .833) round no-repeat, linear-gradient(#000 0 0) left bottom / 100% calc(100% - var(--furo) * .833 + 1px) no-repeat; mask-origin: border-box; }
+.folha-rua .papel { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.folha-rua h2, .folha-rua p { margin: 0; }
+.fr-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding-bottom: 4px; border-bottom: 2px solid var(--tinta); border-radius: 50% / 0 0 2px 2px; }
+.fr-topo h2 { font: 700 calc(var(--w) * .12)/1 var(--letra-titulo); text-transform: uppercase; }
+.fr-topo p { font-size: max(14px, calc(var(--w) * .046)); text-transform: uppercase; }
+.fr-ajustes, .fr-acoes { display: grid; grid-auto-rows: minmax(var(--linha), auto); align-content: start; align-items: center; padding: calc(var(--w) * .015) 0; }
+.fr-acoes { border-top: 2px solid rgba(23, 19, 31, .7); }
+.ui-linha { display: grid; grid-template-columns: var(--ico) minmax(0, 1fr) auto; align-items: center; gap: calc(var(--w, 360px) * .022); }
+.folha-rua .ui-ic { flex: none; width: var(--ico); height: var(--ico); }
+.fr-nome { font-size: var(--txt); font-weight: 600; }
+/* interruptor de tinta: o desenho é o estado (cheio com ✓ à direita, ou só o contorno com o anel à esquerda); o alvo tem 44 px de altura */
+.ui-troca { flex: none; width: var(--trilho); height: max(44px, calc(var(--trilho) * .53)); padding: 0; border: 0; background: url(../arte/ui/troca-off.webp) center / 100% auto no-repeat; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ui-troca[aria-checked="true"] { background-image: url(../arte/ui/troca-on.webp); }
+.fr-acao, .folha-rua .bt.tela-cheia.rotulo { display: flex; align-items: center; justify-content: flex-start; gap: calc(var(--w) * .03); width: 100%; min-width: 0; min-height: var(--linha); height: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--tinta); font: 600 var(--txt)/1.2 var(--letra-texto); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fr-acao > span, .folha-rua .bt.tela-cheia > span { min-width: 0; padding-bottom: 2px; border-bottom: 2px solid rgba(23, 19, 31, .55); border-radius: 0 0 40% 60% / 0 0 2px 2px; }
+.fr-acao:hover > span, .folha-rua .bt.tela-cheia:hover > span { border-bottom-color: var(--tinta); }
+.folha-rua .bt.tela-cheia.rotulo::before { flex: none; width: var(--ico); height: var(--ico); background-image: url(../arte/ui/tinta-tela-abrir.webp); }
+.folha-rua .bt.tela-cheia.rotulo[aria-pressed="true"]::before { background-image: url(../arte/ui/tinta-tela-sair.webp); }
+/* a dica de instalar do iPhone entra na própria folha, logo abaixo de Tela cheia */
+.folha-rua .dica-tela { position: static; transform: none; width: auto; max-width: none; margin: 0 0 6px; font-size: max(14px, calc(var(--txt) * .85)); }
+/* botão principal: a faixa de tinta */
+.ui-tinta { flex: none; display: grid; place-items: center; width: calc(var(--w, 360px) * .72); min-height: clamp(52px, calc(var(--w, 360px) * .165), 60px); margin: calc(var(--w, 360px) * .03) auto 0; padding: 4px calc(var(--w, 360px) * .02); border: 0; background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; color: var(--miolo); font: 700 clamp(20px, calc(var(--w, 360px) * .066), 30px)/1.1 var(--letra-titulo); letter-spacing: .02em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ui-tinta.claro { background-image: url(../arte/ui/tinta-botao-claro.webp); color: var(--tinta); }
+.ui-tinta:hover { filter: brightness(1.35); }
+.folha-rua button:active, .ui-tinta:active { translate: 0 1px; }
+.folha-rua button:focus-visible, .ui-tinta:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.ui-troca:focus-visible { border-radius: 99px; }
+.galeria .fr-icones { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.folha-rua[open] { animation: folha-entra .16s ease-out; }
+  @keyframes folha-entra { from { opacity: 0; translate: 0 12px; } }
+}
+@media (max-aspect-ratio: 4/5) {
+  .folha-rua { --w: min(86vw, 460px); }
+}
+/* tela baixa (360 x 640): o respiro encolhe primeiro */
+@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+  .folha-rua { --linha: 48px; padding-top: calc(var(--w) * .09); padding-bottom: calc(var(--w) * .05); }
+  .folha-rua .fr-ajustes, .folha-rua .fr-acoes { padding: 2px 0; }
+  .folha-rua .ui-tinta { min-height: 52px; margin-top: 4px; }
+}
+/* computador: folha deitada, furos à esquerda, orelha à direita, duas colunas na mesma grade */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .folha-rua {
+    --w: min(77vw, 137dvh); --furo: calc(var(--w) * .0386); --ico: calc(var(--w) * .038); --txt: max(18px, calc(var(--w) * .022)); --linha: max(48px, calc(var(--w) * .082)); --trilho: max(64px, calc(var(--w) * .062));
+    padding: calc(var(--w) * .045) calc(var(--w) * .052) calc(var(--w) * .035) calc(var(--w) * .067);
+  }
+  .folha-rua::before { border-width: calc(var(--w) * .078); border-image-source: url(../arte/ui/folha-rua-pc.webp); border-image-slice: 125 fill;
+    -webkit-mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat;
+    mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat; mask-origin: border-box; }
+  .fr-topo h2 { font-size: calc(var(--w) * .047); }
+  .fr-topo p { font-size: var(--txt); }
+  .folha-rua .dica-tela { font-size: var(--txt); }
+  .fr-corpo { display: grid; grid-template-columns: 57% minmax(0, 1fr); margin-top: calc(var(--w) * .022); }
+  .folha-rua .fr-ajustes { padding: 0 calc(var(--w) * .035) 0 0; }
+  .folha-rua .fr-acoes { padding: 0 0 0 calc(var(--w) * .035); border-top: 0; border-left: 2px solid rgba(23, 19, 31, .7); border-radius: 2px / 50%; }
+  .folha-rua .ui-tinta { width: calc(var(--w) * .29); min-width: 220px; min-height: max(52px, calc(var(--w) * .056)); margin-top: calc(var(--w) * .02); font-size: max(22px, calc(var(--w) * .03)); }
+}

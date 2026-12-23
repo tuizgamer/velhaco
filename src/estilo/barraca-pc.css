@@ -29,7 +29,7 @@
   html #tela .evento.longo > header > h1 { font-size: calc(.036 * var(--sw)); }
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   html #tela .evento.balcao > header > .saldo { position: absolute; right: 2.64%; top: 7.05%; translate: 0 -50%; display: flex; align-items: center; gap: calc(.003 * var(--sw)); width: auto; height: auto; padding: 0; background: none; color: #f3e3c3; font-size: 0; text-shadow: 0 2px 3px #000; }
-  html #tela .evento.balcao > header > .saldo::before { content: ""; width: calc(.0266 * var(--sw)); aspect-ratio: 67 / 69; background: url(../arte/ui/ms-moeda.webp) center / 100% 100% no-repeat; clip-path: none; }
+  html #tela .evento.balcao > header > .saldo::before { content: ""; width: max(24px, calc(.0266 * var(--sw))); aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; clip-path: none; }
   #tela .evento > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font: 700 calc(.0208 * var(--sw))/1 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; }
 
   /* quem atende: atrás do balcão, cortado na linha do tampo. --w x --h = o pedaço visível (como em barraca.css) e --i = a imagem inteira; estica junto com o palco */

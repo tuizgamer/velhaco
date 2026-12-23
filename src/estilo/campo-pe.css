@@ -18,7 +18,7 @@
   /* saldo preso pela direita: com mais dígitos a moeda anda para a esquerda */
   .raiz .partida .barra b { right: 2.3%; top: 4.43%; translate: 0 -50%; gap: calc(6 * var(--u)); }
   .raiz .partida .barra b::after { font-size: calc(55 * var(--u)); }
-  .raiz .partida .barra b::before { width: calc(63 * var(--u)); height: calc(65 * var(--u)); }
+  .raiz .partida .barra b::before { width: max(24px, 64 * var(--u)); height: max(24px, 64 * var(--u)); }
 
 
   .raiz .partida > .placa { left: 24.5%; top: 10.2%; width: 50.9%; height: 6.27%; }
