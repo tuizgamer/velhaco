@@ -354,6 +354,13 @@ const HANDLERS = {
     run.st.trades++;
     return { frames: [], log: [] };
   },
+  // { a, b }: troca duas Trapaças suas de lugar (elas agem na ordem de run.mods)
+  order(run, { a, b }) {
+    const { mods } = run;
+    if (run.phase !== 'shop' || a === b || ![a, b].every(i => Number.isInteger(i) && mods[i])) return null;
+    [mods[a], mods[b]] = [mods[b], mods[a]];
+    return { frames: [], log: [] };
+  },
   next(run) {
     if (run.phase !== 'shop') return null;
     if (run.rounds > 1) { openShop(run, run.rounds - 1); return { frames: [], log: [] }; } // próxima rodada de seleção

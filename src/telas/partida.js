@@ -163,7 +163,6 @@ export function montar(el, params, ir) {
   const pularB = (cls = 'bt') => `<button class="${cls}" data-a="pcap" data-k="pcap">${esc(t('tut.pular'))}</button>`;
   const voltarB = (cls = 'bt') => (passo ? `<button class="${cls}" data-a="vcap" data-k="vcap">${esc(t('tut.voltar'))}</button>` : ''); // no 1º passo do roteiro não há para onde
   const rotulo = () => t(passo < passos.length - 1 ? 'shop.next' : cap === undefined ? 'tut.go' : 'aria.rules');
-  const MOSTRA = ['chao', 'torre', 'centro']; // tampinhas de exemplo na lousa do Mascate
   function lousaHtml(L) {
     const velha = () => Array.from({ length: 9 }, (_, i) => `<i>${i < 6 ? '' : carta(L.placar[i - 6])}</i>`).join('');
     const conta = (rot, n) => `<span>${esc(rot)} <b>${esc(n)}</b></span>`;
@@ -171,7 +170,7 @@ export function montar(el, params, ir) {
     const visual = (L.placar ? `<div class="lousa-velha" aria-hidden="true">${velha()}</div><p class="lousa-conta">${conta(t('hud.mv'), zerado)}${conta(t('tut.meta'), TUTORIAL_RUN.target)}</p>` : '')
       + (L.cartas ? `<div class="lousa-cartas">${L.cartas.map(c => carta(c)).join(L.sinal ? sinal() : '')}</div>` : '')
       + (L.formas ? `<div class="lousa-formas">${FORMAS.map(cartaForma).join('')}</div>` : '')
-      + (L.tampas ? `<div class="lousa-tampas">${MOSTRA.map(tampaArte).join('')}${tampaArte('molde')}</div>` : '');
+      + (L.tampas ? `<div class="lousa-tampas">${L.tampas.map(tampaArte).join('')}</div>` : '');
     return lousa({
       topo: lousaTopo(nomeCap(), L.cap, CAPITULOS.length),
       titulo: t(L.k + '.t'), visual, texto: L.x ? t(L.k + '.x') : '', fala: msg,

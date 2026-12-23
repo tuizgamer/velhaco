@@ -66,6 +66,7 @@ html:has(.mascate) { background: #131b30; }
 .ms-nome { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
 .ms-nome { grid-area: n; font-size: max(20px, calc(.066 * var(--sw))); line-height: .92; } /* o maior nome nos 3 idiomas tem 9,1em: cabe numa linha */
 .ms-tipo { grid-area: t; align-self: center; color: var(--giz80); font: 800 max(14px, calc(.032 * var(--sw)))/1.05 var(--letra-texto); text-transform: uppercase; text-wrap: balance; }
+.ms-ordem { font-weight: 600; text-transform: none; text-wrap: pretty; } /* numa Trapaça sua, como trocar de lugar entra onde fica a raridade */
 .ms-desc { grid-area: d; margin-top: calc(.15 * var(--eb)); font-size: max(14px, calc(.04 * var(--sw) + .05 * var(--eb))); line-height: 1.1; text-wrap: pretty; }
 .ms-desc .ms-fin { display: block; }
 .ms-quadro > .ms-dica { grid-area: 1 / 1 / -1 / -1; align-self: center; text-wrap: balance; }
