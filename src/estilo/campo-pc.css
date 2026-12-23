@@ -41,6 +41,17 @@
   .raiz .partida .velha-l span + span { width: 100%; padding: 0 var(--u) .15em; -webkit-line-clamp: 6; }
   .raiz .partida .velha-l b { display: block; margin: 0 calc(-1 * var(--u)) .3em; font: 600 calc(1.75 * var(--u))/1 var(--letra-giz); -webkit-text-stroke: .022em; text-transform: uppercase; }
 
+  /* a mão da Velha (uma só; a régua é a esquerda) sai da borda de cima, no vão entre o # e o título EXTRATO (--tit = meia largura dele).
+     --k = tamanho de 1 ponto da arte, o mesmo para todas (a da Risca mede 12% da largura, como em campo-ideias/dr3-4), menor se não couber no vão.
+     A manga sempre passa da tela, e a mão acaba antes da 1ª linha do Extrato (22dvh) */
+  html:not(.sem-maos) .raiz .partida > .maos:is(.d:not([data-v="reta"]), .e[data-v="reta"]) {
+    display: block; --vao: calc(34.4vw - var(--larg) / 2 - var(--tit, 5.4) * var(--u));
+    --k: min(.0433 * var(--u) * var(--f, 1), var(--vao) / var(--w));
+    left: calc(50vw + var(--larg) / 2 + .1 * var(--u)); top: min(-40 * var(--k), 22dvh - var(--h) * var(--k));
+  }
+  html:lang(es) .raiz .partida > .maos { --tit: 6.2; }
+  .raiz .partida > .maos[data-v="desbotada"] { --f: .72; } /* braço comprido: menor, senão a manga sumiria */
+
   /* tampinhas e covas; o alvo nunca menor que 44px */
   .raiz .partida > .tamps { z-index: 6; left: 15.97%; top: 58.76%; width: max-content; height: auto; gap: 0; }
   .raiz .partida .tamps .tamp { --a: max(44px, 4.5 * var(--u)); width: var(--a); height: var(--a); margin: 0 calc((5.22vw - var(--a)) / 2); }

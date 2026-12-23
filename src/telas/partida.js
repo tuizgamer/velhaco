@@ -239,6 +239,7 @@ export function montar(el, params, ir) {
     tela.classList.toggle('guia', !!L0?.go);
     tela.classList.toggle('pausa', !!pausa);
     tela.classList.toggle('velha', !!b);
+    tela.classList.toggle('risca', dona); // a mesa dela (campo-risca.css)
     tela.classList.toggle('anim', !!anim);
     if (L0?.lousa) return lousaHtml(L0);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)

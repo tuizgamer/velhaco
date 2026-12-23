@@ -25,6 +25,7 @@ import './estilo/campo-giz.css';
 import './estilo/campo-pe.css';
 import './estilo/campo-pc.css';
 import './estilo/rua.css';
+import './estilo/campo-risca.css';
 import './estilo/barraca.css';
 import './estilo/barraca-pc.css';
 import './estilo/girar.css';

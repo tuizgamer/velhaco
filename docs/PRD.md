@@ -641,7 +641,9 @@ O Contraste não tem Molde.
 - Ao começar cada fase, a Velha daquela regra aparece por trás de Dona Risca.
 - Prêmio: a letra **O**, o final da história e um verso exclusivo (**Risco**).
 - Não cria regra nova: só combina as que existem.
-- **Campo próprio** ⏳ (decidido em 22/12/2026, VEL-120): a mesa dela, no fim da rua, pela ideia `campo-ideias/06-mesa-da-velha-novo.jpeg`, com tabuleiro e cartas retos. Quem vence libera o campo para usar sempre. Não é vendido. Até a arte ficar pronta, a luta usa o chão da rua.
+- **Campo próprio** ⏳ (decidido em 22 e 23/12/2026, VEL-63 e VEL-120). **Celular:** a mesa dela, de toalha preta, com as mãos cruzadas e o lampião (`campo-ideias/dr1-celular-novo`). **Computador:** o chão dos empates, as pedras da rua cobertas de jogos da velha empatados e quase apagados, com uma mão dela ao lado do tabuleiro (`dr3-4 o chão dos empates`). Até a arte do computador ficar pronta, a luta usa o chão da rua.
+- **Prêmio de campo** ⏳ (decidido em 23/12/2026): quem vence libera um campo para usar sempre: no celular, a mesa de toalha preta; no computador, a sombra dela (`dr3-5 a sombra`). Não é vendido.
+- **O chão das outras seis Velhas** ⏳ (decidido em 23/12/2026): o mesmo chão, com as marcas e um objeto de cada uma no lugar dos empates, e uma mão dela (a arte já recortada) ao lado do tabuleiro, sem cobrir casa nem texto. Prompts na Rodada 14.
 
 ---
 
