@@ -45,7 +45,7 @@
 /* o canto de baixo levanta: --canto é o tamanho da dobra. A capa perde o canto, a página de dentro (::before) aparece, e .fo-canto é o verso dobrado */
 @property --canto { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .fo-folha { --canto: 0px; transition: --canto var(--t-canto) cubic-bezier(.3, .7, .3, 1.15); }
-.ui-folheto:is(:hover, :focus-visible, :active) .fo-folha { --canto: 34cqw; }
+.ui-folheto:is(:hover, :focus-visible, :active) .fo-folha { --canto: 20cqw; }
 .fo-folha::before { content: ""; inset: 50% 2.5% 1.5% 50%; border: 2px solid var(--tinta); border-radius: 0 0 4px; background: repeating-linear-gradient(transparent 0 5cqw, rgba(23, 19, 31, .5) 5cqw 5.9cqw) 0 0 / 82% 86% no-repeat, #fbf1da; }
 .fo-capa { background: var(--capa) center / 100% 100% no-repeat; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--canto)), calc(100% - var(--canto)) 100%, 0 100%); }
 .fo-folha > .fo-canto { inset: auto 0 0 auto; width: var(--canto); height: var(--canto); filter: drop-shadow(-.12em -.12em .16em rgba(0, 0, 0, .5)); }

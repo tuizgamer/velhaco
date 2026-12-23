@@ -42,26 +42,26 @@ function tone(f, d, ty, at) {
 let chiado;
 function folha() {
   if (!chiado) {
-    chiado = AC.createBuffer(1, AC.sampleRate * 0.3, AC.sampleRate);
+    chiado = AC.createBuffer(1, AC.sampleRate * 0.7, AC.sampleRate);
     chiado.getChannelData(0).forEach((_, i, a) => { a[i] = Math.random() * 2 - 1; });
   }
-  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime, v = 0.5 * vol.sfx / 10;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime, v = 0.35 * vol.sfx / 10;
   s.buffer = chiado;
   f.type = 'bandpass';
-  f.Q.value = 0.9;
-  f.frequency.setValueAtTime(900, t);
-  f.frequency.exponentialRampToValueAtTime(4200, t + 0.13);
-  f.frequency.exponentialRampToValueAtTime(1300, t + 0.28);
-  g.gain.setValueAtTime(0.001, t);
-  g.gain.exponentialRampToValueAtTime(v, t + 0.09);
-  g.gain.exponentialRampToValueAtTime(v * 0.3, t + 0.17);
-  g.gain.exponentialRampToValueAtTime(v * 0.7, t + 0.2); // assenta
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.29);
+  f.Q.value = 0.6;
+  f.frequency.setValueAtTime(600, t);
+  f.frequency.linearRampToValueAtTime(2200, t + 0.3);
+  f.frequency.linearRampToValueAtTime(800, t + 0.7);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.24);
+  g.gain.linearRampToValueAtTime(v * 0.45, t + 0.42);
+  g.gain.linearRampToValueAtTime(0, t + 0.7);
   s.connect(f).connect(g).connect(AC.destination);
   s.start(t);
 }
 
 const SFX = {
+  page: [[196, 0.04, 'triangle'], [131, 0.08, 'triangle']], // toque grave: Título, abertura e abas do Caderno
   sel: [[440, 0.05, 'sine']],
   place: [[220, 0.09, 'triangle'], [330, 0.07, 'triangle']],
   bad: [[140, 0.15, 'sawtooth']],
@@ -79,7 +79,7 @@ const SFX = {
 export function snd(k, lvl = 0) {
   if (sound.muted || !vol.sfx || !AC) return;
   try {
-    if (k === 'page') return folha();
+    if (k === 'folha') return folha();
     (SFX[k] || []).forEach((n, i) => tone(n[0] * (k === 'score' || k === 'tick' ? 1 + 0.12 * lvl : 1), n[1], n[2], i * 0.08));
   } catch (e) { /* áudio indisponível: segue sem som */ }
 }

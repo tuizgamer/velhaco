@@ -176,7 +176,7 @@ Pontos conferidos:
 | Barra à tinta (volume das Opções, progresso do Caderno) | `src/pecas/ui.js` função `barra` (e o `.ui-barra vol` do volume); `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
 | Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` |
 | Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
-| Folheto de cordel do menu | `src/pecas/ui.js` função `folheto` (o toque soa `page`, por `data-som`); `ui.css` (`.ui-folheto`; canto que levanta: `.fo-folha`); posição em `menu.css` |
+| Folheto de cordel do menu | `src/pecas/ui.js` função `folheto` (o toque soa `folha`, por `data-som`); `ui.css` (`.ui-folheto`; canto que levanta: `.fo-folha`); posição em `menu.css` |
 | Menu DEV (só no site de teste): "ir para" cada tela com partida pronta, os tempos de cada animação (tabela `src/telas/tempos.js`: animação nova entra lá), "Animações sempre" (ignora o movimento reduzido do aparelho, `semMovimento` em `base.js`), apagar tudo | `src/dev.js` (`TELAS`, `OPCOES`) |
 | Tela que escurece na troca (Título → menu, menu → jogo) | `src/telas/base.js` função `esmaecer`; câmera que entra na gravura: `aproximar` em `menu.js`; piscada e bico do Pitaco: `titulo.css` |
 | Tampinha redonda (Opções, som, tela cheia) | `src/pecas/ui.js` função `tampa`; `ui.css` (`.ui-tampa`) |
