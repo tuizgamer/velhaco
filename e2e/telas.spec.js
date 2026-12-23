@@ -471,7 +471,7 @@ function quasePerdida() {
   throw new Error('nenhuma semente perdeu');
 }
 
-test('derrota: cada texto e botão no lugar dele na imagem', async ({ page }, info) => {
+test('derrota: o título na pedra e a folha de papel no lugar dela', async ({ page }, info) => {
   const phone = info.project.name === 'phone', { ultima, salva } = quasePerdida();
   if (phone) await page.setViewportSize({ width: 360, height: 640 });
   const erros = vigiar(page);
@@ -485,15 +485,32 @@ test('derrota: cada texto e botão no lugar dele na imagem', async ({ page }, in
   await page.evaluate(() => document.fonts.ready);
   await shot(page, 'derrota', info);
   const [w, h] = phone ? [360, 640] : [1920, 1080];
-  // centro x e y, em % da tela, medidos em campo-ideias/fm1-derrota (celular e computador)
-  const pecas = ['h1', '.fim-pts', '.fim-sub', '.fim-tabua', '.fim-txt'];
-  const REF = phone ? [[50, 13.3], [50, 63.9], [50, 69.1], [50, 88.2], [50, 95]] : [[50, 16.8], [75.5, 42], [75.2, 50.8], [75, 82.8], [75.2, 93.9]];
-  for (const [i, s] of pecas.entries()) {
-    const b = await page.locator(`.fim ${s}`).boundingBox();
-    expect.soft(Math.abs((b.x + b.width / 2) / w * 100 - REF[i][0]), `${s} x`).toBeLessThan(1);
-    expect.soft(Math.abs((b.y + b.height / 2) / h * 100 - REF[i][1]), `${s} y`).toBeLessThan(1);
+  // o título segue no lugar da imagem; a folha fica abaixo do # no celular e à direita do Pitaco no computador (campo-ideias/fm-papel-*)
+  const t = await page.locator('.fim h1').boundingBox();
+  expect(Math.abs((t.x + t.width / 2) / w * 100 - 50)).toBeLessThan(1);
+  expect(Math.abs((t.y + t.height / 2) / h * 100 - (phone ? 13.3 : 16.8))).toBeLessThan(1);
+  const f = await page.locator('.fim-folha').boundingBox();
+  if (phone) {
+    expect(Math.abs((f.x + f.width / 2) / w * 100 - 50)).toBeLessThan(1);
+    expect(Math.abs(f.width / w * 100 - 88)).toBeLessThan(1);
+    expect(f.y / h * 100).toBeGreaterThan(55.5);
+  } else {
+    expect(Math.abs(f.x / w * 100 - 59.2)).toBeLessThan(1);
+    expect(Math.abs((f.x + f.width) / w * 100 - 93.5)).toBeLessThan(1);
+    expect(Math.abs(f.y / h * 100 - 29)).toBeLessThan(1);
   }
-  await expect(page.locator('.fim-tabua')).toBeFocused();
+  expect(f.y + f.height).toBeLessThanOrEqual(h);
+  // pontos e botões inteiros dentro da folha, alvo de 44 px, e a letra legível
+  for (const s of ['.fim-pts', '.ui-tinta', '[data-a="menu"]']) {
+    const b = await page.locator(`.fim-folha ${s}`).boundingBox();
+    expect(b.x, s).toBeGreaterThanOrEqual(f.x);
+    expect(b.y, s).toBeGreaterThanOrEqual(f.y);
+    expect(b.x + b.width, s).toBeLessThanOrEqual(f.x + f.width);
+    expect(b.y + b.height, s).toBeLessThanOrEqual(f.y + f.height + 0.5);
+    if (s !== '.fim-pts') expect(b.height, s).toBeGreaterThanOrEqual(43.5);
+  }
+  expect(parseFloat(await page.locator('.fim-sub').evaluate(e => getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(phone ? 14 : 18);
+  await expect(page.locator('.fim .ui-tinta')).toBeFocused();
   expect(erros).toEqual([]);
 });
 

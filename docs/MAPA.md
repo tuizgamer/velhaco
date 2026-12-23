@@ -123,7 +123,7 @@ flowchart LR
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*` |
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `campo-risca.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `risca-*`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
-| `fim.js` (vitória e derrota) | `fim.css` (celular em faixas; computador no palco da barraca) | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/fim-{derrota,vitoria}-{cel,pc}`; `ui/mp-tabua` |
+| `fim.js` (vitória e derrota) | `fim.css` (celular em faixas; computador no palco da barraca); a folha é `folha-rua.css` com as linhas e o total do Extrato | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/fim-{derrota,vitoria}-{cel,pc}` |
 | `base.js` (quadros Pausa e Regras) | `folha-rua.css` (`.folha-rua`); `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | Pausa: `ui/folha-rua-*`, `furo-rua*`, `troca-*`, `tinta-botao*`, `ic-*` a tinta |
 
 Fontes: `src/estilo/fontes.css` (Fraunces, Nunito, Zilla Slab; Scapholene em `--letra-giz`, o que é escrito a giz na partida, sem modificar o arquivo; arquivos em `src/fontes/`).
@@ -184,7 +184,7 @@ Pontos conferidos:
 | Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
-| Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), textos no lugar da imagem, tábua e MENU como áreas de toque; prêmios rolam abaixo do risco | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
+| Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), título a giz na pedra e o resto numa folha de papel (botão de tinta e links); só o miolo (subtítulo, dica, linhas) rola; o total é `p.guardou + p.coins` | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
 | Chão da rua e topo a giz (partida, em pé) | `src/estilo/rua.css` |
 | A mesa da Dona Risca no celular em pé (classe `.partida.risca`): só o que muda do chão da rua; o topo é preso pela largura | `src/estilo/campo-risca.css`; camadas `mesa/risca-topo`, `risca-pano`, `risca-renda`, recorte `ferramentas/recortar-risca.py [pasta das imagens]` |
 | O chão de cada Velha (computador e celular em pé) e o objeto solto dela (`.obj`); a tela diz qual em `data-chao` (Velha, `risca` ou `premio`) | `src/estilo/campo-velhas.css`; arte `mesa/chao-*` e `obj-*`; recorte `ferramentas/recortar-velhas.py [pasta das imagens]` |

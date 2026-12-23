@@ -968,8 +968,8 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
 | **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé e no computador (`campo-ideias/ev1-computador-novo.jpeg`: a pessoa à esquerda, a lousa e as tábuas à direita): nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
 | **Tesouro** | Personagem + balão | O que veio |
-| **Vitória** | O `#` com a linha fechada a giz no chão da rua, Pitaco de asas abertas (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-vitoria-novo.jpeg` e `fm1-vitoria-computador.jpeg` | Pontos, conquistas, Trapaças liberadas; tábua NOVO JOGO e, embaixo, MENU. Com recompensa pendente: tábua RECOMPENSA e, a giz, NOVO JOGO e MENU |
-| **Derrota** | O `#` empatado e meio apagado no chão da rua, "Deu velha!" (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-derrota-novo.jpeg` e `fm1-derrota-computador.jpeg` | Pontos e meta, fase, quanto faltou, 1 dica; tábua TENTAR DE NOVO e, embaixo, MENU. Com recompensa pendente: tábua RECOMPENSA e, a giz, TENTAR NOVAMENTE e MENU |
+| **Vitória** | O `#` com a linha fechada a giz no chão da rua, Pitaco de asas abertas (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-vitoria-novo.jpeg` e `fm1-vitoria-computador.jpeg` | Folha de papel (§16.3, `campo-ideias/fm-papel-*`): pontos, conquistas com o total, Trapaças liberadas; botão de tinta NOVO JOGO e, embaixo, Menu. Com recompensa pendente: botão RECOMPENSA e os links Novo jogo e Menu. No celular em pé, quando as linhas não cabem, a folha sobe e cobre a última fileira do `#`; o que ainda sobrar rola dentro dela (vale também na derrota) |
+| **Derrota** | O `#` empatado e meio apagado no chão da rua, "Deu velha!" (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-derrota-novo.jpeg` e `fm1-derrota-computador.jpeg` | Folha de papel: pontos e meta, fase, quanto faltou, 1 dica; botão de tinta TENTAR DE NOVO e, embaixo, Menu. Com recompensa pendente: botão RECOMPENSA e os links Tentar de novo e Menu |
 | **Recompensa** | A Velha oferece 3 cartas | As 3, com o efeito de cada |
 | **Desafios** | Retratos das Velhas na parede | Regra, letra, já vencida |
 | **Armazém** | Galpão com 4 balcões | Um vendedor por vez, saldo |
@@ -1101,7 +1101,7 @@ Bolas e Xis têm símbolo próprio desenhado (para não se lerem como o número 
 |---|---|---|
 | Telas | Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa | Partida, mapa, Mascate, eventos, tutorial, vitória, derrota |
 | Chão | Madeira | Pedra da rua da Feira, à noite |
-| Onde se lê | Papel, com tinta | Pedra ou lousa, com giz. Papel só na folha que o jogador tira (Pausa, Regras, Extrato) |
+| Onde se lê | Papel, com tinta | Pedra ou lousa, com giz. Papel só na folha que o jogador tira (Pausa, Regras, Extrato) e na do fim da partida |
 | Botão principal | Placa de **couro** com selo | **Tábua acesa**. Na folha de papel, faixa de tinta |
 | Sensação | Em casa, com calma | Na rua, jogando |
 
@@ -1115,7 +1115,7 @@ A pedra tem dois pontos de vista: **de cima** quando se joga ou se escolhe no ch
 | **Lousa** com moldura de madeira | Alguém explica ou oferece algo | Mascate, eventos, tutorial | Placar |
 | **Tábua** | Ação dentro da partida | Comprar, confirmar, seguir | Título ou informação |
 | **Couro com selo** | Seguir em frente, fora da partida | Jogar, Salvar e voltar | Ação secundária |
-| **Papel** | Fora da partida, a folha de leitura. Na rua, uma **fala**, um **objeto** ou a **folha que você tira para anotar** | Folhas e livro; balão do Pitaco, mapa, etiqueta de preço; Pausa, Regras e Extrato | A aula do Pitaco e as ofertas: isso é lousa |
+| **Papel** | Fora da partida, a folha de leitura. Na rua, uma **fala**, um **objeto** ou a **folha que você tira para anotar** | Folhas e livro; balão do Pitaco, mapa, etiqueta de preço; Pausa, Regras, Extrato e o fim da partida (vitória e derrota) | A aula do Pitaco e as ofertas: isso é lousa |
 | **Moeda de latão**, com T$ | Tostões | Ao lado de todo saldo. Na partida, pousada na pedra | Enfeite ou botão |
 | **Tampinha de latão** | Trapaça ou Molde | Partida, Mascate, Caderno | Tostão, que é a moeda |
 | **Violeta** | Carimbo: aprovado | Extrato da fase | Botão, luz ou enfeite |
