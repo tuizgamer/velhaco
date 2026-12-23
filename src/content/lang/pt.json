@@ -285,6 +285,7 @@
   "mp.ok.phase": "CONFIRMAR FASE",
   "mp.ro": "Você está na fase {n}. O mapa é só para ver.",
   "mp.got": "Você levou:",
+  "mp.meta": "Meta {goal, number}",
   "mp.n.normal": "Fase {n}, normal. Meta {goal, number}.",
   "mp.n.dificil": "Fase {n}, difícil. Meta {goal, number} e T${reward} a mais ao vencer. {boss}: {rule}",
   "mp.n.velha": "Fase {n}, a Velha final. Meta {goal, number}. {boss}: {rule}",

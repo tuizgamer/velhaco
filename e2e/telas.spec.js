@@ -337,7 +337,7 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await a(page, 'cont').click();
     await expect(page.locator('.trilha li')).toHaveCount(8);
     await shot(page, `mapa-${parada}`, info);
-    if (info.project.name === 'phone') expect(await page.evaluate(() => { const c = document.querySelector('.mapa .corpo'); return c.scrollHeight - c.clientHeight; })).toBeLessThanOrEqual(1); // cabe sem rolar: só o mapa encolhe
+    if (info.project.name === 'phone') expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1); // a cena cabe sem rolar
     await page.locator(`[data-no="${no}"]`).click(); // tocar só marca (brilho dourado)
     await expect(page.locator(`[data-no="${no}"]`)).toHaveAttribute('aria-pressed', 'true');
     await a(page, 'ok').click();
@@ -366,6 +366,22 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
     expect(erros).toEqual([]);
   });
+
+test('mapa em pé: cada peça no lugar dela na imagem do Caminho da Feira', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'o computador tem o mapa deitado');
+  await page.setViewportSize({ width: 360, height: 640 });
+  await voltar(page, { 'velhaco.partida': noMapa('evento').salva });
+  await page.goto('/');
+  await a(page, 'cont').click();
+  // centro x e y, em % da tela, medidos em campo-ideias/mp2 (celular)
+  const pecas = ['.mp-menu .ui-ic', 'h1', ...[0, 1, 2, 3, 4, 5, 6, 7].map(p => `.trilha li[data-p="${p}"]`), '[data-no="0"] .p-i', '[data-no="1"] .p-i', 'footer [data-a="ok"]'];
+  const REF = [[9.7, 7.3], [50, 7.3], [29.5, 21.5], [65.2, 25.6], [38.1, 34.5], [35.8, 42], [58.1, 43.2], [66.1, 49.3], [40.7, 57.1], [67.8, 62.3], [27, 72.2], [73, 72.2], [50.1, 94.3]];
+  for (const [i, s] of pecas.entries()) {
+    const b = await page.locator(`.mapa ${s}`).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - REF[i][0]), `${s} x`).toBeLessThan(1);
+    expect.soft(Math.abs((b.y + b.height / 2) / 6.4 - REF[i][1]), `${s} y`).toBeLessThan(1);
+  }
+});
 
 test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async ({ page }, info) => {
   const erros = vigiar(page);

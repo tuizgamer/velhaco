@@ -119,7 +119,7 @@ flowchart LR
 | `desafios.js` (Desafios da Velha) | `desafios.css` | `ds.`, `boss.` | `mesa/moldura-*`, `velha-*` |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
-| `mapa.js` (Caminho da Feira) | `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-pc`, `mapa-celular`, `marca-*` |
+| `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé), `mapa.css` (computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-pc`, `marca-*`; `ui/mp-*` |
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé) | `ev.` | `mesa/pessoa-*`, `marca-evento` |
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
@@ -184,8 +184,9 @@ Pontos conferidos:
 | Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
-| Chão da rua e topo a giz (partida, mapa e fim, em pé) | `src/estilo/rua.css` |
+| Chão da rua e topo a giz (partida e fim, em pé) | `src/estilo/rua.css` |
 | Mascate: a gralha com as ofertas penduradas e o cavalete, cada item em fração da cena (o cavalete estica no celular alto) | `src/estilo/cavalete.css`; arte `mesa/mascate-*`, `mesa/cavalete`, `ui/ms-*`; oferta em `src/pecas/oferta.js`; quadro (nome, descrição, tábua) em `src/telas/mascate.js`; recorte `ferramentas/recortar-mascate-rua.py` |
+| Caminho da Feira em pé: a cena pintada, com cada peça em fração dela (a faixa das pedras estica no celular alto); estados dos pratos (carimbo, gralha, próxima, Velha, lamparina) | `src/estilo/mapa-rua.css`; arte `mesa/mapa-rua-cel`, `ui/mp-*` (e `ms-menu`, `ms-moeda`); textos e classes em `src/telas/mapa.js`; recorte `ferramentas/recortar-mapa-rua.py` |
 | Partida a giz: o que celular em pé e computador têm igual (letra de giz, trilho, riscos, ícones) | `src/estilo/campo-giz.css` |
 | Evento e Banco como barraca de feira, em pé (textos e áreas de toque sobre o fundo pintado) | `src/estilo/barraca.css`; arte `mesa/barraca.webp` e `mesa/pessoa-*` |
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |

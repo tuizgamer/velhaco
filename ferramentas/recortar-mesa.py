@@ -372,8 +372,7 @@ def folha_mapa(arq, caixa, larg, nome):
     return x0 + xa, y0 + ya, xb - xa, yb - ya
 
 
-for arq, caixa, larg, nome in (('v2_mapa_pc.jpg', (198, 355, 2380, 1095), 2000, 'mapa-pc'), ('v2_mapa_celular.jpg', (100, 938, 1350, 2488), 1100, 'mapa-celular')):
-    print(nome, 'caixa (x, y, w, h):', folha_mapa(arq, caixa, larg, nome))
+print('mapa-pc caixa (x, y, w, h):', folha_mapa('v2_mapa_pc.jpg', (198, 355, 2380, 1095), 2000, 'mapa-pc'))  # o mapa do celular em pé: recortar-mapa-rua.py
 
 # as 8 marcas, em grade 4x2 sobre verde
 marcas = ler('v2_mapa_marcas.jpg')

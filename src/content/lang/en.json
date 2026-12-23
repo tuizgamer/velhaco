@@ -285,6 +285,7 @@
   "mp.ok.phase": "CONFIRM PHASE",
   "mp.ro": "You are on round {n}. The map is view only.",
   "mp.got": "You got:",
+  "mp.meta": "Goal {goal, number}",
   "mp.n.normal": "Round {n}, normal. Goal {goal, number}.",
   "mp.n.dificil": "Round {n}, hard. Goal {goal, number} and T${reward} extra when you win. {boss}: {rule}",
   "mp.n.velha": "Round {n}, the final Old Lady. Goal {goal, number}. {boss}: {rule}",
