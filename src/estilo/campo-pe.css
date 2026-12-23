@@ -13,17 +13,18 @@
   .raiz .partida .mn { left: 0; width: 13.2%; min-width: 44px; }
   .raiz .partida .aj { left: 13.2%; width: max(44px, 80 * var(--u)); }
   .raiz .partida .mn .ui-ic { position: absolute; left: 8.82vw; top: 50%; width: calc(47 * var(--u)); height: calc(41 * var(--u)); translate: -50% -50%; }
-  .raiz .partida .aj .ui-q { position: absolute; left: 4.38vw; top: 50%; translate: -50% -50%; font: 600 calc(72 * var(--u))/1 var(--letra-texto); }
-  .raiz .partida .barra span { left: 50%; top: 4.53%; font: 600 calc(61 * var(--u))/1 var(--letra-texto); scale: .8 1; text-transform: uppercase; white-space: nowrap; }
+  .raiz .partida .aj .ui-q { position: absolute; left: 4.38vw; top: 50%; translate: -50% -50%; font: 600 calc(72 * var(--u))/1 var(--letra-giz); }
+  .raiz .partida .barra span { left: 50%; top: 4.53%; font: 600 calc(61 * var(--u))/1 var(--letra-giz); text-transform: uppercase; white-space: nowrap; }
   /* saldo preso pela direita: com mais dígitos a moeda anda para a esquerda */
   .raiz .partida .barra b { right: 2.3%; top: 4.43%; translate: 0 -50%; gap: calc(6 * var(--u)); }
-  .raiz .partida .barra b::after { scale: .9 1; font-size: calc(55 * var(--u)); }
+  .raiz .partida .barra b::after { font-size: calc(55 * var(--u)); }
   .raiz .partida .barra b::before { width: calc(63 * var(--u)); height: calc(65 * var(--u)); }
 
 
   .raiz .partida > .placa { left: 24.5%; top: 10.2%; width: 50.9%; height: 6.27%; }
   .raiz .partida > .placa .linha { inset: 36% -38% auto; }
-  .raiz .partida > .placa .num { scale: .95 1; font: 700 calc(84 * var(--u))/1 var(--letra-texto); }
+  .raiz .partida > .placa .num { font: 700 calc(84 * var(--u))/1 var(--letra-giz); }
+  .raiz .partida > .placa .num.longo { font-size: calc(62 * var(--u)); }
   .raiz .partida > .placa .tag { margin-left: 7px; padding: 3px 4px; font: 700 11px/1 var(--letra-texto); white-space: nowrap; }
   .raiz .partida > .placa .prog { height: max(5px, 12 * var(--u)); }
 
@@ -43,7 +44,7 @@
 
   /* dica, conta e Coringa: presos por baixo, para crescer para cima sem cobrir a mão */
   .raiz .partida > .previa { --u: calc(100vw / 845); left: 50%; top: 67.75%; translate: -50% -100%; width: 96%; }
-  .raiz .partida .previa .msg { width: 118%; flex: none; scale: .85 1; font-size: max(11px, 39 * var(--u)); text-wrap: balance; }
+  .raiz .partida .previa .msg { width: 100%; flex: none; font-size: max(20px, 39 * var(--u)); text-wrap: balance; }
   .raiz .partida .previa .conta { font-size: max(16px, 40 * var(--u)); }
   .raiz .partida > .previa:has(.fams) { top: 68.4%; }
 
@@ -56,10 +57,10 @@
   .raiz .partida .mao.leque .carta.sel { transform: translateY(-12px) rotate(calc(var(--o) * 1.3deg)); }
 
   /* contadores: "JOGADAS 9 ||||" */
-  .raiz .partida .cont { --u: calc(100vw / 845); top: 83.53%; translate: 0 -50%; transform-origin: left; scale: .82 1; font-size: max(11px, 36 * var(--u)); }
+  .raiz .partida .cont { --u: calc(100vw / 845); top: 83.53%; translate: 0 -50%; transform-origin: left; font-size: max(18px, 39 * var(--u)); }
   .raiz .partida .cont.jog { left: 11.12%; }
   .raiz .partida .cont.desc { left: 54.8%; }
-  .raiz .partida .cont b { margin-left: calc(21 * var(--u)); font: 600 calc(48 * var(--u))/1 var(--letra-texto); }
+  .raiz .partida .cont b { margin-left: calc(21 * var(--u)); font: 600 calc(48 * var(--u))/1 var(--letra-giz); }
   .raiz .partida .cont .marcas { margin-left: calc(26 * var(--u)); }
   .raiz .partida .cont .m { width: calc(5.5 * var(--u)); height: calc(33 * var(--u)); margin-left: calc(8.5 * var(--u)); }
   .raiz .partida .cont .m:first-child { margin: 0; }
@@ -74,14 +75,14 @@
   .raiz .partida .cont .marcas:has(> .cheia:nth-child(11)) .m:nth-child(5n)::after { width: calc(36 * var(--u)); }
 
   /* Descartar: a pedra esquerda */
-  .raiz .partida .bt.desc { left: 5.9%; top: 87.2%; width: 42.4%; height: 10.8%; font: 600 calc(44 * var(--u))/1 var(--letra-texto); }
-  .raiz .partida .bt.desc .rot { left: 50.3%; top: 24.7%; scale: .81 1; }
+  .raiz .partida .bt.desc { left: 5.9%; top: 87.2%; width: 42.4%; height: 10.8%; font: 600 calc(44 * var(--u))/1 var(--letra-giz); }
+  .raiz .partida .bt.desc .rot { left: 50.3%; top: 24.7%; }
   .raiz .partida .bt.desc::before { left: 49.2%; top: 66.4%; width: calc(99 * var(--u)); height: calc(83 * var(--u)); background: url(../arte/ui/saco.webp) center / contain no-repeat; }
 
   /* Baralho: a pedra direita */
   .raiz .partida .baralho { left: 52.1%; top: 87.2%; width: 43%; height: 10.8%; }
-  .raiz .partida .baralho .chapa > span { left: 33.4%; top: 31.8%; scale: .79 1; font: 600 calc(44 * var(--u))/1 var(--letra-texto); }
-  .raiz .partida .baralho .chapa b { left: 33%; top: 62.8%; scale: .86 1; font: 600 calc(60 * var(--u))/1 var(--letra-texto); }
+  .raiz .partida .baralho .chapa > span { left: 33.4%; top: 31.8%; font: 600 calc(44 * var(--u))/1 var(--letra-giz); }
+  .raiz .partida .baralho .chapa b { left: 33%; top: 62.8%; font: 600 calc(60 * var(--u))/1 var(--letra-giz); }
   .raiz .partida .baralho::before { left: 75.3%; top: 49.1%; width: calc(119 * var(--u)); height: calc(137 * var(--u)); background: url(../arte/ui/monte.webp) center / 100% 100% no-repeat; }
   .raiz .partida .baralho > .verso { left: calc(75.3% + 2 * var(--u)); top: calc(49.1% - 8 * var(--u)); width: calc(80 * var(--u)); height: calc(106 * var(--u)); }
 

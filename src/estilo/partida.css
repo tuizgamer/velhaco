@@ -16,6 +16,7 @@
 .barra { display: flex; align-items: center; gap: 8px; height: var(--h-barra); padding-left: 8px; font-size: 16px; font-weight: 800; }
 .barra b { margin-left: auto; padding-right: 6px; }
 .velha-l { display: flex; align-items: center; gap: 6px; height: var(--h-velha); padding: 0 8px; background: var(--caixa); border: 1px solid var(--borda); font-size: 12px; line-height: 14px; overflow: hidden; }
+.velha-l :is(b, i) { font: inherit; }
 .velha-l span + span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 @media (max-height: 700px) { .velha-l span + span { -webkit-line-clamp: 1; } }
 .tamps { display: flex; justify-content: center; align-items: center; gap: 8px; height: var(--h-tamp); }

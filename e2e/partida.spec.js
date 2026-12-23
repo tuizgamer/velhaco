@@ -300,18 +300,21 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
           rolou: scrollY, rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
           tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
           batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
-          lugar: Object.fromEntries(['.placa .num', '.tamps', '.tabuleiro', '.bt.desc', '.baralho'].map(s => [s, perc(s)])),
+          lugar: Object.fromEntries(['.placa .num', '.tamps', '.tabuleiro', '.bt.desc', '.baralho', '.registro .tit', '.cont.jog .tit', '.bt.desc .qt'].map(s => [s, perc(s)])),
           cortados: [...document.querySelectorAll('.velha-l span + span, .previa')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
       expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], cortados: [], estouram: [] });
       expect(m.tab).toBeCloseTo(Math.min(0.6, 0.37 * w / h), 2);
+      // no computador o contador DESCARTES some; o número fica ao lado do saco e o nome do botão continua dizendo quantos restam
+      await expect(page.locator('.cont.desc')).toBeHidden();
+      await expect(page.locator('.bt.desc')).toHaveAccessibleName(/\(\d+\)/);
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
         expect(m.carta).toBeCloseTo(161, -1);
-        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01d (o número do placar muda de largura: só o centro)
-        const REF = { '.placa .num': [15.7, 39.1], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22] };
+        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01f (o número do placar muda de largura: só o centro)
+        const REF = { '.placa .num': [15.7, 39.1], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22], '.registro .tit': [84.5, 15.8, 10.6], '.cont.jog .tit': [84.9, 58.3, 10.7], '.bt.desc .qt': [18.1, 88.6, 1.8] };
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });
@@ -366,6 +369,7 @@ test('o extrato da fase traz a pontuação, a maior forma, as parcelas e o total
   await expect(f).toContainText(/Maior forma: .+ \(\+\d+ pts\)/);
   await expect(f).toContainText('TOTAL RECEBIDO');
   await expect(f.locator('[data-a="prox"]')).toBeVisible();
+  await expect(page.locator('.registro li').first()).toHaveText(/^\D.*\+[\d.]+$/); // o Extrato do computador: a forma e os pontos
 });
 
 test('celular: a frase de instrução some depois da 1ª carta, e escolher uma carta não escreve nada', async ({ page }, info) => {
