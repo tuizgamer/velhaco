@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { createRun, apply, endTurn, replay, findShapes, scoreShape, links, rulesOf, bossOf, targetOf, ENGINE_VERSION } from '../src/engine/index.js';
 import { descer } from '../src/engine/board.js';
 import { BOSSES, VELHAS, bossById } from '../src/content/bosses.js';
+import { DECKS, DECK_IDS } from '../src/content/decks.js';
 
 const K = (c, s, n) => ({ c, s, n });
 const X = { x: 1 };
@@ -61,7 +62,7 @@ describe('Velhas', () => {
       for (const mp of [m, e]) expect(mp.phases.flat().every(n => n.boss !== 'risca')).toBe(true);
     }
   });
-  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.15.0'));
+  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.16.0'));
   it('gelo: 2 blocos em cada fase, o anterior some, determinístico', () => {
     const run = createRun('G1', { boss: 'gelo' });
     const ice = r => r.board.flatMap((c, i) => (c && c.x ? [i] : []));
@@ -123,6 +124,12 @@ describe('Velhas', () => {
     expect(findShapes(b2, 3, rulesOf(run))).toHaveLength(1);
     expect(links(K(d, 'a', 1), K(d, 'b', 2), d).c).toBe(false);
     expect(createRun('D1').dull).toBeNull();
+  });
+  it('desbotada: só sorteia cores que o baralho tem (VEL-124)', () => {
+    for (const deck of DECK_IDS) {
+      const cols = DECKS[deck].comp.cols, saiu = new Set(Array.from({ length: 60 }, (_, i) => createRun('C' + i, { boss: 'desbotada', deck }).dull));
+      expect([...saiu].sort(), deck).toEqual([...cols].sort());
+    }
   });
   it('replay com opts mantém a Velha', () => {
     const r0 = replay('R1', [], { boss: 'pressa' });

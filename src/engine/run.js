@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape, junta } from './score.js';
 
-export const ENGINE_VERSION = '1.15.0';
+export const ENGINE_VERSION = '1.16.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -80,7 +80,8 @@ function startBlind(run, node) {
     const free = run.board.flatMap((c, i) => (c ? [] : [i]));
     for (let k = 0; k < 2 && free.length; k++) run.board[free.splice(int(run, free.length), 1)[0]] = { x: 1 };
   }
-  run.dull = bs === 'desbotada' ? R.COLORS[int(run, R.COLORS.length)] : null;
+  const { cols } = DECKS[run.deckId].comp; // só cores que o baralho tem (o Monocromo tem 2)
+  run.dull = bs === 'desbotada' ? cols[int(run, cols.length)] : null;
   Object.assign(run, {
     moves: Math.max(1, Math.floor((R.MOVES + (has(run, 'mv') ? R.MV_EXTRA : 0) - fx.moves) / (bs === 'pressa' ? 2 : 1))), // Pressa: metade
     disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd - fx.disc),
@@ -122,8 +123,8 @@ const mkOrdem = run => { const ids = BOSSES.map(b => b.id); return [...shuffle(r
 const bossId = run => BOSSES[int(run, BOSSES.length)].id;
 // andar do mapa: normal ou, do 3º em diante, 1 em 2 com uma opção difícil
 const mkFloor = (run, f) => (f >= 2 && int(run, 2) ? [{ k: 'normal' }, { k: 'dificil', boss: bossId(run) }] : [{ k: 'normal' }]);
-// as 2 paradas de um intervalo, sorteadas por peso
-function mkStops(run) {
+// as 2 paradas de um intervalo, sorteadas por peso; loja = uma delas é o Mascate (1º intervalo: é a loja que ensina)
+function mkStops(run, loja) {
   const pool = Object.keys(STOPS), pick = [];
   for (let k = 0; k < 2; k++) {
     let x = int(run, pool.reduce((a, id) => a + STOPS[id], 0));
@@ -131,6 +132,7 @@ function mkStops(run) {
     pick.push(id);
     pool.splice(pool.indexOf(id), 1);
   }
+  if (loja && !pick.includes('mascate')) pick[1] = 'mascate';
   return pick;
 }
 function mkMap(run) {
@@ -138,7 +140,7 @@ function mkMap(run) {
   for (let f = 1; f < last; f++) phases.push(mkFloor(run, f));
   const fb = fx.finalBoss; // Ladeira 3: a Velha da fase 8 sai só das difíceis
   phases.push([{ k: 'velha', boss: fb ? fb[int(run, fb.length)] : bossId(run) }]);
-  for (let f = 0; f < last; f++) stops.push(mkStops(run));
+  for (let f = 0; f < last; f++) stops.push(mkStops(run, f === 0));
   for (let k = 0; k < fx.hard; k++) { // Ladeira 7: mais um andar com opção difícil (depois de tudo, para não mudar o resto do sorteio)
     const c = phases.flatMap((p, f) => (f >= 2 && f < last && p.length === 1 ? [f] : []));
     if (c.length) phases[c[int(run, c.length)]].push({ k: 'dificil', boss: bossId(run) });

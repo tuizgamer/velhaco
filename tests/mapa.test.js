@@ -47,6 +47,16 @@ describe('mapa: geração', () => {
   });
 });
 
+describe('mapa: o Mascate no 1º intervalo (VEL-73)', () => {
+  it('está sempre entre as 2 paradas do 1º, e não em todos os outros', () => {
+    for (const o of [M, { endless: true }]) {
+      const ms = Array.from({ length: 100 }, (_, i) => createRun('L' + i, o).map);
+      expect(ms.every(m => m.stops[0].includes('mascate') && m.stops[0][0] !== m.stops[0][1])).toBe(true);
+      expect(ms.some(m => !m.stops[1].includes('mascate'))).toBe(true);
+    }
+  });
+});
+
 describe('mapa: fluxo e validação', () => {
   it('vencer leva ao mapa; go inválido devolve null', () => {
     const r = createRun('F1', M);
