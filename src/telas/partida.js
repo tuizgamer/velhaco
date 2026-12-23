@@ -59,7 +59,7 @@ const conta = l => (l.length > 1 ? t('pt.formas', { n: l.length, pts: l.reduce((
 const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreShape(B, n, sh, 0, mods, rules).pts, 0);
 
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
-const REC = { seed: '', k: '', pts: 0, fechou: false, blind: undefined, log: [] }; // log: pontos das jogadas da fase, a mais nova primeiro (Extrato do computador)
+const REC = { seed: '', k: '', pts: 0, fechou: false, blind: undefined, log: [] }; // log: { p: pontos, ks: formas } das jogadas da fase, a mais nova primeiro (Extrato do computador); sem ks = o que já havia
 
 const USOS = ['skip', 'p2', 'clear', ...SPECIALS]; // cartas com a frase uso.<id>
 
@@ -79,7 +79,7 @@ export function montar(el, params, ir) {
   let veloz = leVeloz();
   if (!run.actions?.length || REC.seed !== run.seed) Object.assign(REC, { seed: run.seed, k: '', pts: 0, fechou: false, blind: undefined });
   // fase nova limpa o Extrato; sem registro (página recarregada), a lista começa com o total que já havia
-  if (REC.blind !== run.blind) Object.assign(REC, { log: REC.blind === undefined && run.score && !treino ? [run.score] : [], blind: run.blind });
+  if (REC.blind !== run.blind) Object.assign(REC, { log: REC.blind === undefined && run.score && !treino ? [{ p: run.score }] : [], blind: run.blind });
   // treino: params.cap é um capítulo só (aba Aprender); sem ele, os da 1ª vez
   const cap = treino && Number.isInteger(params.cap) && CAPITULOS[params.cap] ? params.cap : undefined;
   const passos = treino ? roteiro(cap) : [];
@@ -219,9 +219,10 @@ export function montar(el, params, ir) {
       : `<p class="conta">${esc(ultima || '–')}</p><p class="msg">${esc(treino ? fala : avisoFaixa())}</p>`; // um de cada vez: a conta enquanto pontua, o aviso no resto do tempo (no treino a fala é da gralha)
 
     const bid = bossOf(run), b = bid && bossById(bid);
+    const nomeForma = ks => (!ks ? t('pt.ext.antes') : ks.length > 1 ? t('pt.ext.formas', { n: ks.length }) : shapeName(ks[0]));
     const nm = Math.max(5, Math.min(8, run.hand.length));
     const dc = ativa && sel != null && run.disc > 0;
-    const L = licao(), regra = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
+    const L = licao(), velhaNome = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}` : '', regra = b ? `${velhaNome}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
     const vem = chega && b ? `<div class="risca-chega" aria-hidden="true"><i class="ret-${esc(b.id)}"></i><i class="ret-risca"></i></div>` : '';
     chega = false;
     const aviso = L && (!anim || pausa)
@@ -231,7 +232,7 @@ export function montar(el, params, ir) {
       : '';
     // zona do polegar: contadores, Descartar (com o nº de descartes) e o baralho, sobre a ardósia
     const dock = `<div class="dock"><div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: run.moves, max: maxJ })}${contador({ tipo: 'desc', label: t('hud.dc'), left: run.disc, max: maxD })}</div>`
-      + `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}"><span class="rot">${esc(t('aria.disc'))}<span class="qt">${esc(` (${run.disc})`)}</span></span></button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div></div>`;
+      + `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}"><span class="rot">${esc(t('aria.disc'))}<span class="qt" data-n="${esc(run.disc)}">${esc(` (${run.disc})`)}</span></span></button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div></div>`;
     tela.classList.toggle('tut', treino);
     const L0 = licao();
     tela.classList.toggle('lousa-on', !!L0?.lousa);
@@ -244,14 +245,14 @@ export function montar(el, params, ir) {
     return (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
       + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
-      + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span>${esc(regra)}</span></div>` : '')
+      + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '')
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === balao, i === balao)).join('')}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}">${pv}</div>`
       + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '')
       + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || !!licao()?.ler || (semUso(x) && !run.disc), dica: ativa && sel == null && (licao()?.go?.[0] === h || !!licao()?.ds) })).join('')}</div>`
       // as linhas novas só entram quando a animação da pontuação termina; o leitor de tela já ouve a pontuação
-      + `<div class="registro" aria-hidden="true"><span class="tit">${esc(t('pt.conta.tit'))}</span><ol>${REC.log.slice(anim ? anim.novas : 0, (anim ? anim.novas : 0) + 3).map(p => `<li>${esc('+' + num(p))}</li>`).join('')}</ol></div>`
+      + `<div class="registro" aria-hidden="true"><span class="tit">${esc(t('pt.conta.tit'))}</span><ol>${REC.log.slice(anim ? anim.novas : 0, (anim ? anim.novas : 0) + 3).map(l => `<li><span>${esc(nomeForma(l.ks))}</span><b>${esc('+' + num(l.p))}</b></li>`).join('')}</ol></div>`
       + dock + aviso + vem;
   }
 
@@ -305,7 +306,7 @@ export function montar(el, params, ir) {
     registrar(res.frames.flatMap(f => (f.shapes || []).map(s => s.k)));
     if (REC.fechou) Object.assign(REC, { k: '', pts: 0, fechou: false });
     const novas = run.score > antes ? 1 : 0;
-    if (novas) REC.log.unshift(run.score - antes);
+    if (novas) REC.log.unshift({ p: run.score - antes, ks: [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => s.k)))] });
     for (const f of res.frames) for (const sh of f.shapes || []) if (sh.pts > REC.pts) Object.assign(REC, { k: sh.k, pts: sh.pts });
     const fez = formas ? t('pt.fez', { pts: run.score - antes, formas }) : '';
     if (!treino) msg = cheio() ? t('pt.cheio') : fez || t('msg.start');

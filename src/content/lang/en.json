@@ -653,6 +653,8 @@
   "pt.ajuda.3": "Each card on the board spends 1 turn and cannot be taken back: think first. A shape scores right away. Clear removes a card from the board, Skip spends no turn, and Discard swaps a card in your hand.",
   "pt.carimbo": "STAMP",
   "pt.conta.tit": "TALLY",
+  "pt.ext.formas": "{n, plural, one {# shape} other {# shapes}}",
+  "pt.ext.antes": "So far",
   "pt.baralho": "DECK",
   "pt.baralho.aria": "Deck: {n, plural, one {# card} other {# cards}}",
   "pt.cheio": "Board full: discard until you draw a Clear.",

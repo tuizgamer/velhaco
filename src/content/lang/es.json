@@ -653,6 +653,8 @@
   "pt.ajuda.3": "Cada carta en la mesa gasta 1 jugada y no vuelve a la mano: piensa antes. La figura puntúa al momento. Limpiar quita una carta de la mesa, Saltar no gasta jugada y Descartar cambia una carta de la mano.",
   "pt.carimbo": "SELLO",
   "pt.conta.tit": "EXTRACTO",
+  "pt.ext.formas": "{n, plural, one {# figura} other {# figuras}}",
+  "pt.ext.antes": "Hasta aquí",
   "pt.baralho": "MAZO",
   "pt.baralho.aria": "Mazo: {n, plural, one {# carta} other {# cartas}}",
   "pt.cheio": "Tablero lleno: descarta hasta que salga un Limpiar.",

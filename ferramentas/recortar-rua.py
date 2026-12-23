@@ -1,5 +1,5 @@
 """Recorta o chão de rua (referencias-design/campo-ideias) para a partida no celular em pé: o fundo (chão vazio + as 2 pedras de baixo,
-sem letra nem desenho), a cova, a moeda, o saco, o monte e o grão de giz;
+sem letra nem desenho), a cova, a moeda, o saco e o monte;
 o fundo e as peças soltas da partida no computador,
 e a barraca dos eventos (fundo vazio, ✓, moedas, carta dourada e seta).
 Uso: python ferramentas/recortar-rua.py   (precisa de Pillow, numpy e opencv)
@@ -55,14 +55,6 @@ cx, cy, r = 757, 620, 80
 yy, xx = np.mgrid[-r:r, -r:r] + .5
 alfa = np.clip((r - np.hypot(xx, yy)) / 12, 0, 1) * 255
 salvar(np.dstack([cheio[cy - r:cy + r, cx - r:cx + r], alfa]), 'ui/furo.webp', 144, 85)
-
-# grão de giz (máscara dos textos): branco, alfa de ~.7 a 1 em 4 degraus
-sorte = np.random.default_rng(7)
-n = cv2.GaussianBlur(np.pad(sorte.random((64, 64)).astype('float32'), 4, mode='wrap'), (0, 0), .5)[4:-4, 4:-4]
-degrau = np.digitize(n, np.quantile(n, [.08, .2, .4]))
-g = np.dstack([np.full((64, 64, 3), 255), np.array([175, 205, 232, 255])[degrau]]).astype('uint8')
-Image.fromarray(g).resize((128, 128), Image.NEAREST).save(ARTE / 'ui/grao-giz.webp', lossless=True, method=6)
-print(f'ui/grao-giz.webp: {(ARTE / "ui/grao-giz.webp").stat().st_size / 1024:.1f} KB')
 
 # fundo: o chão vazio inteiro; de ~1285/1500 para baixo, as pedras da 01b (emenda esfumada no rejunte), sem letra, saco nem monte
 def textura(a):
