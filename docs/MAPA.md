@@ -100,7 +100,7 @@ flowchart LR
   menu & baralhos & fim & partida & mascate --> ui
   baralhos & armazem & recompensa & caderno & partida --> amostra
   partida & caderno --> carta
-  partida & menu & mascate --> mesaP
+  partida & menu --> mesaP
   partida & mascate --> quadros
   partida & mascate & menu & fim & evento & mapa & recompensa & caderno & armazem & baralhos & mesa & opcoes & ajuda & desafios --> base
   mascate --> oferta
@@ -122,7 +122,7 @@ flowchart LR
 | `mapa.js` (Caminho da Feira) | `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-pc`, `mapa-celular`, `marca-*` |
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé) | `ev.` | `mesa/pessoa-*`, `marca-evento` |
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
-| `mascate.js` (Mascate) | `mascate.css`, `feira.css` | `shop.`, `ms.`, `mod.` | `mesa/caixa`, `barbante`, `etiqueta`, `correia-*`; `ui/placa-couro`, `pergaminho` |
+| `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
 | `fim.js` (vitória e derrota) | `fim.css` | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/velha-venceu`, `velha-empate`, `gralha-asas`, `gralha-triste`, `corda`, `lamparina`, `bandeira-*` |
 | `base.js` (quadros Pausa e Regras) | `ui.css` (`.ui-folha`), `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | (só CSS) |
 
@@ -185,7 +185,8 @@ Pontos conferidos:
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Partida a giz: o que celular em pé e computador têm igual (letra, trilho, riscos, ícones) | `src/estilo/campo-giz.css` |
-| Chão da rua e topo a giz (partida, mapa, Mascate e fim, em pé) | `src/estilo/rua.css` |
+| Chão da rua e topo a giz (partida, mapa e fim, em pé) | `src/estilo/rua.css` |
+| Mascate: a gralha com as ofertas penduradas e o cavalete, cada item em fração da cena (o cavalete estica no celular alto) | `src/estilo/cavalete.css`; arte `mesa/mascate-*`, `mesa/cavalete`, `ui/ms-*`; oferta em `src/pecas/oferta.js`; quadro (nome, descrição, tábua) em `src/telas/mascate.js`; recorte `ferramentas/recortar-mascate-rua.py` |
 | Evento e Banco como barraca de feira, em pé (textos e áreas de toque sobre o fundo pintado) | `src/estilo/barraca.css`; arte `mesa/barraca.webp` e `mesa/pessoa-*` |
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
 | Layout da partida no computador | `src/estilo/campo-pc.css` |

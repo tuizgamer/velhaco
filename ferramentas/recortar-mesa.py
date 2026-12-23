@@ -57,7 +57,7 @@ for folha, tol, nomes, lado in (
         Image.fromarray(ler(folha)).close()
         raise SystemExit(f'{folha}: esperava {len(nomes)} peças')
     for im, nome in zip(achadas, nomes):
-        if nome not in ('placa', 'placa-acesa'):  # as altas não são mais usadas; a folha ainda traz as quatro
+        if nome not in ('placa', 'placa-acesa', 'gralha-loja'):  # fora de uso; a folha ainda traz todas
             salvar(im, nome, lado)
 
 # madeira: as duas pinturas do fundo, com a luz já pintada
@@ -171,63 +171,11 @@ b = b.copy()
 b[y0:y1, x0:x1] = np.where(letra[..., None] > 0, cv2.GaussianBlur(ard, (0, 0), 9), ard)
 salvar(sem_verde(b), 'banco', 860, 82)
 
-# Mascate: a caixa, a etiqueta, o tabuleiro de tampas e a correia, cortados da pintura em peças (border-image) para o texto crescer com a etiqueta
-def mascate():
-    pc, cel = ler('v2_mascate_pc.jpg'), ler('v2_mascate_celular.jpg')
+# a etiqueta de papel (lousa do tutorial), cortada de uma pintura antiga do Mascate
+def etiqueta():
+    cel = ler('v2_mascate_celular.jpg')
     D = lambda v: round(v * k)  # coordenada de exibição -> pixel
-
-    def recorte(c, tinta=55, semente='tblr', abre=5):
-        """RGBA: mesa é o que toca as bordas de `semente` sem cruzar o contorno de tinta. Sai só a maior peça, sem a franja nem os riscos da madeira"""
-        ink = cv2.morphologyEx((c.astype(int).mean(-1) < tinta).astype('uint8'), cv2.MORPH_CLOSE, np.ones((abre, abre), 'uint8'))
-        _, rot = cv2.connectedComponents(1 - ink, connectivity=4)
-        lados = {'t': rot[0], 'b': rot[-1], 'l': rot[:, 0], 'r': rot[:, -1]}
-        ids = np.unique(np.concatenate([lados[s] for s in semente]))
-        peca = cv2.morphologyEx((~np.isin(rot, ids[ids > 0])).astype('uint8'), cv2.MORPH_OPEN, np.ones((abre, abre), 'uint8'))
-        _, rot, est, _ = cv2.connectedComponentsWithStats(peca)
-        peca = (rot == 1 + est[1:, 4].argmax()).astype('uint8')
-        a = cv2.GaussianBlur(cv2.erode(peca * 255, np.ones((3, 3), 'uint8')), (3, 3), 0)
-        return np.dstack([c, a])
-
-    # caixa: 9 partes. Cantos inteiros, bordas de um trecho liso e o pano índigo chapado no meio
-    X0, X1, Y0, Y1 = 557, 2110, 367, 1084
-    sl, sr, st, sb = 98, 98, 105, 125
-    caixa = recorte(pc[Y0 - 30:Y1 + 30, X0 - 30:X1 + 30])
-    R = lambda ya, yb, xa, xb: caixa[ya - Y0 + 30:yb - Y0 + 30, xa - X0 + 30:xb - X0 + 30].astype('float32')
-    xa, xb = D(985), D(1235)  # entre as divisórias e as dobradiças
-    tl, tr, bl, br = R(Y0, Y0 + st, X0, X0 + sl), R(Y0, Y0 + st, X1 - sr, X1), R(Y1 - sb, Y1, X0, X0 + sl), R(Y1 - sb, Y1, X1 - sr, X1)
-    topo, fundo = R(Y0, Y0 + st, xa, xb), R(Y1 - sb, Y1, xa, xb)
-    esq, dir_ = R(D(460), D(600), X0, X0 + sl), R(D(460), D(600), X1 - sr, X1)
-
-    def ponta(m, eixo, fim):  # cor mediana das 4 linhas (eixo 0) ou colunas (eixo 1) da ponta
-        return np.median((m[-4:] if fim else m[:4]) if eixo == 0 else (m[:, -4:] if fim else m[:, :4]), eixo)[..., :3]
-
-    def casar(tira, a, b, eixo):
-        """a luz da pintura cai da esquerda: a tira ganha, linha a linha, a cor dos dois cantos que ela encosta"""
-        ga = np.clip(ponta(a, eixo, True) / np.maximum(ponta(tira, eixo, False), 1), .5, 2)
-        gb = np.clip(ponta(b, eixo, False) / np.maximum(ponta(tira, eixo, True), 1), .5, 2)
-        t = np.linspace(0, 1, tira.shape[eixo])[None, :, None] if eixo else np.linspace(0, 1, tira.shape[eixo])[:, None, None]
-        g = (ga[:, None] if eixo else ga[None]) * (1 - t) + (gb[:, None] if eixo else gb[None]) * t
-        return np.dstack([np.clip(tira[..., :3] * g, 0, 255), tira[..., 3:]])
-
-    topo, fundo = casar(topo, tl, tr, 1), casar(fundo, bl, br, 1)
-    esq, dir_ = casar(esq, tl, bl, 0), casar(dir_, tr, br, 0)
-    meio = np.empty(esq.shape[:1] + topo.shape[1:2] + (4,), 'float32')
-    chato = np.median(pc[D(480):D(640), D(1330):D(1560)].reshape(-1, 3), 0)
-    meio[:] = np.append(chato, 255)
-    quadro = np.vstack([np.hstack([tl, topo, tr]), np.hstack([esq, meio, dir_]), np.hstack([bl, fundo, br])])
-    # o pano perto da parede fica como na pintura; mais para dentro vira o pano chapado (que o meio estica)
-    H, W = quadro.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W]
-    dentro = np.minimum.reduce([xx - 77, W - 82 - xx, yy - 88, H - 75 - yy])
-    w = np.clip((dentro - 1) / 12, 0, 1)[..., None]
-    quadro[..., :3] = np.where(dentro[..., None] > 0, quadro[..., :3] * (1 - w) + chato * w, quadro[..., :3])
-    salvar(Image.fromarray(quadro.round().astype('uint8'), 'RGBA'), 'caixa', 1000, 86)
-    print('caixa', quadro.shape, 'fatias', st, sr, sb, sl)
-    # divisórias: a de pé, da pintura do computador, e a deitada, da do celular
-    for nome, c, caixa_ in (('caixa-div-v', pc, (906, 374, 958, 980)), ('caixa-div-h', cel, (195, 884, 1252, 938))):
-        x0, y0, x1, y1 = (D(v) for v in caixa_)
-        salvar(Image.fromarray(c[y0:y1, x0:x1]), nome, 1200, 86)
-    # etiqueta: um papel só, endireitado (a 2ª do celular), sem furo nem cordão; o furo com o cordão vai à parte, em barbante
+    # um papel só, sem furo nem cordão
     ox, oy = D(860), D(880)
     reg = cel[oy:D(1180), ox:D(1220)]
     h, w = reg.shape[:2]
@@ -247,9 +195,9 @@ def mascate():
     yy, xx = np.nonzero(esc_)
     hx, hy = hx - 20 + int(xx.mean()), hy - 20 + int(yy.mean())
     borda = int(np.median([np.nonzero(papel[:, c])[0].min() for c in range(hx - 30, hx - 9)]))  # a beira de cima do papel, antes do nó
-    # o cordão, a partir do furo (px): sobre o papel, o nó e dois rabos
+    # o cordão sobre o papel, a partir do furo (px): sai do papel
     fio = lambda pts: np.array([(hx + x, hy + y) for x, y in pts], 'int32')
-    sobre, rabo1, rabo2 = fio([(0, 0), (8, -10), (16, -23), (24, -30)]), fio([(24, -30), (36, -36), (51, -47), (62, -60), (64, -67)]), fio([(24, -30), (36, -33), (52, -35), (69, -42), (73, -44)])
+    sobre = fio([(0, 0), (8, -10), (16, -23), (24, -30)])
 
     def traco(linhas, larg, extra=()):
         m = np.zeros((h, w), 'uint8')
@@ -275,34 +223,9 @@ def mascate():
     pad = 2
     sl_ = (slice(py0 - pad, py1 + pad), slice(px0 - pad, px1 + pad))
     salvar(Image.fromarray(np.dstack([rgb, cv2.GaussianBlur(dil * 255, (3, 3), 0)])[sl_], 'RGBA'), 'etiqueta', 700, 88)
-    # barbante: o anel de tinta do furo e o cordão com o contorno, sem o papel nem o pano que estavam atrás
-    cor = reg.astype(int)
-    creme = (luz > 205) & (cor[..., 0] - cor[..., 2] > 15)
-    fita = (traco([rabo1, rabo2], 16, [(24, -30, 9)]) > 0) & ~creme
-    fio_ = cv2.morphologyEx((fita & (cor[..., 0] - cor[..., 2] > 28) & (luz > 105)).astype('uint8'), cv2.MORPH_CLOSE, elipse(5))  # fecha as falhas do cordão
-    liso = traco([sobre], 6, [(24, -30, 4)]) > 0  # sobre o papel o cordão se confunde com ele: refeito liso
-    miolo = (fio_ > 0) | liso | (traco([], 1, [(0, 0, 13)]) > 0)
-    forma = cv2.dilate(miolo.astype('uint8'), elipse(5))
-    reg = np.where(miolo[..., None], np.where(((fio_ > 0) & (luz < 105) | liso)[..., None], np.array([203, 176, 128], 'uint8'), reg), np.array([23, 19, 31], 'uint8'))  # contorno de tinta; falha do cordão, cor de cordão
-    quad = (slice(hy - 80, hy + 20), slice(hx - 20, hx + 82))
-    Image.fromarray(np.dstack([reg, cv2.GaussianBlur(forma * 255, (3, 3), 0)])[quad], 'RGBA').save(SAI / 'barbante.webp', quality=88, method=6)
-    # bandeja de 5 covas
-    x0, y0, x1, y1 = D(536), D(1108), D(1523), D(1349)
-    bandeja = recorte(pc[y0:y1, x0:x1], 40)
-    ys, xs = np.nonzero(bandeja[..., 3] > 8)
-    salvar(Image.fromarray(bandeja[ys.min():ys.max() + 1, xs.min():xs.max() + 1]), 'tabuleiro-tampas', 1000, 86)  # rente à peça: as covas ficam em % da imagem
-    # as duas pontas da correia: a esquerda com a fivela, a direita com a ponta; as duas entram por baixo da caixa
-    x0, y0, x1, y1 = D(360), D(650), D(540), D(776)
-    fe = recorte(pc[y0:y1, x0:x1], 38, 'tbl')
-    tira = np.zeros(fe.shape[:2], 'uint8')  # entre a argola e a caixa a correia é clara e escapa do contorno: esse trecho é desenhado à mão
-    cv2.fillPoly(tira, [np.array([(94, 11), (184, 1), (184, 79), (94, 91)], 'int32')], 255)
-    fe[..., 3] = np.maximum(fe[..., 3], tira)
-    salvar(Image.fromarray(fe), 'correia-e', 600, 86)
-    x0, y0, x1, y1 = D(2015), D(622), D(2234), D(778)
-    salvar(Image.fromarray(recorte(pc[y0:y1, x0:x1], 38, 'tbr')), 'correia-d', 600, 86)
 
 
-mascate()
+etiqueta()
 
 # escolha do baralho: bandeja, cadeado e o letreiro de lâmpadas, aceso e apagado
 esc = ler('v2_escolha_pc.jpg')

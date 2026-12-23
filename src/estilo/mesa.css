@@ -14,7 +14,6 @@ html.rola { background: var(--fundo); }
 .ave.g-asas { background-image: url(../arte/mesa/gralha-asas.webp); }
 .ave.g-aponta { background-image: url(../arte/mesa/gralha-aponta.webp); transform: none; } /* já olha para a direita */
 .ave.g-velha { background-image: url(../arte/mesa/gralha-velha.webp); }
-.ave.g-loja { background-image: url(../arte/mesa/gralha-loja.webp); }
 
 /* partida */
 .partida .tabuleiro { --borda: var(--giz); }
