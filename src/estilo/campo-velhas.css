@@ -1,0 +1,54 @@
+/* O chão de cada Velha (campo-ideias/vl-* e dr3-4) e o campo de prêmio (a sombra, dr3-5), pelo data-chao da tela. O objeto da Velha é uma
+   peça solta, sem esticar. Fundos, peças e as caixas medidas: ferramentas/recortar-velhas.py. Depois dos outros do campo. */
+.partida > .obj { display: none; }
+.partida:has(> .obj) { isolation: isolate; }
+
+/* a cova de tampinha é o círculo de giz da mesa da Risca. --c = diâmetro */
+@media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .raiz .partida[data-chao] .tamps .tamp.vazia { background: radial-gradient(circle closest-side, transparent 90%, var(--giz-rua) 93% 98%, transparent) center / var(--c, 100%) var(--c, 100%) no-repeat content-box; opacity: .8; }
+  .raiz .partida[data-chao]:not([data-chao="premio"]) > .obj { display: block; position: absolute; z-index: -1; pointer-events: none; background-position: 0 0; background-size: 100% 100%; background-repeat: no-repeat; filter: drop-shadow(.3vmin .5vmin .4vmin rgba(0, 0, 0, .5)); }
+}
+
+/* computador: a peça sai da borda de cima, à direita da regra da Velha, e acaba antes da 1ª casa.
+   --w = largura na pintura (% dela), --r = altura / largura da arte, --f = escala */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  html:has(.partida[data-chao="premio"]) { background-image: url(../arte/mesa/chao-sombra-pc.webp); }
+  html:has(.partida[data-chao="risca"]) { background-image: url(../arte/mesa/chao-risca-pc.webp); }
+  html:has(.partida[data-chao="gelo"]) { background-image: url(../arte/mesa/chao-gelo-pc.webp); }
+  html:has(.partida[data-chao="reta"]) { background-image: url(../arte/mesa/chao-reta-pc.webp); }
+  html:has(.partida[data-chao="eclipse"]) { background-image: url(../arte/mesa/chao-eclipse-pc.webp); }
+  html:has(.partida[data-chao="pressa"]) { background-image: url(../arte/mesa/chao-pressa-pc.webp); }
+  html:has(.partida[data-chao="ladra"]) { background-image: url(../arte/mesa/chao-ladra-pc.webp); }
+  html:has(.partida[data-chao="desbotada"]) { background-image: url(../arte/mesa/chao-desbotada-pc.webp); }
+  .partida[data-chao="risca"] > .obj { --w: 12.69; --r: 167/341; --f: 1; background-image: url(../arte/mesa/obj-risca-pc.webp); }
+  .partida[data-chao="gelo"] > .obj { --w: 15.62; --r: 231/420; --f: .75; background-image: url(../arte/mesa/obj-gelo-pc.webp); }
+  .partida[data-chao="reta"] > .obj { --w: 17.78; --r: 150/478; --f: .75; background-image: url(../arte/mesa/obj-reta-pc.webp); }
+  .partida[data-chao="eclipse"] > .obj { --w: 12.95; --r: 264/348; --f: .6; background-image: url(../arte/mesa/obj-eclipse-pc.webp); }
+  .partida[data-chao="pressa"] > .obj { --w: 9.64; --r: 313/259; --f: .6; background-image: url(../arte/mesa/obj-pressa-pc.webp); }
+  .partida[data-chao="ladra"] > .obj { --w: 24.93; --r: 232/670; --f: .6; background-image: url(../arte/mesa/obj-ladra-pc.webp); }
+  .partida[data-chao="desbotada"] > .obj { --w: 18.12; --r: 223/487; --f: .73; background-image: url(../arte/mesa/obj-desbotada-pc.webp); }
+  .raiz .partida[data-chao] > .obj { left: 29.7%; top: calc(9.2dvh - var(--w) * var(--f) * var(--r) * var(--u)); width: calc(var(--w) * var(--f) * var(--u)); height: calc(var(--w) * var(--f) * var(--r) * var(--u)); }
+  .raiz .partida[data-chao] .tamps .tamp.vazia { --c: calc(3.9 * var(--u)); }
+  .raiz .partida[data-chao="risca"] .ave { display: none; } /* na luta dela o Pitaco não pousa */
+}
+
+/* celular em pé: a peça fica na borda esquerda, no lugar do caixote de milho, até 14% da largura, e a regra se estreita no meio.
+   A Dona Risca e o prêmio são a mesa preta (campo-risca.css) */
+@media (max-aspect-ratio: 4/5) {
+  html:has(.partida[data-chao="gelo"]) { background-image: url(../arte/mesa/chao-gelo-cel.webp); }
+  html:has(.partida[data-chao="reta"]) { background-image: url(../arte/mesa/chao-reta-cel.webp); }
+  html:has(.partida[data-chao="eclipse"]) { background-image: url(../arte/mesa/chao-eclipse-cel.webp); }
+  html:has(.partida[data-chao="pressa"]) { background-image: url(../arte/mesa/chao-pressa-cel.webp); }
+  html:has(.partida[data-chao="ladra"]) { background-image: url(../arte/mesa/chao-ladra-cel.webp); }
+  html:has(.partida[data-chao="desbotada"]) { background-image: url(../arte/mesa/chao-desbotada-cel.webp); }
+  .partida[data-chao="gelo"] > .obj { --w: 24.27; --r: 258/367; --f: .6; background-image: url(../arte/mesa/obj-gelo-cel.webp); }
+  .partida[data-chao="reta"] > .obj { --w: 18.12; --r: 477/274; --f: .75; background-image: url(../arte/mesa/obj-reta-cel.webp); }
+  .partida[data-chao="eclipse"] > .obj { --w: 21.49; --r: 245/325; --f: .65; background-image: url(../arte/mesa/obj-eclipse-cel.webp); }
+  .partida[data-chao="pressa"] > .obj { --w: 15.21; --r: 363/230; --f: .9; background-image: url(../arte/mesa/obj-pressa-cel.webp); }
+  .partida[data-chao="ladra"] > .obj { --w: 22.16; --r: 596/335; --f: .63; background-image: url(../arte/mesa/obj-ladra-cel.webp); }
+  .partida[data-chao="desbotada"] > .obj { --w: 15.87; --r: 475/240; --f: .85; background-image: url(../arte/mesa/obj-desbotada-cel.webp); }
+  .raiz .partida[data-chao] > .obj { left: min(0px, 14vw - var(--w) * var(--f) * 1vw); top: calc(19% - var(--w) * var(--f) * var(--r) * .5vw); width: calc(var(--w) * var(--f) * 1vw); height: calc(var(--w) * var(--f) * var(--r) * 1vw); }
+  .raiz .partida.risca > .obj { display: none; }
+  .raiz .partida[data-chao]:not(.risca) > .velha-l { left: 15%; width: 70%; }
+  .raiz .partida[data-chao] .velha-l > span:first-child { display: none; } /* o ícone cairia no objeto dela */
+}

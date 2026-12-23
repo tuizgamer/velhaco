@@ -280,6 +280,59 @@ test('celular em pé: cada peça no lugar dela na imagem do chão da rua', async
   }
 });
 
+test('celular em pé: a mesa da Dona Risca tem as peças no lugar e a regra entre o trilho e as tampinhas', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await abrir(page, '?semente=TESTE1&velha=risca');
+  // centro x e y, em % da tela: campo-ideias/dr1, com o topo 2,4% mais alto em 9:16 para caber a regra
+  const REF = { '.placa .num': [50, 15.8], '.tamps': [50, 25.2], '.tabuleiro': [50, 45.9], '.bt.desc': [26.5, 92.4], '.baralho': [73.5, 92.4] };
+  for (const [s, [x, y]] of Object.entries(REF)) {
+    const b = await page.locator(s).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - x), `${s} x`).toBeLessThan(2);
+    expect.soft(Math.abs((b.y + b.height / 2) / 6.4 - y), `${s} y`).toBeLessThan(2);
+  }
+  const [trilho, regra, tamps] = await Promise.all(['.placa .prog', '.velha-l', '.tamps'].map(s => page.locator(s).boundingBox()));
+  expect(regra.y).toBeGreaterThanOrEqual(trilho.y + trilho.height - 1);
+  expect(regra.y + regra.height).toBeLessThanOrEqual(tamps.y + 7); // o alvo de 44px da tampinha tem folga em volta do desenho
+  await expect(page.locator('.maos').first()).toBeHidden();
+});
+
+test('computador: uma mão da Velha, sem cruzar o tabuleiro, a regra nem o título do Extrato', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  for (const v of ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']) {
+    await abrir(page, `?semente=TESTE1&velha=${v}`);
+    await expect(page.locator('.maos:visible'), v).toHaveCount(1);
+    const m = await page.locator('.maos:visible').boundingBox();
+    for (const s of ['.tabuleiro', '.velha-l', '.registro .tit']) {
+      const b = await page.locator(s).boundingBox();
+      const cruza = Math.min(m.x + m.width, b.x + b.width) > Math.max(m.x, b.x) && Math.min(m.y + m.height, b.y + b.height) > Math.max(m.y, b.y);
+      expect.soft(cruza, `${v} ${s}`).toBe(false);
+    }
+  }
+});
+
+test('o chão é o da Velha da fase, no computador e no celular em pé', async ({ page }) => {
+  for (const [w, h, sufixo, velhas] of [[1366, 650, 'pc', ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']], [390, 844, 'cel', ['gelo', 'desbotada']]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const v of velhas) {
+      await abrir(page, `?semente=TESTE1&velha=${v}`);
+      await expect(page.locator('.partida')).toHaveAttribute('data-chao', v);
+      await expect(page.locator('html')).toHaveCSS('background-image', new RegExp(`chao-${v}-${sufixo}`));
+      await expect(page.locator('.partida > .obj'), v).toBeVisible();
+    }
+  }
+});
+
+test('o campo da Dona Risca equipado vale nas fases sem Velha', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('velhaco.col', JSON.stringify({ v: 1, ach: ['risca'], campo: 'risca' })));
+  for (const [w, h, fundo] of [[1366, 650, /chao-sombra-pc/], [390, 844, /risca-pano/]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await abrir(page);
+    await expect(page.locator('.partida')).toHaveAttribute('data-chao', 'premio');
+    await expect(page.locator('html')).toHaveCSS('background-image', fundo);
+    await expect(page.locator('.velha-l')).toHaveCount(0);
+  }
+});
+
 for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
   for (const lang of w === 1920 ? ['pt'] : Object.keys(LANGS))
     test(`computador ${w}x${h}${velha ? ' com Velha' : ''} (${lang})`, async ({ page }, info) => {

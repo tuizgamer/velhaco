@@ -12,7 +12,7 @@ import { leque, verso, especial } from '../pecas/amostra.js';
 import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros, velhas } from '../meta/perfil.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
-import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack } from '../meta/armazem.js';
+import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack, equipField } from '../meta/armazem.js';
 import { ownsDeck, freeCount, inUse } from '../meta/colecao.js';
 import { dizer, ligar } from './base.js';
 import { snd } from '../som/efeitos.js';
@@ -30,8 +30,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   const ganha = n => { guardarBanco(banco() + n); guardarNumeros(NUM.coin(numeros(), 'armIn', n)); };
   const feito = (som = 'buy') => { snd(som); dizer(t('arm.done', { n: banco() })); };
   // miniatura: toque abre a ficha, mesmo do que ainda não dá para comprar
-  const MINI = { deck: id => `<span class="uma d-${id}" aria-hidden="true">${carta(DECKS[id].sample)}</span>`, card: especial, back: verso };
-  const nomeDe = (de, id) => t((de === 'deck' ? 'dk.name.' : de === 'card' ? 'card.' : 'arm.t.') + id);
+  const MINI = { deck: id => `<span class="uma d-${id}" aria-hidden="true">${carta(DECKS[id].sample)}</span>`, card: especial, back: verso, field: () => '<span class="mini-campo" aria-hidden="true"></span>' };
+  const nomeDe = (de, id) => (de === 'field' ? t('arm.field.name') : t((de === 'deck' ? 'dk.name.' : de === 'card' ? 'card.' : 'arm.t.') + id));
   // linha da folha: miniatura, nome, descrição (números em negrito) e, à direita, a coluna de ação. `extra` é o aviso embaixo da descrição
   const linha = (de, id, nome, desc, acao, k = id, extra = '') => `<div class="bloco linha"><button class="ver" type="button" data-a="ver" data-de="${de}" data-id="${esc(id)}" data-k="ver-${esc(k)}" aria-label="${esc(t('arm.ver', { name: nomeDe(de, id) }))}">${MINI[de](id)}</button><div class="txt"><b class="nm">${esc(nome)}</b>${desc ? `<span class="ds">${desc}</span>` : ''}${extra}</div><div class="acao">${acao}</div></div>`;
   // placa de couro pequena; o rótulo falado vai em aria-label e o "falta" fica escrito logo abaixo
@@ -73,7 +73,10 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
       const p = ECO.BACK_PRICE[id], sem = banco() < p;
       return linha('back', id, nome, desc, preco(p, { a: 'verso-compra', id }, 'arm.buy', '', sem, sem ? falta(p - banco()) : '', true));
     }).join('');
-    return `<div class="bloco">${esc(t('arm.t.intro'))}${eq ? `<small>${esc(t('arm.t.noequip'))}</small>` : ''}</div>${linhas}`;
+    // o campo de prêmio da Dona Risca: uma linha a mais, com o mesmo botão dos versos
+    const nome = t('arm.field.name'), campo = !col.ach.includes('risca') ? `<i class="cadeado" aria-hidden="true"></i><small>${esc(t('arm.field.lock'))}</small>`
+      : col.campo ? equipado({ a: 'campo', id: 'risca' }, nome + ': ' + t('arm.equipped')) : botaoPerg(t('arm.equip'), 'ic-play', { a: 'campo', id: 'risca' });
+    return `<div class="bloco">${esc(t('arm.t.intro'))}${eq ? `<small>${esc(t('arm.t.noequip'))}</small>` : ''}</div>${linhas}${linha('field', 'risca', nome, esc(t('arm.field.ds')), campo)}`;
   }
   function brecho() {
     const col = colecao(), ids = Object.keys(col.cards).filter(id => col.cards[id] > 0);
@@ -94,8 +97,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   // a ficha cobre a lista: o produto grande, o que ele faz e, na compra, a pergunta
   function ficha() {
     const { de, id, a, texto } = cf, nome = nomeDe(de, id);
-    const faz = de === 'deck' ? limpa(semNome(t(`deck.${id}.rule`))) : de === 'card' ? limpa(semNome(t('hint.' + id))) : t('arm.t.intro');
-    const arte = de === 'deck' ? leque(id) : de === 'card' ? especial(id) : verso(id);
+    const faz = de === 'field' ? t('arm.field.ds') : de === 'deck' ? limpa(semNome(t(`deck.${id}.rule`))) : de === 'card' ? limpa(semNome(t('hint.' + id))) : t('arm.t.intro');
+    const arte = de === 'field' ? MINI.field() : de === 'deck' ? leque(id) : de === 'card' ? especial(id) : verso(id);
     return `<div class="ficha" role="dialog" aria-modal="true" aria-label="${esc(nome)}"><div class="palco p-${de}">${arte}</div><h2>${esc(nome)}</h2><p>${esc(faz)}</p>${a ? `<p><b>${esc(texto)}</b></p>` : ''}<div class="duas">${a ? placa(t('cf.yes'), '', { a: 'sim' }) : ''}${botaoPerg(t(a ? 'cf.no' : 'back'), 'ic-voltar', { a: 'nao' })}</div></div>`;
   }
   // depois de redesenhar, o foco entra na ficha (no botão que não compra) ou volta ao que a abriu
@@ -147,6 +150,7 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
       case 'sim': { const c = cf; fechar(); return executa(c); }
       case 'nao': return fechar();
       case 'verso': guardarColecao(equipBack(colecao(), d.id)); return;
+      case 'campo': guardarColecao(equipField(colecao())); return;
     }
     return false;
   }).soltar;

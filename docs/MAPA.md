@@ -121,7 +121,7 @@ flowchart LR
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*` |
-| `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
+| `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `campo-risca.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `risca-*`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
 | `fim.js` (vitória e derrota) | `fim.css` (celular em faixas; computador no palco da barraca) | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/fim-{derrota,vitoria}-{cel,pc}`; `ui/mp-tabua` |
 | `base.js` (quadros Pausa e Regras) | `ui.css` (`.ui-folha`), `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | (só CSS) |
@@ -186,6 +186,9 @@ Pontos conferidos:
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), textos no lugar da imagem, tábua e MENU como áreas de toque; prêmios rolam abaixo do risco | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
 | Chão da rua e topo a giz (partida, em pé) | `src/estilo/rua.css` |
+| A mesa da Dona Risca no celular em pé (classe `.partida.risca`): só o que muda do chão da rua; o topo é preso pela largura | `src/estilo/campo-risca.css`; camadas `mesa/risca-topo`, `risca-pano`, `risca-renda`, recorte `ferramentas/recortar-risca.py [pasta das imagens]` |
+| O chão de cada Velha (computador e celular em pé) e o objeto solto dela (`.obj`); a tela diz qual em `data-chao` (Velha, `risca` ou `premio`) | `src/estilo/campo-velhas.css`; arte `mesa/chao-*` e `obj-*`; recorte `ferramentas/recortar-velhas.py [pasta das imagens]` |
+| Prêmio "Campo da Dona Risca" (conquista `risca`): sombra no computador, mesa preta no celular, só nas fases sem Velha | `colecao.campo` em `src/meta/colecao.js`; `equipField` em `src/meta/armazem.js`; linha do Tipógrafo em `src/telas/armazem.js` (miniatura `mesa/campo-mini`); aviso `end.field` em `src/telas/fim.js`; `tests/campo.test.js` |
 | Mascate: a gralha com as ofertas penduradas e o cavalete, cada item em fração da cena (o cavalete estica no celular alto) | `src/estilo/cavalete.css`; arte `mesa/mascate-*`, `mesa/cavalete`, `ui/ms-*`; oferta em `src/pecas/oferta.js`; quadro (nome, descrição, tábua) em `src/telas/mascate.js`; recorte `ferramentas/recortar-mascate-rua.py` |
 | Caminho da Feira: a cena pintada, com cada peça em fração dela (em pé a faixa das pedras estica no celular alto; no computador o palco é o da barraca); estados dos pratos (carimbo, gralha, próxima, Velha, lampião) | `src/estilo/mapa-rua.css`; arte `mesa/mapa-rua-cel` e `mapa-rua-pc`, `ui/mp-*` (e `ms-menu`, `ms-moeda`); textos, classes e centro dos pratos em `src/telas/mapa.js`; recorte `ferramentas/recortar-mapa-rua.py` |
 | Partida a giz: o que celular em pé e computador têm igual (letra de giz, trilho, riscos, ícones) | `src/estilo/campo-giz.css` |
@@ -219,7 +222,7 @@ Pontos conferidos:
 | Nova tela | `src/telas/<nome>.js` com `montar(el, params, ir)`; registro no objeto de `criarRota` em `src/main.js`; `ir('<nome>')` na tela que leva a ela |
 | Título e Abertura | `src/telas/titulo.js`, `abertura.js`; `src/estilo/titulo.css`, `mesa.css` (`.ab-*`); arte `src/arte/mesa/abertura-*`, `titulo-*` |
 | Botão de tela cheia | `src/telas/base.js` funções `botaoTela`, `agirTela` |
-| Mãos da Velha (desenho) | `src/estilo/maos.css`; arte `src/arte/mesa/maos-*` |
+| Mãos da Velha (desenho) | arte `src/arte/mesa/maos-*` e medidas em `src/estilo/maos.css` (as duas mãos no layout de madeira); no computador, uma mão só na borda de cima (`.maos` em `campo-pc.css`, `--f` e `--tit` por Velha e idioma); no celular em pé, nenhuma |
 | Cor e hachura das cartas (famílias R, Y, G, B) | `src/pecas/carta.js`; `src/estilo/pecas.css` |
 | Galeria de peças (só dev) | `src/galeria.js` e `galeria.html` |
 | Partida de teste pelo endereço | `src/main.js` linha 60 (`?semente=&velha=&baralho=`) |
