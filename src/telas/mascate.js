@@ -72,7 +72,7 @@ export function montar(el, { run }, ir) {
       + `<button class="ms-giz seguir" type="button" data-a="seguir" data-k="seguir"${run.rounds > 1 ? '' : ` aria-label="${esc(`${seguir}. ${t('shop.next.aria', { n: run.blind + 2 })}`)}"`}><span>${esc(seguir)}</span></button></footer></section>`;
     if (k) (el.querySelector(`[data-k="${k}"]`) ?? el.querySelector('.seguir')).focus();
   }
-  const refazer = k => { desenhar(k); const f = fala(); say(f); if (f !== dita) falar(dita = f, 0.25); };
+  const refazer = (k, voz = false) => { desenhar(k); const f = fala(); say(f); if (voz && f !== dita) falar(f, 0.25); dita = f; };
 
   const ACOES = {
     comprar: () => apply(run, { t: 'buy', o: +sel.slice(1) }),
@@ -89,8 +89,7 @@ export function montar(el, { run }, ir) {
       return;
     }
     if (d.a === 'pausa') { snd('sel'); return P.abrir(); }
-    if (d.o != null || d.m != null || d.a === 'rer') { // escolher (tocar de novo solta)
-      snd('sel');
+    if (d.o != null || d.m != null || d.a === 'rer') { // escolher (tocar de novo solta): sem som
       sel = sel === d.k ? null : d.k;
       return refazer(d.k);
     }
@@ -99,7 +98,7 @@ export function montar(el, { run }, ir) {
     sel = null;
     guardarPartida(run);
     if (run.phase !== 'shop') return ir(ondeVai(run), { run });
-    refazer(d.a === 'rerrolar' ? 'rer' : d.k); // depois de rerrolar o foco não pode cair no seguir: um Enter repetido sairia da loja
+    refazer(d.a === 'rerrolar' ? 'rer' : d.k, d.a !== 'rerrolar'); // depois de rerrolar o foco não pode cair no seguir: um Enter repetido sairia da loja
   };
   el.addEventListener('click', clique); // #tela continua entre as telas: precisa soltar ao sair
 

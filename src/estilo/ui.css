@@ -37,10 +37,19 @@
 
 /* folheto de cordel: a capa em --capa (a do celular é mais quadrada), o nome na folga de cima e o prendedor mordendo a beira.
    --larg e --alt vêm da tela, --giro inclina, --pin é a altura do prendedor; a letra acompanha a largura */
-.ui-folheto { position: relative; width: var(--larg, 150px); height: var(--alt, 208px); padding: 0; background: var(--capa) center / 100% 100% no-repeat; border: 0; color: var(--tinta); rotate: var(--giro, 0deg); filter: drop-shadow(0 .3em .3em rgba(0, 0, 0, .45)); transition: translate .15s, filter .15s; container-type: inline-size; }
+.ui-folheto { position: relative; width: var(--larg, 150px); height: var(--alt, 208px); padding: 0; background: none; border: 0; color: var(--tinta); rotate: var(--giro, 0deg); filter: drop-shadow(0 .3em .3em rgba(0, 0, 0, .45)); transition: translate .15s, filter .15s; container-type: inline-size; }
 .ui-folheto::before, .prende::before { content: ""; position: absolute; left: 50%; top: calc(var(--pin, 40px) * -.72); width: calc(var(--pin, 40px) * .32); height: var(--pin, 40px); translate: -50% 0; background: url(../arte/ui/prendedor.webp) center / 100% 100% no-repeat; }
 .ui-folheto .ui-t1 { position: absolute; left: 7%; right: 7%; top: 13%; font: 700 12.2cqw/1.1 var(--letra-titulo); text-align: center; text-transform: uppercase; white-space: nowrap; }
 :lang(en) .ui-folheto .ui-t1 { font-size: 10.6cqw; } /* CHALLENGES e WAREHOUSE */
+.fo-folha, .fo-folha > i, .fo-folha::before { position: absolute; inset: 0; }
+/* o canto de baixo levanta: --canto é o tamanho da dobra. A capa perde o canto, a página de dentro (::before) aparece, e .fo-canto é o verso dobrado */
+@property --canto { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.fo-folha { --canto: 0px; transition: --canto var(--t-canto) cubic-bezier(.3, .7, .3, 1.15); }
+.ui-folheto:is(:hover, :focus-visible, :active) .fo-folha { --canto: 34cqw; }
+.fo-folha::before { content: ""; inset: 50% 2.5% 1.5% 50%; border: 2px solid var(--tinta); border-radius: 0 0 4px; background: repeating-linear-gradient(transparent 0 5cqw, rgba(23, 19, 31, .5) 5cqw 5.9cqw) 0 0 / 82% 86% no-repeat, #fbf1da; }
+.fo-capa { background: var(--capa) center / 100% 100% no-repeat; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--canto)), calc(100% - var(--canto)) 100%, 0 100%); }
+.fo-folha > .fo-canto { inset: auto 0 0 auto; width: var(--canto); height: var(--canto); filter: drop-shadow(-.12em -.12em .16em rgba(0, 0, 0, .5)); }
+.fo-canto::before { content: ""; position: absolute; inset: 0; box-sizing: border-box; border: solid var(--tinta); border-width: min(2px, var(--canto)) 0 0 min(2px, var(--canto)); border-radius: 18% 0 0; background: linear-gradient(135deg, #fff6e0 10%, #e9d6ac 34%, #b99f6d 47%, var(--tinta) 48.6%); clip-path: polygon(0 0, 100% 0, 0 100%); }
 .ui-folheto:hover { filter: drop-shadow(0 .5em .4em rgba(0, 0, 0, .55)) brightness(1.06); }
 .ui-folheto:active { translate: 0 2px; }
 .fo-desafios { --capa: url(../arte/ui/fo-desafios.webp); }

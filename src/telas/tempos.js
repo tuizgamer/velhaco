@@ -8,6 +8,7 @@ export const TEMPOS = {
   espera: ['Menu', 'Câmera anda antes de escurecer', 400],
   entrar: ['Menu', 'Escurecer até o jogo', 1500],
   camera: ['Menu', 'Câmera entra na feira', 1900],
+  canto: ['Menu', 'Canto do folheto levanta', 260],
   clarear: ['Todas', 'A tela nova clareia', 500],
   folha: ['Todas', 'Folha de papel entra (pausa, regras)', 160],
   girar: ['Todas', 'Aviso de virar o celular', 2600],
