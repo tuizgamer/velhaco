@@ -41,6 +41,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 16 | **O campo é o chão da rua (22/12/2026, VEL-119):** a partida sai da mesa de madeira e vai para as pedras da rua da Feira, com tudo escrito a giz e sem placa em volta de cada informação. Imagem aprovada: `referencias-design/campo-ideias/01b-chao-da-rua-novo.jpeg`; chão vazio: `01c-chao-vazio-novo.jpeg`. Regra para todas as telas: **madeira fora da partida** (Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa), **pedra dentro dela** (partida, mapa, Mascate, eventos, vitória e derrota). Tabuleiro e cartas sempre retos, vistos de cima. Vale para o celular em pé e para o computador, cada um com a imagem dele. A luta contra Dona Risca terá o campo dela (§9.3), e outros campos serão vendidos por Tostões (§20.4) **Cada item fica na posição que tem na imagem aprovada, com erro de até 5% da tela: a 01b no celular em pé e, no computador, a `01f-rua-computador-novo.jpeg` (22/12/2026, §15.3; substitui a 01d).** As pedras de baixo são só pintura do fundo: Descartar e Baralho são texto escrito nelas, e a pedra do Descartar inteira é a área de toque. Sem mãos da Velha na partida, no celular e no computador. A letra a giz é a Scapholene (decisão 13). **Tela aprovada em 22/12/2026.** A faixa acima da mão fica vazia: a frase "Escolha uma carta e depois uma casa." aparece até a 1ª carta da partida e some; escolher uma carta não escreve a explicação dela (fica no Caderno e no Armazém), a não ser em carta de ação ou especial que o jogador **ainda não jogou** neste aparelho: aí sai uma linha curta (`uso.<id>`), até ele jogar a primeira. Só a conta dos pontos e os avisos de jogada impossível usam a faixa |
 | 17 | **A explicação do tutorial é uma lousa na rua (23/12/2026):** o Pitaco aponta para um cavalete de giz largo, no lugar da folha de papel. Vale para o celular e o computador. Imagens: `campo-ideias/tl-a-celular-novo.jpeg`, `tl-a-computador-novo.jpeg` e, com texto comprido, `tl-3-computador-novo.jpeg`. Título e texto alinhados à esquerda; no desenho, as cartas ficam dentro das casas. Ainda não está no código |
 | 18 | **Sistema de design (23/12/2026):** as regras que as telas aprovadas já seguem estão reunidas na §16.3. Tela nova parte dela |
+| 19 | **Papel, moeda, giz e letras na rua (23/12/2026):** (a) Pausa, Regras e Extrato da fase continuam em **papel**, porque o jogador tira uma folha para anotar durante a partida, mas sem couro e com o tamanho próprio de cada tela; (b) título a giz no que é pedra ou lousa, Fraunces no que é letreiro (MASCATE e o toldo); (c) **uma moeda só**, um objeto físico de latão, que na partida fica pousada no chão; (d) um tom de giz só, com três forças por transparência; (e) texto de pelo menos 18 px no computador. Regras na §16.3. Ainda não está no código. **Muda a decisão 14:** nos quadros da partida, a placa de couro sai |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -962,7 +963,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Escolha do baralho** | 4 baralhos sobre a mesa | Baralho, regra em 1 linha, 6 espaços, degrau da Ladeira |
 | **Partida** | O chão da rua | §15.1 |
 | **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisão 17 da §0). Ainda não está no código | Capítulo e progresso (9 traços), título, desenho, texto; PULAR CAPÍTULO e SEGUIR. São 22 explicações, 10 delas só com texto |
-| **Fase completa** | Página do Caderno carimbada | Ganhos linha a linha, ir ao mapa |
+| **Fase completa** | A folha do Extrato, carimbada (§16.3) | Ganhos linha a linha, ir ao mapa |
 | **Mapa** | O mapa de papel aberto no chão da rua (§7.2) | Onde estou, 2 paradas, próxima fase, meta e prêmio |
 | **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
 | **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé e no computador (`campo-ideias/ev1-computador-novo.jpeg`: a pessoa à esquerda, a lousa e as tábuas à direita): nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
@@ -988,7 +989,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 ### 15.6 Regras de usabilidade
 
 - Alvo de toque de pelo menos **44 × 44 px**. Ações principais na metade de baixo.
-- Texto de pelo menos **14 px** no celular (12 só em legenda). Contraste de 4,5:1 em texto e 3:1 em ícone.
+- Texto de pelo menos **14 px** no celular (12 só em legenda) e **18 px** no computador. Contraste de 4,5:1 em texto e 3:1 em ícone.
 - Nenhuma informação só pela cor.
 - **Caixas de texto medidas com a frase mais longa dos 3 idiomas, mais 20%.** Foi isso que faltou nas etiquetas do menu.
 - Jogável só com teclado: setas, Enter, `D` descarta, `Esc` solta. Leitor de tela anuncia jogada e pontos.
@@ -1098,7 +1099,7 @@ Revisado em 23/12/2026. Reúne o que as telas aprovadas já fazem. Tela nova par
 |---|---|---|
 | Telas | Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa | Partida, mapa, Mascate, eventos, tutorial, vitória, derrota |
 | Chão | Madeira | Pedra da rua da Feira, à noite |
-| Onde se lê | Papel, com tinta | Pedra ou lousa, com giz |
+| Onde se lê | Papel, com tinta | Pedra ou lousa, com giz. Papel só na folha que o jogador tira (Pausa, Regras, Extrato) |
 | Botão principal | Placa de **couro** com selo | **Tábua acesa** |
 | Sensação | Em casa, com calma | Na rua, jogando |
 
@@ -1112,8 +1113,9 @@ A pedra tem dois pontos de vista: **de cima** quando se joga ou se escolhe no ch
 | **Lousa** com moldura de madeira | Alguém explica ou oferece algo | Mascate, eventos, tutorial | Placar |
 | **Tábua** | Ação dentro da partida | Comprar, confirmar, seguir | Título ou informação |
 | **Couro com selo** | Seguir em frente, fora da partida | Jogar, Salvar e voltar | Ação secundária |
-| **Papel** | Fora da partida, a folha de leitura. Na rua, só uma **fala** ou um **objeto** | Folhas e livro; balão do Pitaco, mapa, etiqueta de preço | Explicação na rua |
-| **Tampinha de latão** | Trapaça ou Molde | Partida, Mascate, Caderno | Moeda (Tostão tem o T$) |
+| **Papel** | Fora da partida, a folha de leitura. Na rua, uma **fala**, um **objeto** ou a **folha que você tira para anotar** | Folhas e livro; balão do Pitaco, mapa, etiqueta de preço; Pausa, Regras e Extrato | A aula do Pitaco e as ofertas: isso é lousa |
+| **Moeda de latão**, com T$ | Tostões | Ao lado de todo saldo. Na partida, pousada na pedra | Enfeite ou botão |
+| **Tampinha de latão** | Trapaça ou Molde | Partida, Mascate, Caderno | Tostão, que é a moeda |
 | **Violeta** | Carimbo: aprovado | Extrato da fase | Botão, luz ou enfeite |
 
 A lousa é **preta** no cavalete do Pitaco (Mascate e tutorial) e **verde** na barraca dos feirantes (eventos).
@@ -1125,6 +1127,31 @@ A lousa é **preta** no cavalete do Pitaco (Mascate e tutorial) e **verde** na b
 - **Escolher e confirmar são dois toques** (mapa, eventos, recompensa, compra). A tábua só acende depois da escolha.
 - **Saída discreta** pode ser texto a giz sem tábua (MENU na vitória e na derrota), com área de toque de 44 px.
 - **Escolhido** = círculo ou contorno de giz, mais um sinal de forma (✓ ou brilho). **Indisponível** = apagado, com o motivo escrito.
+
+#### A folha de papel na partida
+
+- Vale para **Pausa, Regras e Extrato da fase**. É uma folha arrancada do caderninho, por cima do jogo escurecido.
+- **Papel e tinta, sem couro e sem selo.** O botão principal é a tábua acesa, embaixo da folha, como no resto da rua.
+- **Do tamanho da tela.** No computador a folha é larga, com duas colunas; no celular é alta, com uma.
+- Interruptor de latão, sem verde: as cores vivas são das cartas. LIGADO e DESLIGADO escritos.
+
+#### A moeda
+
+Um desenho só, em todo lugar: latão, com T$. O número fica ao lado, nunca dentro. Na partida ela fica parada na pedra, com sombra curta, no lugar da moeda de giz: é pequena e de latão fosco, para não disputar com a carta amarela. A moeda com estrela e as de giz saem.
+
+#### Um tom de giz, três forças
+
+O giz é sempre `#F7F1E3`. O que muda é a transparência da cor (nunca a da sombra, que segura a leitura).
+
+| Força | Transparência | Para | Pedra na sombra | Lousa preta |
+|---|---|---|---|---|
+| **Forte** | 100% | O que muda ou decide: pontos, conta, título, escolhido. **Todo texto na pedra iluminada** | 8,5:1 | 12,2:1 |
+| **Normal** | 80% | Rótulo, texto corrido, linhas do tabuleiro | 6,2:1 | 8,4:1 |
+| **Apagado** | 45% | Indisponível, vaga vazia, passo que falta, enfeite | 3,1:1 | 3,7:1 |
+
+- **Na pedra iluminada, só o Forte passa** (5,0:1; o Normal cai para 3,9:1).
+- **Informação necessária nunca fica no Apagado.** O motivo de algo estar indisponível é escrito no Normal.
+- **Um destaque por vez.** O halo quente é só do momento: meta batida, conta batendo. Nada ao lado de uma carta brilha mais que ela.
 
 #### Composição
 
@@ -1153,10 +1180,12 @@ Cada sinal tem a sua cor (pedido do usuário, 19/12/2026, pela foto `v2_giz_core
 #### O que o código ainda não segue (23/12/2026)
 
 - **Explicação do tutorial:** ainda é a folha de papel, também no computador (decisão 17 da §0).
-- **Computador:** Pausa, Regras dentro da partida, Abertura e Final são a versão estreita do celular no meio da tela.
-- **Moeda e saldo:** existem 7 desenhos (`saldo`, `topo-moeda`, `ms-moeda`, `moeda-ouro`, `moeda-giz`, `ev-moeda-giz`, `moeda-pc`), e o tamanho muda de tela para tela.
-- **Giz:** 4 tons diferentes no CSS para a mesma coisa.
-- **Título na rua:** a giz na partida e no fim, Fraunces no Mascate, Nunito no mapa e nos eventos.
+- **Computador:** Pausa, Regras dentro da partida, Extrato, Abertura e Final são a versão estreita do celular no meio da tela.
+- **Folhas da partida:** ainda têm couro e interruptor verde.
+- **Moeda e saldo:** existem 7 desenhos (`saldo`, `topo-moeda`, `ms-moeda`, `moeda-ouro`, `moeda-giz`, `ev-moeda-giz`, `moeda-pc`), e o tamanho muda de tela para tela. Vira um.
+- **Giz:** 4 tons diferentes no CSS para a mesma coisa. Vira um, com as três forças.
+- **Título na rua:** falta o mapa passar para giz e os eventos para Fraunces.
+- **Texto no computador:** falta conferir o mínimo de 18 px.
 
 ### 16.4 Paleta
 
@@ -1186,7 +1215,7 @@ Contraste medido pela fórmula da WCAG.
 | Lousa verde | `#26362C` | 11,3:1 | |
 | Tábua escura | `#4A2E23` | 10,9:1 | |
 | Pedra na sombra | `#3E464B` | 8,5:1 | |
-| Pedra na luz | `#7F6145` | 5,0:1 | O giz acinzentado `#DEDCD0`, usado na partida, cai para 4,1:1: só em letra grande. Os sinais coloridos ficam entre 2,5 e 3,1:1 e dependem do contorno escuro |
+| Pedra na luz | `#7F6145` | 5,0:1 | Só giz Forte (§16.3). Os sinais coloridos ficam entre 2,5 e 3,1:1 e dependem do contorno escuro |
 | Tábua acesa | `#985F2C` | 4,7:1 | O creme `#F3E3C3` dá 4,1:1: só em letra grande |
 
 **Famílias: cor + desenho, sempre juntos**
@@ -1262,8 +1291,8 @@ Decisão 13 da §0. Todas servidas pelo próprio site.
 | Letra | Uso | Limite |
 |---|---|---|
 | **Charman** Serif Black | Títulos de tela e botões fora da partida | Fraunces de reserva |
-| **Fraunces** 700 | Títulos e botões principais, inclusive o texto das tábuas | |
-| **Scapholene** | O que é escrito a giz | Só com 20 px ou mais. Menor que isso, Nunito. O 0 e o 1 vêm da Nunito itálica |
+| **Fraunces** 700 | Títulos e botões principais, inclusive o texto das tábuas. Na rua, só letreiro (MASCATE e o toldo) e tábua | |
+| **Scapholene** | O que é escrito a giz, inclusive os títulos em pedra e lousa | Só com 20 px ou mais. Menor que isso, Nunito. O 0 e o 1 vêm da Nunito itálica |
 | **Nunito** 400, 600 e itálico | Texto corrido, falas, menus e giz pequeno | |
 | **Zilla Slab** 700, `tabular-nums` | Números, preços e T$ | |
 
