@@ -5,12 +5,12 @@
 .lousa { --tx: 16px; --th1: 30px; --cap: 14px; --cw: min(84px, 19vw); --sn: 28px; --mt: 40px; --tp: 58px; --num: 44px; --rot: 14px;
   position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: safe center; align-items: center; overflow: clip; padding: max(8px, env(safe-area-inset-top, 0px)) 10px max(8px, env(safe-area-inset-bottom, 0px)); background: #12192c; color: var(--giz); font: 400 16px/1.3 var(--letra-texto); text-align: left; }
 .lousa > * { flex: none; width: min(100%, 640px); }
-.lousa-topo { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 8px solid #7a5232; border-bottom: 0; background: #2d2d32; box-shadow: inset 0 -2px var(--giz80); }
+.lousa-topo { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 0 12px 8px; border: 8px solid #7a5232; border-bottom: 0; background: #2d2d32; box-shadow: inset 0 -2px var(--giz80); }
 .lousa-topo b { flex: 0 1 auto; min-width: 0; margin-right: auto; }
 .lousa-topo :is(b, small) { font: 800 var(--cap)/1.2 var(--letra-texto); text-transform: uppercase; color: var(--giz80); }
 .lousa-topo small { flex: none; color: var(--giz); font-variant-numeric: lining-nums tabular-nums; }
 /* trilha: a cor é a do texto (giz na lousa, tinta no bilhete) */
-.avanco { --t: 14px; flex: 1 1 100px; display: flex; align-items: center; gap: calc(var(--t) * .4); color: var(--giz); }
+.avanco { --t: 14px; flex: 1 1 100%; display: flex; align-items: center; gap: calc(var(--t) * .4); color: var(--giz); }
 .avanco i { flex: none; box-sizing: border-box; width: calc(var(--t) * .7); height: calc(var(--t) * .7); margin: 0 calc(var(--t) * .15); border: 2px solid; border-radius: 50%; opacity: .8; }
 .avanco i.feito { width: var(--t); height: var(--t); margin: 0; border: 0; border-radius: 0; opacity: 1; background: currentColor; clip-path: polygon(0 55%, 16% 38%, 38% 60%, 84% 8%, 100% 24%, 38% 92%); }
 .avanco progress { flex: 1; width: 0; min-width: 0; height: calc(var(--t) * .8); box-sizing: border-box; padding: 2px; border: 2px solid; border-radius: 99px; background: none; color: inherit; overflow: hidden; -webkit-appearance: none; appearance: none; }
@@ -76,7 +76,7 @@
   .lousa::before { content: ""; position: absolute; top: 0; bottom: calc(-1 * var(--desce)); left: var(--x0); width: var(--sw); pointer-events: none; border: solid transparent; border-width: calc(.19 * var(--s)) 0 calc(.4 * var(--s));
     border-image: url(../arte/mesa/lousa-cel.webp) 365 0 768 0 fill / calc(.19 * var(--s)) 0 calc(.4 * var(--s)) stretch;
     -webkit-mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent); mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent); }
-  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .14 * var(--sw)); width: calc(.72 * var(--sw)); top: calc(.143 * var(--s)); height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .14 * var(--sw)); width: calc(.72 * var(--sw)); top: calc(.143 * var(--s)); height: 0; flex-wrap: nowrap; padding: 0; border: 0; background: none; box-shadow: none; }
   .lousa-topo .lousa-link { font-size: var(--cap); }
   .lousa-topo b { line-height: 1; } /* nome em 2 linhas (espanhol em 360 px) cabe acima do risco */
   .lousa-topo .avanco { --t: max(13px, calc(.036 * var(--sw))); position: absolute; left: 0; right: calc(2.2 * var(--cap)); top: calc(.041 * var(--s)); translate: 0 -50%; }
@@ -113,7 +113,7 @@
   .lousa::before { content: ""; position: absolute; bottom: 0; left: var(--x0); width: var(--sw); height: var(--s); pointer-events: none; background: url(../arte/mesa/lousa-pc.webp) 0 0 / 100% 100% no-repeat;
     -webkit-mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent), linear-gradient(transparent, #000 min(calc(100vh - var(--s)), 6%)); -webkit-mask-composite: source-in;
     mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent), linear-gradient(transparent, #000 min(calc(100vh - var(--s)), 6%)); mask-composite: intersect; }
-  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .366 * var(--sw)); width: calc(.556 * var(--sw)); bottom: calc(.787 * var(--s)); height: 0; gap: calc(.012 * var(--sw)); padding: 0; border: 0; background: none; box-shadow: none; }
+  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .366 * var(--sw)); width: calc(.556 * var(--sw)); bottom: calc(.787 * var(--s)); height: 0; flex-wrap: nowrap; gap: calc(.012 * var(--sw)); padding: 0; border: 0; background: none; box-shadow: none; }
   .lousa-topo .lousa-link { font-size: var(--cap); }
   .lousa-topo .avanco { --t: max(12px, calc(.012 * var(--sw))); order: 1; flex: 0 1 calc(.2 * var(--sw)); }
   .lousa-topo b { flex: none; white-space: nowrap; }
