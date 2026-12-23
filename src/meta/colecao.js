@@ -13,7 +13,7 @@ export const COL_KEY = 'velhaco.col';
 const nat = x => (Number.isInteger(x) && x >= 0 ? x : 0);
 
 // presente inicial: o baralho Inicial com as 5 especiais de hoje (também para quem já jogava)
-export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: null, pq: [], nw: 0, lad: {}, ach: [], unl: [] }); // ach = conquistas ganhas; unl = Trapaças liberadas por marco (E4 3/3, fora dos Números: apagá-los não tranca nada); nw = vitórias em partidas normais (abre a Ladeira e a Feira sem fim); lad[baralho] = degrau mais alto vencido (E4 2/3). Não vive nos Números: apagar os números não tranca nada
+export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, campo: '', pend: null, pq: [], nw: 0, lad: {}, ach: [], unl: [] }); // ach = conquistas ganhas; unl = Trapaças liberadas por marco (E4 3/3, fora dos Números: apagá-los não tranca nada); nw = vitórias em partidas normais (abre a Ladeira e a Feira sem fim); lad[baralho] = degrau mais alto vencido (E4 2/3). Não vive nos Números: apagar os números não tranca nada
 
 // valida/limpa um estado vindo do disco (ou de fora): ids desconhecidos saem, números viram inteiros >= 0,
 // espaços respeitam SLOTS, MAX_COPIES e o que o jogador realmente tem
@@ -42,6 +42,7 @@ export function clamp(raw) {
   // verso à venda, ou exclusivo só se a conquista dele está ganha (estado adulterado não dá verso de graça)
   const own = ids(raw.backs?.own, b => Object.hasOwn(ECO.BACK_PRICE, b) || (Object.hasOwn(EXCL, b) && o.ach.includes(EXCL[b])));
   o.backs = { own, eq: own.includes(raw.backs?.eq) ? raw.backs.eq : '' };
+  o.campo = raw.campo === 'risca' && o.ach.includes('risca') ? 'risca' : ''; // campo da partida: o prêmio só com a conquista
   const pd = raw.pend; // recompensa pendente da 1ª vitória sobre uma Velha (não dá para rerrolar recarregando)
   const okP = p => p && typeof p.boss === 'string' && typeof p.seed === 'string' ? { boss: p.boss.slice(0, 20), seed: p.seed.slice(0, 40) } : null;
   o.pend = okP(pd);

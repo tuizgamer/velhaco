@@ -239,11 +239,14 @@ export function montar(el, params, ir) {
     tela.classList.toggle('guia', !!L0?.go);
     tela.classList.toggle('pausa', !!pausa);
     tela.classList.toggle('velha', !!b);
-    tela.classList.toggle('risca', dona); // a mesa dela (campo-risca.css)
+    // o chão: o da Velha da fase (Dona Risca: sempre o dela); sem Velha, o prêmio equipado (campo-velhas.css). A mesa preta do celular é a classe
+    const chao = treino ? '' : dona ? 'risca' : b ? b.id : colecao().campo && 'premio';
+    if (chao) tela.dataset.chao = chao; else delete tela.dataset.chao;
+    tela.classList.toggle('risca', chao === 'risca' || chao === 'premio');
     tela.classList.toggle('anim', !!anim);
     if (L0?.lousa) return lousaHtml(L0);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
-    return (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
+    return (b && !treino ? `<i class="obj" aria-hidden="true"></i><i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
       + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
       + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '')

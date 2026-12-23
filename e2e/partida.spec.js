@@ -310,6 +310,29 @@ test('computador: uma mão da Velha, sem cruzar o tabuleiro, a regra nem o títu
   }
 });
 
+test('o chão é o da Velha da fase, no computador e no celular em pé', async ({ page }) => {
+  for (const [w, h, sufixo, velhas] of [[1366, 650, 'pc', ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']], [390, 844, 'cel', ['gelo', 'desbotada']]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const v of velhas) {
+      await abrir(page, `?semente=TESTE1&velha=${v}`);
+      await expect(page.locator('.partida')).toHaveAttribute('data-chao', v);
+      await expect(page.locator('html')).toHaveCSS('background-image', new RegExp(`chao-${v}-${sufixo}`));
+      await expect(page.locator('.partida > .obj'), v).toBeVisible();
+    }
+  }
+});
+
+test('o campo da Dona Risca equipado vale nas fases sem Velha', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('velhaco.col', JSON.stringify({ v: 1, ach: ['risca'], campo: 'risca' })));
+  for (const [w, h, fundo] of [[1366, 650, /chao-sombra-pc/], [390, 844, /risca-pano/]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await abrir(page);
+    await expect(page.locator('.partida')).toHaveAttribute('data-chao', 'premio');
+    await expect(page.locator('html')).toHaveCSS('background-image', fundo);
+    await expect(page.locator('.velha-l')).toHaveCount(0);
+  }
+});
+
 for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
   for (const lang of w === 1920 ? ['pt'] : Object.keys(LANGS))
     test(`computador ${w}x${h}${velha ? ' com Velha' : ''} (${lang})`, async ({ page }, info) => {

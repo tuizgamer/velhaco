@@ -14,6 +14,7 @@ export function montar(el, { run }, ir) {
   const premios = [
     ...(p.guardou ? [t('fm.guardou', { n: p.guardou })] : []),
     ...p.ach.map(id => { const v = achById(id).verso; return '★ ' + (v && EXCL[v] ? t('end.ach.v', { name: t(`ach.${id}.n`), n: coinsOf(id), v: t('arm.t.' + v) }) : t('end.ach.row', { name: t(`ach.${id}.n`), n: coinsOf(id) })); }),
+    ...(p.ach.includes('risca') ? [t('end.field')] : []),
     ...p.unl.map(id => t('end.unl', { name: modById(id).name })), ...(p.caos ? [t('rw.caos')] : []),
   ];
   const pontos = venceu ? num(run.score) : `${num(run.score)} / ${num(run.target)}`;

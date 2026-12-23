@@ -67,6 +67,7 @@
 .balcao.armazem .corpo { margin: 8px 8px 14px; padding: 0 2px 14px; }
 .armazem .bloco.linha { display: grid; grid-template-columns: auto minmax(0, 1fr) 86px; align-items: center; gap: 8px; padding: 10px 0; }
 .armazem .ver { --cw: 46px; }
+.mini-campo { display: block; width: var(--cw, 140px); aspect-ratio: 3 / 4; margin: 0 auto; background: url(../arte/mesa/campo-mini.webp) center / cover; border: 2px solid var(--tinta); border-radius: 4px; }
 .armazem .txt { display: grid; gap: 3px; min-width: 0; }
 .armazem .nm { font: 700 17px/1.1 var(--letra-titulo); }
 .armazem .ds { font-size: 13.5px; line-height: 1.3; }

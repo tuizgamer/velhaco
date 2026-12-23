@@ -50,6 +50,7 @@
     left: calc(50vw + var(--larg) / 2 + .1 * var(--u)); top: min(-40 * var(--k), 22dvh - var(--h) * var(--k));
   }
   html:lang(es) .raiz .partida > .maos { --tit: 6.2; }
+  html .raiz .partida > .maos[data-v="reta"] { --tit: 7; } /* a régua é larga: folga até o título */
   .raiz .partida > .maos[data-v="desbotada"] { --f: .72; } /* braço comprido: menor, senão a manga sumiria */
 
   /* tampinhas e covas; o alvo nunca menor que 44px */

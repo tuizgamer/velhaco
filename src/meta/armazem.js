@@ -62,6 +62,8 @@ export function buyBack(st, id, bal) {
 }
 // equipa; tocar no equipado volta ao verso do baralho
 export const equipBack = (st, id) => (st.backs.own.includes(id) ? edit(st, o => { o.backs.eq = o.backs.eq === id ? '' : id; }) : st);
+// campo de prêmio (Dona Risca): equipar, ou tirar se já está
+export const equipField = st => (st.ach.includes('risca') ? edit(st, o => { o.campo = o.campo ? '' : 'risca'; }) : st);
 
 // ---- Recompensa da 1ª vitória sobre uma Velha ----
 // 3 especiais distintas, sorteadas por pesos; a semente (Velha + seed da partida) não muda ao recarregar
