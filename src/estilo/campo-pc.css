@@ -146,10 +146,10 @@
   .raiz .partida.tut > .tamps { display: none; }
   .raiz .partida.tut.pausa > .previa { top: 80%; } /* a mão está vazia: a conta não cobre a fileira de baixo */
   .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 2.2%; bottom: calc(25.5% + 54px); display: grid; grid-template-columns: calc(8 * var(--u)) minmax(0, 1fr); align-items: end; gap: 10px; width: 27.3%; }
-  .raiz .partida.tut .ave { order: -1; height: calc(8.5 * var(--u)); }
+  .raiz .partida.tut > .gralha .ave { order: -1; height: calc(8.5 * var(--u)); }
   .raiz .partida.tut .previa .msg { display: none; } /* a fala é da gralha */
-  .raiz .partida.tut .fala { font-size: max(13px, 1.1 * var(--u)); line-height: 1.25; }
-  .raiz .partida.tut .fala::after { display: none; }
+  .raiz .partida.tut > .gralha .fala { font-size: max(13px, 1.1 * var(--u)); line-height: 1.25; }
+  .raiz .partida.tut > .gralha .fala::after { display: none; }
   .raiz .partida.tut > .fasefim.treino { position: absolute; z-index: 4; left: 2.2%; bottom: 25.5%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 10px; width: 27.3%; height: 46px; padding: 0; }
   .raiz .partida.tut > .fasefim.treino.so { grid-template-columns: minmax(0, 14em); justify-content: end; }
 

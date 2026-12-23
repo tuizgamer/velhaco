@@ -14,7 +14,8 @@ import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { balaoTampa, quadroExtrato } from '../pecas/quadros.js';
 import { tampinha } from '../pecas/tampinha.js';
-import { botaoQ, placa } from '../pecas/ui.js';
+import { botaoQ } from '../pecas/ui.js';
+import { giz } from '../pecas/giz.js';
 import { FORMAS, cartaForma } from '../pecas/formas.js';
 import { lousa, lousaTopo } from '../pecas/lousa.js';
 import { tampaArte } from '../pecas/tampinha.js';
@@ -137,20 +138,23 @@ export function montar(el, params, ir) {
     narrar();
     desenhar();
   }
-  // Pular capítulo e SEGUIR (o último passo joga de verdade ou volta às Regras)
+  // Pular capítulo e SEGUIR (o último passo joga de verdade ou volta às Regras); na lousa os dois são tábuas
   const nomeCap = () => t('tut.cap.' + licao().cap);
-  const pularB = () => `<button class="bt" data-a="pcap" data-k="pcap">${esc(t('tut.pular'))}</button>`;
+  const pularB = (cls = 'bt') => `<button class="${cls}" data-a="pcap" data-k="pcap">${esc(t('tut.pular'))}</button>`;
   const rotulo = () => t(passo < passos.length - 1 ? 'shop.next' : cap === undefined ? 'tut.go' : 'back');
   const MOSTRA = ['chao', 'torre', 'centro']; // tampinhas de exemplo na lousa do Mascate
   function lousaHtml(L) {
-    const visual = (L.placar ? `<p class="lousa-conta"><span>${esc(t('hud.mv'))} <b>${zerado}</b></span><span>${esc(t('tut.meta'))} <b>${TUTORIAL_RUN.target}</b></span></p><div class="lousa-velha" aria-hidden="true">${'<i></i>'.repeat(9)}</div>` : '')
-      + (L.cartas ? `<div class="lousa-cartas">${L.cartas.map(c => carta(c)).join(L.sinal ? `<span class="lousa-sinal">${esc(L.sinal)}</span>` : '')}</div>` : '')
+    const velha = () => Array.from({ length: 9 }, (_, i) => `<i>${i < 6 ? '' : carta(L.placar[i - 6])}</i>`).join('');
+    const conta = (rot, n) => `<span>${esc(rot)} <b>${esc(n)}</b></span>`;
+    const sinal = () => `<span class="lousa-sinal" role="img" aria-label="${esc(L.sinal)}">${giz(L.sinal)}</span>`;
+    const visual = (L.placar ? `<div class="lousa-velha" aria-hidden="true">${velha()}</div><p class="lousa-conta">${conta(t('hud.mv'), zerado)}${conta(t('tut.meta'), TUTORIAL_RUN.target)}</p>` : '')
+      + (L.cartas ? `<div class="lousa-cartas">${L.cartas.map(c => carta(c)).join(L.sinal ? sinal() : '')}</div>` : '')
       + (L.formas ? `<div class="lousa-formas">${FORMAS.map(cartaForma).join('')}</div>` : '')
       + (L.tampas ? `<div class="lousa-tampas">${MOSTRA.map(tampaArte).join('')}${tampaArte('molde')}</div>` : '');
     return lousa({
-      topo: lousaTopo(nomeCap(), L.cap, CAPITULOS.length, passo < passos.length - 1 ? pularB() : ''),
+      topo: lousaTopo(nomeCap(), L.cap, CAPITULOS.length),
       titulo: t(L.k + '.t'), visual, texto: L.x ? t(L.k + '.x') : '', fala: msg,
-      botoes: placa(rotulo(), '', { a: 'licao' }),
+      botoes: (passo < passos.length - 1 ? pularB('ms-tabua ms-rer') : '') + `<button class="ms-tabua ms-acao" data-a="licao" data-k="licao">${esc(rotulo())}</button>`,
     });
   }
   // o Compêndio mostra o que já passou pela mesa

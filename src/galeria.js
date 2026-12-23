@@ -26,6 +26,7 @@ import { casa } from './pecas/casa.js';
 import { contador } from './pecas/contador.js';
 import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { lousa, lousaTopo } from './pecas/lousa.js';
+import { giz } from './pecas/giz.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
@@ -68,7 +69,7 @@ const blocos = () => [
     ['fantasma com Contraste', { fant: { s: '+', ctr: true, pts: 0 } }], ['pronta', { c: NUM[2], pronta: true }], ['pronta, Contraste', { c: NUM[6], pronta: true, ctr: true }],
     ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['coringa na mesa', { c: { c: 'G', a: 'wild' } }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
-  bloco('Lousa do tutorial', item(`<div class="lousa-amostra">${lousa({ topo: lousaTopo(t('tut.cap.2'), 2, 5), titulo: t('tut.2.1.t'), visual: `<div class="lousa-cartas">${NUM.slice(0, 3).map(c => carta(c)).join('<span class="lousa-sinal">+</span>')}</div>`, texto: t('tut.1.0.x'), fala: t('tut.2.1'), botoes: '' })}</div>`, 'com 3 cartas')),
+  bloco('Lousa do tutorial', item(`<div class="lousa-amostra">${lousa({ topo: lousaTopo(t('tut.cap.2'), 2, 9), titulo: t('tut.2.1.t'), visual: `<div class="lousa-cartas">${NUM.slice(0, 3).map(c => carta(c)).join(`<span class="lousa-sinal">${giz('+')}</span>`)}</div>`, fala: t('tut.2.1'), botoes: `<button class="ms-tabua ms-rer">${esc(t('tut.pular'))}</button><button class="ms-tabua ms-acao">${esc(t('shop.next'))}</button>` })}</div>`, 'com 3 cartas')),
   bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
   bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')

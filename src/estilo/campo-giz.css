@@ -90,9 +90,7 @@
 
   /* treino: Pular e Seguir */
   .raiz .partida.tut.pausa > .previa { margin: 0; }
-  .partida .lousa::before { content: none; }
-  .partida .lousa-topo { padding-left: 0; }
-  .partida .lousa-topo .bt, .partida.tut > .fasefim.treino [data-a="pcap"] { height: 46px; padding: 0 12px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; line-height: 1.05; }
+  .partida.tut > .fasefim.treino [data-a="pcap"] { height: 46px; padding: 0 12px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; line-height: 1.05; }
   .partida.tut > .fasefim.treino .bt.forte { position: relative; height: 46px; padding: 0 0 0 30px; border-width: 14px 19px; border-image: url(../arte/ui/topo-seguir.webp) 90 100 fill / 14px 19px stretch; font-size: 18px; line-height: 18px; white-space: nowrap; }
   .partida.tut > .fasefim.treino .bt.forte::before { content: ""; position: absolute; left: -16px; top: 50%; width: 40px; height: 45px; translate: 0 -50%; background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; }
   .partida.tut > .fasefim.treino .bt.forte::after { content: " ▶"; font-size: 13px; }
