@@ -21,7 +21,7 @@ import { FORMAS, cartaForma } from '../pecas/formas.js';
 import { lousa, lousaTopo } from '../pecas/lousa.js';
 import { tampaArte } from '../pecas/tampinha.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
-import { criarPausa, leVeloz, lerDicas, ondeVai } from './base.js';
+import { criarPausa, leVeloz, lerDicas, ondeVai, semMovimento } from './base.js';
 import { falar, snd } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
 
@@ -101,7 +101,7 @@ export function montar(el, params, ir) {
   // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
   const faseTxt = () => t('in.phase', { n: run.blind + 1, max: TARGETS.length }).replace(run.endless ? /\/\d+$/ : '', '');
-  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduz = semMovimento();
   let chega = dona && !treino && !reduz; // a Velha da regra aparece atrás de Dona Risca só no 1º desenho da fase (sem movimento, nem aparece)
   vestir(run.deckId);
   const licao = () => passos[passo] ?? null;

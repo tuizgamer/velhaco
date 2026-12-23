@@ -33,9 +33,12 @@ export function ligar(el, html, agir, depois) {
   return { desenhar, soltar: () => { vivo = false; el.removeEventListener('click', clique); } };
 }
 
+// o aparelho pede menos movimento (o menu DEV pode ignorar o pedido, para testar)
+export const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('com-mov');
+
 // Troca de tela com a imagem escurecendo: espera a animação de saída, escurece, chama `trocar` e clareia. Toque ou tecla no meio pula para o fim.
-export function esmaecer(trocar, { espera = 0, dura = 400 } = {}) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return trocar();
+export function esmaecer(trocar, { espera = 0, dura = 2000 } = {}) {
+  if (semMovimento()) return trocar();
   const tela = document.getElementById('tela'), veu = document.createElement('div');
   veu.className = 'veu';
   document.body.append(veu);
@@ -49,7 +52,7 @@ export function esmaecer(trocar, { espera = 0, dura = 400 } = {}) {
     veu.style.pointerEvents = 'none';
     tela.inert = false;
     trocar();
-    veu.animate({ opacity: [1, 0] }, { duration: 300, fill: 'both' }).onfinish = () => veu.remove();
+    veu.animate({ opacity: [1, 0] }, { duration: 500, fill: 'both' }).onfinish = () => veu.remove();
   };
 }
 

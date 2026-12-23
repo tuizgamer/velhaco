@@ -3,7 +3,7 @@ import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { ler } from '../meta/perfil.js';
 import { falar, snd } from '../som/efeitos.js';
-import { dizer, esmaecer } from './base.js';
+import { dizer, esmaecer, semMovimento } from './base.js';
 
 export function montar(el, _, ir) {
   const frase = t('tt.toque');
@@ -14,8 +14,8 @@ export function montar(el, _, ir) {
     snd('page');
     try { sessionStorage.setItem('velhaco.titulo', '1'); } catch { /* armazenamento bloqueado */ }
     el.firstChild.classList.add('acorda'); // os tempos da piscada e do bico estão em titulo.css
-    falar('!', 0.3, 5);
-    esmaecer(() => ir(ler('velhaco.abertura') === '1' ? 'menu' : 'abertura'), { espera: 750, dura: 450 });
+    falar('!', semMovimento() ? 0 : 0.3, 5);
+    esmaecer(() => ir(ler('velhaco.abertura') === '1' ? 'menu' : 'abertura'), { espera: 900 });
   };
   // Enter e Espaço valem sem foco no botão: focar de saída mostraria o contorno em volta da tela toda
   const tecla = e => { if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body) { e.preventDefault(); seguir(); } };

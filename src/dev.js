@@ -1,21 +1,37 @@
 // Menu DEV: só no `pnpm dev`, no build de teste e nas prévias do Cloudflare (vite.config.js). Nunca na main.
+import { TARGETS } from './content/rules.js';
 import { DECK_IDS } from './content/decks.js';
 import { BOSSES, VELHAS } from './content/bosses.js';
-import { SPECIALS } from './engine/index.js';
+import { SPECIALS, createRun, endTurn } from './engine/index.js';
 import { grantCard, grantDeck } from './meta/colecao.js';
 import { acordar, falar, VOZES } from './som/efeitos.js';
 import { colecao, guardarColecao, guardarBanco, gravar, ler, velhas } from './meta/perfil.js';
 
-// opção → [texto, classe no <html> quando desligada, valor sem escolha guardada]; o carimbo nasce desligado (19/12/2026)
-const OPCOES = { carimbo: ['Carimbo', 'sem-carimbo', '0'], ajuda: ['Ajuda de campo', 'sem-ajuda', '1'], maos: ['Mãos da Velha', 'sem-maos', '1'] };
+// opção → [texto, classe no <html> quando desligada (ou ligada, com o 4º valor), valor sem escolha guardada]; o carimbo nasce desligado (19/12/2026)
+// anim: o site de teste mostra as animações mesmo com o Windows ou o celular pedindo menos movimento; nos testes automáticos nasce desligada
+const OPCOES = { anim: ['Animações sempre', 'com-mov', navigator.webdriver ? '0' : '1', true], carimbo: ['Carimbo', 'sem-carimbo', '0'], ajuda: ['Ajuda de campo', 'sem-ajuda', '1'], maos: ['Mãos da Velha', 'sem-maos', '1'] };
+// atalhos "ir para": nome da tela e, nas que pedem partida, uma partida de teste já no ponto (dev: não salva nem conta no progresso)
+const fechada = (o, b = 0) => { const r = Object.assign(createRun('TESTE', o), { dev: true, blind: b }); r.score = r.target; endTurn(r, true); r.coins = 30; return r; };
+const TELAS = {
+  titulo: ['Título'], menu: ['Menu'], abertura: ['Abertura'], final: ['Final'],
+  mapa: ['Mapa', () => fechada({ map: true })], mascate: ['Mascate', () => fechada({})],
+  evento: ['Evento', () => Object.assign(fechada({ map: true }), { phase: 'event', ev: 'ourives' })],
+  vitoria: ['Vitória', () => fechada({}, TARGETS.length - 1), 'fim'], derrota: ['Derrota', () => Object.assign(createRun('TESTE', {}), { dev: true, phase: 'lost' }), 'fim'],
+  treino: ['Tutorial', null, 'partida', { tutorial: true }],
+};
+export const atalhos = ir => d.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => {
+  const [, run, tela = b.dataset.ir, params = {}] = TELAS[b.dataset.ir];
+  d.open = false;
+  ir(tela, run ? { run: run() } : params);
+}));
 const chave = k => 'velhaco.dev.' + k, d = document.createElement('details');
 d.className = 'dev';
-d.innerHTML = `<summary>DEV</summary>${Object.keys(OPCOES).map(k => `<button type="button" data-dev="${k}"></button>`).join('')}<div class="vozes" role="group" aria-label="Voz da gralha">${VOZES.map((v, k) => `<button type="button" data-voz="${k}" title="${v.nome}">${k + 1}</button>`).join('')}</div><button type="button" data-dev="tudo">Liberar tudo e T$500</button><button type="button" data-dev="risca">Vencer Dona Risca</button>`;
-for (const [k, [nome, classe, pad]] of Object.entries(OPCOES)) {
+d.innerHTML = `<summary>DEV</summary><div class="dev-ir" role="group" aria-label="Ir para a tela">${Object.entries(TELAS).map(([k, [nome]]) => `<button type="button" data-ir="${k}">${nome}</button>`).join('')}</div>${Object.keys(OPCOES).map(k => `<button type="button" data-dev="${k}"></button>`).join('')}<div class="vozes" role="group" aria-label="Voz da gralha">${VOZES.map((v, k) => `<button type="button" data-voz="${k}" title="${v.nome}">${k + 1}</button>`).join('')}</div><button type="button" data-dev="tudo">Liberar tudo e T$500</button><button type="button" data-dev="risca">Vencer Dona Risca</button><button type="button" data-dev="zero">Apagar tudo (1ª visita)</button>`;
+for (const [k, [nome, classe, pad, liga = false]] of Object.entries(OPCOES)) {
   const b = d.querySelector(`[data-dev="${k}"]`);
   const pintar = () => {
     const tem = (ler(chave(k)) ?? pad) !== '0';
-    document.documentElement.classList.toggle(classe, !tem);
+    document.documentElement.classList.toggle(classe, tem === liga);
     b.textContent = `${nome}: ${tem ? 'sim' : 'não'}`;
     b.setAttribute('aria-pressed', tem);
   };
@@ -36,6 +52,12 @@ d.querySelector('[data-dev="risca"]').addEventListener('click', () => { // as 7 
   gravar('velhaco.bosses', JSON.stringify(VELHAS.map(b => b.id)));
   const c = colecao(), ach = [...new Set([...c.ach, 'velhas6', 'risca'])], own = [...new Set([...c.backs.own, 'luto', 'risco'])];
   guardarColecao({ ...c, ach, backs: { ...c.backs, own } });
+  location.reload();
+});
+d.querySelector('[data-dev="zero"]').addEventListener('click', () => { // as escolhas deste menu ficam
+  if (!confirm('Apagar todo o progresso deste site de teste, neste aparelho?')) return;
+  for (const k of Object.keys(localStorage)) if (k.startsWith('velhaco.') && !k.startsWith('velhaco.dev.')) localStorage.removeItem(k);
+  sessionStorage.removeItem('velhaco.titulo');
   location.reload();
 });
 document.body.append(d);

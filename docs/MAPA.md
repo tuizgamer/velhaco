@@ -177,6 +177,7 @@ Pontos conferidos:
 | Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` |
 | Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
 | Folheto de cordel do menu | `src/pecas/ui.js` função `folheto`; `ui.css` (`.ui-folheto`); posição em `menu.css` |
+| Menu DEV (só no site de teste): "ir para" cada tela com partida pronta, "Animações sempre" (ignora o movimento reduzido do aparelho, `semMovimento` em `base.js`), apagar tudo | `src/dev.js` (`TELAS`, `OPCOES`) |
 | Tela que escurece na troca (Título → menu, menu → jogo) | `src/telas/base.js` função `esmaecer`; câmera que entra na gravura: `aproximar` em `menu.js`; piscada e bico do Pitaco: `titulo.css` |
 | Tampinha redonda (Opções, som, tela cheia) | `src/pecas/ui.js` função `tampa`; `ui.css` (`.ui-tampa`) |
 | Botão quadrado com ícone (☰ e ? da partida) | `src/pecas/ui.js` função `botaoQ`; `ui.css` (`.ui-bq`) |

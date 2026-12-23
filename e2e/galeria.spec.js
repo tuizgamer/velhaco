@@ -76,3 +76,16 @@ test('o carimbo nasce desligado, o menu DEV liga, a escolha fica guardada, e no 
   await expect(page.locator('.casa').first()).toBeVisible();
   await expect(page.locator('.dev')).toHaveCount(0);
 });
+
+test('atalhos do menu DEV abrem cada tela sem erro nem mexer no progresso', async ({ page }) => {
+  const erros = [];
+  page.on('pageerror', e => erros.push(e.message));
+  await page.goto('http://localhost:4174/');
+  for (const [k, cls] of [['titulo', 'titulo'], ['menu', 'menu'], ['abertura', 'abertura'], ['final', 'final'], ['mapa', 'mapa'], ['mascate', 'mascate'], ['evento', 'evento'], ['vitoria', 'venceu'], ['derrota', 'perdeu'], ['treino', 'tut']]) {
+    await page.locator('.dev summary').click();
+    await page.locator(`[data-ir="${k}"]`).click();
+    await expect(page.locator(`#tela .${cls}`).first()).toBeVisible();
+  }
+  expect(await page.evaluate(() => [localStorage.getItem('velhaco.partida'), localStorage.getItem('velhaco.bank')])).toEqual([null, null]);
+  expect(erros).toEqual([]);
+});

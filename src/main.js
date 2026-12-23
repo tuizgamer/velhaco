@@ -79,4 +79,4 @@ else {
   try { visto = sessionStorage.getItem('velhaco.titulo') === '1'; } catch { /* armazenamento bloqueado */ }
   ir(!visto ? 'titulo' : ler('velhaco.abertura') === '1' ? 'menu' : 'abertura');
 }
-if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js');
+if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js').then(d => d.atalhos(ir));

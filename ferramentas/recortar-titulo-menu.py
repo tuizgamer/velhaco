@@ -1,6 +1,7 @@
 """Título e menu de folhetos (VEL-135): logo, fundos, folhetos, prendedor e o Pitaco do barbante.
 Lê referencias-design/logo-e-menu/*-novo.jpeg e grava em src/arte/. Uso: python ferramentas/recortar-titulo-menu.py"""
 from pathlib import Path
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -99,21 +100,31 @@ def recorte(p, m, suave):
 justo = lambda p: p.crop(p.getchannel('A').point(lambda v: 255 * (v > 100)).getbbox())
 
 
-def folheto(tela, cx, giro, saida):
-    p = corta(ST[tela], cx)
+def contorno(p):
     m = nd.binary_opening(np.asarray(p).max(2) > 118, iterations=9)  # a corda é fina e some na abertura
     m = maior(nd.binary_closing(np.pad(m, 40), iterations=14))[40:-40, 40:-40]  # junta o papel aos desenhos, que o traço preto separa
     pts = np.argwhere(m)[:, ::-1]
     m = Image.new('1', p.size)
     ImageDraw.Draw(m).polygon([tuple(map(int, pts[i])) for i in ConvexHull(pts).vertices], fill=1)
-    m = np.asarray(m)
-    p = recorte(p, nd.binary_dilation(m, iterations=6), 1)  # a dilatação traz o contorno a tinta
-    salvar(justo(p.rotate(giro, Image.BICUBIC, expand=True)), f'ui/{saida}', 760, 82)
+    return np.asarray(m)
+
+
+def folheto(tela, cx, giro, saida):
+    p = corta(ST[tela], cx).rotate(giro, Image.BICUBIC, expand=True)
+    if 'feira' not in saida:  # tira o prendedor impresso (o do CSS vai no lugar): as colunas dele viram a passagem entre as colunas ao lado
+        ys, xs = np.nonzero(contorno(p))
+        v, c = np.asarray(p).astype(float), (xs.min() + xs.max()) // 2
+        a, b, y = c - 42, c + 42, ys.min() + 84
+        e, d, k = v[:y, a - 5:a].mean(1), v[:y, b:b + 5].mean(1), np.linspace(0, 1, b - a)[None, :, None]
+        v[:y, a:b] = e[:, None] * (1 - k) + d[:, None] * k
+        p = Image.fromarray(v.round().astype('uint8'))
+    m = contorno(p)
+    salvar(justo(recorte(p, nd.binary_dilation(m, iterations=4), 1)), f'ui/{saida}', 760, 82)  # a dilatação traz o contorno a tinta
 
 
 for nome, cx, giro in (('desafios', (110, 655, 560, 1240), 4.6), ('armazem', (545, 705, 975, 1280), 2.9), ('caderno', (1600, 705, 2035, 1275), -3.3), ('regras', (2020, 660, 2470, 1235), -5.4), ('feira', (995, 560, 1592, 1375), .4)):
     folheto('computador', cx, giro, f'fo-{nome}')
-for nome, cx, giro in (('desafios', (283, 1570, 705, 2010), 1.3), ('armazem', (752, 1570, 1172, 2010), 1.3), ('caderno', (283, 2090, 702, 2530), 1.3), ('regras', (752, 2090, 1172, 2530), 1.3), ('feira', (376, 678, 1085, 1475), .3)):
+for nome, cx, giro in (('desafios', (283, 1570, 705, 2010), 1.3), ('armazem', (752, 1570, 1172, 2010), -1.4), ('caderno', (283, 2090, 702, 2530), 1.3), ('regras', (752, 2090, 1172, 2530), -1.4), ('feira', (376, 678, 1085, 1475), .3)):
     folheto('celular', cx, giro, f'fo-{nome}-cel')
 
 # ---- a gravura em alta, para a câmera entrar: preto e papel nas cores do jogo
@@ -136,3 +147,18 @@ ImageDraw.Draw(m).polygon([(round(x / 370 * m.width), round(y / 888 * m.height))
 p = p.convert('RGBA')
 p.putalpha(m.resize(p.size, Image.LANCZOS))
 salvar(justo(p), 'ui/prendedor', None, 86)
+
+# ---- tampinhas de tela cheia: a tampinha do som sem o desenho, com as setas gravadas no mesmo traço
+t = np.asarray(Image.open(SAI / 'ui/tampa-som.webp').convert('RGBA')).copy()
+yy, xx = np.mgrid[:256, :256]
+face = np.hypot(yy - 128, xx - 128) < 80
+som = nd.binary_dilation(face & (t[..., 0] < 150), iterations=4) & face
+t[..., :3] = cv2.inpaint(t[..., :3], som.astype('uint8') * 255, 7, cv2.INPAINT_TELEA)
+for lado in ('abrir', 'sair'):
+    s = Image.open(SAI / f'ui/tinta-tela-{lado}.webp').convert('RGBA').getchannel('A').resize((520, 520), Image.LANCZOS)
+    m = np.zeros((1024, 1024), bool)
+    m[252:772, 252:772] = np.asarray(s) > 128
+    traco = Image.fromarray(((nd.binary_dilation(m, iterations=13) & ~nd.binary_erosion(m, iterations=4)) * 255).astype('uint8')).resize((256, 256), Image.LANCZOS)
+    im = Image.fromarray(t)
+    im.paste((84, 48, 16, 255), (0, 0), traco)
+    salvar(im, f'ui/tampa-tela-{lado}', None, 86)

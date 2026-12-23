@@ -11,7 +11,7 @@
 .gravura { position: absolute; left: 8.4%; right: 8.6%; top: 7.6%; height: 53.6%; background: url(../arte/ui/feira.webp) center 60% / cover no-repeat; }
 .prende { position: absolute; left: 0; top: var(--corda); }
 .prende + .prende { left: 100%; scale: -1 1; }
-.prende::before { left: 0; top: calc(var(--pin) * -.5); }
+.prende::before { left: calc(var(--pin) * .02); top: calc(var(--pin) * -.62); rotate: -34deg; } /* inclinado: a ponta morde a beira do papel e a mola fica no barbante */
 .feira-f .ui-placa { flex: none; margin: 0; }
 .feira-f .ui-placa:last-child { margin-bottom: calc(var(--alt) * .09); }
 .feira-f .ui-placa .ui-tx { gap: 0; padding: 0; }
@@ -25,8 +25,11 @@
 
 /* cantos de cima: tampinhas à esquerda; moeda e saldo à direita */
 .util { display: flex; align-items: center; gap: 6px; }
-.menu .bt.tela-cheia { width: var(--tam, 44px); height: var(--tam, 44px); background: url(../arte/ui/topo-botao.webp) center / 100% 100% no-repeat; }
-.menu .tela-cheia::before { width: 60%; height: 60%; filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
+.menu .bt.tela-cheia { width: var(--tam, 44px); height: var(--tam, 44px); border-radius: 50%; transition: filter .12s, transform .12s; }
+.menu .bt.tela-cheia:hover { background: none; filter: brightness(1.12); }
+.menu .bt.tela-cheia:active { transform: scale(.94); }
+.menu .tela-cheia::before { width: 100%; height: 100%; background-image: url(../arte/ui/tampa-tela-abrir.webp); }
+.menu .tela-cheia[aria-pressed="true"]::before { background-image: url(../arte/ui/tampa-tela-sair.webp); }
 .menu .saldo { display: flex; align-items: center; gap: .2em; width: auto; height: auto; padding: 0; background: none; color: #F2C35B; font: 700 var(--sal, 26px)/1 var(--letra-titulo); text-shadow: 0 2px 4px #000; }
 .menu .saldo::before { content: ""; width: 1.4em; aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
 .menu .saldo::after { font: inherit; font-variant-numeric: lining-nums tabular-nums; }
