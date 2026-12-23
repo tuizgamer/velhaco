@@ -170,3 +170,51 @@ alfa = np.zeros(((y1 - y0) * 4, (x1 - x0) * 4), 'uint8')
 cv2.ellipse(alfa, (alfa.shape[1] // 2, alfa.shape[0] // 2), (alfa.shape[1] // 2 - 2, alfa.shape[0] // 2 - 2), 0, 0, 360, 255, -1, cv2.LINE_AA)
 alfa = cv2.resize(alfa, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
 salvar(np.dstack([pronta[y0:y1, x0:x1], alfa]), 'ui/moeda-ouro.webp', x1 - x0, 88)
+
+# ---- barraca no computador: a ev1 pronta e vazia (2688 x 1512). Fundo vazio, as 2 tábuas sem a letra e as ferramentas da parede (Ourives) ----
+pc, pcv = ler('ev1-computador-novo.jpeg'), ler('ev1-computador-vazia-novo.jpeg')
+salvar(pcv, 'mesa/barraca-pc.webp', 1920, 92)  # abaixo disso o degradê vira blocos
+
+
+def tabua(nome, caixa, tinta, letra, brilho=0):
+    """Tábua sem letra: onde havia letra, cada linha vai da cor limpa de um lado à do outro. `tinta`: a beirada; `brilho`: folga para o halo."""
+    x0, y0, x1, y1 = tinta
+    a = pc.copy()
+    lx0, ly0, lx1, ly1 = letra
+    esq, dir_ = a[ly0:ly1, lx0 - 10:lx0].mean(1, keepdims=True), a[ly0:ly1, lx1:lx1 + 10].mean(1, keepdims=True)
+    t = np.linspace(0, 1, lx1 - lx0)[None, :, None]
+    veio = a[ly0:ly1, lx0 - 10:lx0] - esq
+    a[ly0:ly1, lx0:lx1] = esq * (1 - t) + dir_ * t + cv2.resize(veio, (lx1 - lx0, ly1 - ly0), interpolation=cv2.INTER_LINEAR)
+    b = (x0 - brilho, y0 - brilho, x1 + brilho, y1 + brilho)
+    a, v = a[b[1]:b[3], b[0]:b[2]], pcv[b[1]:b[3], b[0]:b[2]]
+    r, z = 14, 4
+    corpo = np.zeros((a.shape[0] * z, a.shape[1] * z), 'uint8')
+    p0, p1 = (brilho * z, brilho * z), ((brilho + x1 - x0) * z - 1, (brilho + y1 - y0) * z - 1)
+    cv2.rectangle(corpo, (p0[0] + r * z, p0[1]), (p1[0] - r * z, p1[1]), 255, -1)
+    cv2.rectangle(corpo, (p0[0], p0[1] + r * z), (p1[0], p1[1] - r * z), 255, -1)
+    for cx in (p0[0] + r * z, p1[0] - r * z):
+        for cy in (p0[1] + r * z, p1[1] - r * z):
+            cv2.circle(corpo, (cx, cy), r * z, 255, -1)
+    corpo = cv2.resize(corpo, a.shape[1::-1], interpolation=cv2.INTER_AREA) / 255
+    halo = np.clip((np.abs(a - v).max(2) - 6) / 90, 0, 1) if brilho else np.zeros(a.shape[:2])
+    if brilho:  # o halo some antes da borda do recorte
+        borda = np.minimum.outer(np.minimum(np.arange(a.shape[0]), np.arange(a.shape[0])[::-1]), np.minimum(np.arange(a.shape[1]), np.arange(a.shape[1])[::-1]))
+        halo *= np.clip(borda / 6, 0, 1)
+    alfa = np.maximum(corpo, halo)
+    cor = np.where(corpo[..., None] > 0, a, (a - v * (1 - alfa[..., None])) / np.maximum(alfa, .05)[..., None])
+    salvar(np.dstack([np.clip(cor, 0, 255), alfa * 255]), f'ui/{nome}.webp', a.shape[1], 90)
+
+
+tabua('ev-tabua', (1348, 1307, 1915, 1433), (1348, 1307, 1915, 1433), (1387, 1343, 1876, 1395))
+tabua('ev-tabua-acesa', (1951, 1307, 2505, 1431), (1951, 1307, 2505, 1431), (1997, 1343, 2461, 1395), 10)
+
+
+def ferramenta(nome, x0, y0, x1, y1):
+    a, b = pc[y0:y1, x0:x1], pcv[y0:y1, x0:x1]
+    m = (np.abs(a - b).max(2) > 22).astype('uint8')
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), 'uint8'))
+    salvar(np.dstack([a, cv2.GaussianBlur(m.astype('float32') * 255, (0, 0), .7)]), f'ui/{nome}.webp', x1 - x0, 90)
+
+
+ferramenta('ev-ferr-e', 398, 700, 525, 878)
+ferramenta('ev-ferr-d', 920, 610, 1112, 830)

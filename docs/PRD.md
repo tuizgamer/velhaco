@@ -464,6 +464,8 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 
 ### 7.2 Caminho da Feira (mapa) ✅
 
+**Decidido em 22/12/2026 (VEL-123):** o mapa pintado fica, agora como um objeto: uma folha de papel aberta no chão da rua, presa por duas pedrinhas. As escolhas são duas pedras da rua escritas a giz, e uma tábua confirma. Imagens: `campo-ideias/mp2-celular-novo.jpeg`, `mp2-parada-novo.jpeg` e `mp2-computador-novo.jpeg`. A ideia da amarelinha (`mp1`) ficou guardada.
+
 - A **1ª partida** do jogador é em linha reta, com Mascate depois de cada fase. O mapa entra da 2ª em diante.
 - A **fase 8 é sempre uma Velha** sorteada.
 - Da fase 3 à 7, há 1 chance em 2 de aparecer também uma **fase difícil**: regra de uma Velha, meta 30% maior *no que a fase pede* e **+T$5** ao vencer.
@@ -969,7 +971,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Fase completa** | Página do Caderno carimbada | Ganhos linha a linha, ir ao mapa |
 | **Mapa** | A rua desenhada numa tira de papel | Onde estou, 2 paradas, próxima fase, meta e prêmio |
 | **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
-| **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé: nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
+| **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé e no computador (`campo-ideias/ev1-computador-novo.jpeg`: a pessoa à esquerda, a lousa e as tábuas à direita): nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
 | **Tesouro** | Personagem + balão | O que veio |
 | **Vitória** | Letra ou linha fechada a giz | Pontos, conquistas, Trapaças liberadas |
 | **Derrota** | `#` empatado, "Deu velha!" | Quanto faltou, 1 dica, tentar de novo |

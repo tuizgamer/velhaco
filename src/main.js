@@ -26,6 +26,7 @@ import './estilo/campo-pe.css';
 import './estilo/campo-pc.css';
 import './estilo/rua.css';
 import './estilo/barraca.css';
+import './estilo/barraca-pc.css';
 import './estilo/girar.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
 import './estilo/abertura.css';
