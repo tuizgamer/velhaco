@@ -157,7 +157,7 @@ def latao(im):
 
 # nome: (largura, canto, bordas em faixa?)
 PAINEIS = {'pergaminho': (872, 100, True), 'cartao': (900, 78, True), 'cartao-b': (900, 78, True)}
-GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg', 'slot-vazio.jpg', *(f'../repintar-celular/{n}-novo.jpg' for n in ('13-des-velha', '14-des-saco', '15-des-livro', '16-des-regras'))}  # os des- vêm em papel branco: a mesma conta serve
+GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg', 'slot-vazio.jpg'}
 # folha, total de peças esperado (na prop-2 o quadro tracejado, de tinta quase magenta, não conta), {nome: posição na folha}, lado maior
 for folha, total, nomes, lado, junta in (
     ('ideia-prop-1.jpeg', 6, {'saldo': 4}, 900, 71),
@@ -168,7 +168,6 @@ for folha, total, nomes, lado, junta in (
     ('icones-tela-cheia.jpeg', 2, {'ic-tela-abrir': 0, 'ic-tela-sair': 1}, 256, 121),
     ('../repintar-celular/01-placa-couro-novo.jpg', 2, {'placa-couro': 0, 'placa-couro-b': 1}, 900, 71),
     ('etiquetas.jpg', 3, {'etiqueta': 2}, 400, 71),
-    ('carimbo-claro.jpg', 1, {'carimbo': 0}, 900, 71),
     ('tampa-giz.jpg', 3, {'tampa-giz': 0}, 256, 71),
     ('arabescos.jpg', 3, {'arabesco': 0, 'divisoria': 1, 'divisoria-fina': 2}, 1200, 71),
     ('pedestal.jpg', 3, {'pedestal': 0, 'pedestal-sel': 1, 'pedestal-off': 2}, 700, 71),
@@ -186,10 +185,6 @@ for folha, total, nomes, lado, junta in (
     ('../repintar-celular/10-aba2-ic-gold-novo.jpg', 3, {'aba2-ic-gold': 1}, 256, 71),
     ('../repintar-celular/11-aba2-ic-type-novo.jpg', 3, {'aba2-ic-type': 0}, 256, 71),
     ('../repintar-celular/12-aba2-ic-thrift-novo.jpg', 3, {'aba2-ic-thrift': 0}, 256, 71),
-    ('../repintar-celular/13-des-velha-novo.jpg', 3, {'des-velha': 0}, 256, 71),
-    ('../repintar-celular/14-des-saco-novo.jpg', 3, {'des-saco': 0}, 256, 71),
-    ('../repintar-celular/15-des-livro-novo.jpg', 3, {'des-livro': 0}, 256, 71),
-    ('../repintar-celular/16-des-regras-novo.jpg', 3, {'des-regras': 0}, 256, 71),
 ):
     achadas = (traco if folha in GIZ | TRACO else pecas)(folha, junta)
     print(folha, len(achadas), [im.size for im in achadas])

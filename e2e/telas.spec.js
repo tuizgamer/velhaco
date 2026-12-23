@@ -49,6 +49,24 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
   expect(erros).toEqual([]);
 });
 
+test('com animação: o Título escurece até o menu, JOGAR aproxima a feira, e um 2º toque pula sem abrir duas telas', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => { for (const [k, v] of [['velhaco.abertura', '1'], ['velhaco.tutdone', '1'], ['velhaco.lang', 'pt']]) localStorage.setItem(k, v); });
+  await page.goto('/');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.titulo.acorda')).toBeVisible();
+  await expect(page.locator('.menu')).toBeVisible();
+  await expect(page.locator('.veu')).toHaveCount(0);
+  await a(page, 'baralhos').click();
+  await page.locator('.veu').click();
+  await expect(page.locator('.baralhos')).toBeVisible();
+  await expect(page.locator('.veu')).toHaveCount(0);
+  await a(page, 'voltar').click(); // a tela nova recebe toques
+  await expect(page.locator('.menu')).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
 test('joga, volta ao menu e continua a mesma partida depois de recarregar', async ({ page }) => {
   await voltar(page);
   await page.goto('/');
@@ -60,7 +78,7 @@ test('joga, volta ao menu e continua a mesma partida depois de recarregar', asyn
   await expect(page.locator('.cont.desc b')).toHaveText('2');
   const mao = await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join());
   await page.reload();
-  await expect(page.locator('.ui-selo')).toContainText('CAMPANHA ATUAL'); // com partida salva: selo, e JOGAR vira NOVA PARTIDA
+  await expect(a(page, 'cont')).toContainText('FASE 1/8'); // com partida salva: CONTINUAR com a fase, e JOGAR vira NOVA PARTIDA
   await expect(a(page, 'baralhos')).toHaveText('NOVA PARTIDA');
   await a(page, 'cont').click();
   await expect(page.locator('.cont.desc b')).toHaveText('2');
@@ -244,10 +262,10 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(erros).toEqual([]);
 });
 
-test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas com teclado', async ({ page }, info) => {
+test('menu sem partida mostra o JOGAR com a fase; Regras em abas com teclado', async ({ page }, info) => {
   await voltar(page);
   await page.goto('/');
-  await expect(page.locator('.ui-selo')).toContainText('NOVA JORNADA');
+  await expect(a(page, 'cont')).toHaveCount(0);
   await expect(a(page, 'baralhos')).toContainText('FASE 1/8');
   await a(page, 'ajuda').click();
   await expect(page.getByRole('tab', { selected: true })).toHaveText('COMO JOGAR');

@@ -1,8 +1,8 @@
-/* Peças de interface (src/pecas/ui.js): placa de madeira, cartão de pergaminho, tampinha e selo.
+/* Peças de interface (src/pecas/ui.js): placa de couro, folheto de cordel, tampinha e outras.
    Tudo se mede em --q (1% da largura da pintura onde a tela se prende); a tela muda o --q, e fora delas vale 4.4px. */
 :root { --q: 4.4px; }
-.ui-placa, .ui-cartao, .ui-tampa { font-family: var(--letra-texto); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ui-placa:focus-visible, .ui-cartao:focus-visible, .ui-tampa:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+.ui-placa, .ui-folheto, .ui-tampa { font-family: var(--letra-texto); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ui-placa:focus-visible, .ui-folheto:focus-visible, .ui-tampa:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
 .ui-t1, .ui-t2 { display: block; }
 
 /* placa: couro costurado em 9 fatias (botão vermelho na ponta esquerda, parafuso na direita); o texto fica entre os dois */
@@ -35,27 +35,28 @@
 .ui-placa .ui-t2 { position: absolute; left: calc(50% - 1 * var(--q)); bottom: calc(-4.4 * var(--q)); translate: -50% 0; white-space: nowrap; }
 .ui-placa .ui-t2::after { content: " \25B6"; font-size: .8em; }
 
-/* cartão: pergaminho de borda dupla com riscos nos cantos, com ícone em cima e o nome embaixo */
-.ui-cartao {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(.6 * var(--q));
-  width: calc(29 * var(--q)); min-height: 44px; height: calc(20 * var(--q)); padding: 0;
-  border: solid transparent; border-width: calc(2 * var(--q)) calc(2.4 * var(--q)); border-image: url(../arte/ui/cartao.webp) 78 fill / calc(4.8 * var(--q)) stretch;
-  background: var(--forro-cartao); color: var(--tinta); text-align: center; transition: filter .12s, transform .12s;
+/* folheto de cordel: a capa em --capa (a do celular é mais quadrada), o nome na folga de cima e o prendedor mordendo a beira.
+   --larg e --alt vêm da tela, --giro inclina, --pin é a altura do prendedor; a letra acompanha a largura */
+.ui-folheto { position: relative; width: var(--larg, 150px); height: var(--alt, 208px); padding: 0; background: var(--capa) center / 100% 100% no-repeat; border: 0; color: var(--tinta); rotate: var(--giro, 0deg); filter: drop-shadow(0 .3em .3em rgba(0, 0, 0, .45)); transition: translate .15s, filter .15s; container-type: inline-size; }
+.ui-folheto::before, .prende::before { content: ""; position: absolute; left: 50%; top: calc(var(--pin, 40px) * -.72); width: calc(var(--pin, 40px) * .32); height: var(--pin, 40px); translate: -50% 0; background: url(../arte/ui/prendedor.webp) center / 100% 100% no-repeat; }
+.ui-folheto .ui-t1 { position: absolute; left: 7%; right: 7%; top: 13%; font: 700 12.2cqw/1.1 var(--letra-titulo); text-align: center; text-transform: uppercase; white-space: nowrap; }
+:lang(en) .ui-folheto .ui-t1 { font-size: 10.6cqw; } /* CHALLENGES e WAREHOUSE */
+.ui-folheto:hover { filter: drop-shadow(0 .5em .4em rgba(0, 0, 0, .55)) brightness(1.06); }
+.ui-folheto:active { translate: 0 2px; }
+.fo-desafios { --capa: url(../arte/ui/fo-desafios.webp); }
+.fo-armazem { --capa: url(../arte/ui/fo-armazem.webp); }
+.fo-caderno { --capa: url(../arte/ui/fo-caderno.webp); }
+.fo-regras { --capa: url(../arte/ui/fo-regras.webp); }
+@media (max-aspect-ratio: 4/5) {
+  .fo-desafios { --capa: url(../arte/ui/fo-desafios-cel.webp); }
+  .fo-armazem { --capa: url(../arte/ui/fo-armazem-cel.webp); }
+  .fo-caderno { --capa: url(../arte/ui/fo-caderno-cel.webp); }
+  .fo-regras { --capa: url(../arte/ui/fo-regras-cel.webp); }
 }
-.ui-cartao:hover { filter: brightness(1.06) sepia(.1); }
-.ui-cartao:active { transform: translateY(1px); border-image-source: url(../arte/ui/cartao-b.webp); }
-.ui-cartao .ui-ic { flex: 0 1 calc(7 * var(--q)); width: calc(10 * var(--q)); min-height: 0; background: center / contain no-repeat; }
-.ui-cartao .ui-t1 { margin: 0 calc(.8 * var(--q)); text-wrap: balance; font-family: var(--letra-titulo); font-weight: 700; color: #3b2615; font-size: max(10.5px, calc(2.5 * var(--q))); line-height: 1.05; text-transform: uppercase; }
 .ui-ic.ic-velha { background-image: url(../arte/ui/ic-velha.webp); }
 .ui-ic.ic-saco { background-image: url(../arte/ui/ic-saco.webp); }
 .ui-ic.ic-livro { background-image: url(../arte/ui/ic-livro.webp); }
 .ui-ic.ic-pergaminho { background-image: url(../arte/ui/ic-pergaminho.webp); }
-/* desenhos a tinta dos cartões do menu: só o traço, o papel do cartão aparece por dentro */
-.ui-ic.des-velha { background-image: url(../arte/ui/des-velha.webp); }
-.ui-ic.des-saco { background-image: url(../arte/ui/des-saco.webp); }
-.ui-ic.des-livro { background-image: url(../arte/ui/des-livro.webp); }
-.ui-ic.des-regras { background-image: url(../arte/ui/des-regras.webp); }
-
 /* tampinha: botão redondo de latão, só o desenho; o toque tem no mínimo 44 px */
 .ui-tampa { --tam: max(44px, calc(9.8 * var(--q))); display: block; width: var(--tam); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent center / contain no-repeat; transition: filter .12s, transform .12s; }
 .ui-tampa.opcoes { background-image: url(../arte/ui/tampa-opcoes.webp); }
@@ -64,17 +65,8 @@
 .ui-tampa:hover { filter: brightness(1.12); }
 .ui-tampa:active { transform: scale(.94); filter: brightness(.92); }
 
-/* selo: carimbo de tinta gasta (faixa com estrelas e etiqueta), já torto na arte; o texto gira junto. Não é botão.
-   As posições são frações da arte (900x328): centro e tamanho de dentro da faixa e da etiqueta. */
-.ui-selo { --tinta-selo: rgb(78 64 56); position: relative; width: calc(58 * var(--q)); max-width: 100%; aspect-ratio: 900 / 328; background: url(../arte/ui/carimbo.webp) center / contain no-repeat; color: var(--tinta-selo); opacity: .9; text-align: center; pointer-events: none; }
-.ui-selo > * { position: absolute; display: grid; place-items: center; transform: translate(-50%, -50%) rotate(-6.2deg); text-transform: uppercase; white-space: nowrap; }
-.ui-selo .ui-t1 { left: 50%; top: 41.8%; width: 88%; height: 33%; font-family: var(--letra-titulo); font-weight: 700; font-size: max(14px, calc(4.4 * var(--q))); line-height: 1; letter-spacing: .02em; }
-.ui-selo .ui-t2 { left: 50.5%; top: 73.6%; width: 30%; height: 20%; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; font-weight: 700; font-size: max(11px, calc(2.8 * var(--q))); line-height: 1; }
-
 /* saldo T$: a plaqueta é a de tela.css; --t é a largura. */
-.menu .saldo, .galeria-ui .saldo { --t: 150px; }
-
-.galeria .item > .ui-selo { background-color: var(--miolo); }
+.galeria-ui .saldo { --t: 150px; }
 
 /* ícones de latão e tinta (nome = classe de .ui-ic) */
 .ui-ic { display: block; background: center / contain no-repeat; }

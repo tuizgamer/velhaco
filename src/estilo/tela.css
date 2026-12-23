@@ -3,6 +3,8 @@
 .tela > header { display: flex; align-items: center; gap: 10px; min-height: 52px; }
 .tela h1 { flex: 1; min-width: 0; margin: 0; font-size: 18px; line-height: 1.1; }
 .tela h2 { margin: 4px 0 0; font-size: 15px; }
+/* véu das trocas de tela (esmaecer, em base.js) */
+.veu { position: fixed; inset: 0; z-index: 2000; background: #0b0d14; }
 /* banco de Tostões: moeda e plaqueta (ui/saldo.webp). --t é a largura da placa, e tudo nela acompanha */
 .saldo { --t: clamp(124px, 22dvh, 190px); flex: none; display: grid; justify-items: center; align-items: center; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); white-space: nowrap; }
 /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */

@@ -1,5 +1,5 @@
 /* Título: a pintura (16:9 deitada, 9:16 em pé) é sempre mostrada na altura toda; o que sobra nos lados ou em cima/embaixo é a mesma pintura esticada e desfocada, com a mesa na mesma altura. Logo e frase moram na caixa da pintura (cqw/%), então acompanham ela. */
-.titulo { --pt: url(../arte/mesa/titulo-pc.webp); position: fixed; inset: 0; overflow: hidden; background: #141b29; }
+.titulo { --pt: url(../arte/mesa/titulo-pc.webp); position: fixed; inset: 0; overflow: hidden; background: #0a0e18; }
 .titulo::before { content: ""; position: absolute; inset: -40px; background: var(--pt) center / 100% 100% no-repeat; filter: blur(28px); }
 .tt-btn { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; font-size: 0; color: transparent; }
 .tt-btn:focus-visible { outline: 4px solid #fff; outline-offset: -8px; }
@@ -8,13 +8,27 @@
   container-type: size; pointer-events: none; background: var(--pt) center / 100% 100% no-repeat;
   mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-composite: intersect; /* a borda some no fundo, sem emenda */
 }
-.tt-img .logo { position: absolute; left: 28%; top: 9%; width: 44%; }
+.tt-img .logo { position: absolute; left: 29%; top: 16.5%; width: 42%; background-image: url(../arte/mesa/logo-sem-o.webp); }
+/* o O com o Pitaco: três desenhos no mesmo lugar (parado, olho fechado, bico aberto). Medidas da caixa CO dentro da CX (recortar-titulo-menu.py) */
+.tt-o, .tt-o i { position: absolute; }
+.tt-o { left: 81.06%; top: 7.41%; width: 18.67%; height: 60.25%; }
+.tt-o i { inset: 0; background: url(../arte/mesa/pitaco-o.webp) center / 100% 100% no-repeat; }
+.tt-o i + i { opacity: 0; background-image: url(../arte/mesa/pitaco-o-pisca.webp); }
+.tt-o i + i + i { background-image: url(../arte/mesa/pitaco-o-canta.webp); }
+/* 1 s: pisca (0 a 0,16), abre o bico (0,3 a 0,52 e 0,56 a 0,95), junto com as notas de falar() */
+.acorda .tt-o i { animation: tt-parado 1s step-end both; }
+.acorda .tt-o i + i { animation-name: tt-pisca; }
+.acorda .tt-o i + i + i { animation-name: tt-canta; }
+.acorda .tt-frase { visibility: hidden; }
+@keyframes tt-parado { 0%, 30%, 56% { opacity: 0; } 16%, 52%, 95%, 100% { opacity: 1; } }
+@keyframes tt-pisca { 0% { opacity: 1; } 16%, 100% { opacity: 0; } }
+@keyframes tt-canta { 0%, 52%, 95%, 100% { opacity: 0; } 30%, 56% { opacity: 1; } }
 .tt-frase { position: absolute; left: 0; right: 0; top: 87%; height: 10%; display: grid; place-items: center; margin: 0; padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); color: #f3e3c3; font-size: max(16px, 2.2cqw); font-weight: 800; text-align: center; text-shadow: 0 2px 6px #000, 0 0 2px #000; animation: tt-pulsa 3s ease-in-out infinite; }
 @keyframes tt-pulsa { 50% { opacity: .45; } }
 /* em pé */
 @media (max-aspect-ratio: 99/100) {
   .titulo { --pt: url(../arte/mesa/titulo-celular.webp); }
   .tt-img { --W: min(103vw, 80.4dvh); height: calc(var(--W) * 1.7778); mask: linear-gradient(transparent, #000 7%, #000 93%, transparent); }
-  .tt-img .logo { left: 8%; top: 21%; width: 84%; }
+  .tt-img .logo { left: 8%; top: 41.3%; width: 84%; }
   .tt-frase { top: 75%; height: 8%; font-size: max(16px, 5.4cqw); }
 }

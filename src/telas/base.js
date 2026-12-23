@@ -33,6 +33,26 @@ export function ligar(el, html, agir, depois) {
   return { desenhar, soltar: () => { vivo = false; el.removeEventListener('click', clique); } };
 }
 
+// Troca de tela com a imagem escurecendo: espera a animação de saída, escurece, chama `trocar` e clareia. Toque ou tecla no meio pula para o fim.
+export function esmaecer(trocar, { espera = 0, dura = 400 } = {}) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return trocar();
+  const tela = document.getElementById('tela'), veu = document.createElement('div');
+  veu.className = 'veu';
+  document.body.append(veu);
+  tela.inert = true; // a tela que sai não recebe mais nada
+  const escurece = veu.animate({ opacity: [0, 1] }, { delay: espera, duration: dura, fill: 'both' });
+  const pular = e => { e.preventDefault(); e.stopPropagation(); if (!e.repeat) escurece.finish(); };
+  veu.addEventListener('click', pular);
+  addEventListener('keydown', pular, true);
+  escurece.onfinish = () => {
+    removeEventListener('keydown', pular, true);
+    veu.style.pointerEvents = 'none';
+    tela.inert = false;
+    trocar();
+    veu.animate({ opacity: [1, 0] }, { duration: 300, fill: 'both' }).onfinish = () => veu.remove();
+  };
+}
+
 // Tela cheia: instalado o app já abre assim ('app'); no navegador vale a Fullscreen API ('api'); no iPhone/iPad só a dica de instalar ('ios').
 export const modoTela = () => {
   // a Fullscreen API também liga (display-mode: fullscreen): só conta como app instalado se não foi ela

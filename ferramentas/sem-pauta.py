@@ -10,8 +10,8 @@ import numpy as np
 from PIL import Image
 
 MESA = Path(__file__).resolve().parent.parent / 'src/arte/mesa'
-# fração da largura que um traço precisa ter para ser pauta; menu-pc e livro têm sombra e vinco que quebram a linha em pedaços curtos
-FOLHAS = {'menu-celular': 18, 'menu-pc': 200, 'livro': 200, 'livro-celular': 18, 'folha-solta': 18}
+# fração da largura que um traço precisa ter para ser pauta; o livro tem sombra e vinco que quebram a linha em pedaços curtos
+FOLHAS = {'livro': 200, 'livro-celular': 18, 'folha-solta': 18}
 
 
 def sem_pauta(im, fracao):
