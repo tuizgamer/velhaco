@@ -1,5 +1,5 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
-import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf } from '../engine/index.js';
+import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, SPECIALS } from '../engine/index.js';
 import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
@@ -60,6 +60,8 @@ const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreS
 
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
 const REC = { seed: '', k: '', pts: 0, fechou: false };
+
+const USOS = ['skip', 'p2', 'clear', ...SPECIALS]; // cartas com a frase uso.<id>
 
 export function montar(el, params, ir) {
   const velha = typeof params.velha === 'string' && bossById(params.velha) ? params.velha : null;
@@ -174,9 +176,16 @@ export function montar(el, params, ir) {
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
   const cheio = () => run.phase === 'play' && isFull(run.board) && !run.hand.some(c => c.a === 'clear'); // só resta descartar
 
-  // a faixa do celular fica vazia: só a instrução até a 1ª carta da partida, e os avisos de jogada impossível
+  // carta especial ou de ação que o jogador ainda não jogou neste aparelho: uma linha dizendo o que ela faz (o Coringa já mostra as Famílias)
+  const especie = c => (c?.a && c.a !== 'wild' ? c.a : c?.e || '');
+  const usadas = () => String(ler('velhaco.usadas') ?? '').split(',').filter(k => USOS.includes(k));
+  const novidade = c => { const k = especie(c); return USOS.includes(k) && !usadas().includes(k) ? t('uso.' + k) : ''; };
+  const usou = c => { if (!treino && novidade(c)) gravar('velhaco.usadas', [...usadas(), especie(c)].join(',')); };
+  // a faixa do celular fica vazia: só a instrução até a 1ª carta da partida, a carta nova e os avisos de jogada impossível
   function avisoFaixa() {
     if (previa && previa !== t('msg.start')) return previa;
+    const nova = sel != null && novidade(run.hand[sel]);
+    if (nova) return nova;
     if (cheio()) return t('pt.cheio');
     return run.actions.some(a => a.t === 'place') ? '' : t('msg.start');
   }
@@ -307,7 +316,7 @@ export function montar(el, params, ir) {
     else if (semUso(c) && !run.disc) previa = t('pt.semuso');
     else { sel = h; if (c.a === 'wild') wc = cores[0]; if (semUso(c)) previa = t('pt.sodesc'); }
     snd(previa && sel !== h ? 'bad' : 'sel');
-    say([sel === h ? nomeCarta(c) : '', previa].filter(Boolean).join('. '));
+    say([sel === h ? nomeCarta(c) : '', sel === h ? novidade(c) : '', previa].filter(Boolean).join('. '));
     desenhar();
   }
   function colocar(i) {
@@ -319,6 +328,7 @@ export function montar(el, params, ir) {
     if (!res) { snd('bad'); previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
     previa = '';
+    usou(c);
     snd('place');
     if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes, wait: 350 }); // o gelo racha antes de sumir
     resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));
