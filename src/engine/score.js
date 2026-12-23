@@ -1,6 +1,6 @@
 // Pontuação de uma forma: Bolas (soma/multiplica pelas ligações) × Xis (cor + forma + cascata + mods).
-import { links, cellsOf, shapeName, moldeOf } from './board.js';
-import { MOLDE_BONUS } from '../content/rules.js';
+import { links, cellsOf, shapeName, moldeOf, alinhadas } from './board.js';
+import { MOLDE_BONUS, ALINHA } from '../content/rules.js';
 import { t } from '../i18n.js';
 
 const val = c => c.n || 0;
@@ -17,7 +17,7 @@ export function colorMult(cards, monoX = 3) {
 // As Trapaças valem na ordem em que o jogador as comprou (ms), por isso o laço sobre ms.
 // rules = { eclipse, dull, lv, broken } (rulesOf em run.js): eclipse = ligação de Tipo não multiplica; dull = cor sem Família;
 // lv = níveis dos Moldes; broken = casas de Vidro que quebraram neste turno (sem o ×2). Devolve também coins (Dourada, Canto): quem aplica é o resolve.
-export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken, monoX, eq } = {}) {
+export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken, monoX, eq, orbita } = {}) {
   const ms = mods.map(m => (typeof m === 'string' ? { id: m } : m)); // aceita ids soltos ou { id, ... }
   const has = id => ms.some(m => m.id === id);
   const cs = sh.idx.map(i => board[i]), sq = sh.k === 'Quadrado', ctr = sh.k === 'Contraste';
@@ -35,11 +35,13 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
     }
     if (lk.n) { const w = has('igual') ? 15 : eq ?? 10; acc += w; steps.push('+' + w); }
   }
+  if (sh.k === 'Alinhamento') { acc = Math.max(acc, cs.reduce((a, c) => a + val(c), 0)) + ALINHA.bolas; steps.push('+' + ALINHA.bolas); } // sem ligação, conta a soma dos Valores
   const all = cs.slice(), df = sh.idx[1] - sh.idx[0];
   if (sh.top != null) all.push(board[sh.top]);
   const cells = cellsOf(sh), touch = new Set(cells), corners = [0, n - 1, n * (n - 1), n * n - 1], mid = n % 2 ? [(n * n - 1) / 2] : [n * n / 2 - n / 2 - 1, n * n / 2 - n / 2, n * n / 2 + n / 2 - 1, n * n / 2 + n / 2];
   let coins = cells.reduce((a, i) => a + (board[i].e === 'ouro' ? 1 : board[i].e === 'ouro+' ? 2 : 0), 0); // Ouro+ rende T$2
   if (coins) steps.push(t('step.ouro', { n: coins }));
+  if (ctr && orbita && alinhadas(cs)) { coins += ALINHA.moedas; steps.push(t('step.alinha', { n: ALINHA.moedas })); }
   for (const { id } of ctr ? [] : ms) { // mods de posição/ligação não valem no Contraste
     if (id === 'vert' && df === n) { acc *= 2; steps.push(t('step.vert')); }
     else if (id === 'diag' && (df === n + 1 || df === n - 1)) { acc += 30; steps.push('+30'); }

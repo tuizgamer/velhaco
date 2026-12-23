@@ -128,6 +128,39 @@
 .d-fauna .fR.v8 .desenho { background-image: url(../arte/cartas/fauna-R8.webp); }
 .d-fauna .fR.v9 .desenho { background-image: url(../arte/cartas/fauna-R9.webp); }
 
+/* ---- Espaço (recortar-espaco.py): sem moldura, o desenho no preto até a beirada, e o canto creme com o símbolo do astro.
+   As 40 pinturas numeradas ainda não chegaram: a numerada fica no preto. ---- */
+.d-espaco .carta::before { display: none; }
+.d-espaco .carta .miolo { border: 0; border-radius: 5.5cqw; overflow: hidden; background: #000; }
+.d-espaco .carta .miolo::before, .d-espaco .carta .miolo::after { inset: 0; }
+.d-espaco .carta .desenho { inset: 0; width: auto; height: auto; background-position: center; background-size: cover; }
+.d-espaco .carta .canto { top: 0; left: 0; width: 38cqw; height: 56cqw; align-content: start; gap: 0; padding: 2.5cqw 13cqw 0 0; background: url(../arte/cartas/espaco-canto.svg) 0 0 / 100% 100% no-repeat; }
+.d-espaco .num .desenho { display: none; } /* sem as pinturas, não herdar o desenho do Inicial */
+.d-espaco .num .canto b { font-size: max(12px, 26cqw); }
+.d-espaco .num .canto i { width: max(9px, 16cqw); border-radius: 0; clip-path: none; mask: var(--corpo) center / contain no-repeat; }
+.d-espaco .carta.a-p2 .canto { height: 44cqw; padding: 5cqw 9cqw 0 0; }
+.d-espaco .a-p2 .canto b { font-size: max(13px, 20cqw); }
+.d-espaco .fR .canto { color: #6B1420; }
+.d-espaco .fY .canto { color: #7A4E10; }
+.d-espaco .fB .canto { color: #12325C; }
+.d-espaco .fG .canto { color: #1E5233; }
+.d-espaco .carta .selo-esp { top: 5cqw; right: 5cqw; padding: .5cqw 1.5cqw; border-radius: 3cqw; background: #F6ECD6; font-size: max(10px, 11cqw); } /* no preto o selo sumia */
+.d-espaco .sa { --corpo: url(../arte/cartas/corpo-a.webp); }
+.d-espaco .sb { --corpo: url(../arte/cartas/corpo-b.webp); }
+.d-espaco .sc { --corpo: url(../arte/cartas/corpo-c.webp); }
+.d-espaco .sd { --corpo: url(../arte/cartas/corpo-d.webp); }
+/* Pular: para trocar de versão, troque "espaco-pular-" por "espaco-pular2-" na linha abaixo (só a citada entra no pacote) */
+.d-espaco .a-skip.fR .desenho { background-image: url(../arte/cartas/espaco-pular-R.webp); } .d-espaco .a-skip.fY .desenho { background-image: url(../arte/cartas/espaco-pular-Y.webp); } .d-espaco .a-skip.fB .desenho { background-image: url(../arte/cartas/espaco-pular-B.webp); } .d-espaco .a-skip.fG .desenho { background-image: url(../arte/cartas/espaco-pular-G.webp); }
+.d-espaco .a-p2.fR .desenho { background-image: url(../arte/cartas/espaco-mais-R.webp); }
+.d-espaco .a-p2.fY .desenho { background-image: url(../arte/cartas/espaco-mais-Y.webp); }
+.d-espaco .a-p2.fB .desenho { background-image: url(../arte/cartas/espaco-mais-B.webp); }
+.d-espaco .a-p2.fG .desenho { background-image: url(../arte/cartas/espaco-mais-G.webp); }
+.d-espaco .a-wild .desenho { background-image: url(../arte/cartas/espaco-coringa.webp); }
+.d-espaco .a-clear .desenho { background-image: url(../arte/cartas/espaco-limpar.webp); }
+.d-espaco .a-pedra .desenho { background-image: url(../arte/cartas/espaco-pedra.webp); }
+/* sem moldura, o Coringa na mesa mostra a Família escolhida no recorte do canto, na cor viva */
+.d-espaco .casa .a-wild:is(.fR, .fY, .fB, .fG)::after { content: ""; position: absolute; z-index: 5; top: 0; left: 0; width: 38cqw; height: 56cqw; border-radius: 5.5cqw 0 0; background: var(--cor); mask: url(../arte/cartas/espaco-canto.svg) 0 0 / 100% 100% no-repeat; }
+
 /* ---- Numerólogo: moldura de régua e papel quadriculado; o desenho fica solto por cima, no lugar de sempre ---- */
 .d-num .fR { --moldura: url(../arte/cartas/moldura-num-R.webp) 112 / 23.8cqw round; }
 .d-num .fY { --moldura: url(../arte/cartas/moldura-num-Y.webp) 112 / 23.8cqw round; }
