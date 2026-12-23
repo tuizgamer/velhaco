@@ -1,5 +1,5 @@
 // Tutorial guiado pela gralha, em 9 capítulos (PRD §15.5). Cartas fixas; a fala de cada passo é tut.<capítulo>.<passo>.
-// lousa = folha por cima do campo (título em .t; texto extra em .x, se x:1), com cartas, formas ou tampinhas.
+// lousa = a lousa de giz no lugar do campo (título em .t; texto extra em .x, se x:1), com cartas, formas ou tampinhas; placar = as 3 cartas do tabuleiro (com jogadas e meta).
 // ler = só a fala e SEGUIR, com o campo parado; para = o campo para no quadro em que a forma do passo anterior fecha.
 // go = [carta da mão, casa]; ds = pede um descarte; mesa, mao e monte trocam o que está no campo, na mão e no monte.
 const K = (c, s, n, e) => ({ c, s, n, ...(e ? { e } : {}) }), E = null;
@@ -9,7 +9,7 @@ const base = (...c) => [E, E, E, E, E, E, ...c]; // só a linha de baixo
 export const TUTORIAL_RUN = { deck: [K('B', 'd', 1), K('Y', 'c', 7), K('G', 'a', 3)], hand: [], board: Array(9).fill(null), disc: 3, target: 250, tutorial: true };
 export const CAPITULOS = [
   [ // 0 Fundamentos
-    { lousa: 1, x: 1, placar: 1 },
+    { lousa: 1, x: 1, placar: [K('G', 'a', 2), K('R', 'a', 5), K('Y', 'a', 3)] },
     { lousa: 1, cartas: [K('R', 'a', 5), K('R', 'b', 2), K('R', 'c', 4)] },
     { go: [0, 6], mao: [K('R', 'a', 5), K('R', 'b', 2), K('R', 'c', 4)] },
     { go: [0, 7] },

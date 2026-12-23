@@ -96,7 +96,7 @@ function trocarSom(k) {
   a.set(a.get() || a.ult);
 }
 
-// info(): { fase, deck, meta, ctx, velha, mapa, treino } só do que muda de tela para tela (ctx troca a linha "Baralho • Meta")
+// info(): { fase, mapa, treino } só do que muda de tela para tela
 // mudou(k): depois de 'dicas' ou 'rapido' (a tela relê o que guarda); aoFechar(): os dois quadros fecharam (a tela devolve o foco)
 export function criarPausa({ dlg, dlgR, run, ir, info, mudou = () => {}, aoFechar = () => {} }) {
   let voltaPausa = false; // as regras vieram da pausa

@@ -15,7 +15,8 @@ html:has(.mascate) { background: #131b30; }
 .ms-fundo { top: var(--ea); height: var(--s); background: url(../arte/mesa/mascate-cel.webp) 0 0 / 100% 100% no-repeat; -webkit-mask: linear-gradient(transparent, #000 min(var(--ea), 4%)); mask: linear-gradient(transparent, #000 min(var(--ea), 4%)); }
 .ms-chao { bottom: 0; height: calc(.135 * var(--s)); background: url(../arte/mesa/mascate-cel.webp) center bottom / var(--sw) var(--s) no-repeat; -webkit-mask: linear-gradient(transparent, #000 25%); mask: linear-gradient(transparent, #000 25%); }
 .ms-cav { --b: calc(var(--sw) / 1080); left: calc(var(--x0) + .1032 * var(--sw)); width: calc(.7943 * var(--sw)); top: calc(var(--ea) + .5729 * var(--s)); height: calc(.3356 * var(--s) + var(--eb));
-  border: solid transparent; border-width: calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)); border-image: url(../arte/mesa/cavalete.webp) 90 80 130 fill / calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)) stretch; }
+  border: solid transparent; border-width: calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)); border-image: url(../arte/mesa/cavalete.webp) 90 80 130 fill / calc(90 * var(--b)) calc(80 * var(--b)) calc(130 * var(--b)) stretch;
+  background: linear-gradient(#2d2f34 0 0) center top calc(30 * var(--b)) / calc(100% - 60 * var(--b)) calc(100% - 130 * var(--b)) no-repeat border-box; }
 
 /* cabeçalho */
 .mascate header > .ui-bq.ms-menu { position: absolute; left: calc(var(--x0) + .0979 * var(--sw)); top: calc(var(--ea) + .0721 * var(--s)); translate: -50% -50%; display: grid; place-items: center; width: max(44px, .12 * var(--sw)); height: max(44px, .067 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
@@ -24,7 +25,7 @@ html:has(.mascate) { background: #131b30; }
 .ms-sub { position: absolute; left: 50%; top: calc(var(--ea) + .1215 * var(--s)); translate: -50% -50%; width: max-content; max-width: 96%; margin: 0; font: 600 max(14px, calc(.0385 * var(--sw)))/1.2 var(--letra-texto); text-align: center; text-wrap: balance; text-shadow: 0 1px 3px #000; }
 /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
 .mascate header > .saldo { position: absolute; right: calc(var(--x0) + .063 * var(--sw)); top: calc(var(--ea) + .0748 * var(--s)); translate: 0 -50%; display: flex; align-items: center; gap: calc(.013 * var(--sw)); width: auto; height: auto; padding: 0; background: none; color: #f3e3c3; font-size: 0; text-shadow: 0 2px 3px #000; }
-.mascate header > .saldo::before { content: ""; width: calc(.0622 * var(--sw)); aspect-ratio: 94 / 96; background: url(../arte/ui/ms-moeda.webp) center / 100% 100% no-repeat; }
+.mascate header > .saldo::before { content: ""; width: max(24px, calc(.0622 * var(--sw))); aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
 .mascate header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font: 700 calc(.0585 * var(--sw))/1 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ofertas: o botão vai do cordão à etiqueta. --ax/--aw: o cordão e a etiqueta dentro dele; --cy/--ch: a tampa; --ey: onde começa o papel. .l1 a .l4 = a vaga na asa */
@@ -59,22 +60,15 @@ html:has(.mascate) { background: #131b30; }
 .oferta:focus-visible { outline: 0; }
 .oferta:focus-visible .tamp { outline: 3px solid #fff; outline-offset: 2px; border-radius: 50%; }
 
-/* o quadro do cavalete: nome, tipo, o que faz e uma tábua. Cresce para cima quando o texto é comprido; a folga de baixo cede antes */
-.ms-quadro { position: absolute; left: calc(var(--x0) + .15 * var(--sw)); width: calc(.7 * var(--sw)); top: calc(var(--ea) + .578 * var(--s)); height: calc(.1775 * var(--s) + var(--eb)); display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; }
-.ms-quadro > * { flex: none; margin: 0; }
-.ms-nome, .mascate h2 { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
-.ms-nome { max-width: 100%; overflow: hidden; font-size: max(20px, calc(.08 * var(--sw))); line-height: max(1.05em, .034 * var(--s)); }
-.ms-nome.longo { font-size: max(20px, calc(.074 * var(--sw))); } /* o maior nome nos 3 idiomas tem 9,1em */
-.ms-tipo { color: #b7ab93; font: 800 max(14px, calc(.029 * var(--sw)))/max(1.1em, .0271 * var(--s)) var(--letra-texto); text-transform: uppercase; }
-.ms-quadro > .ms-desc { min-height: calc(.027 * var(--s)); margin-bottom: calc(.0132 * var(--s)); line-height: 1.15; text-wrap: balance; }
-.ms-desc span { display: block; }
-/* com a linha do acabamento tudo aperta, para caber no quadro da tela mais baixa */
-.ms-quadro:has(.ms-desc span) .ms-nome { overflow: visible; font-size: max(20px, calc(.062 * var(--sw))); line-height: .75; }
-.ms-quadro:has(.ms-desc span) .ms-tipo { line-height: 1.05; }
-.ms-quadro:has(.ms-desc span) .ms-desc { line-height: 1.1; margin-bottom: 3px; }
-.ms-quadro:has(.ms-desc span) .ms-folga { flex-basis: calc(var(--eb) / 2); }
-.ms-quadro > .ms-dica { margin: auto 0; padding: 0 4%; text-wrap: balance; }
-.ms-quadro > .ms-folga { flex: 0 1 calc(.011 * var(--s) + var(--eb) / 2); }
+/* o quadro do cavalete, do mais ao menos importante: nome no topo, o que faz e, no pé, a raridade à esquerda e a tábua à direita (não mudam de lugar entre uma tampinha e outra) */
+.ms-quadro { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); width: calc(.61 * var(--sw)); top: calc(var(--ea) + .597 * var(--s) + .12 * var(--eb)); height: calc(.158 * var(--s) + .88 * var(--eb)); display: grid; grid-template: "n n" auto "d d" minmax(0, 1fr) "t a" auto / minmax(0, 1fr) auto; column-gap: calc(.02 * var(--sw)); text-align: left; }
+.ms-quadro > * { min-width: 0; margin: 0; }
+.ms-nome { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
+.ms-nome { grid-area: n; font-size: max(20px, calc(.066 * var(--sw))); line-height: .92; } /* o maior nome nos 3 idiomas tem 9,1em: cabe numa linha */
+.ms-tipo { grid-area: t; align-self: center; color: rgba(247, 241, 227, .8); font: 800 max(14px, calc(.032 * var(--sw)))/1.05 var(--letra-texto); text-transform: uppercase; text-wrap: balance; }
+.ms-desc { grid-area: d; margin-top: calc(.15 * var(--eb)); font-size: max(14px, calc(.04 * var(--sw) + .05 * var(--eb))); line-height: 1.1; text-wrap: pretty; }
+.ms-desc .ms-fin { display: block; }
+.ms-quadro > .ms-dica { grid-area: 1 / 1 / -1 / -1; align-self: center; text-wrap: balance; }
 
 /* tábuas: o botão tem pelo menos 44px de toque; a madeira (::before) fica no tamanho da pintura */
 .ms-tabua { --th: calc(.0565 * var(--s)); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 44px; margin: 0; padding: 0 4px; border: 0; background: none; color: #f1ddb2; font: 700 calc(.042 * var(--sw))/1.05 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; text-align: center; text-transform: uppercase; text-shadow: 0 2px 2px rgba(30, 12, 2, .8); }
@@ -82,7 +76,7 @@ html:has(.mascate) { background: #131b30; }
 .ms-tabua:not([aria-disabled="true"]):hover::before { filter: brightness(1.12); }
 .ms-tabua[aria-disabled="true"] { opacity: 1; color: #c9bda5; }
 .ms-tabua[aria-disabled="true"]::before { filter: grayscale(.7) brightness(.7); box-shadow: none; }
-.ms-quadro > .ms-acao { --th: calc(.0395 * var(--s)); --madeira: url(../arte/ui/ms-tabua-comprar.webp); width: calc(.3585 * var(--sw)); min-width: max-content; height: max(44px, var(--th)); margin-block: calc((var(--th) - max(44px, var(--th))) / 2); font-size: calc(.0385 * var(--sw)); white-space: nowrap; }
+.ms-quadro > .ms-acao { grid-area: a; --th: calc(.0395 * var(--s)); --madeira: url(../arte/ui/ms-tabua-comprar.webp); width: calc(.33 * var(--sw)); min-width: max-content; height: max(44px, var(--th)); margin-block: calc((var(--th) - max(44px, var(--th))) / 2); font-size: calc(.0385 * var(--sw)); white-space: nowrap; }
 .ms-acao::before { box-shadow: 0 0 16px 2px rgba(255, 186, 80, .5); }
 .mascate footer > .ms-tabua { position: absolute; top: calc(var(--tb) + .9457 * var(--s)); translate: 0 -50%; height: max(44px, var(--th)); }
 .mascate footer > .ms-rer { --madeira: url(../arte/ui/ms-tabua-rer.webp); left: calc(var(--x0) + .0549 * var(--sw)); width: calc(.4345 * var(--sw)); }
@@ -92,16 +86,16 @@ html:has(.mascate) { background: #131b30; }
 .ms-tabua:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
 
 /* suas Trapaças: o fio, o título e as 5 vagas */
-.ms-fio { position: absolute; left: calc(var(--x0) + .18 * var(--sw)); width: calc(.6376 * var(--sw)); top: calc(var(--tb) + .7545 * var(--s)); height: calc(.0149 * var(--s)); background: url(../arte/ui/ms-fio.webp) center / 100% 100% no-repeat; }
-.mascate h2 { position: absolute; left: 50%; top: calc(var(--tb) + .7848 * var(--s)); translate: -50% -50%; margin: 0; font-size: max(20px, calc(.042 * var(--sw))); line-height: 1; }
-.mascate .tamps .tamp { --d: calc(.095 * var(--sw)); position: absolute; left: calc(var(--x0) + var(--x) * var(--sw)); top: calc(var(--tb) + .8266 * var(--s)); translate: -50% -50%; width: max(44px, var(--d)); height: max(44px, var(--d)); min-width: 0; min-height: 0; margin: 0; padding: max(0px, (44px - var(--d)) / 2); outline: 0; background-origin: content-box; background-clip: content-box; }
+.ms-fio { position: absolute; left: calc(var(--x0) + .18 * var(--sw)); width: calc(.6376 * var(--sw)); top: calc(var(--tb) + .7555 * var(--s)); height: calc(.0149 * var(--s)); background: url(../arte/ui/ms-fio.webp) center / 100% 100% no-repeat; }
+.mascate h2 { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); top: calc(var(--tb) + .8345 * var(--s)); translate: 0 -50%; margin: 0; color: rgba(247, 241, 227, .8); font: 800 max(14px, calc(.032 * var(--sw)))/1 var(--letra-texto); text-transform: uppercase; white-space: nowrap; } /* legenda, embaixo das tampinhas */
+.mascate .tamps .tamp { --d: calc(.095 * var(--sw)); position: absolute; left: calc(var(--x0) + var(--x) * var(--sw)); top: calc(var(--tb) + .794 * var(--s)); translate: -50% -50%; width: max(44px, var(--d)); height: max(44px, var(--d)); min-width: 0; min-height: 0; margin: 0; padding: max(0px, (44px - var(--d)) / 2); outline: 0; background-origin: content-box; background-clip: content-box; }
 .mascate .tamps .tamp.vazia { width: calc(.0992 * var(--sw)); height: calc(.0939 * var(--sw)); padding: 0; background: url(../arte/ui/ms-vaga.webp) center / 100% 100% no-repeat; border: 0; opacity: 1; }
 .mascate .tamps .tamp:focus-visible { outline: 3px solid #fff; border-radius: 50%; }
-.mascate .tamps .tamp:nth-child(1) { --x: .2672; }
-.mascate .tamps .tamp:nth-child(2) { --x: .3836; }
-.mascate .tamps .tamp:nth-child(3) { --x: .5013; }
-.mascate .tamps .tamp:nth-child(4) { --x: .6177; }
-.mascate .tamps .tamp:nth-child(5) { --x: .7335; }
+.mascate .tamps .tamp:nth-child(1) { --x: .2446; }
+.mascate .tamps .tamp:nth-child(2) { --x: .3723; }
+.mascate .tamps .tamp:nth-child(3) { --x: .5; }
+.mascate .tamps .tamp:nth-child(4) { --x: .6277; }
+.mascate .tamps .tamp:nth-child(5) { --x: .7554; }
 
 /* na galeria a oferta fica sozinha num pedaço de chão */
 .galeria .g-oferta { --sw: 360px; position: relative; width: 56px; height: 120px; margin: 10px 20px; }
@@ -139,22 +133,19 @@ html:has(.mascate) { background: #131b30; }
   .mascate .oferta.l3 { --x: .394; --y: .3843; --w: .0752; --h: .3347; }
   .mascate .oferta.l4 { --x: .4736; --y: .3373; --w: .0752; --h: .3704; }
 
-  .ms-quadro { left: calc(var(--x0) + .648 * var(--sw)); width: calc(.286 * var(--sw)); top: calc(var(--ea) + .285 * var(--s)); height: calc(.2865 * var(--s)); }
-  .ms-quadro:has(.ms-desc span) .ms-nome { font-size: max(20px, calc(.028 * var(--sw))); }
-  .ms-nome { font-size: max(20px, calc(.038 * var(--sw))); line-height: max(1.05em, .044 * var(--s)); }
-  .ms-nome.longo { font-size: max(20px, calc(.0305 * var(--sw))); }
-  .ms-tipo { font-size: max(14px, calc(.0162 * var(--sw))); line-height: max(1.1em, .056 * var(--s)); }
-  .ms-quadro > .ms-desc { min-height: calc(.046 * var(--s)); margin-bottom: calc(.0213 * var(--s)); }
-  .ms-quadro > .ms-folga { flex-basis: calc(.03 * var(--s)); }
+  .ms-quadro { left: calc(var(--x0) + .6552 * var(--sw)); width: calc(.2697 * var(--sw)); top: calc(var(--ea) + .305 * var(--s)); height: calc(.272 * var(--s)); }
+  .ms-nome { font-size: max(20px, calc(.0285 * var(--sw))); line-height: 1; }
+  .ms-tipo { font-size: max(18px, calc(.0135 * var(--sw))); }
+  .ms-desc { margin-top: calc(.018 * var(--s)); font-size: max(18px, calc(.0165 * var(--sw))); line-height: 1.25; }
   .ms-quadro > .ms-acao { --th: calc(.0655 * var(--s)); width: calc(.1666 * var(--sw)); font-size: calc(.019 * var(--sw)); }
   .ms-tabua { font-size: calc(.019 * var(--sw)); }
   .ms-rer small { font-size: max(14px, calc(.0125 * var(--sw))); }
   .mascate footer > .ms-tabua { --th: calc(.0734 * var(--s)); top: calc(var(--ea) + .8952 * var(--s)); }
   .mascate footer > .ms-rer { left: calc(var(--x0) + .6176 * var(--sw)); width: calc(.1722 * var(--sw)); }
   .mascate footer > .seguir { left: calc(var(--x0) + .7991 * var(--sw)); width: calc(.1641 * var(--sw)); }
-  .ms-fio { left: calc(var(--x0) + .6522 * var(--sw)); width: calc(.2753 * var(--sw)); top: calc(var(--ea) + .572 * var(--s)); height: calc(.012 * var(--s)); }
-  .mascate h2 { left: calc(var(--x0) + .7908 * var(--sw)); top: calc(var(--ea) + .619 * var(--s)); font-size: max(20px, calc(.022 * var(--sw))); }
-  .mascate .tamps .tamp { --d: calc(.0455 * var(--sw)); top: calc(var(--ea) + .689 * var(--s)); }
+  .ms-fio { left: calc(var(--x0) + .6522 * var(--sw)); width: calc(.2753 * var(--sw)); top: calc(var(--ea) + .586 * var(--s)); height: calc(.012 * var(--s)); }
+  .mascate h2 { left: calc(var(--x0) + .6552 * var(--sw)); top: calc(var(--ea) + .717 * var(--s)); font-size: max(18px, calc(.0135 * var(--sw))); }
+  .mascate .tamps .tamp { --d: calc(.0455 * var(--sw)); top: calc(var(--ea) + .648 * var(--s)); }
   .mascate .tamps .tamp.vazia { width: calc(.0474 * var(--sw)); height: calc(.0449 * var(--sw)); }
   .mascate .tamps .tamp:nth-child(1) { --x: .6784; }
   .mascate .tamps .tamp:nth-child(2) { --x: .7345; }

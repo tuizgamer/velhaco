@@ -17,6 +17,7 @@ import './estilo/feira.css';
 import './estilo/mapa-rua.css';
 import './estilo/cavalete.css';
 import './estilo/folhas.css';
+import './estilo/folha-rua.css'; // depois de ui.css e folhas.css
 import './estilo/regras.css';
 import './estilo/tutorial.css';
 import './estilo/titulo.css';

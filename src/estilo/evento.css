@@ -59,6 +59,8 @@
   .recompensa.balcao > header > .ui-bq { grid-column: 1; grid-row: auto; justify-self: start; }
   .recompensa.balcao > header > h1 { grid-column: 2; text-align: center; color: #f0cf7a; font: 700 clamp(19px, 5.6vw, 26px)/1.02 var(--letra-titulo); letter-spacing: .02em; text-wrap: balance; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
   .recompensa.balcao > header > .saldo { --t: 112px; grid-column: 3; grid-row: auto; justify-self: end; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+  .recompensa.balcao > header > .saldo > span { font-size: 0; }
+  .recompensa.balcao > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
 
   .ev-ck { right: 8px; }
   .ev-op.ev-op.ev-op { padding-right: 42px; column-gap: 10px; }

@@ -3,6 +3,7 @@ import { banco, ler } from '../meta/perfil.js';
 import { CAPITULOS } from '../content/tutorial.js';
 import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
+import { comSimbolos } from '../pecas/simbolos.js';
 import { quadro } from '../pecas/quadro.js';
 import { abaPapel, placa } from '../pecas/ui.js';
 import { FORMAS, cartaForma } from '../pecas/formas.js';
@@ -15,7 +16,7 @@ export function montar(el, params, ir) {
   let aba = params?.aba === 'aprender' ? 'aprender' : 'jogar';
   const vistos = String(ler('velhaco.tutcaps') ?? '');
   const item = (_, i) => { const ja = vistos.includes(i); return `<button class="ap-item${ja ? ' visto' : ''}" type="button" data-cap="${i}" data-k="cap${i}"><span><b>${i + 1}. ${esc(t('tut.cap.' + i))}</b><small>${esc(t('tut.sub.' + i))}</small></span><i>${ja ? esc('✓ ' + t('tut.visto')) : '›'}</i></button>`; };
-  const regra = n => `<div class="bloco"><p>${rico(t('rl.' + n))}</p></div>`;
+  const regra = n => `<div class="bloco"><p>${comSimbolos(rico(t('rl.' + n)))}</p></div>`;
   const painel = {
     aprender: () => `<h2>${esc(t('aj.aba.aprender'))}</h2><div class="ap-lista">${CAPITULOS.map(item).join('')}</div>`,
     jogar: () => `<h2>${esc(t('aj.aba.jogar'))}</h2>` + [1, 2, 7].map(regra).join(''),

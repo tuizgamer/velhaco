@@ -2,7 +2,7 @@
    .balcao é o que as telas de folha têm em comum (Armazém, mesa de montagem, escolha do baralho). --u é 1% da largura da imagem 16:9 que cabe na tela. A folha é o ::before, atrás da lista e da confirmação. */
 .balcao { position: relative; max-width: none; padding: 0 max(8px, 3vw) calc(10px + env(safe-area-inset-bottom, 0px)); grid-template-rows: max(84px, 13dvh) auto minmax(0, 1fr) auto; color: #efe6d6; }
 .balcao::before, .balcao::after { content: ""; pointer-events: none; }
-.balcao::before { grid-area: 3 / 1 / 5 / 2; border: 30px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 34px stretch; }
+.balcao::before { grid-area: 3 / 1 / 5 / 2; border: 30px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 34px stretch; background: var(--forro-folha); }
 .balcao::after { position: absolute; left: -14px; top: 0; width: 100px; height: 82px; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; }
 .balcao > header { grid-area: 1 / 1; z-index: 1; padding: env(safe-area-inset-top, 0px) 0 0 84px; text-shadow: 0 2px 4px #000; }
 .balcao > header .bt { background: rgba(24, 18, 22, .6); border-color: #efe6d6; }
@@ -45,6 +45,8 @@
 .armazem > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
 .armazem > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
 .armazem > header .saldo, .regras > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+:is(.armazem, .regras) > header .saldo > span { font-size: 0; }
+:is(.armazem, .regras) > header .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
 @media (min-height: 760px) and (max-aspect-ratio: 5/4) {
   .balcao.armazem { grid-template-rows: 112px auto minmax(0, 1fr) auto; }
   .armazem::after { display: block; left: -8px; width: 70px; height: 56px; }
@@ -53,9 +55,9 @@
 /* abas: tábua de madeira com cantoneiras (aba2-off; a selecionada é a aba2-on, mais clara) em 9 fatias no ::before, o ícone solto e o nome em HTML.
    --k é a escala da arte: a fatia de 100 px da arte vira --k * 100. A selecionada leva o selo de cera (aba2-selo) no canto */
 .aba { --k: .18px; position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 58px; padding: 6px 4px 5px; border: 0; background: none; color: #f0cf7a; font: 700 12.5px/1 var(--letra-titulo); text-shadow: 0 2px 0 rgba(40, 20, 8, .9), 0 0 4px rgba(0, 0, 0, .6); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.aba::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: calc(var(--k) * 100) calc(var(--k) * 110); border-image: url(../arte/ui/aba2-off.webp) 100 110 fill / calc(var(--k) * 100) calc(var(--k) * 110) stretch; pointer-events: none; }
+.aba::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: calc(var(--k) * 100) calc(var(--k) * 110); border-image: url(../arte/ui/aba2-off.webp) 100 110 fill / calc(var(--k) * 100) calc(var(--k) * 110) stretch; background: linear-gradient(#a16b39 0 0) center / calc(100% - 12px) calc(100% - 8px) no-repeat border-box, linear-gradient(#a16b39 0 0) center / calc(100% - 8px) calc(100% - 12px) no-repeat border-box; pointer-events: none; }
 .aba[aria-pressed="true"] { min-height: 64px; color: #3a2210; text-shadow: none; }
-.aba[aria-pressed="true"]::before { border-image-source: url(../arte/ui/aba2-on.webp); }
+.aba[aria-pressed="true"]::before { border-image-source: url(../arte/ui/aba2-on.webp); background: linear-gradient(#dd9c52 0 0) center / calc(100% - 12px) calc(100% - 8px) no-repeat border-box, linear-gradient(#dd9c52 0 0) center / calc(100% - 8px) calc(100% - 12px) no-repeat border-box; }
 .aba[aria-pressed="true"]::after { content: ""; position: absolute; right: -5px; top: -7px; width: 26px; aspect-ratio: 400 / 381; background: url(../arte/ui/aba2-selo.webp) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
 .aba:not([aria-pressed="true"]):hover { filter: brightness(1.15); }
 .aba:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }

@@ -64,21 +64,17 @@ html.rola { background: var(--fundo); }
 .acoes .bt.desc { background: url(../arte/mesa/saco-fitas.webp) 8px center / auto 92% no-repeat, var(--chapa); padding-left: 40px; font-size: 15px; }
 .fala { box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 
-/* treino: no celular, a gralha e a fala entram no lugar das tampinhas */
+/* treino: no celular, o bilhete entra no lugar das tampinhas */
 .dica { animation: dica 1s ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
 .carta.dica::after, .casa.dica::after { content: "▼"; position: absolute; inset: auto 0 auto 0; top: -6px; width: auto; height: auto; background: none; color: #fff; font-size: 22px; line-height: 1; text-align: center; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 @keyframes dica { 50% { outline-color: #f2a71b; } }
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .partida.tut { --h-tamp: 116px; }
+  .partida.tut { --h-tamp: 160px; } /* a vaga do bilhete (tutorial.css) */
   .partida.tut .tamps { display: none; }
-  .partida.tut > .gralha { order: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; height: var(--h-tamp); gap: 12px; padding: 0 4px; }
-  .partida.tut > .gralha .ave { order: -1; height: 100px; }
-  .partida.tut .fala { padding: 8px 10px; font-size: 14px; line-height: 1.22; }
-  .partida.tut .fala::after { display: none; }
-  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .mao, .partida.tut > .dock, .partida.tut > .fasefim { order: 1; }
+  .partida.tut > .gralha { order: 0; display: block; height: var(--h-tamp); padding: 0 4px; }
+  .partida.tut > .area, .partida.tut > .previa, .partida.tut > .mao, .partida.tut > .dock { order: 1; }
   .partida.tut .previa:not(.agora) .msg { display: none; }
 }
-.fasefim.treino { grid-template-columns: 1fr 1.6fr; }
 
 .legenda { font-size: 14px; text-align: center; }
 /* abertura: os quatro quadros (v2_abertura_<n>.jpg, 4:3). Em pé aparece só o quadrado do meio, onde está o essencial */

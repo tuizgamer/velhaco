@@ -6,7 +6,7 @@
     position: relative; display: block; width: 100%; max-width: none; padding: 0; overflow: clip; color: var(--giz-rua); text-shadow: var(--sombra-giz); font-synthesis: none;
   }
   /* os quadros de papel e couro seguem sem a sombra do giz */
-  .partida :is(.ui-folha, .fasefim, .balao, .fala, .lousa) { text-shadow: none; }
+  .partida :is(.ui-folha, .folha-rua, .fasefim, .balao, .fala, .lousa) { text-shadow: none; }
   .raiz .partida :is(.barra, .dock, .conts, .acoes) { display: contents; }
   .raiz .partida::before { content: none; }
   .raiz .partida > .maos { display: none; }
@@ -21,9 +21,9 @@
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   .raiz .partida .barra b { display: flex; align-items: center; font-size: 0; line-height: 1; white-space: nowrap; }
   .raiz .partida .barra b::after { content: attr(data-n); content: attr(data-n) / ""; transform-origin: left; }
-  .raiz .partida .barra b::before { content: ""; background: url(../arte/ui/moeda-giz.webp) center / contain no-repeat; }
+  .raiz .partida .barra b::before { content: ""; background: url(../arte/ui/moeda.webp) center / contain no-repeat; filter: drop-shadow(0 2px 1px rgba(8, 10, 16, .85)); } /* objeto pousado no chão */
   /* a letra de giz (fontes.css) é fina: um traço dá corpo; o que é pequeno (a regra da Velha no celular, a etiqueta) fica em Nunito */
-  .raiz .partida :is(.previa .msg, .previa .conta, .cont) { font-family: var(--letra-giz); }
+  .raiz .partida :is(.previa .msg, .cont) { font-family: var(--letra-giz); }
   .raiz .partida :is(.barra span, .placa .num, .ui-q, .previa .msg, .cont .tit, .cont b, .rot, .chapa > span, .chapa b), .raiz .partida .barra b::after { -webkit-text-stroke: .022em; }
 
   /* placar e o trilho da meta: fio fino, parte cheia grossa e hachurada */
@@ -88,14 +88,8 @@
   .raiz .partida .carimbo::before { inset: 0; width: auto; height: auto; }
   .raiz .partida .carimbo span { margin: 0; padding: 0 2px; font-size: 11px; }
 
-  /* treino: Pular e Seguir */
+  /* treino */
   .raiz .partida.tut.pausa > .previa { margin: 0; }
-  .partida .lousa::before { content: none; }
-  .partida .lousa-topo { padding-left: 0; }
-  .partida .lousa-topo .bt, .partida.tut > .fasefim.treino [data-a="pcap"] { height: 46px; padding: 0 12px; border: 0; border-image: none; background: url(../arte/ui/topo-pular.webp) center / 100% 100% no-repeat; line-height: 1.05; }
-  .partida.tut > .fasefim.treino .bt.forte { position: relative; height: 46px; padding: 0 0 0 30px; border-width: 14px 19px; border-image: url(../arte/ui/topo-seguir.webp) 90 100 fill / 14px 19px stretch; font-size: 18px; line-height: 18px; white-space: nowrap; }
-  .partida.tut > .fasefim.treino .bt.forte::before { content: ""; position: absolute; left: -16px; top: 50%; width: 40px; height: 45px; translate: 0 -50%; background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; }
-  .partida.tut > .fasefim.treino .bt.forte::after { content: " ▶"; font-size: 13px; }
 
   /* menu DEV: pequeno e apagado */
   html:has(.partida) .dev { opacity: .55; }

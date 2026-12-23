@@ -14,7 +14,9 @@ import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { balaoTampa, quadroExtrato } from '../pecas/quadros.js';
 import { tampinha } from '../pecas/tampinha.js';
-import { botaoQ, placa } from '../pecas/ui.js';
+import { botaoQ, botaoTinta } from '../pecas/ui.js';
+import { giz } from '../pecas/giz.js';
+import { bola, xis } from '../pecas/simbolos.js';
 import { FORMAS, cartaForma } from '../pecas/formas.js';
 import { lousa, lousaTopo } from '../pecas/lousa.js';
 import { tampaArte } from '../pecas/tampinha.js';
@@ -53,9 +55,12 @@ function ligacoes(B, n, { noDiag, dull }) {
   });
   return out;
 }
-// a conta de uma ou mais formas: [{ k, chips, mult, pts }]
-const conta = l => (l.length > 1 ? t('pt.formas', { n: l.length, pts: l.reduce((a, x) => a + x.pts, 0) })
-  : t('pt.conta', { k: shapeName(l[0].k), chips: l[0].chips, mult: num(l[0].mult, { maximumFractionDigits: 2 }), pts: l[0].pts }));
+// a conta de uma ou mais formas [{ k, chips, mult, pts }], já em HTML: na tela, os símbolos de Bola e Xis; o leitor de tela ouve por palavras
+const conta = l => {
+  if (l.length > 1) return esc(t('pt.formas', { n: l.length, pts: l.reduce((a, x) => a + x.pts, 0) }));
+  const { chips, pts } = l[0], k = shapeName(l[0].k), mult = num(l[0].mult, { maximumFractionDigits: 2 });
+  return `<span class="ct"><span class="sr">${esc(t('pt.conta', { k, chips, mult, pts }))}</span><span aria-hidden="true"><span class="ct-k">${esc(k)}</span> <span class="simbn">${bola()}${esc(chips)}</span> <span class="simbn">${xis()}${esc(mult)}</span> = ${esc(pts)}</span></span>`;
+};
 const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreShape(B, n, sh, 0, mods, rules).pts, 0);
 
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
@@ -99,10 +104,11 @@ export function montar(el, params, ir) {
   const licao = () => passos[passo] ?? null;
   const zerado = run.moves; // jogadas de um capítulo novo
   const visto = c => { const v = String(ler('velhaco.tutcaps') ?? '').replace(/[^0-8]/g, ''); if (!v.includes(c)) gravar('velhaco.tutcaps', v + c); };
-  function lecionar(k, pulou = false) { // entra no passo k do treino
+  const comeco = k => k === 0 || passos[k].cap !== passos[k - 1].cap; // k é o 1º passo do seu capítulo
+  function lecionar(k, pulou = false) { // entra no passo k do treino; pulou: saltou ou voltou, não conta como capítulo visto
     const antes = passos[passo], s = passos[k];
     if (antes && s.cap !== antes.cap && !pulou) visto(antes.cap);
-    if (k === 0 || s.cap !== antes.cap) { Object.assign(run, structuredClone(TUTORIAL_RUN), { score: 0, moves: zerado, phase: 'play' }); REC.log = []; }
+    if (comeco(k)) { Object.assign(run, structuredClone(TUTORIAL_RUN), { score: 0, moves: zerado, phase: 'play' }); REC.log = []; }
     passo = k;
     if (s.mao) run.hand = [...s.mao];
     if (s.mesa) run.board = [...s.mesa];
@@ -126,31 +132,46 @@ export function montar(el, params, ir) {
     narrar();
     desenhar();
   }
-  function pularCapitulo() {
-    const k = passos.findIndex((x, i) => i > passo && x.cap !== licao().cap);
-    if (k < 0) return formar();
+  // sai do passo no meio (Pular e Voltar): larga a animação, o campo parado e a seleção
+  function saltar(k) {
     pausa = null;
     anim = null;
     clearTimeout(timer);
     sel = null;
+    ultima = '';
     lecionar(k, true);
     narrar();
     desenhar();
   }
-  // Pular capítulo e SEGUIR (o último passo joga de verdade ou volta às Regras)
+  function pularCapitulo() {
+    const k = passos.findIndex((x, i) => i > passo && x.cap !== licao().cap);
+    if (k < 0) return formar();
+    saltar(k);
+  }
+  // no meio do capítulo, volta ao começo dele; no começo, ao do anterior
+  function voltarCapitulo() {
+    let k = comeco(passo) ? passo - 1 : passo;
+    while (!comeco(k)) k--;
+    saltar(k);
+  }
+  // Voltar, Pular capítulo e SEGUIR (o último passo joga de verdade ou volta às Regras): tábuas na lousa; no campo, links e botão de tinta no bilhete
   const nomeCap = () => t('tut.cap.' + licao().cap);
-  const pularB = () => `<button class="bt" data-a="pcap" data-k="pcap">${esc(t('tut.pular'))}</button>`;
-  const rotulo = () => t(passo < passos.length - 1 ? 'shop.next' : cap === undefined ? 'tut.go' : 'back');
+  const pularB = (cls = 'bt') => `<button class="${cls}" data-a="pcap" data-k="pcap">${esc(t('tut.pular'))}</button>`;
+  const voltarB = (cls = 'bt') => (passo ? `<button class="${cls}" data-a="vcap" data-k="vcap">${esc(t('tut.voltar'))}</button>` : ''); // no 1º passo do roteiro não há para onde
+  const rotulo = () => t(passo < passos.length - 1 ? 'shop.next' : cap === undefined ? 'tut.go' : 'aria.rules');
   const MOSTRA = ['chao', 'torre', 'centro']; // tampinhas de exemplo na lousa do Mascate
   function lousaHtml(L) {
-    const visual = (L.placar ? `<p class="lousa-conta"><span>${esc(t('hud.mv'))} <b>${zerado}</b></span><span>${esc(t('tut.meta'))} <b>${TUTORIAL_RUN.target}</b></span></p><div class="lousa-velha" aria-hidden="true">${'<i></i>'.repeat(9)}</div>` : '')
-      + (L.cartas ? `<div class="lousa-cartas">${L.cartas.map(c => carta(c)).join(L.sinal ? `<span class="lousa-sinal">${esc(L.sinal)}</span>` : '')}</div>` : '')
+    const velha = () => Array.from({ length: 9 }, (_, i) => `<i>${i < 6 ? '' : carta(L.placar[i - 6])}</i>`).join('');
+    const conta = (rot, n) => `<span>${esc(rot)} <b>${esc(n)}</b></span>`;
+    const sinal = () => `<span class="lousa-sinal" role="img" aria-label="${esc(L.sinal)}">${giz(L.sinal)}</span>`;
+    const visual = (L.placar ? `<div class="lousa-velha" aria-hidden="true">${velha()}</div><p class="lousa-conta">${conta(t('hud.mv'), zerado)}${conta(t('tut.meta'), TUTORIAL_RUN.target)}</p>` : '')
+      + (L.cartas ? `<div class="lousa-cartas">${L.cartas.map(c => carta(c)).join(L.sinal ? sinal() : '')}</div>` : '')
       + (L.formas ? `<div class="lousa-formas">${FORMAS.map(cartaForma).join('')}</div>` : '')
       + (L.tampas ? `<div class="lousa-tampas">${MOSTRA.map(tampaArte).join('')}${tampaArte('molde')}</div>` : '');
     return lousa({
-      topo: lousaTopo(nomeCap(), L.cap, CAPITULOS.length, passo < passos.length - 1 ? pularB() : ''),
+      topo: lousaTopo(nomeCap(), L.cap, CAPITULOS.length),
       titulo: t(L.k + '.t'), visual, texto: L.x ? t(L.k + '.x') : '', fala: msg,
-      botoes: placa(rotulo(), '', { a: 'licao' }),
+      botoes: voltarB('ms-tabua ms-rer ms-volta') + (passo < passos.length - 1 ? pularB('ms-tabua ms-rer') : '') + `<button class="ms-tabua ms-acao" data-a="licao" data-k="licao">${esc(rotulo())}</button>`,
     });
   }
   // o Compêndio mostra o que já passou pela mesa
@@ -165,12 +186,12 @@ export function montar(el, params, ir) {
   let dicas = lerDicas();
   const say = s => { document.getElementById('aviso').textContent = s; };
 
-  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="ui-folha" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>';
+  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="folha-rua" aria-labelledby="t-regras"></dialog></div>';
   const raiz = el.firstChild, [tela, dlg, dlgR] = raiz.children;
   let aberto = 'pausa'; // o botão do topo que abriu o quadro (o foco volta a ele)
   const P = criarPausa({
     dlg, dlgR, run, ir,
-    info: () => { const b = bossOf(run) && bossById(bossOf(run)); return { fase: faseTxt(), deck: t(`deck.${run.deckId}.name`), meta: run.target, velha: b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}: ${b.rule}` : '', mapa: !!run.map, treino }; },
+    info: () => ({ fase: faseTxt(), mapa: !!run.map, treino }),
     mudou: () => { dicas = lerDicas(); veloz = leVeloz(); desenhar(); },
     aoFechar: () => tela.querySelector(`[data-k="${aberto}"]`)?.focus(),
   });
@@ -214,10 +235,10 @@ export function montar(el, params, ir) {
 
     if (anim?.f.shapes) ultima = conta(anim.f.shapes);
     const fala = [treino ? msg : '', previa || (c?.a && !treino ? nomeCarta(c) : treino ? '' : msg)].filter(Boolean).join(' ');
-    const faixa = (cl, s) => `<p class="${cl}${s.length > 46 ? ' longo' : ''}">${esc(s)}</p>`; // longo: letra menor no computador, para caber entre o # e a mão
+    const faixa = (cl, h) => `<p class="${cl}${h.replace(/<[^>]*>/g, '').length > 46 ? ' longo' : ''}">${h}</p>`; // h: HTML já escapado; longo: letra menor no computador, para caber entre o # e a mão
     const pv = c?.a === 'wild'
       ? `<div class="fams"><span class="pk" data-cabe>${esc(t('pk'))}</span>${cores.map(f => `<button class="fam f${f}" data-w="${f}" data-k="w${f}" aria-pressed="${f === wc}" aria-label="${esc(nomeCor(f))}">${f === wc ? '<span class="chk">✓</span>' : ''}</button>`).join('')}</div>`
-      : faixa('conta', ultima || '–') + faixa('msg', treino ? fala : avisoFaixa()); // um de cada vez: a conta enquanto pontua, o aviso no resto do tempo (no treino a fala é da gralha)
+      : faixa('conta', ultima || '–') + faixa('msg', esc(treino ? fala : avisoFaixa())); // um de cada vez: a conta enquanto pontua, o aviso no resto do tempo (no treino a fala é da gralha)
 
     const bid = bossOf(run), b = bid && bossById(bid);
     const nomeForma = ks => (!ks ? t('pt.ext.antes') : ks.length > 1 ? t('pt.ext.formas', { n: ks.length }) : shapeName(ks[0]));
@@ -226,9 +247,8 @@ export function montar(el, params, ir) {
     const L = licao(), velhaNome = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}` : '', regra = b ? `${velhaNome}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
     const vem = chega && b ? `<div class="risca-chega" aria-hidden="true"><i class="ret-${esc(b.id)}"></i><i class="ret-risca"></i></div>` : '';
     chega = false;
-    const aviso = L && (!anim || pausa)
-      ? `<div class="fasefim treino${L.ler ? '' : ' so'}">${pularB()}${L.ler ? `<button class="bt forte" data-a="licao" data-k="licao">${esc(rotulo())}</button>` : ''}</div>`
-      : !anim && run.phase !== 'play'
+    const peTreino = L && (!anim || pausa) ? voltarB('bl-link') + pularB('bl-link') + (L.ler ? botaoTinta(rotulo(), { a: 'licao' }) : '') : ''; // contando, o pé do bilhete fica vazio
+    const aviso = !L && !anim && run.phase !== 'play'
       ? quadroExtrato({ pulo: run.gains.pulo ? ganho() : '', pontos: run.score, meta: run.target, forma: REC.pts ? { nome: shapeName(REC.k), pts: REC.pts } : null, parcelas: parcelas(), total: run.gain, cta: t(run.phase === 'map' ? 'end.map' : 'ms.ir') })
       : '';
     // zona do polegar: contadores, Descartar (com o nº de descartes) e o baralho, sobre a ardósia
@@ -254,7 +274,7 @@ export function montar(el, params, ir) {
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === balao, i === balao)).join('')}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}">${pv}</div>`
-      + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '')
+      + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '', treino ? peTreino : undefined)
       + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || !!licao()?.ler || (semUso(x) && !run.disc), dica: ativa && sel == null && (licao()?.go?.[0] === h || !!licao()?.ds) })).join('')}</div>`
       // as linhas novas só entram quando a animação da pontuação termina; o leitor de tela já ouve a pontuação
       + `<div class="registro" aria-hidden="true"><span class="tit">${esc(t('pt.conta.tit'))}</span><ol>${REC.log.slice(anim ? anim.novas : 0, (anim ? anim.novas : 0) + 3).map(l => `<li><span>${esc(nomeForma(l.ks))}</span><b>${esc('+' + num(l.p))}</b></li>`).join('')}</ol></div>`
@@ -401,6 +421,7 @@ export function montar(el, params, ir) {
     else if (d.a === 'formar') formar();
     else if (d.a === 'licao') seguir();
     else if (d.a === 'pcap') pularCapitulo();
+    else if (d.a === 'vcap') voltarCapitulo();
   });
 
   const tecla = e => {

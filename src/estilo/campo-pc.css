@@ -24,7 +24,7 @@
   .raiz .partida .barra span { left: 10.05%; top: 23.15%; width: max-content; font: 600 calc(3.85 * var(--u))/1 var(--letra-giz); text-transform: uppercase; white-space: nowrap; }
   .raiz .partida.tut .barra span { max-width: 17vw; font-size: calc(1.9 * var(--u)); line-height: 1.1; text-align: center; white-space: normal; }
   .raiz .partida .barra b { left: 25.05%; top: 23%; gap: calc(.35 * var(--u)); }
-  .raiz .partida .barra b::before { width: calc(3.07 * var(--u)); height: calc(3.07 * var(--u)); background-image: url(../arte/ui/moeda-pc.webp); }
+  .raiz .partida .barra b::before { width: max(24px, 3.07 * var(--u)); height: max(24px, 3.07 * var(--u)); }
   .raiz .partida .barra b::after { font-size: calc(2.65 * var(--u)); }
 
   /* placar e o trilho largo embaixo dele */
@@ -137,22 +137,15 @@
   /* carimbo (desligado no jogo público; o menu DEV liga): na pedrinha entre o Descartar e a mão */
   .raiz .partida .carimbo, .raiz .partida .carimbo.bate { left: 27.5%; top: 71.5%; width: calc(4.6 * var(--u)); height: calc(5 * var(--u)); pointer-events: none; }
 
-  /* extrato do fim da fase: à direita, sobre o que já não serve */
-  .raiz .partida:has(> .fasefim:not(.treino)) :is(.cont, .registro, .ave, .acoes > *) { display: none; }
-  .raiz .partida > .fasefim:not(.treino) { left: 74.3vw; right: .7vw; top: 12dvh; width: auto; height: auto; padding: 0; font-size: var(--txt); }
-  .raiz .partida > .fasefim .extrato { width: 100%; }
-  .extrato .papel { max-height: calc(88dvh - 24px - 54px - 74px); }
-
-  /* treino: a gralha com a fala e, logo abaixo, Pular e Seguir, no lugar das tampinhas */
+  /* treino: o bilhete na área da esquerda, entre o placar e o DESCARTAR, crescendo para cima; a gralha de pé na beirada de cima */
+  .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 2.2%; bottom: 25.5%; display: block; width: 27.3%; }
+  .raiz .partida.tut .bilhete { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fala" "pe"; padding: 18px 18px 6px; }
+  .raiz .partida.tut .bilhete .ave { position: absolute; left: 8px; bottom: calc(100% - 18px); width: calc(9 * var(--u)); height: calc(6.9 * var(--u)); }
+  .raiz .partida.tut .bl-link { font-size: max(16px, 1.05 * var(--u)); }
+  .raiz .partida.tut .bilhete .fala { font-size: max(18px, 1.1 * var(--u)); line-height: 1.25; }
+  .raiz .partida.tut .previa .msg { display: none; } /* a fala é da gralha */
   .raiz .partida.tut > .tamps { display: none; }
   .raiz .partida.tut.pausa > .previa { top: 80%; } /* a mão está vazia: a conta não cobre a fileira de baixo */
-  .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 2.2%; bottom: calc(25.5% + 54px); display: grid; grid-template-columns: calc(8 * var(--u)) minmax(0, 1fr); align-items: end; gap: 10px; width: 27.3%; }
-  .raiz .partida.tut .ave { order: -1; height: calc(8.5 * var(--u)); }
-  .raiz .partida.tut .previa .msg { display: none; } /* a fala é da gralha */
-  .raiz .partida.tut .fala { font-size: max(13px, 1.1 * var(--u)); line-height: 1.25; }
-  .raiz .partida.tut .fala::after { display: none; }
-  .raiz .partida.tut > .fasefim.treino { position: absolute; z-index: 4; left: 2.2%; bottom: 25.5%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 10px; width: 27.3%; height: 46px; padding: 0; }
-  .raiz .partida.tut > .fasefim.treino.so { grid-template-columns: minmax(0, 14em); justify-content: end; }
 
   .dev { top: auto; right: auto; bottom: 0; left: 0; } /* nas outras telas, como sempre */
   /* menu DEV: na beirada direita, entre JOGADAS e o Baralho */

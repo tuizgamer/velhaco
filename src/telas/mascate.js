@@ -5,6 +5,7 @@ import { modById, RARITY } from '../content/mods.js';
 import { MAX_MODS, REROLL_BASE } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
+import { comSimbolos } from '../pecas/simbolos.js';
 import { oferta, nomeOferta, dadosOferta, acabamento } from '../pecas/oferta.js';
 import { saldoT } from '../pecas/quadro.js';
 import { botaoQ } from '../pecas/ui.js';
@@ -30,11 +31,11 @@ export function montar(el, { run }, ir) {
     return { nome: d.name, tipo: RARITY[d.rarity].name, desc: d.desc, fin: acabamento(m.fin), a: 'vender', acao: fixa ? t('ms.fixa') : t('shop.sell', { p: sellValue(run, m) }), motivo: fixa };
   }
   const fala = () => { const e = escolhida(); return e ? [e.nome, e.tipo, e.desc, e.fin].filter(Boolean).join('. ') : dica(); };
-  el.innerHTML = '<div class="raiz"><div class="raiz"></div><dialog class="ui-folha" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>'; // a tela se refaz sozinha; os quadros ficam de fora dela
+  el.innerHTML = '<div class="raiz"><div class="raiz"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="folha-rua" aria-labelledby="t-regras"></dialog></div>'; // a tela se refaz sozinha; os quadros ficam de fora dela
   const [host, dlg, dlgR] = el.firstChild.children;
   const P = criarPausa({
     dlg, dlgR, run, ir,
-    info: () => ({ fase: t('shop.title'), ctx: t(`deck.${run.deckId}.name`), mapa: false }),
+    info: () => ({ fase: t('shop.title'), mapa: false }),
     aoFechar: () => el.querySelector('[data-k="pausa"]')?.focus(),
   });
   const say = s => { document.getElementById('aviso').textContent = s; };
@@ -42,8 +43,8 @@ export function montar(el, { run }, ir) {
   function quadro() {
     const e = escolhida();
     if (!e) return `<p class="ms-dica">${esc(dica())}</p>`;
-    return `<b class="ms-nome${e.nome.length > 15 ? ' longo' : ''}" data-cabe>${esc(e.nome)}</b><span class="ms-tipo" data-cabe>${esc(e.tipo)}</span>`
-      + `<p class="ms-desc">${esc(e.desc)}${e.fin ? `<span>${esc(e.fin)}</span>` : ''}</p>`
+    return `<b class="ms-nome" data-cabe>${esc(e.nome)}</b><span class="ms-tipo">${esc(e.tipo)}</span>`
+      + `<p class="ms-desc">${comSimbolos(esc(e.desc))}${e.fin ? `<span class="ms-fin">${comSimbolos(esc(e.fin))}</span>` : ''}</p>`
       + `<button class="ms-tabua ms-acao" type="button" data-a="${e.a}" data-k="acao" aria-disabled="${!!e.motivo}"><span data-cabe>${esc(e.acao)}</span></button>`;
   }
   function desenhar(tocado) { // tocado: botão que acabou de ser tocado (no celular o toque nem sempre dá foco)
@@ -55,7 +56,7 @@ export function montar(el, { run }, ir) {
       + `<header>${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn ms-menu', a: 'pausa' })}<h1 data-cabe>${esc(t('shop.title'))}</h1>`
       + `<p class="ms-sub">${esc([t('ms.regra'), run.rounds > 1 ? t('ms.mais', { n: run.rounds - 1 }) : ''].filter(Boolean).join(' · '))}</p>${saldoT(run.coins, t('shop.wallet', { n: run.coins }))}</header>`
       + `<div class="ms-corpo"><div class="ofertas">${run.offer.map((o, i) => (o.ok ? '' : oferta(o, i, run, sel === 'o' + i))).join('')}</div>` // a comprada saiu da asa
-      + `<div class="ms-quadro">${quadro()}<span class="ms-folga"></span></div><span class="ms-fio" aria-hidden="true"></span>`
+      + `<div class="ms-quadro">${quadro()}</div><span class="ms-fio" aria-hidden="true"></span>`
       + `<h2>${esc(t('shop.owned', { n: run.mods.length, max: MAX_MODS }))}</h2>`
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, sel === 'm' + i)).join('')}</div></div>`
       + `<footer><button class="ms-tabua ms-rer" type="button" data-a="rer" data-k="rer" aria-disabled="${!!semRer}" aria-label="${esc([t('shop.reroll', { p: custo }), motivo].filter(Boolean).join('. '))}"><span data-cabe>${esc(t('shop.reroll', { p: custo }))}</span>${motivo ? `<small data-cabe>${esc(motivo)}</small>` : ''}</button>`

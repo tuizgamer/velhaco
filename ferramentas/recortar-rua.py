@@ -1,7 +1,7 @@
 """Recorta o chão de rua (referencias-design/campo-ideias) para a partida no celular em pé: o fundo (chão vazio + as 2 pedras de baixo,
-sem letra nem desenho), a cova, a moeda, o saco e o monte;
+sem letra nem desenho), a cova, o saco e o monte;
 o fundo e as peças soltas da partida no computador,
-e a barraca dos eventos (fundo vazio, ✓, moedas, carta dourada e seta).
+e a barraca dos eventos (fundo vazio, ✓, moeda de giz do preço, carta dourada e seta).
 Uso: python ferramentas/recortar-rua.py   (precisa de Pillow, numpy e opencv)
 """
 from pathlib import Path
@@ -45,10 +45,6 @@ def zoom3(origem, desloca, pontos):
 
 recortar('monte', zoom3((1150, 2340), 0, [(75, 610), (225, 90), (262, 63), (672, 155), (692, 180), (688, 222), (718, 275), (722, 302), (592, 762), (568, 792), (535, 802), (118, 694), (90, 668), (86, 642), (70, 627)]), 160)
 recortar('saco', zoom3((300, 2440), 750, [(882, 125), (910, 103), (980, 90), (1020, 80), (1170, 83), (1192, 98), (1248, 106), (1266, 130), (1256, 148), (1226, 176), (1220, 200), (1232, 226), (1272, 264), (1307, 320), (1312, 390), (1326, 440), (1332, 466), (1312, 481), (1250, 484), (1220, 500), (1100, 508), (950, 500), (910, 482), (840, 474), (818, 456), (824, 430), (840, 400), (850, 340), (880, 270), (930, 222), (940, 200), (928, 176), (893, 147)]), 130)
-
-# moeda: o disco de giz (elipse)
-t = np.linspace(0, 2 * np.pi, 90)
-recortar('moeda-giz', list(zip(1320 + 50.5 * np.cos(t), 122.5 + 52 * np.sin(t))), 96)
 
 # cova vazia (a 3ª da fileira): a borda rasgada, esfumada na pedra
 cx, cy, r = 757, 620, 80
@@ -132,12 +128,6 @@ solta('gralha-pe', 2304, 290, 2556, 446, pcv, 9)  # com a sombra no chão
 solta('saco-pc', 250, 1196, 422, 1366, chao, 16)
 solta('monte-pc', 2284, 1108, 2492, 1383, pcv, 16)
 
-# moeda: só o giz da 01d (o claro); o T$ e a pedra ficam transparentes e aparecem na cor do chão
-a = pc[294:373, 520:599]
-luz = a.mean(2)
-alfa = np.clip((luz - 105) / 70, 0, 1)
-salvar(np.dstack([np.broadcast_to(np.array([236., 230, 218]), a.shape), alfa * 255]), 'ui/moeda-pc.webp', 79, 92)
-
 # ---- barraca dos eventos: o fundo vazio (ev2) e as peças pequenas da ev1, separadas pela diferença entre as duas (mesma cena, alinhada) ----
 pronta, fundo = ler('ev1-barraca-novo.jpeg'), ler('ev2-barraca-novo.jpeg')
 salvar(fundo, 'mesa/barraca.webp', 1080, 68)
@@ -163,13 +153,6 @@ peca('ev-certo', 664, 1008, 740, 1099, maior=True)
 peca('ev-carta-ouro', 137, 1020, 220, 1102)
 peca('ev-moeda-giz', 140, 1176, 212, 1247, tira=(174, 1209.5, 25))
 peca('seta-tinta', 111, 105, 158, 140, maior=True)
-
-# moeda dourada: opaca, recortada pela elipse de tinta
-x0, y0, x1, y1 = (round(v * K) for v in (624, 96, 677, 150))
-alfa = np.zeros(((y1 - y0) * 4, (x1 - x0) * 4), 'uint8')
-cv2.ellipse(alfa, (alfa.shape[1] // 2, alfa.shape[0] // 2), (alfa.shape[1] // 2 - 2, alfa.shape[0] // 2 - 2), 0, 0, 360, 255, -1, cv2.LINE_AA)
-alfa = cv2.resize(alfa, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
-salvar(np.dstack([pronta[y0:y1, x0:x1], alfa]), 'ui/moeda-ouro.webp', x1 - x0, 88)
 
 # ---- barraca no computador: a ev1 pronta e vazia (2688 x 1512). Fundo vazio, as 2 tábuas sem a letra e as ferramentas da parede (Ourives) ----
 pc, pcv = ler('ev1-computador-novo.jpeg'), ler('ev1-computador-vazia-novo.jpeg')

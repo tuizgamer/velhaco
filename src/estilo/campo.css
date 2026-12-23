@@ -22,11 +22,12 @@
   .partida .desc .m { width: 4px; }
   .partida .marcas { gap: 3px; }
   .partida .m.cheia { background: var(--giz); }
-  .partida .baralho, .partida .acoes .bt.desc, .partida .carimbo, .partida .carimbo.bate { border: 0 solid transparent; border-image: url(../arte/mesa/chapa.webp) 40 fill / 14px stretch; }
-  .partida .acoes .bt.desc { background: none; }
+  .partida .baralho, .partida .acoes .bt.desc, .partida .carimbo, .partida .carimbo.bate { border: 0 solid transparent; border-image: url(../arte/mesa/chapa.webp) 40 fill / 14px stretch; background: var(--forro-chapa); }
+  .partida { --forro-chapa: linear-gradient(#34373d 0 0) center / calc(100% - 10px) calc(100% - 6px) no-repeat border-box, linear-gradient(#34373d 0 0) center / calc(100% - 6px) calc(100% - 10px) no-repeat border-box; }
+  .partida .acoes .bt.desc { background: var(--forro-chapa); }
   .partida .acoes .bt.desc, .partida .baralho { position: relative; }
   /* a chapa (border-image) fica por cima do fundo: a peça vai num ::before */
-  .partida .baralho { background: none; padding: 0 6px 0 34px; }
+  .partida .baralho { background: var(--forro-chapa); padding: 0 6px 0 34px; }
   .partida .acoes .bt.desc::before, .partida .baralho::before, .partida .carimbo::before { content: ""; position: absolute; background: url(../arte/mesa/saco-fitas.webp) center / contain no-repeat; }
   .partida .acoes .bt.desc::before { left: 8px; top: 6px; bottom: 6px; width: 34px; }
   .partida .baralho::before { left: 5px; top: 6px; bottom: 6px; width: 30px; background-image: url(../arte/mesa/caixote.webp); }
@@ -39,14 +40,10 @@
   .partida .mao .carta { --o: calc(var(--i, 0) - (var(--t, 1) - 1) / 2); transform: translateY(calc(var(--o) * var(--o) * .8px - 2px)) rotate(calc(var(--o) * 1.3deg)); }
   .partida .mao .carta.sel { transform: translateY(-12px) rotate(calc(var(--o) * 1.3deg)); }
 }
-/* treino no celular: Pular e Seguir logo abaixo do balão, na linha da conta, que fica vazia enquanto ela explica */
+/* treino no celular: o bilhete vem antes do tabuleiro */
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
-  .partida.tut > .previa { order: 0; }
-  .partida.tut > .fasefim.treino { position: absolute; left: 88px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + var(--h-barra) + var(--h-placa) + var(--h-tamp) - 4px); height: 46px; padding: 0; }
 }
-.fasefim.treino .bt { min-height: 44px; background: #fffaee; border-color: var(--tinta); color: var(--tinta); }
-.fasefim.treino .bt.forte { background: var(--tinta); color: #fff; }
 /* menu DEV: sem a ajuda de campo, a mesa não mostra onde cabe nem quanto vai dar. O treino continua guiado */
 .sem-ajuda .partida:not(.tut) .fantbox { display: none; }
 .sem-ajuda .partida:not(.tut) .casa.alvo:not(:focus-visible) { outline: 0; background: none; }
@@ -61,16 +58,4 @@
   .partida:not(.tut) > .gralha { display: block; height: 0; }
   .partida:not(.tut) .fala { display: none; }
   .partida:not(.tut) .ave { position: absolute; z-index: 1; right: 60px; top: 18px; width: 90px; height: 72px; background-position: center bottom; transform: none; }
-}
-
-/* Extrato da fase: o pergaminho com pinos (.ui-folha, em ui.css) sobre a mesa; o miolo rola por dentro se a tela for baixa.
-   Em pé ele fica embaixo (campo-pe.css), no computador na coluna da direita (campo-pc.css). */
-.partida:has(> .fasefim:not(.treino)) { position: relative; }
-.partida > .fasefim:not(.treino) { position: absolute; z-index: 5; display: block; height: auto; padding: 0; }
-.extrato { width: 100%; }
-.extrato .papel { overflow-y: auto; scrollbar-width: none; }
-.extrato .papel::-webkit-scrollbar { display: none; }
-@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .partida > .fasefim:not(.treino) { --top: calc(var(--h-barra) + var(--h-placa) + var(--h-velha) + var(--h-tamp)); left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: min(100% - 16px, 400px); margin: 0 auto; }
-  .extrato .papel { max-height: calc(100dvh - var(--top) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px - 54px - 74px); }
 }

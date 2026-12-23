@@ -82,8 +82,6 @@ def salvar(im, nome, lado):
     if nome.startswith(('carimbo', 'arabesco', 'divisoria', 'slot-vazio', 'des-')):
         im = Image.merge('RGBA', (*Image.new('RGB', im.size, TINTA).split(), im.getchannel('A')))
     im.thumbnail((lado, lado), Image.LANCZOS)
-    if nome in CALMAS:
-        im = acalmar(im, *CALMAS[nome])
     im.save(SAI / f'{nome}.webp', quality=82, alpha_quality=80, method=6)
     print(f'  {nome}: {im.size}')
 
@@ -117,19 +115,6 @@ def emendar(im, ponta=125, alt=228):
     dir_[:, :f] = a[:, x0:x0 + f] * (1 - t) + dir_[:, :f] * t
     esq = a[:, :x0]
     return Image.fromarray(np.clip(np.hstack([esq, azul, dir_]), 0, 255).round().astype('uint8'), 'RGBA')
-
-
-def acalmar(im, borda, faixa):
-    """Faixa do meio que o CSS estica na vertical: o desenho some aos poucos até a cor média, para não virar listras. `borda`: moldura lateral; `faixa`: meia altura do trecho em degradê."""
-    a = np.asarray(im).astype('float32')
-    h, w = a.shape[:2]
-    y, x = np.abs(np.arange(h) - (h - 1) / 2), np.minimum(np.arange(w), np.arange(w)[::-1])
-    py = np.clip((faixa[1] - y) / (faixa[1] - faixa[0]), 0, 1)
-    px = np.clip((x - borda) / 12, 0, 1)
-    p = ((py * py * (3 - 2 * py))[:, None] * px)[..., None]
-    k = int(faixa[0])
-    cor = a[h // 2 - k:h // 2 + k + 1, borda + 12:w - borda - 12].mean((0, 1))
-    return Image.fromarray((a * (1 - p) + cor * p).round().astype('uint8'), 'RGBA')
 
 
 def painel(im, larg, canto, limpa):
@@ -172,14 +157,12 @@ def latao(im):
 
 # nome: (largura, canto, bordas em faixa?)
 PAINEIS = {'pergaminho': (872, 100, True), 'cartao': (900, 78, True), 'cartao-b': (900, 78, True)}
-# nome: (moldura lateral, (meia faixa lisa, meia faixa onde o degradê acaba)), em px da imagem final
-CALMAS = {'topo-pular': (42, (3, 42))}
 GIZ, TRACO = {'tampa-giz.jpg'}, {'arabescos.jpg', 'slot-vazio.jpg', *(f'../repintar-celular/{n}-novo.jpg' for n in ('13-des-velha', '14-des-saco', '15-des-livro', '16-des-regras'))}  # os des- vêm em papel branco: a mesma conta serve
 # folha, total de peças esperado (na prop-2 o quadro tracejado, de tinta quase magenta, não conta), {nome: posição na folha}, lado maior
 for folha, total, nomes, lado, junta in (
     ('ideia-prop-1.jpeg', 6, {'saldo': 4}, 900, 71),
-    ('ideia-prop-2.jpeg', 10, {'aba-on': 0, 'aba-off': 1, 'equipado': 6, 'alfinete': 8, 'trilho-on': 2, 'trilho-off': 3, 'pino-latao': 4, 'pino-estanho': 5, 'selo-cera': 7, 'carimbo-moldura': 9}, 256, 71),
-    ('ideia-prop-4.jpeg', 12, {'ic-menu': 0, 'ic-voltar': 1, 'ic-play': 2, 'ic-velha': 4, 'ic-saco': 5, 'ic-livro': 6, 'ic-pergaminho': 7, 'ic-musica': 9, 'ic-som': 10, 'ic-rapido': 11}, 256, 71),
+    ('ideia-prop-2.jpeg', 10, {'aba-on': 0, 'aba-off': 1, 'equipado': 6, 'alfinete': 8, 'pino-latao': 4, 'selo-cera': 7, 'carimbo-moldura': 9}, 256, 71),
+    ('ideia-prop-4.jpeg', 12, {'ic-menu': 0, 'ic-voltar': 1, 'ic-play': 2, 'ic-velha': 4, 'ic-saco': 5}, 256, 71),
     ('ideia-prop-5.jpeg', 12, {'aba-ic-deck': 0, 'aba-ic-gold': 1, 'aba-ic-type': 2, 'aba-ic-thrift': 3, 'ic-pular': 5}, 256, 71),
     ('tampinhas botoes.jpeg', 3, {'tampa-opcoes': 0, 'tampa-som': 1, 'tampa-mudo': 2}, 256, 15),
     ('icones-tela-cheia.jpeg', 2, {'ic-tela-abrir': 0, 'ic-tela-sair': 1}, 256, 121),
@@ -197,15 +180,9 @@ for folha, total, nomes, lado, junta in (
     ('aba2-ic-deck.jpg', 3, {'aba2-ic-deck': 2}, 256, 71),
     ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
     ('topo-quadrado.jpg', 1, {'topo-botao': 0}, 192, 71),
-    ('topo-moeda.jpg', 1, {'topo-moeda': 0}, 420, 71),
-    ('topo-pular.jpg', 1, {'topo-pular': 0}, 480, 71),
-    ('topo-seguir.jpg', 1, {'topo-seguir': 0}, 900, 71),
     ('../repintar-celular/02-pergaminho-novo.jpg', 3, {'pergaminho': 0}, 900, 71),
     ('../repintar-celular/03-cartao-novo.jpg', 2, {'cartao': 0, 'cartao-b': 1}, 900, 71),
-    ('../repintar-celular/06-ic-dicas-novo.jpg', 3, {'ic-dicas': 0}, 256, 71),
-    ('../repintar-celular/07-ic-limpar-novo.jpg', 3, {'ic-limpar': 0}, 256, 71),
     ('../repintar-celular/08-ic-trocar-novo.jpg', 3, {'ic-trocar': 0}, 256, 71),
-    ('../repintar-celular/09-ic-porta-novo.jpg', 3, {'ic-porta': 0}, 256, 71),
     ('../repintar-celular/10-aba2-ic-gold-novo.jpg', 3, {'aba2-ic-gold': 1}, 256, 71),
     ('../repintar-celular/11-aba2-ic-type-novo.jpg', 3, {'aba2-ic-type': 0}, 256, 71),
     ('../repintar-celular/12-aba2-ic-thrift-novo.jpg', 3, {'aba2-ic-thrift': 0}, 256, 71),

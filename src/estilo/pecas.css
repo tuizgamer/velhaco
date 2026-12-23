@@ -124,8 +124,8 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .gz { flex: none; display: inline-block; width: 1em; height: 1em; background: var(--cor-giz, #efe6d6); mask: url(../arte/mesa/giz.webp) calc(var(--g) * 100% / 13) var(--r, 0%) / 1400% 300%; }
 .gz.r1 { --r: 50%; } .gz.r2 { --r: 100%; }
 /* cada sinal tem a sua cor de giz; os números e as linhas do tabuleiro seguem brancos */
-.lig, .fant { --mais: #79c8f2; --vezes: #ff86ad; --igual: #e6ec62; --dif: #ffa45c; filter: drop-shadow(0 0 1px #1a1114) drop-shadow(0 1px 1.5px rgba(26, 17, 20, .9)); }
-:is(.lig, .fant) .g-mais { --cor-giz: var(--mais); } :is(.lig, .fant) .g-vezes { --cor-giz: var(--vezes); } :is(.lig, .fant) .g-igual { --cor-giz: var(--igual); } :is(.lig, .fant) .g-dif { --cor-giz: var(--dif); }
+.lig, .fant, .lousa-sinal { --mais: #79c8f2; --vezes: #ff86ad; --igual: #e6ec62; --dif: #ffa45c; filter: drop-shadow(0 0 1px #1a1114) drop-shadow(0 1px 1.5px rgba(26, 17, 20, .9)); }
+:is(.lig, .fant, .lousa-sinal) .g-mais { --cor-giz: var(--mais); } :is(.lig, .fant, .lousa-sinal) .g-vezes { --cor-giz: var(--vezes); } :is(.lig, .fant, .lousa-sinal) .g-igual { --cor-giz: var(--igual); } :is(.lig, .fant, .lousa-sinal) .g-dif { --cor-giz: var(--dif); }
 .g-0 { --g: 0; } .g-1 { --g: 1; } .g-2 { --g: 2; } .g-3 { --g: 3; } .g-4 { --g: 4; } .g-5 { --g: 5; } .g-6 { --g: 6; } .g-7 { --g: 7; } .g-8 { --g: 8; } .g-9 { --g: 9; } .g-mais { --g: 10; } .g-vezes { --g: 11; } .g-igual { --g: 12; } .g-dif { --g: 13; }
 .g-0, .g-1, .g-2, .g-3, .g-4, .g-5, .g-6, .g-7, .g-8, .g-9 { margin: 0 -.15em; }
 .selo { position: absolute; top: 2px; right: 2px; z-index: 3; min-width: 18px; height: 18px; display: grid; place-items: center; background: var(--texto); color: var(--tinta); border-radius: 9px; font-size: 13px; font-weight: 800; }
