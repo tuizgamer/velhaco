@@ -16,7 +16,6 @@
   "aria.discsel": "Descartar a carta selecionada ({n, plural, =0 {restam #} one {resta #} other {restam #}})",
   "tut.go": "Jogar de verdade",
   "msg.start": "Escolha uma carta e depois uma casa.",
-  "msg.sel": "<b>{what}</b> · liga: + Família · × Tipo · = Valor",
   "msg.prev": "Prévia: {text}",
   "msg.none": "Nenhuma forma foi feita.",
   "msg.hint": "Siga a dica: toque na carta e na casa que estão piscando.",

@@ -354,6 +354,20 @@ test('o extrato da fase traz a pontuação, a maior forma, as parcelas e o total
   await expect(f.locator('[data-a="prox"]')).toBeVisible();
 });
 
+test('celular: a frase de instrução some depois da 1ª carta, e escolher uma carta não escreve nada', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await abrir(page);
+  const faixa = page.locator('.previa .msg');
+  await expect(faixa).toHaveText('Escolha uma carta e depois uma casa.');
+  await numerada(page);
+  await expect(faixa).toHaveText('Escolha uma carta e depois uma casa.');
+  await page.locator('.casa.alvo').first().click();
+  await expect(page.locator('.partida.anim')).toHaveCount(0);
+  await expect(faixa).toHaveText('');
+  await numerada(page);
+  await expect(faixa).toHaveText('');
+});
+
 test('joga uma carta só com o teclado', async ({ page }) => {
   await abrir(page);
   const h = await mao(page).evaluateAll(cs => cs.findIndex(c => c.classList.contains('num')));

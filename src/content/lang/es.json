@@ -16,7 +16,6 @@
   "aria.discsel": "Descartar la carta seleccionada ({n, plural, one {queda #} other {quedan #}})",
   "tut.go": "Jugar de verdad",
   "msg.start": "Elige una carta y luego una casilla.",
-  "msg.sel": "<b>{what}</b> · une: + Familia · × Tipo · = Valor",
   "msg.prev": "Vista previa: {text}",
   "msg.none": "No se hizo ninguna figura.",
   "msg.hint": "Sigue la pista: toca la carta y la casilla que parpadean.",

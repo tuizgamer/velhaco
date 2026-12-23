@@ -6,7 +6,7 @@ import { modById } from '../content/mods.js';
 import { CAPITULOS, TUTORIAL_RUN, roteiro } from '../content/tutorial.js';
 import { TARGETS, MAX_MODS } from '../content/rules.js';
 import { t, num } from '../i18n.js';
-import { esc, rico } from '../pecas/esc.js';
+import { esc } from '../pecas/esc.js';
 import { carta, nomeCarta, nomeCor, vestir } from '../pecas/carta.js';
 import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
@@ -60,8 +60,6 @@ const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreS
 
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
 const REC = { seed: '', k: '', pts: 0, fechou: false };
-// faixa de inspeção: o que a carta escolhida faz (o Coringa mostra as Famílias no lugar)
-const inspecao = c => (c.a === 'pedra' ? rico(t('hint.pedra')) : c.a ? esc(t('cp.d.' + c.a)) : c.e ? rico(t('hint.' + c.e)) : rico(t('msg.sel', { what: nomeCarta(c) })));
 
 export function montar(el, params, ir) {
   const velha = typeof params.velha === 'string' && bossById(params.velha) ? params.velha : null;
@@ -176,6 +174,13 @@ export function montar(el, params, ir) {
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
   const cheio = () => run.phase === 'play' && isFull(run.board) && !run.hand.some(c => c.a === 'clear'); // só resta descartar
 
+  // a faixa do celular fica vazia: só a instrução até a 1ª carta da partida, e os avisos de jogada impossível
+  function avisoFaixa() {
+    if (previa && previa !== t('msg.start')) return previa;
+    if (cheio()) return t('pt.cheio');
+    return run.actions.some(a => a.t === 'place') ? '' : t('msg.start');
+  }
+
   function html() {
     const ativa = !anim && run.phase === 'play', n = run.size, rules = rulesOf(run), B = anim ? anim.f.board : run.board;
     const c = ativa && sel != null ? run.hand[sel] : null;
@@ -200,7 +205,7 @@ export function montar(el, params, ir) {
     const fala = [treino ? msg : '', previa || (c?.a && !treino ? nomeCarta(c) : treino ? '' : msg)].filter(Boolean).join(' ');
     const pv = c?.a === 'wild'
       ? `<div class="fams"><span class="pk" data-cabe>${esc(t('pk'))}</span>${cores.map(f => `<button class="fam f${f}" data-w="${f}" data-k="w${f}" aria-pressed="${f === wc}" aria-label="${esc(nomeCor(f))}">${f === wc ? '<span class="chk">✓</span>' : ''}</button>`).join('')}</div>`
-      : `<p class="conta">${esc(ultima || '–')}</p><p class="msg">${treino ? esc(fala) : previa ? esc(previa) : c ? inspecao(c) : esc(msg)}</p>`; // no celular, um de cada vez (a conta enquanto pontua, o resto na faixa); no computador, a fala é da gralha
+      : `<p class="conta">${esc(ultima || '–')}</p><p class="msg">${esc(treino ? fala : avisoFaixa())}</p>`; // no celular, um de cada vez (a conta enquanto pontua, o aviso no resto do tempo); no computador, a fala é da gralha
 
     const bid = bossOf(run), b = bid && bossById(bid);
     const nm = Math.max(5, Math.min(8, run.hand.length));

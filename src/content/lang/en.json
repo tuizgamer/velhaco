@@ -16,7 +16,6 @@
   "aria.discsel": "Discard the selected card ({n} left)",
   "tut.go": "Play for real",
   "msg.start": "Pick a card, then a cell.",
-  "msg.sel": "<b>{what}</b> · links: + Family · × Type · = Value",
   "msg.prev": "Preview: {text}",
   "msg.none": "No shape was made.",
   "msg.hint": "Follow the hint: tap the blinking card and the blinking cell.",
