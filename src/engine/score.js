@@ -46,7 +46,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
       if (firstX && has('eco')) { acc *= w; steps.push(t('step.bis', { w })); age('eco', '×', w); }
       firstX = false;
     }
-    if (lk.n) { const w = has('igual') ? 15 : eq ?? 10; acc += w; steps.push('+' + w); if (has('igual') && w > (eq ?? 10)) age('igual', '+', w - (eq ?? 10)); }
+    if (lk.n) { const w = (eq ?? 10) + (has('igual') ? 5 : 0); acc += w; steps.push('+' + w); if (has('igual')) age('igual', '+', 5); }
   }
   if (sh.k === 'Alinhamento') { acc = Math.max(acc, cs.reduce((a, c) => a + val(c), 0)) + ALINHA.bolas; steps.push('+' + ALINHA.bolas); } // sem ligação, conta a soma dos Valores
   const all = cs.slice(), df = sh.idx[1] - sh.idx[0];

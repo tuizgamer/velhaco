@@ -105,14 +105,16 @@ export function findShapes(B, n, { noDiag, dull, orbita } = {}) {
     // sobreposição na mesma direção: fica a mais longa, depois a que compartilha mais atributos
     cand.sort((p, q) => q.L.length - p.L.length || q.w - p.w);
     const used = new Set();
-    for (const { L, a } of cand) {
+    for (const { L } of cand) {
       if (L.some(i => used.has(i))) continue;
       L.forEach(i => used.add(i));
-      const r = (L[0] / n) | 0, c = L[0] % n;
       let sh = { k: 'Linha de ' + L.length, idx: L };
-      if (dr === 0 && L.length === 3 && r > 0) {
-        const top = (r - 1) * n + c + 1;
-        if (B[top] && V(B[top], a) === V(B[L[0]], a)) sh = { k: 'T', idx: L, top };
+      if (L.length === 3 && !(dr && dc)) {
+        // T: a carta encostada no meio, dos dois lados da linha; com as duas valendo, fica a de maior Valor (empate: a de cima ou da esquerda)
+        const r = (L[1] / n) | 0, c = L[1] % n;
+        const lados = [[r - dc, c - dr], [r + dc, c + dr]].filter(([y, x]) => y >= 0 && x >= 0 && y < n && x < n).map(([y, x]) => y * n + x)
+          .filter(i => B[i] && S([...L, i].map(j => B[j])).length).sort((p, q) => (B[q].n || 0) - (B[p].n || 0));
+        if (lados.length) sh = { k: 'T', idx: L, top: lados[0] };
       }
       out.push(sh);
     }

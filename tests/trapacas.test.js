@@ -76,10 +76,11 @@ describe('efeitos das Trapaças novas', () => {
     expect(score(B, []).chips).toBe(60);
     expect(score(B, ['eco']).chips).toBe(3 * 4 * 4 * 5);
   });
-  it('igual (Cartas marcadas): = vale +15', () => {
+  it('igual (Cartas marcadas): cada = soma +5 a mais, também no Numerólogo', () => {
     const B = row(C('R', 'a', 3), C('G', 'b', 3), C('Y', 'c', 3));
     expect(score(B, []).chips).toBe(3 + 10 + 10);
     expect(score(B, ['igual']).chips).toBe(3 + 15 + 15);
+    expect(scoreShape(B, 3, findShapes(B, 3)[0], 0, ['igual'], { eq: 15 }).chips).toBe(3 + 20 + 20);
   });
   it('trio (Gêmeos): todos os Valores iguais, Bolas ×3', () => {
     const B = row(C('R', 'a', 3), C('G', 'b', 3), C('Y', 'c', 3));
@@ -200,7 +201,6 @@ describe('o que agiu (ag e gains)', () => {
   });
   it('quem não agiu fica de fora', () => {
     expect(ag(trio(), ['vert', 'zero', 'casc', 'repete', 'torre', 'tee'])).toEqual([]);
-    expect(ag(trio(), ['igual'], 0, { eq: 15 })).toEqual([]); // baralho que já dá 15
   });
   it('Acabamento só conta se o efeito do id não agiu', () => {
     expect(ag(trio(), [{ id: 'vert', fin: 'brilho' }])).toMatchObject([{ i: 0, op: '+', n: 30 }]);
