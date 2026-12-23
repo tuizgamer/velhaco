@@ -276,28 +276,27 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       await numerada(page);
       await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
       const m = await page.evaluate(() => {
-        const r = s => document.querySelector(s)?.getBoundingClientRect(), tab = r('.tabuleiro'), mao = r('.mao');
-        const pecas = ['.placa', '.velha-l', '.tamps', '.ave', '.fala', '.previa', '.carimbo', '.bt.desc', '.cont.desc', '.baralho', '.baralho .chapa', '.aj', '.mn', '.tabuleiro', '.jog .marcas', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
-        const junto = ['.ave .fala', '.previa .carimbo', '.baralho .baralho .chapa']; // o balão sai da gralha; a conta passa ao lado do cabo do carimbo
+        const r = s => { const e = document.querySelector(s); return e?.getClientRects().length ? e.getBoundingClientRect() : null; }, tab = r('.tabuleiro'), mao = r('.mao');
+        const pecas = ['.placa .num', '.placa .prog', '.barra span', '.barra b', '.velha-l', '.tamps', '.ave', '.fala', '.previa .msg', '.bt.desc', '.cont.jog', '.cont.jog .marcas', '.cont.desc', '.cont.desc .marcas', '.registro', '.baralho', '.aj', '.mn', '.tabuleiro', '.mao .carta:first-child', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const junto = ['.cont.jog .cont.jog .marcas', '.cont.desc .cont.desc .marcas']; // os riscos são do próprio contador
         const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
         return {
           rolou: scrollY, rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
           tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
           batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
-          lugar: Object.fromEntries(['.placa', '.tamps', '.tabuleiro', '.bt.desc', '.baralho'].map(s => [s, perc(s)])),
-          jogEmCima: r('.cont.jog').top >= 0 && r('.cont.jog').bottom <= tab.top,
-          cortados: [...document.querySelectorAll('.placa, .velha-l span + span, .previa, .cont.desc')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
+          lugar: Object.fromEntries(['.placa .num', '.tamps', '.tabuleiro', '.bt.desc', '.baralho'].map(s => [s, perc(s)])),
+          cortados: [...document.querySelectorAll('.velha-l span + span, .previa')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
-      expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], jogEmCima: true, cortados: [], estouram: [] });
-      expect(m.tab).toBeCloseTo(Math.min(0.63, 0.42 * w / h), 2);
+      expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], cortados: [], estouram: [] });
+      expect(m.tab).toBeCloseTo(Math.min(0.6, 0.37 * w / h), 2);
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
-        expect(m.carta).toBeCloseTo(154, -1);
-        // centro x, centro y e largura, em % da tela, medidos na imagem de campo aprovada (PRD §15.3)
-        const REF = { '.placa': [16.5, 33.5, 24], '.tamps': [16.5, 49.6, 23.9], '.tabuleiro': [50, 48.4, 35.4], '.bt.desc': [77.8, 88.2, 11.6], '.baralho': [90.7, 74.9, 11.4] };
+        expect(m.carta).toBeCloseTo(161, -1);
+        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01d (o número do placar muda de largura: só o centro)
+        const REF = { '.placa .num': [15.7, 39.1], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22] };
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });

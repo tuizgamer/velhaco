@@ -1,5 +1,6 @@
 """Recorta o chão de rua (referencias-design/campo-ideias) para a partida no celular em pé: o fundo (chão vazio + as 2 pedras de baixo,
 sem letra nem desenho), a cova, a moeda, o saco, o monte e o grão de giz;
+o fundo e as peças soltas da partida no computador,
 e a barraca dos eventos (fundo vazio, ✓, moedas, carta dourada e seta).
 Uso: python ferramentas/recortar-rua.py   (precisa de Pillow, numpy e opencv)
 """
@@ -64,14 +65,17 @@ Image.fromarray(g).resize((128, 128), Image.NEAREST).save(ARTE / 'ui/grao-giz.we
 print(f'ui/grao-giz.webp: {(ARTE / "ui/grao-giz.webp").stat().st_size / 1024:.1f} KB')
 
 # fundo: o chão vazio inteiro; de ~1285/1500 para baixo, as pedras da 01b (emenda esfumada no rejunte), sem letra, saco nem monte
-grao = vazio[1700:2050, 300:1100]
-grao = np.tile(grao - cv2.GaussianBlur(grao, (0, 0), 6), (2, 2, 1))
+def textura(a):
+    return np.tile(a - cv2.GaussianBlur(a, (0, 0), 6), (2, 2, 1))
 
 
-def apagar(x, y, w, h):
+grao = textura(vazio[1700:2050, 300:1100])
+
+
+def apagar(img, grao, x, y, w, h):
     """Refaz o miolo de uma pedra: a cor vem de um plano ajustado à pedra em volta, o detalhe vem do chão vazio."""
     m = 40
-    a = cheio[y - m:y + h + m, x - m:x + w + m]
+    a = img[y - m:y + h + m, x - m:x + w + m]
     H, W = a.shape[:2]
     tapa = np.zeros((H, W), 'uint8')
     cv2.rectangle(tapa, (m + 30, m), (W - m - 30, H - m), 1, -1)
@@ -88,10 +92,59 @@ def apagar(x, y, w, h):
     a[:] = a * (1 - p) + novo * p
 
 
-apagar(178, 2362, 470, 262)  # DESCARTAR e o saco
-apagar(842, 2352, 545, 272)  # BARALHO, o número e o monte
+apagar(cheio, grao, 178, 2362, 470, 262)  # DESCARTAR e o saco
+apagar(cheio, grao, 842, 2352, 545, 272)  # BARALHO, o número e o monte
 emenda = np.clip((np.arange(vazio.shape[0]) - 2292) / 34, 0, 1)[:, None, None]
 salvar(vazio * (1 - emenda) + cheio * emenda, 'mesa/rua-celular.webp', 1080)
+
+# ---- partida no computador: a 01e (chão vazio) com o caixote no canto certo, o de cima à direita, como na 01d. Coordenadas em 2576 x 1449 ----
+def ler_pc(nome):
+    return cv2.resize(ler(nome), (2576, 1449), interpolation=cv2.INTER_AREA)
+
+
+pc, pcv = ler_pc('01d-rua-computador-novo.jpeg'), ler_pc('01e-rua-computador-vazia-novo.jpeg')
+
+
+def colar(base, origem, pontos):
+    """Cola o polígono da origem sobre a base, emenda esfumada, com a cor acertada pela vizinhança (mediana da diferença na beirada)."""
+    m = np.zeros(base.shape[:2], 'uint8')
+    cv2.fillPoly(m, [np.array(pontos, 'int32')], 1)
+    beira = (cv2.dilate(m, np.ones((25, 25), 'uint8')) > 0) & (m == 0)
+    luz = np.median(base[beira] - origem[beira], 0)
+    alfa = cv2.GaussianBlur(m.astype('float32'), (0, 0), 3)[..., None]
+    base[:] = base * (1 - alfa) + (origem + luz) * alfa
+    print('colado, ajuste de cor', luz.round(1))
+
+
+chao = pc.copy()
+apagar(chao, textura(pcv[1100:1450, 900:1700]), 160, 1112, 370, 258)  # DESCARTAR e o saco
+fundo_pc = pcv.copy()
+colar(fundo_pc, chao, [(-9, 958), (628, 958), (628, 1460), (-9, 1460)])  # pedras de baixo à esquerda, sem o caixote
+colar(fundo_pc, pc, [(2258, -9), (2585, -9), (2585, 338), (2525, 330), (2440, 285), (2258, 165)])  # o caixote (a gralha fica de fora)
+salvar(fundo_pc, 'mesa/rua-pc.webp', 1920, 92)  # abaixo disso o degradê das pedras vira blocos
+
+
+def solta(nome, x0, y0, x1, y1, fundo, corte):
+    """Peça da 01d, com alfa pela diferença para o chão sem ela: o maior contorno, cheio."""
+    a, b = pc[y0:y1, x0:x1], fundo[y0:y1, x0:x1]
+    m = (np.abs(a - b).max(2) > corte).astype('uint8')
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), 'uint8'))
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
+    c = max(cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)
+    cheio_ = np.zeros_like(m)
+    cv2.drawContours(cheio_, [c], -1, 255, -1)
+    salvar(np.dstack([a, cv2.GaussianBlur(cheio_, (0, 0), .8)]), f'ui/{nome}.webp', x1 - x0, 90)
+
+
+solta('gralha-pe', 2304, 290, 2556, 446, pcv, 9)  # com a sombra no chão
+solta('saco-pc', 250, 1196, 422, 1366, chao, 16)
+solta('monte-pc', 2284, 1108, 2492, 1383, pcv, 16)
+
+# moeda: só o giz da 01d (o claro); o T$ e a pedra ficam transparentes e aparecem na cor do chão
+a = pc[294:373, 520:599]
+luz = a.mean(2)
+alfa = np.clip((luz - 105) / 70, 0, 1)
+salvar(np.dstack([np.broadcast_to(np.array([236., 230, 218]), a.shape), alfa * 255]), 'ui/moeda-pc.webp', 79, 92)
 
 # ---- barraca dos eventos: o fundo vazio (ev2) e as peças pequenas da ev1, separadas pela diferença entre as duas (mesma cena, alinhada) ----
 pronta, fundo = ler('ev1-barraca-novo.jpeg'), ler('ev2-barraca-novo.jpeg')

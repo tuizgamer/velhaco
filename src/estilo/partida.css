@@ -23,7 +23,7 @@
 .previa { display: flex; align-items: center; justify-content: center; height: var(--h-previa); padding: 0 8px; text-align: center; font-size: 14px; line-height: 16px; }
 .previa p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* celular: a conta enquanto pontua, a fala no resto do tempo */
-.previa .tit, .partida > .gralha, .previa:not(.agora) .conta, .previa.agora .msg { display: none; }
+.registro, .partida > .gralha, .previa:not(.agora) .conta, .previa.agora .msg { display: none; }
 .agora .conta { font-size: 18px; font-weight: 800; }
 .fams { display: flex; align-items: center; gap: 8px; }
 .pk { font-size: 14px; font-weight: 800; }

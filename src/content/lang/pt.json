@@ -652,7 +652,7 @@
   "pt.dicas": "Dicas na mesa: sinais e pontos nas casas ao escolher uma carta",
   "pt.ajuda.3": "Cada carta na mesa gasta 1 jogada e não volta para a mão: pense antes. A forma pontua na hora. Limpar tira uma carta da mesa, Pular não gasta jogada, e Descartar troca uma carta da mão.",
   "pt.carimbo": "CARIMBO",
-  "pt.conta.tit": "CONTA",
+  "pt.conta.tit": "EXTRATO",
   "pt.baralho": "BARALHO",
   "pt.baralho.aria": "Baralho: {n, plural, =0 {# cartas} one {# carta} other {# cartas}}",
   "pt.cheio": "Tabuleiro cheio: descarte até vir um Limpar.",

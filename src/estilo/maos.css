@@ -22,12 +22,6 @@ html.sem-maos .maos { display: none; }
 .risca-chega i:first-child { transform: translate(-30%, -8%) scale(.88); filter: brightness(.65); }
 .risca-chega i:last-child { transform: translate(14%, 4%); }
 @keyframes risca-chega { 0%, 55% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-/* computador: no canto de cima à direita, o único vão livre sobre a mesa; o corpo fica fora da tela e a manga passa atrás do varal */
-@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .maos { --k: calc(var(--u) * .034); top: min(0px, 17dvh - var(--h) * var(--k)); } /* a manga nunca se solta da borda de cima */
-  .maos.e { left: 72.3vw; }
-  .maos.d { left: calc(72.3vw + 11.5 * var(--u)); }
-}
 /* celular: nas laterais da fileira de tampinhas (252px no meio), com a manga atrás da barra da regra */
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .maos { --k: calc((min(100vw, 430px) - 252px) / 2 / 400); top: calc(env(safe-area-inset-top, 0px) + var(--h-barra) + var(--h-placa) + var(--h-velha) + var(--h-tamp) - var(--h) * var(--k)); }

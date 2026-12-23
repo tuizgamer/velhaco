@@ -57,7 +57,8 @@ for folha, tol, nomes, lado in (
         Image.fromarray(ler(folha)).close()
         raise SystemExit(f'{folha}: esperava {len(nomes)} peças')
     for im, nome in zip(achadas, nomes):
-        salvar(im, nome, lado)
+        if nome not in ('placa', 'placa-acesa'):  # as altas não são mais usadas; a folha ainda traz as quatro
+            salvar(im, nome, lado)
 
 # madeira: as duas pinturas do fundo, com a luz já pintada
 for nome, larg, alt in (('madeira-pc', 2560, 1440), ('madeira-celular', 1080, 1920)):
@@ -338,14 +339,6 @@ for nome, caixa in (('risco-h', (835, 537, 1745, 562)), ('risco-v', (1123, 270, 
     if nome == 'risco-v':
         r[750:800] = r[690:740]  # aqui passava o risco da forma pronta
     Image.fromarray(r, 'RGBA').save(SAI / f'{nome}.webp', quality=80, method=6)
-
-# pó de giz em volta do tabuleiro, cada mancha no seu lugar da imagem
-folha = np.zeros((1512, 2688, 4), 'uint8')
-for x0, y0, x1, y1 in ((770, 240, 855, 420), (1590, 450, 1760, 536), (1590, 563, 1760, 640), (770, 1060, 850, 1200), (1728, 1060, 1800, 1200)):
-    g = giz(x0, y0, x1, y1, .8)
-    y, x = round(y0 * k), round(x0 * k)
-    folha[y:y + g.shape[0], x:x + g.shape[1]] = g
-Image.fromarray(folha, 'RGBA').resize((1920, 1080), Image.LANCZOS).save(SAI / 'po.webp', quality=70, method=6)
 
 # corda: um pedaço limpo, esticado em linha reta e repetido sobre uma curva nova
 P = 2688 / 100  # 1% da largura da imagem, em pixels

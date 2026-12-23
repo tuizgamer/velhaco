@@ -56,7 +56,6 @@
 .partida.tut.pausa .previa .msg { display: none; }
 .partida.tut.pausa > .previa { border: solid transparent; border-width: 8px 14px; border-image: url(../arte/mesa/etiqueta.webp) 24 fill / 12px stretch; background: none; color: var(--tinta); }
 .partida.tut.pausa > .previa .conta { color: var(--tinta); text-shadow: none; font-weight: 800; }
-.partida.tut.pausa > .previa .tit { display: none; }
 @media (max-aspect-ratio: 4/5) { .partida.tut.pausa > .previa { margin-top: 48px; } } /* a conta fica abaixo dos botões */
 .partida.tut:has(.fams) > .fasefim.treino.so { visibility: hidden; } /* a escolha da cor do Coringa fica no mesmo lugar */
 
