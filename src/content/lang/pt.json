@@ -35,7 +35,7 @@
   "live.phase": "Fase completa! Vá ao Mascate.",
   "end.lost": "DEU VELHA!",
   "end.miss": "{n, plural, one {Faltou # ponto} other {Faltaram # pontos}}",
-  "end.retry": "Tentar novamente",
+  "end.retry": "Tentar de novo",
   "end.menu": "Menu",
   "end.vic": "VITÓRIA!",
   "end.ph": "FASE COMPLETA!",

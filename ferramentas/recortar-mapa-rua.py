@@ -194,16 +194,16 @@ azul = np.clip((cr[..., 2] - cr[..., 0] + 30) / 75, 0, 1) * disco((H, W), cx, cy
 tinta = np.zeros_like(PC) + np.median(PC[azul > .95], 0).astype('uint8')
 q = round(r)
 peca(tinta, azul, (round(cx) - q, round(cy) - q, round(cx) + q, round(cy) + q), 'mp-carimbo-pc')
-# a lanterna vermelha da fase com opção difícil: a do prato que na imagem tem o "6" (a do "3" pega o brilho dourado). Contorno por formas simples, em 4x
-f = np.zeros((4 * 96, 4 * 84), 'uint8')
-X0, Y0 = 1929, 604
-cv2.ellipse(f, (172, 142 - 74), (42, 50), 0, 0, 360, 255, -1)  # a alça e o vão dela
-cv2.ellipse(f, (171, 144 - 74), (27, 36), 0, 0, 360, 0, -1)
-cv2.ellipse(f, (172, 212), (135, 124), 0, 0, 360, 255, -1)  # o corpo
-cv2.ellipse(f, (171, 96), (66, 36), 0, 0, 360, 255, -1)  # a tampa e o pé
-cv2.ellipse(f, (173, 334), (68, 31), 0, 0, 360, 255, -1)
-alfa = np.zeros((H, W), 'float32')
-alfa[Y0:Y0 + 96, X0:X0 + 84] = cv2.resize(f, (84, 96), interpolation=cv2.INTER_AREA) / 255
-x, y, w, h = cv2.boundingRect((alfa > 0).astype('uint8'))
-peca(PC, alfa, (x, y, x + w, y + h), 'mp-lanterna')
-pct('lanterna', x, y, x + w, y + h)
+# o lampião vermelho da fase com opção difícil: o da folha de marcas aprovada (v2_mapa_marcas.jpg), sem o galho nem o arame, e em pé
+M = np.asarray(Image.open(REF.parent / 'v2_mapa_marcas.jpg').convert('RGB'))[756:, 672:1344].astype('float32')
+verde = M[..., 1] - np.maximum(M[..., 0], M[..., 2])
+solto = np.zeros(M.shape[:2], 'uint8')
+cv2.fillPoly(solto, [np.array([(296, 285), (322, 278), (318, 205), (415, 205), (418, 238), (470, 232), (580, 420), (580, 580), (380, 580), (296, 420)], 'int32')], 1)
+alfa = np.clip((40 - verde) / 50, 0, 1) * solto
+cor = M.copy()
+cor[..., 1] = np.minimum(cor[..., 1], np.maximum(cor[..., 0], cor[..., 2]))  # tira o verde das beiradas
+im = Image.fromarray(np.dstack([cor, alfa * 255]).round().astype('uint8'), 'RGBA').rotate(-20, Image.BICUBIC, expand=True)
+im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox())
+im = im.resize((round(im.width * 128 / im.height), 128), Image.LANCZOS)
+im.save(ARTE / 'ui/mp-lampiao.webp', quality=90, method=6)
+print('ui/mp-lampiao.webp', im.size)

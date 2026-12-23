@@ -464,7 +464,7 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 
 ### 7.2 Caminho da Feira (mapa) ✅
 
-**Decidido em 22/12/2026 (VEL-123):** o mapa pintado fica, agora como um objeto: uma folha de papel aberta no chão da rua, presa por duas pedrinhas. As escolhas são duas pedras da rua escritas a giz, e uma tábua confirma. Imagens: `campo-ideias/mp2-celular-novo.jpeg`, `mp2-parada-novo.jpeg` e `mp2-computador-novo.jpeg`. A fase com opção difícil tem uma lanterna vermelha ao lado do prato. A ideia da amarelinha (`mp1`) ficou guardada.
+**Decidido em 22/12/2026 (VEL-123):** o mapa pintado fica, agora como um objeto: uma folha de papel aberta no chão da rua, presa por duas pedrinhas. As escolhas são duas pedras da rua escritas a giz, e uma tábua confirma. Imagens: `campo-ideias/mp2-celular-novo.jpeg`, `mp2-parada-novo.jpeg` e `mp2-computador-novo.jpeg`. A fase com opção difícil tem um lampião vermelho ao lado do prato. A ideia da amarelinha (`mp1`) ficou guardada.
 
 - A **1ª partida** do jogador é em linha reta, com Mascate depois de cada fase. O mapa entra da 2ª em diante.
 - A **fase 8 é sempre uma Velha** sorteada.
@@ -974,7 +974,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé e no computador (`campo-ideias/ev1-computador-novo.jpeg`: a pessoa à esquerda, a lousa e as tábuas à direita): nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
 | **Tesouro** | Personagem + balão | O que veio |
 | **Vitória** | O `#` com a linha fechada a giz no chão da rua, Pitaco de asas abertas (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-vitoria-novo.jpeg` e `fm1-vitoria-computador.jpeg` | Pontos, conquistas, Trapaças liberadas; tábua NOVO JOGO e, embaixo, MENU. Com recompensa pendente: tábua RECOMPENSA e, a giz, NOVO JOGO e MENU |
-| **Derrota** | O `#` empatado e meio apagado no chão da rua, "Deu velha!" (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-derrota-novo.jpeg` e `fm1-derrota-computador.jpeg` | Pontos e meta, fase, quanto faltou, 1 dica; tábua TENTAR NOVAMENTE e, embaixo, MENU. Com recompensa pendente: tábua RECOMPENSA e, a giz, TENTAR NOVAMENTE e MENU |
+| **Derrota** | O `#` empatado e meio apagado no chão da rua, "Deu velha!" (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-derrota-novo.jpeg` e `fm1-derrota-computador.jpeg` | Pontos e meta, fase, quanto faltou, 1 dica; tábua TENTAR DE NOVO e, embaixo, MENU. Com recompensa pendente: tábua RECOMPENSA e, a giz, TENTAR NOVAMENTE e MENU |
 | **Recompensa** | A Velha oferece 3 cartas | As 3, com o efeito de cada |
 | **Desafios** | Retratos das Velhas na parede | Regra, letra, já vencida |
 | **Armazém** | Galpão com 4 balcões | Um vendedor por vez, saldo |

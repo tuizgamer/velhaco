@@ -23,9 +23,9 @@ html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
 .trilha li.velha > .pl-c { opacity: .9; }
 /* a gralha pousada na fase atual */
 .trilha li.atual::after { content: ""; position: absolute; z-index: 3; left: calc(50% - (3.71 * var(--u))); top: calc(50% - (10.4 * var(--u))); width: calc(10.65 * var(--u)); height: calc(8.07 * var(--u)); background: url(../arte/ui/mp-passaro.webp) center / 100% 100% no-repeat; pointer-events: none; }
-/* fase com opção difícil: a lanterna vermelha ao lado do prato */
+/* fase com opção difícil: o lampião vermelho ao lado do prato */
 .trilha .pl-d { display: none; }
-.trilha li.dif > .pl-d { display: block; position: absolute; z-index: 2; left: calc(50% + 7.7 * var(--u)); top: calc(50% + 3 * var(--u)); width: calc(4.5 * var(--u)); height: calc(5.8 * var(--u)); translate: -50% -50%; background: url(../arte/ui/mp-lanterna.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 calc(.9 * var(--u)) rgba(255, 110, 50, .55)); }
+.trilha li.dif > .pl-d { display: block; position: absolute; z-index: 2; left: calc(50% + 7.7 * var(--u)); top: calc(50% + 3 * var(--u)); width: calc(4.3 * var(--u)); height: calc(7.4 * var(--u)); translate: -50% -50%; background: url(../arte/ui/mp-lampiao.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 calc(.9 * var(--u)) rgba(255, 110, 50, .55)); }
 /* passo da fase: as três linhas no lugar da pintura */
 .na-parada .p-c { display: none; }
 .na-fase .parada :is(.p-i, .p-t) { display: none; }
