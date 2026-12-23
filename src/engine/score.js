@@ -84,8 +84,8 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
     else if (id === 'arco') { mult += 2 * kinds; age(id, '+', 2 * kinds); }
     else if (id === 'mono' && kinds === 1) { mult *= 2; age(id, '×', 2); }
     else if (id === 'torre' && cells.some(i => i < n)) { mult += 3; steps.push(t('step.torre')); age(id, '+', 3); }
-    if (fin === 'holo') { mult += 5; steps.push(t('step.holo')); acab(i, '+', 5); }
-    else if (fin === 'prisma') { mult *= 1.5; steps.push(t('step.prisma')); acab(i, '×', 1.5); }
+    if (fin === 'holo') { mult += 3; steps.push(t('step.holo')); acab(i, '+', 3); }
+    else if (fin === 'prisma') { mult *= 3; steps.push(t('step.prisma')); acab(i, '×', 3); }
   });
   for (const i of cells) {
     if (!/^vidro/.test(board[i].e || '')) continue;

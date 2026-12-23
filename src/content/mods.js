@@ -47,7 +47,7 @@ const rar = (k, color) => ({ get name() { return t('rar.' + k); }, color });
 export const RARITY = { comum: rar('comum', '#8b9bb4'), incomum: rar('incomum', '#63c74d'), raro: rar('raro', '#b55088') };
 // Acabamentos: efeito aplicado uma vez por forma pontuada (engine/score.js). cost = extra no preço (T$).
 const fin = (k, cost) => ({ get name() { return t(`fin.${k}.name`); }, cost, get desc() { return t(`fin.${k}.desc`); } });
-export const FINISHES = { base: fin('base', 0), brilho: fin('brilho', 2), holo: fin('holo', 3), prisma: fin('prisma', 5) };
+export const FINISHES = { base: fin('base', 0), brilho: fin('brilho', 2), holo: fin('holo', 3), prisma: fin('prisma', 8) };
 export const modById = id => MODS.find(m => m.id === id);
 // Preço no Mascate da fase `fase` (1 a 8): base com inflação de 20 % por fase, arredondado.
 export const priceOf = (mod, fase) => Math.round(mod.base * (1 + PRICE_STEP * (fase - 1)));

@@ -23,7 +23,7 @@ export const INTEREST_CAP = 3;   // ...até +T$3
 export const RARITY_BASE = { comum: 4, incomum: 6, raro: 9 }; // preço base (antes da inflação)
 // Acabamentos (MECANICAS §2.4): chance de cada oferta do Mascate sair com um, em % (soma 100).
 // Base é o normal; Prisma é raríssimo. O acabamento aumenta o preço (FINISHES em content/mods.js).
-export const FINISH_ODDS = { base: 82, brilho: 10, holo: 6, prisma: 2 };
+export const FINISH_ODDS = { base: 84, brilho: 10, holo: 5, prisma: 1 };
 // Moldes (nível por forma, por partida): [Bolas, Xis] por nível. Linha de 3/4/5 contam como Linha.
 export const MOLDES = ['Linha', 'T', 'Quadrado', 'Z'];
 export const MOLDE_BONUS = { Linha: [10, 1], T: [15, 1], Quadrado: [15, 1], Z: [20, 2] };

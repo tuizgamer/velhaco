@@ -74,8 +74,18 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 | Troca de mãos | `reembolso` | Rara | – | Comprar caro e vender depois | Evento Troca: paga T$8 fixos |
 | Reserva | `dc` | Incomum | – | Tabuleiro cheio | Ladra: cada troca custa T$1 |
 
-**Acabamentos** (vêm com qualquer Trapaça, valem também no Contraste): Holo **+156%**, Brilho +64%, Prisma +45%.
+**Acabamentos** (vêm com qualquer Trapaça, valem também no Contraste). Mediana de pontos do robô com um só, 250 partidas (sem nada, 1.588): Brilho 2.773, Holo +3 **3.899**, Prisma ×3 **5.436**. O Prisma multiplica o que está **antes** dele na bandeja: vai melhor por último.
 **Moldes** (2 níveis): Linha **+90%**, Z +32%, Quadrado +18%, T +5%. O Molde da Linha vale também para o Alinhamento. O Contraste não tem Molde.
+
+**Chance de aparecer** em uma visita ao Mascate (3 ofertas), para cada Trapaça:
+
+| Raridade | Fases 1 a 3 | Fase 4 em diante |
+|---|---|---|
+| Comum (9) | 23% | 20% |
+| Incomum (9) | 8% | 10% |
+| Rara (7) | 2% | 4% |
+
+Conta com as 25 liberadas. Só com as 16 iniciais: Comum 25% e 22%, Incomum 11% e 14%. Pelo menos um Prisma entre as 3 ofertas: 3% por visita.
 
 ## 4. Formas, cartas, Velhas e baralhos
 
@@ -119,7 +129,6 @@ Estado: ⏳ espera decisão do usuário.
 
 | # | O que acontece | Prova | Recomendação | Estado |
 |---|---|---|---|---|
-| 5 | **Holo é bem mais forte que o Prisma**, que é mais raro e mais caro | +156% contra +45% | Holo +3 e Prisma ×2. Medido sozinho no Inicial (200 partidas, mediana de pontos): Holo 4.710 → 3.842, Prisma 2.558 → 3.676, Brilho 2.831 | ⏳ |
 | 6 | **4 peças não fazem quase nada:** Efeito dominó, Cofrinho, Reprise (falta cascata) e Pé no chão | 0% | As 3 primeiras dependem da VEL-33. Pé no chão: valer para forma que **toca** a fileira de baixo | ⏳ |
 | 7 | **Bis e Arlequim** estão muito acima das outras | +295% e +160% | Medir Arlequim com +1 por Família antes de mexer. Bis é Rara e fechada: menos urgente | ⏳ |
 | 8 | Carta melhorada no Ourives ou ganha no Tesouro **some** quando o monte acaba e o baralho volta inteiro | Código (`draw`) | Resolver junto com a VEL-30 | ⏳ |
@@ -131,6 +140,7 @@ Estado: ⏳ espera decisão do usuário.
 - O Tesouro só dá carta de Família que o baralho tem (1.17.0; era o item 1).
 - Gêmeos exige cartas numeradas: ações e Coringa não contam como "iguais" (1.17.0; item 2).
 - **A Velha da fase 8 nunca é pulada** nas partidas com mapa (1.17.0; item 3). A meta dela é a maior entre a normal e *pontos da chegada + metade do degrau da fase 8* (`VELHA_FINAL` em `rules.js`). Sem mapa (1ª partida e Desafios) e na Feira sem fim, nada mudou. Medido com 200 partidas (Inicial / Monocromo / Numerólogo): sem subir a meta 25,5 / 33 / 58%; **com metade 19,5 / 28,5 / 51,5%**; com o degrau inteiro 15,5 / 20 / 36%.
+- O Holo era bem mais forte que o Prisma (item 5). Agora: Holo +3 (5%, T$3) e Prisma ×3 (1%, T$8). Prisma ×2 dava 3.684, menos que o Holo; ×2,5 dava 4.197 (1.17.0).
 - No Espaço, o T só toma o lugar do Alinhamento se não valer menos, já contando Trapaças e Moldes (1.17.0; item 4).
 - T nas 4 direções; o T também olhava só a 1ª coisa em comum da linha (1.17.0, VEL-71).
 - Cartas marcadas sem efeito no Numerólogo: agora é +5 a mais em qualquer baralho (1.17.0, VEL-72).

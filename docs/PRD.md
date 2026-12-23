@@ -580,14 +580,14 @@ Os efeitos valem **na ordem da bandeja**: a da compra, ou a que o jogador fizer 
 
 ### 8.2 Acabamentos ✅
 
-Uma Trapaça pode vir com acabamento. O efeito vale 1 vez por forma que pontua.
+Uma Trapaça pode vir com acabamento. O efeito vale 1 vez por forma que pontua. **Mudou em 23/12/2026** (regras 1.17.0): o Prisma é o mais raro, o mais caro e o mais forte; antes o Holo rendia quase o dobro dele.
 
 | Acabamento | Chance | Efeito | Custo extra |
 |---|---|---|---|
-| Base | 82% | – | – |
+| Base | 84% | – | – |
 | **Brilho** | 10% | +30 Bolas | T$2 |
-| **Holo** | 6% | +5 Xis | T$3 |
-| **Prisma** | 2% | Xis ×1,5 | T$5 |
+| **Holo** | 5% | +3 Xis | T$3 |
+| **Prisma** | 1% | Xis ×3 | T$8 |
 
 ### 8.3 Moldes ✅
 
