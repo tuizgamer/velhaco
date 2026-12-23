@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, endTurn, replay, sellValue } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, sellValue, openShop, scoreShape } from '../src/engine/index.js';
 import { MODS, priceOf } from '../src/content/mods.js';
 import * as R from '../src/content/rules.js';
 
@@ -129,6 +129,21 @@ describe('Mascate: ganhos, juros e venda', () => {
     expect(again.mods).toEqual(run.mods);
     expect(again.offer).toEqual(run.offer);
     expect(again.rng).toBe(run.rng);
+  });
+
+  it('order troca duas Trapaças de lugar, muda a conta e recusa o que não existe (VEL-100)', () => {
+    const run = createRun('O1');
+    expect(apply(run, { t: 'order', a: 0, b: 1 })).toBeNull(); // fora do Mascate
+    openShop(run);
+    run.mods = [{ id: 'centro', paid: 4 }, { id: 'mv', paid: 3 }, { id: 'diag', paid: 2, fin: 'brilho' }];
+    const B = [{ c: 'R', s: 'a', n: 5 }, null, null, null, { c: 'R', s: 'b', n: 2 }, null, null, null, { c: 'R', s: 'c', n: 4 }];
+    const chips = mods => scoreShape(B, 3, { k: 'Linha', idx: [0, 4, 8] }, 0, mods).chips;
+    expect(chips(run.mods.map(m => m.id))).toBe(52);
+    for (const x of [{ a: 0, b: 0 }, { a: 0, b: 3 }, { a: -1, b: 0 }, { a: '0', b: 1 }, { a: 0.5, b: 1 }, { a: 0 }, { a: 'length', b: 0 }]) expect(apply(run, { t: 'order', ...x })).toBeNull();
+    expect(apply(run, { t: 'order', a: 0, b: 2 })).toBeTruthy();
+    expect(run.mods).toEqual([{ id: 'diag', paid: 2, fin: 'brilho' }, { id: 'mv', paid: 3 }, { id: 'centro', paid: 4 }]); // preço e acabamento vão junto
+    expect(chips(run.mods.map(m => m.id))).toBe(82);
+    expect(run.actions.at(-1)).toEqual({ t: 'order', a: 0, b: 2 });
   });
 
   it('replay puro de ações rejeita rerrolar e vender fora do Mascate', () => {

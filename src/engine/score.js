@@ -22,7 +22,7 @@ export function colorMult(cards, monoX = 3) {
 }
 
 // steps = cada passo da conta, para a UI animar.
-// As Trapaças valem na ordem em que o jogador as comprou (ms), por isso o laço sobre ms.
+// As Trapaças valem na ordem da bandeja (ms), que o jogador troca no Mascate, por isso o laço sobre ms.
 // rules = { eclipse, dull, lv, broken } (rulesOf em run.js): eclipse = ligação de Tipo não multiplica; dull = cor sem Família;
 // lv = níveis dos Moldes; broken = casas de Vidro que quebraram neste turno (sem o ×2). Devolve também coins (Dourada, Canto): quem aplica é o resolve;
 // e ag = as Trapaças que de fato agiram (junta), para a tela.

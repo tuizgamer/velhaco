@@ -482,7 +482,7 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 | **Banco da praça** | 25 | +1 descarte na próxima fase **ou** +1 nível no Molde que você escolher |
 | **Tesouro** | 10 | Sorteio: 1 nível de Molde **ou** 1 carta do baralho vira Dourada ou Vidro (nunca passa de 54 cartas) |
 
-Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca de 5 vezes por partida. Em 11% das partidas, aparece 3 vezes ou menos. 🔧 Recomendo garantir o Mascate no 1º intervalo: hoje a loja que ensina pode simplesmente não vir.
+**O 1º intervalo sempre tem o Mascate** entre as 2 paradas ✅ (23/12/2026, VEL-73): é a loja que ensina. Medido em 3.000 mapas: ele aparece em 75% dos intervalos, cerca de 5 vezes por partida (antes, 71%). Em 6% das partidas, aparece 3 vezes ou menos (antes, 11%).
 
 ### 7.3 Dinheiro: Tostões (T$) ✅
 
@@ -501,6 +501,7 @@ Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca d
 - **Rerrolar:** T$1 na 1ª vez, +T$1 a cada nova vez na mesma rodada. Não dá depois de comprar. Pede confirmação (decisão 20).
 - **Vender Trapaça:** devolve metade do que foi pago, arredondado para baixo.
 - **5 espaços** de Trapaça. Com tudo cheio, é preciso vender uma. O Molde não ocupa espaço.
+- **Ordem das Trapaças** ✅ (23/12/2026, VEL-100): elas agem da esquerda para a direita. Com uma sua escolhida, tocar em outra sua troca as duas de lugar, de graça e sem confirmação, porque dá para desfazer. As Bolas contam sempre antes dos Xis; a ordem só pesa dentro de cada parte: quem soma rende mais antes de quem multiplica. O capítulo 8 do tutorial explica (lousa "A ordem").
 - Na loja da fase 1, sempre há uma Trapaça comum de **Posição ou Cascata**, para ensinar.
 - **Preço** = base × (1 + 0,2 × (fase − 1)), arredondado, mais o custo do acabamento.
 
@@ -627,7 +628,7 @@ O Contraste não tem Molde.
 | do Eclipse | `eclipse` | A ligação de Tipo não multiplica. Ainda serve para fechar a forma |
 | Apressada | `pressa` | Metade das jogadas (6 em vez de 12) |
 | Ladra | `ladra` | Cada descarte tira T$1 (nunca abaixo de zero) |
-| Desbotada | `desbotada` | A cada fase, uma Família sorteada não liga nem forma por Família |
+| Desbotada | `desbotada` | A cada fase, uma Família sorteada, entre as que o baralho tem, não liga nem forma por Família |
 
 ### 9.2 Onde elas aparecem ✅
 
@@ -802,11 +803,11 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 |---|---|---|---|
 | 1 | **A cascata quase não existe.** É um dos pilares do jogo, e 3 Trapaças, 3 conquistas e 2 marcos dependem dela | 0,3% das jogadas têm uma 2ª rodada. Em 1.000 partidas, nenhuma chegou à Cascata 3 | Ver §13.1 |
 | 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Resolvido de outro jeito** (regras 1.12.0). Cada carta é uma jogada e pontua na hora. A casa mostra os pontos antes de jogar |
-| 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo |
+| 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo ✅ (23/12/2026) |
 | 4 | **Os baralhos pagos são bem mais fáceis** que o Inicial, e o Caos é bem mais difícil | Vitórias do bot: Numerólogo 67%, Monocromo 58%, Inicial 24,5%, Caos 9,5% | Ajustar as metas por baralho, para ficarem diferentes, e não melhores. Ver §14 |
 | 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
 | 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" |
-| 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo |
+| 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo ✅ (23/12/2026) |
 | 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer **Substituído em 22/12/2026, ver §15.5** |
 | 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
 
@@ -2674,7 +2675,7 @@ Duas regras evitam outro `main.js` gigante:
 |---|---|---|
 | `place` | `h` carta da mão, `i` casa, `wc` Família do Coringa | Casa vazia. No Limpar, casa ocupada. Cada `place` é uma jogada; só Pular é de graça |
 | `discard` | `h` | Tem descarte |
-| `buy`, `reroll`, `sell`, `next` | `o` oferta, `m` Trapaça | No Mascate |
+| `buy`, `reroll`, `sell`, `order`, `next` | `o` oferta, `m` Trapaça, `a` e `b` as duas que trocam de lugar | No Mascate |
 | `go` | `no` | No mapa: parada, depois fase |
 | `ev` | `o`, ou −1 para seguir | No evento ou Banco |
 
