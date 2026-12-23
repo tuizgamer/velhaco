@@ -218,7 +218,7 @@
   "rl.4": "Equis de las Familias en la figura: Mono ×3 · Complementario (Rojo+Verde, Amarillo+Azul) ×2 · Análogo ×1,5 · Trío ×2 · Arcoíris ×4. Cada cascada suma +1.",
   "rl.5": "Las figuras puntúan al momento y desaparecen. Las cartas de arriba bajan.",
   "rl.6": "En el <b>Buhonero</b> haces 1 compra por visita, y los precios suben en cada fase. Puedes relanzar el puesto, vender Trampas (mitad de precio) y tener 5 como máximo. Los T$ guardados dan intereses. Acabados: Brillo +30 Bolas, Holo +5 Equis, Prisma Equis ×1,5. Actúan de izquierda a derecha: toca dos tuyas para cambiarlas de lugar.",
-  "rl.7": "Al alcanzar la meta, puntaje, tablero y mano continúan y las metas son totales. El tablero siempre es 3×3 (el 4×4 se compra en el Buhonero). Descartes: 3 por fase.",
+  "rl.7": "Al alcanzar la meta, puntaje, tablero y mano continúan y las metas son totales. La última Vieja nunca se salta: si llegas con puntos de sobra, su meta sube. El tablero siempre es 3×3 (el 4×4 se compra en el Buhonero). Descartes: 3 por fase.",
   "card.ice": "Bloque de hielo",
   "molde.short": "+{chips} Bolas, +{xis} Equis por nivel",
   "card.pedra": "Bloque de piedra",

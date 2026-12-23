@@ -33,7 +33,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 
 | O quê | Arquivo |
 |---|---|
-| Metas, jogadas, trocas, mão, preços, juros, raridades, chance de acabamento, Moldes, Alinhamento | `src/content/rules.js` |
+| Metas, meta da última Velha, jogadas, trocas, mão, preços, juros, raridades, chance de acabamento, Moldes, Alinhamento | `src/content/rules.js` |
 | Baralhos: cartas, Mono, bônus de `=`, meta | `src/content/decks.js` |
 | Trapaças: grupo e raridade; preço extra dos acabamentos | `src/content/mods.js` |
 | Ladeira e Feira sem fim | `src/content/ladeira.js` |
@@ -59,7 +59,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 | Clã fechado | `mono` | Rara | +35% | Monocromo (4 → 8) | Forma de 2 ou mais Famílias |
 | Prumo | `vert` | Comum | +22% | **T em pé**, Z em pé | Quadrado; Contraste |
 | Esquadro | `diag` | Comum | +15% | Rei do meio **depois** dele | **Reta** (não há diagonal); Contraste |
-| Gêmeos | `trio` | Rara | +4% | Numerólogo, Cartas marcadas | Contraste. Ver §5, item 2 |
+| Gêmeos | `trio` | Rara | +4% | Numerólogo, Cartas marcadas | Contraste; carta sem Valor |
 | Zero à esquerda | `zero` | Incomum | +4% | Dobro de × (o 0 vale ×3) | Eclipse |
 | Cartas marcadas | `igual` | Comum | +3% | Numerólogo (+20 por `=`), Gêmeos | – |
 | T turbo | `tee` | Incomum | +2% | Molde do T | Só age no T (1 a cada 10 partidas) |
@@ -84,7 +84,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 - Uma carta pode estar em várias formas, e **tudo dela conta em cada uma**: Dourada paga de novo, o Vidro sorteia de novo.
 - Uma cruz de 5 cartas vale **2 T**.
 - O T pode render **menos** que a linha: encostar uma carta de outra Família troca Mono ×3 por ×1,5 ou ×2. Acontece com carta de Valor baixo (0 ou 1; até 3 com o Clã fechado). A prévia mostra.
-- Prioridade: linha mais longa > T > Alinhamento > Linha de 3. Quadrado, Z e Contraste somam por fora.
+- Prioridade: linha mais longa > T > Alinhamento > Linha de 3. O T perde para o Alinhamento quando vale menos. Quadrado, Z e Contraste somam por fora.
 
 **Cartas**
 - Pular, +2 e Coringa têm Família, mas não têm Tipo nem Valor. Contam 0 na soma e não entram no Contraste nem no Alinhamento.
@@ -111,7 +111,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 | Numerólogo | `=` vale +15, sem cartas de ação | Sem Limpar: tabuleiro cheio e sem trocas é derrota |
 | Caos | Metas +15%, muitos Coringas e Limpar | Coringa não soma: muitas formas de poucas Bolas |
 | Fauna, Espaço | 40 cartas fixas | Cada Valor existe 1 vez por Família: forma toda do mesmo Valor tem sempre Famílias diferentes |
-| Espaço | Alinhamento | O T toma o lugar dele, mesmo valendo menos (§5, item 4) |
+| Espaço | Alinhamento | O T só toma o lugar dele se não valer menos |
 
 ## 5. Problemas achados na revisão de 23/12/2026
 
@@ -119,11 +119,7 @@ Estado: ⏳ espera decisão do usuário.
 
 | # | O que acontece | Prova | Recomendação | Estado |
 |---|---|---|---|---|
-| 1 | O **Tesouro** pode dar ao Monocromo uma carta Amarela ou Verde, que ele não tem. É o mesmo erro da Desbotada (VEL-124) | 724 de 1.471 cartas sorteadas | Sortear só entre as Famílias do baralho | ⏳ |
-| 2 | **Gêmeos** age com cartas **sem Valor**: 3 ações contam como "todos iguais" | Diagonal de Pular, +2 e Coringa, com Esquadro antes: 270 pontos | Exigir carta numerada | ⏳ |
-| 3 | **A Velha da fase 8 é pulada.** Quem já tem os pontos passa todas as fases e vence sem a enfrentar | 44% das vitórias do robô no Inicial, 37% no Monocromo, 32% no Numerólogo | A fase 8 nunca é pulada | ⏳ |
-| 4 | No Espaço, encostar uma carta fraca num **Alinhamento** o troca por um T que vale menos | 66 pontos em vez de 123 | O T só toma o lugar se não valer menos | ⏳ |
-| 5 | **Holo é bem mais forte que o Prisma**, que é mais raro e mais caro | +156% contra +45% | Holo +3 e Prisma ×2, e medir | ⏳ |
+| 5 | **Holo é bem mais forte que o Prisma**, que é mais raro e mais caro | +156% contra +45% | Holo +3 e Prisma ×2. Medido sozinho no Inicial (200 partidas, mediana de pontos): Holo 4.710 → 3.842, Prisma 2.558 → 3.676, Brilho 2.831 | ⏳ |
 | 6 | **4 peças não fazem quase nada:** Efeito dominó, Cofrinho, Reprise (falta cascata) e Pé no chão | 0% | As 3 primeiras dependem da VEL-33. Pé no chão: valer para forma que **toca** a fileira de baixo | ⏳ |
 | 7 | **Bis e Arlequim** estão muito acima das outras | +295% e +160% | Medir Arlequim com +1 por Família antes de mexer. Bis é Rara e fechada: menos urgente | ⏳ |
 | 8 | Carta melhorada no Ourives ou ganha no Tesouro **some** quando o monte acaba e o baralho volta inteiro | Código (`draw`) | Resolver junto com a VEL-30 | ⏳ |
@@ -132,6 +128,10 @@ Estado: ⏳ espera decisão do usuário.
 
 ## 6. Já resolvido
 
+- O Tesouro só dá carta de Família que o baralho tem (1.17.0; era o item 1).
+- Gêmeos exige cartas numeradas: ações e Coringa não contam como "iguais" (1.17.0; item 2).
+- **A Velha da fase 8 nunca é pulada** nas partidas com mapa (1.17.0; item 3). A meta dela é a maior entre a normal e *pontos da chegada + metade do degrau da fase 8* (`VELHA_FINAL` em `rules.js`). Sem mapa (1ª partida e Desafios) e na Feira sem fim, nada mudou. Medido com 200 partidas (Inicial / Monocromo / Numerólogo): sem subir a meta 25,5 / 33 / 58%; **com metade 19,5 / 28,5 / 51,5%**; com o degrau inteiro 15,5 / 20 / 36%.
+- No Espaço, o T só toma o lugar do Alinhamento se não valer menos, já contando Trapaças e Moldes (1.17.0; item 4).
 - T nas 4 direções; o T também olhava só a 1ª coisa em comum da linha (1.17.0, VEL-71).
 - Cartas marcadas sem efeito no Numerólogo: agora é +5 a mais em qualquer baralho (1.17.0, VEL-72).
 - Desbotada sorteando cor que o Monocromo não tem (1.16.0, VEL-124).

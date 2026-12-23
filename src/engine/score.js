@@ -1,5 +1,5 @@
 // Pontuação de uma forma: Bolas (soma/multiplica pelas ligações) × Xis (cor + forma + cascata + mods).
-import { links, cellsOf, shapeName, moldeOf, alinhadas } from './board.js';
+import { links, cellsOf, shapeName, moldeOf, alinhadas, isNum } from './board.js';
 import { MOLDE_BONUS, ALINHA } from '../content/rules.js';
 import { t } from '../i18n.js';
 
@@ -59,7 +59,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
     if (id === 'vert' && df === n) { acc *= 2; steps.push(t('step.vert')); age(id, '×', 2); }
     else if (id === 'diag' && (df === n + 1 || df === n - 1)) { acc += 30; steps.push('+30'); age(id, '+', 30); }
     else if (id === 'centro' && mid.some(i => touch.has(i))) { acc *= 2; steps.push(t('step.centro')); age(id, '×', 2); }
-    else if (id === 'trio' && all.every(c => val(c) === val(all[0]))) { acc *= 3; steps.push(t('step.trio')); age(id, '×', 3); }
+    else if (id === 'trio' && all.every(c => isNum(c) && c.n === all[0].n)) { acc *= 3; steps.push(t('step.trio')); age(id, '×', 3); }
     else if (id === 'chao' && cells.every(i => i >= n * (n - 1))) { acc *= 2; steps.push(t('step.chao')); age(id, '×', 2); }
     else if (id === 'canto') {
       const k = cells.filter(i => corners.includes(i)).length;

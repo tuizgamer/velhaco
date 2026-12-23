@@ -218,7 +218,7 @@
   "rl.4": "Xs from the Families in the shape: Mono ×3 · Complementary (Red+Green, Yellow+Blue) ×2 · Analogous ×1.5 · Trio ×2 · Rainbow ×4. Each cascade adds +1.",
   "rl.5": "Shapes score right away and vanish. The cards above fall down.",
   "rl.6": "At the <b>Peddler</b> you make 1 purchase per visit, and prices rise each round. You can reroll the stall, sell Tricks (half price) and hold 5 at most. Saved T$ earn interest. Finishes: Shine +30 Os, Holo +5 Xs, Prism Xs ×1.5. They act from left to right: tap two of yours to swap places.",
-  "rl.7": "When you hit the goal, score, board and hand carry on and goals are totals. The board is always 3×3 (the 4×4 is bought at the Peddler). Discards: 3 per round.",
+  "rl.7": "When you hit the goal, score, board and hand carry on and goals are totals. The last Old Lady is never skipped: if you arrive with points to spare, her goal goes up. The board is always 3×3 (the 4×4 is bought at the Peddler). Discards: 3 per round.",
   "card.ice": "Ice block",
   "molde.short": "+{chips} Os, +{xis} Xs per level",
   "card.pedra": "Stone block",

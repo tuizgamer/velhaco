@@ -218,7 +218,7 @@
   "rl.4": "Xis das Famílias na forma: Mono ×3 · Complementar (Verm+Verde, Amar+Azul) ×2 · Análogo ×1,5 · Trio ×2 · Arco-íris ×4. Cada cascata soma +1.",
   "rl.5": "As formas pontuam na hora e somem. As cartas de cima descem.",
   "rl.6": "No <b>Mascate</b> você faz 1 compra por visita, e os preços sobem a cada fase. Dá para rerrolar a vitrine, vender Trapaças (metade do preço) e ter no máximo 5. Os T$ guardados rendem juros. Acabamentos: Brilho +30 Bolas, Holo +5 Xis, Prisma Xis ×1,5. Elas agem da esquerda para a direita: toque em duas suas para trocar de lugar.",
-  "rl.7": "Ao bater a meta, placar, tabuleiro e mão continuam e as metas são totais. O tabuleiro é sempre 3×3 (o 4×4 se compra no Mascate). Descartar: 3 por fase.",
+  "rl.7": "Ao bater a meta, placar, tabuleiro e mão continuam e as metas são totais. A última Velha nunca é pulada: se você chega com pontos de sobra, a meta dela sobe. O tabuleiro é sempre 3×3 (o 4×4 se compra no Mascate). Descartar: 3 por fase.",
   "card.ice": "Bloco de gelo",
   "molde.short": "+{chips} Bolas, +{xis} Xis por nível",
   "card.pedra": "Bloco de pedra",

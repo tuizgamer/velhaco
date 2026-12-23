@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRun, apply, endTurn, replay, rulesOf, bossOf, hardTarget, evOk } from '../src/engine/index.js';
+import { createRun, apply, endTurn, replay, rulesOf, bossOf, hardTarget, phaseTarget, evOk } from '../src/engine/index.js';
 import * as R from '../src/content/rules.js';
 import { BOSSES } from '../src/content/bosses.js';
 import { STOPS } from '../src/content/events.js';
@@ -81,6 +81,35 @@ describe('mapa: fluxo e validação', () => {
     expect(r.phase).toBe('play');
     expect(r.blind).toBe(1);
     expect(r.target).toBe(R.TARGETS[1]);
+  });
+  it('tesouro só dá carta de Família que o baralho tem', () => {
+    let vistas = 0;
+    for (let i = 0; i < 60; i++) {
+      const r = createRun('TS' + i, { map: true, deck: 'mono' }), antes = r.deck.length;
+      win(r);
+      r.map.stops[0] = ['tesouro', 'mascate'];
+      apply(r, { t: 'go', no: 0 });
+      if (r.deck.length <= antes - 1) continue;
+      vistas++;
+      expect(r.deck.every(c => !c.s || ['R', 'B'].includes(c.c))).toBe(true);
+    }
+    expect(vistas).toBeGreaterThan(5);
+  });
+  it('a Velha da fase 8 nunca é pulada, e a meta dela sobe para quem chega com pontos de sobra', () => {
+    const [T7, T8] = R.TARGETS.slice(6), r = createRun('V8', { map: true });
+    r.score = 9000;
+    endTurn(r);
+    expect([r.phase, r.blind, r.gains.pulo]).toEqual(['shop', 6, 6]);
+    while (r.phase === 'shop') apply(r, { t: 'next' });
+    const meta = 9000 + (T8 - T7) / 2;
+    expect(phaseTarget(r, 7)).toBe(meta); // o mapa mostra a mesma meta
+    apply(r, { t: 'go', no: 0 });
+    expect([r.phase, r.blind, r.target, !!bossOf(r)]).toEqual(['play', 7, meta, true]);
+    r.score = 9500;
+    expect(phaseTarget(r, 7)).toBe(meta); // não sobe durante a fase
+    r.score = meta;
+    endTurn(r);
+    expect(r.phase).toBe('victory');
   });
   it('tesouro dá Molde ou carta especial e segue para a fase', () => {
     const r = seedWith(x => x.map.stops[0].includes('tesouro'));

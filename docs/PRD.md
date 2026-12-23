@@ -488,6 +488,8 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 
 **Ganho ao vencer uma fase** = T$4 + T$1 a cada 2 jogadas que sobraram + juros + T$5 se a fase era difícil.
 
+**A Velha da fase 8 nunca é pulada** (decidido em 23/12/2026, regras 1.17.0): nas partidas com mapa, o pulo abaixo para na fase 7. Quem chega com pontos de sobra encontra uma meta mais alta: os pontos da chegada + metade do degrau da fase 8.
+
 **Passou várias fases de uma vez** (decidido em 19/12/2026): se os pontos já batem a meta das fases seguintes, todas passam na hora. Cada fase pulada paga o prêmio dela (T$4) **+ T$5**, e o Mascate seguinte tem **1 rodada de seleção por fase vencida**: compra 1, vê ofertas novas, compra mais 1. No mapa, o Mascate é garantido nesse caso.
 
 **Juros:** T$1 para cada T$5 guardados *antes* do prêmio, até T$3.

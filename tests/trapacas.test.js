@@ -82,6 +82,11 @@ describe('efeitos das Trapaças novas', () => {
     expect(score(B, ['igual']).chips).toBe(3 + 15 + 15);
     expect(scoreShape(B, 3, findShapes(B, 3)[0], 0, ['igual'], { eq: 15 }).chips).toBe(3 + 20 + 20);
   });
+  it('trio (Gêmeos): carta sem Valor não conta como igual', () => {
+    const acao = a => ({ c: 'R', a });
+    expect(score([acao('skip'), E, E, E, acao('p2'), E, E, E, acao('wild')], ['diag', 'trio']).chips).toBe(30);
+    expect(score(row(C('R', 'a', 0), acao('p2'), C('R', 'b', 0)), ['trio']).ag).toEqual([]);
+  });
   it('trio (Gêmeos): todos os Valores iguais, Bolas ×3', () => {
     const B = row(C('R', 'a', 3), C('G', 'b', 3), C('Y', 'c', 3));
     expect(score(B, ['trio']).chips).toBe(score(B, []).chips * 3);
