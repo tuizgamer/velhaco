@@ -1,6 +1,46 @@
-/* Caminho da Feira no celular em pé (campo-ideias/mp2-*-novo): a cena pintada é o fundo e cada coisa fica no lugar que tem na imagem.
-   A cena tem --sw x --s. Em tela mais alta que 9:16 o papel e os pratos não deformam: a faixa das pedras estica até 40% (--eb) e o resto vai
-   para a faixa do título (--ea). Na faixa das pedras, y da pintura vira --tb + y * --sb. Arte: ferramentas/recortar-mapa-rua.py. */
+/* Caminho da Feira: a cena pintada é o fundo e cada coisa fica no lugar que tem na imagem (campo-ideias/mp2-*-novo).
+   Primeiro o que vale nos dois desenhos, depois o celular em pé e o computador. Peças medidas em --u (10,91 = o diâmetro do prato),
+   a mesma unidade na largura e na altura, para nada redondo deformar. Arte: ferramentas/recortar-mapa-rua.py. */
+.tela.mapa > header, .tela.mapa > footer, .mapa .corpo, .mapa .mp-escolha, .mapa .duas { display: contents; }
+.mapa h2 { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a Nunito do jogo para em 600: o traço dá o peso dos títulos da pintura */
+html .tela.mapa.balcao > header > h1, .mapa > header > .saldo::after, .c-fase, .c-premio, .mapa .p-t b { -webkit-text-stroke: .028em currentColor; }
+html .tela.mapa.balcao > header > h1 { paint-order: stroke fill; }
+.trilha { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.trilha li { position: absolute; width: calc(10.91 * var(--u)); height: calc(10.91 * var(--u)); translate: -50% -50%; border-radius: 50%; pointer-events: auto; }
+.op { position: absolute; inset: 0; border-radius: 50%; }
+.trilha li > b { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding-bottom: calc(.5 * var(--u)); color: #1d1721; font: 800 calc(6.6 * var(--u))/1 'Nunito Numeros', var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
+.trilha li.d2 > b { font-size: calc(5.6 * var(--u)); }
+.trilha li.d3 > b { font-size: calc(4.3 * var(--u)); }
+/* vencida: o número apagado por baixo do carimbo azul. A atual já foi vencida quando o mapa abre; ao só olhar, ela ainda está em jogo */
+.trilha li.feita > b, .mapa:not(.so-ver) .trilha li.atual > b { color: rgba(70, 58, 50, .34); }
+.trilha .pl-c { position: absolute; inset: 0; z-index: 2; background: url(../arte/ui/mp-carimbo.webp) center / 100% 100% no-repeat; display: none; }
+.trilha li.feita > .pl-c, .mapa:not(.so-ver) .trilha li.atual > .pl-c { display: block; }
+/* a próxima: o prato dourado */
+.trilha li.prox::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(14.55 * var(--u)); height: calc(14.55 * var(--u)); translate: -50% -50%; background: url(../arte/ui/mp-ouro.webp) center / 100% 100% no-repeat; }
+.trilha li.prox > b { color: #5b2e12; }
+.trilha li.velha.prox { box-shadow: 0 0 calc(2.5 * var(--u)) calc(1.6 * var(--u)) rgba(255, 214, 110, .9); }
+.trilha li.velha > .pl-c { opacity: .9; }
+/* a gralha pousada na fase atual */
+.trilha li.atual::after { content: ""; position: absolute; z-index: 3; left: calc(50% - (3.71 * var(--u))); top: calc(50% - (10.4 * var(--u))); width: calc(10.65 * var(--u)); height: calc(8.07 * var(--u)); background: url(../arte/ui/mp-passaro.webp) center / 100% 100% no-repeat; pointer-events: none; }
+/* fase com opção difícil: a lanterna vermelha ao lado do prato */
+.trilha .pl-d { display: none; }
+.trilha li.dif > .pl-d { display: block; position: absolute; z-index: 2; left: calc(50% + 7.7 * var(--u)); top: calc(50% + 3 * var(--u)); width: calc(4.5 * var(--u)); height: calc(5.8 * var(--u)); translate: -50% -50%; background: url(../arte/ui/mp-lanterna.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 calc(.9 * var(--u)) rgba(255, 110, 50, .55)); }
+/* passo da fase: as três linhas no lugar da pintura */
+.na-parada .p-c { display: none; }
+.na-fase .parada :is(.p-i, .p-t) { display: none; }
+.p-c { position: absolute; inset: 0; display: block; pointer-events: none; }
+.p-c > * { position: absolute; left: 50%; translate: -50% -50%; width: max-content; max-width: 100%; line-height: 1; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.pd-nota.d b { display: block; color: #f2d28f; }
+.na-parada .p-i { background-repeat: no-repeat; background-position: center; background-size: 100% 100%; }
+.p-i[data-m="mascate"] { background-image: url(../arte/ui/mp-med-mascate.webp); }
+.p-i[data-m="evento"] { background-image: url(../arte/ui/mp-med-evento.webp); }
+.p-i[data-m="banco"], .p-i[data-m="tesouro"] { background-image: var(--desenho), url(../arte/ui/mp-med.webp); background-size: 66%, 100% 100%; }
+.p-i[data-m="banco"] { --desenho: url(../arte/mesa/marca-banco.webp); }
+.p-i[data-m="tesouro"] { --desenho: url(../arte/mesa/marca-tesouro.webp); }
+
+/* celular em pé. A cena tem --sw x --s. Em tela mais alta que 9:16 o papel e os pratos não deformam: a faixa das pedras estica até 40% (--eb) e o resto vai
+   para a faixa do título (--ea). Na faixa das pedras, y da pintura vira --tb + y * --sb. */
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   html:has(.mapa) { background: #131b30; }
   .tela.mapa {
@@ -12,12 +52,6 @@
     color: #f3e7cc; font-family: var(--letra-texto); text-shadow: 0 2px 3px rgba(0, 0, 0, .7);
   }
   .tela.mapa::before, .tela.mapa::after { content: none; }
-  .tela.mapa > header, .tela.mapa > footer, .mapa .corpo, .mapa .mp-escolha, .mapa .duas { display: contents; }
-  .mapa .legenda, .mapa .tabuleta, .mapa > header .ui-bq { display: none; }
-  .mapa h2 { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-  /* a Nunito do jogo para em 600: o traço dá o peso dos títulos da pintura */
-  html .tela.mapa.balcao > header > h1, .mapa > header > .saldo::after, .c-fase, .c-premio, .mapa .p-t b { -webkit-text-stroke: .028em currentColor; }
 
   /* fundo: a cena em três faixas, só a do papel com o tamanho certo */
   .mp-fundo { position: absolute; z-index: -1; left: var(--x0); top: 0; box-sizing: border-box; width: var(--sw); height: var(--alt); pointer-events: none;
@@ -36,32 +70,12 @@
 
   /* os pratos: a cena inteira, por cima do fundo. --mx/--my vêm do mapa.js */
   .mapa .rua { position: absolute; left: var(--x0); top: var(--ea); width: var(--sw); height: var(--s); container-type: inline-size; pointer-events: none; text-shadow: none; }
-  .trilha { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-  .trilha li { position: absolute; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: 10.91cqw; height: 10.91cqw; translate: -50% -50%; border-radius: 50%; pointer-events: auto; }
-  .op { position: absolute; inset: 0; border-radius: 50%; }
-  .op .mk, .trilha .ok { display: none; }
-  .trilha li > b { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding-bottom: .5cqw; color: #1d1721; font: 800 6.6cqw/1 'Nunito Numeros', var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
-  .trilha li.d2 > b { font-size: 5.6cqw; }
-  .trilha li.d3 > b { font-size: 4.3cqw; }
-  /* vencida: o número apagado por baixo do carimbo azul. A atual já foi vencida quando o mapa abre; ao só olhar, ela ainda está em jogo */
-  .trilha li.feita > b, .mapa:not(.so-ver) .trilha li.atual > b { color: rgba(70, 58, 50, .34); }
-  .trilha .pl-c { position: absolute; inset: 0; z-index: 2; background: url(../arte/ui/mp-carimbo.webp) center / 100% 100% no-repeat; display: none; }
-  .trilha li.feita > .pl-c, .mapa:not(.so-ver) .trilha li.atual > .pl-c { display: block; }
-  /* a próxima: o prato dourado */
-  .trilha li.prox::before { content: ""; position: absolute; left: 50%; top: 50%; width: 14.55cqw; height: 14.55cqw; translate: -50% -50%; background: url(../arte/ui/mp-ouro.webp) center / 100% 100% no-repeat; }
-  .trilha li.prox > b { color: #5b2e12; }
+  .trilha li { --u: 1cqw; left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); }
   /* a fase da Velha: a cadeira e a mesa no prato, o número na bolinha */
-  .trilha li.velha::before { content: ""; position: absolute; left: calc(50% - 7.18cqw); top: calc(50% - 6.4cqw); width: 12.76cqw; height: 11.96cqw; translate: none; background: url(../arte/ui/mp-velha.webp) center / 100% 100% no-repeat; }
-  .trilha li.velha.prox { box-shadow: 0 0 2.5cqw 1.6cqw rgba(255, 214, 110, .9); }
-  .trilha li.velha > b { inset: auto; left: calc(50% - 4.87cqw); top: calc(50% - 4.11cqw); translate: -50% -50%; padding: 0; color: #1d1721; font-size: 3.6cqw; }
-  .trilha li.velha.d2 > b { font-size: 3.2cqw; }
-  .trilha li.velha.d3 > b { font-size: 2.4cqw; }
-  .trilha li.velha > .pl-c { opacity: .9; }
-  /* a gralha pousada na fase atual */
-  .trilha li.atual::after { content: ""; position: absolute; z-index: 3; left: calc(50% - 3.71cqw); top: calc(50% - 10.4cqw); width: 10.65cqw; height: 8.07cqw; background: url(../arte/ui/mp-passaro.webp) center / 100% 100% no-repeat; pointer-events: none; }
-  /* fase com opção difícil: a lamparina vermelha na beirada */
-  .trilha .pl-d { display: none; }
-  .trilha li.dif > .pl-d { display: block; position: absolute; z-index: 2; right: -1.4cqw; bottom: -1.4cqw; width: 5.6cqw; height: 5.6cqw; box-sizing: border-box; border: max(1px, .4cqw) solid #241a22; border-radius: 50%; background: url(../arte/mesa/marca-dificil.webp) center / auto 80% no-repeat #fbecc8; }
+  .trilha li.velha::before { content: ""; position: absolute; left: calc(50% - (7.18 * var(--u))); top: calc(50% - (6.4 * var(--u))); width: calc(12.76 * var(--u)); height: calc(11.96 * var(--u)); translate: none; background: url(../arte/ui/mp-velha.webp) center / 100% 100% no-repeat; }
+  .trilha li.velha > b { inset: auto; left: calc(50% - (4.87 * var(--u))); top: calc(50% - (4.11 * var(--u))); translate: -50% -50%; padding: 0; color: #1d1721; font-size: calc(3.6 * var(--u)); }
+  .trilha li.velha.d2 > b { font-size: calc(3.2 * var(--u)); }
+  .trilha li.velha.d3 > b { font-size: calc(2.4 * var(--u)); }
 
   /* o que a parada deu: entre o papel e as pedras */
   .mapa .mp-fala { position: absolute; left: 50%; top: calc(var(--ea) + .7065 * var(--s)); translate: -50% -50%; box-sizing: border-box; width: max-content; max-width: calc(.96 * var(--sw)); margin: 0; padding: 0 8px; border-radius: 8px; background: rgba(19, 27, 48, .88); color: #f3e7cc; font: 600 max(14px, calc(.035 * var(--sw)))/1.05 var(--letra-texto); text-align: center; text-wrap: balance; }
@@ -74,11 +88,6 @@
   .mapa .parada[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0278 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0278 * var(--sw)) stretch; pointer-events: none; }
   .mapa .parada:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
 
-  /* passo da fase: as três linhas no lugar da pintura */
-  .na-parada .p-c { display: none; }
-  .na-fase .parada :is(.p-i, .p-t) { display: none; }
-  .p-c { position: absolute; inset: 0; display: block; pointer-events: none; }
-  .p-c > * { position: absolute; left: 50%; translate: -50% -50%; width: max-content; max-width: 100%; line-height: 1; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
   .c-fase { top: 29%; font-size: max(16px, calc(.057 * var(--sw))); font-weight: 800; }
   .c-meta { top: calc(55% - .5em); translate: -50% 0; overflow-wrap: anywhere; white-space: normal; text-align: center; text-wrap: balance; font-size: max(13px, calc(.0393 * var(--sw))); font-weight: 600; }
   .c-premio { top: 79%; margin-left: calc(.012 * var(--sw)); color: #f2d28f; font-size: max(13px, calc(.036 * var(--sw))); font-weight: 800; }
@@ -90,16 +99,10 @@
   .com-velha .c-meta, .com-velha .c-premio { margin: 0; font-size: max(13px, calc(.033 * var(--sw))); }
   .com-velha .c-premio { max-width: none; } /* o nome mais comprido passa um pouco, por igual dos dois lados */
   .p-c.com-velha > .c-velha, .pd-nota.d { font-size: max(13px, calc(.033 * var(--sw))); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
-  .pd-nota.d b { display: block; color: #f2d28f; }
   .pd-nota.d { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 0 2%; }
 
   /* passo da parada: o medalhão meio para fora da pedra, o nome e a descrição */
-  .na-parada .p-i { position: absolute; left: 50%; top: calc((.7219 - .7414) * var(--sb)); translate: -50% -50%; width: calc(.16 * var(--sw)); height: calc(.16 * var(--sw)); background: center / 100% 100% no-repeat; pointer-events: none; }
-  .p-i[data-m="mascate"] { background-image: url(../arte/ui/mp-med-mascate.webp); }
-  .p-i[data-m="evento"] { background-image: url(../arte/ui/mp-med-evento.webp); }
-  .p-i[data-m="banco"], .p-i[data-m="tesouro"] { background-image: var(--desenho), url(../arte/ui/mp-med.webp); background-size: 66%, 100% 100%; }
-  .p-i[data-m="banco"] { --desenho: url(../arte/mesa/marca-banco.webp); }
-  .p-i[data-m="tesouro"] { --desenho: url(../arte/mesa/marca-tesouro.webp); }
+  .na-parada .p-i { position: absolute; left: 50%; top: calc((.7219 - .7414) * var(--sb)); translate: -50% -50%; width: calc(.16 * var(--sw)); height: calc(.16 * var(--sw)); pointer-events: none; }
   .na-parada .p-t { position: absolute; inset: 0; display: block; pointer-events: none; }
   .p-t b { position: absolute; left: 0; right: 0; top: 35%; translate: 0 -50%; font-size: max(16px, calc(.0495 * var(--sw))); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
   .p-t span { position: absolute; left: 1%; right: 1%; top: 46%; font-size: max(13px, calc(.033 * var(--sw))); font-weight: 600; line-height: 1.16; text-wrap: balance; }
@@ -112,4 +115,80 @@
   .tela.mapa > footer .ui-placa::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(.5886 * var(--sw)); height: calc(.0856 * var(--s)); translate: -50% -50%; background: url(../arte/ui/mp-tabua.webp) center / 100% 100% no-repeat; }
   .tela.mapa > footer .ui-placa .ui-t1 { color: #efd29c !important; font-family: var(--letra-titulo) !important; font-weight: 700; font-size: calc(.042 * var(--sw)); line-height: 1; letter-spacing: 0; white-space: nowrap; -webkit-text-stroke: 0; text-shadow: 0 2px 2px rgba(30, 12, 2, .8) !important; }
   .tela.mapa > footer .ui-placa:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+}
+
+/* computador (mp2-computador, 2688 x 1512): o palco de barraca-pc.css, 16:9 que estica até 10%; left/top em % do palco, o resto é a cor da noite */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  html:has(.mapa) { background: #131b30; }
+  #tela > .mapa {
+    --sw: min(100vw, 195.56dvh); --s: min(100dvh, 61.875vw);
+    position: fixed; left: calc((100vw - var(--sw)) / 2); top: calc((100dvh - var(--s)) / 2); display: block; width: var(--sw); max-width: none; height: var(--s);
+    margin: 0; padding: 0; overflow: clip; color: #f3e7cc; font-family: var(--letra-texto); text-shadow: 0 2px 3px rgba(0, 0, 0, .7);
+  }
+  #tela > .mapa::before, #tela > .mapa::after { content: none; }
+  .mp-fundo { position: absolute; inset: 0; z-index: -1; background: url(../arte/mesa/mapa-rua-pc.webp) 0 0 / 100% 100% no-repeat; pointer-events: none;
+    --fx: min((100vw - var(--sw)) / 2, 3%); --fy: min((100dvh - var(--s)) / 2, 3%);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent), linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent) intersect, linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); }
+
+  /* cabeçalho */
+  #tela > .mapa > .mp-menu { position: absolute; left: 4.72%; top: 8.07%; translate: -50% -50%; display: grid; place-items: center; width: max(44px, .045 * var(--sw)); height: max(44px, .065 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
+  #tela > .mapa > .mp-menu .ui-ic { width: calc(.032 * var(--sw)); height: calc(.0503 * var(--s)); background: url(../arte/ui/ms-menu.webp) center / 100% 100% no-repeat; filter: none; -webkit-mask: none; mask: none; }
+  #tela > .mapa > .mp-menu:focus-visible { outline: 3px solid #fff; }
+  html #tela > .mapa.balcao > header > h1 { position: absolute; left: 50.04%; top: 7.97%; translate: -50% -50%; flex: none; width: max-content; margin: 0; scale: .86 1; color: #f3e7cc !important; font: 800 calc(.039 * var(--sw))/1 var(--letra-texto); font-family: var(--letra-texto) !important; letter-spacing: 0; text-align: center; white-space: nowrap; text-shadow: 0 2px 3px rgba(0, 0, 0, .7) !important; }
+  /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
+  html #tela > .mapa.balcao > header > .saldo { position: absolute; right: 3.01%; top: 7.97%; translate: 0 -50%; display: flex; align-items: center; gap: calc(.003 * var(--sw)); width: auto; height: auto; padding: 0; background: none; font-size: 0; }
+  html #tela > .mapa.balcao > header > .saldo::before { content: ""; width: calc(.0513 * var(--sw)); height: auto; aspect-ratio: 94 / 96; clip-path: none; background: url(../arte/ui/ms-moeda.webp) center / 100% 100% no-repeat; }
+  #tela > .mapa > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; color: #f3e7cc; font: 800 calc(.038 * var(--sw))/1 var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; }
+
+  /* os pratos. --x/--y/--d (centro e diâmetro em % da pintura) vêm do mapa.js; o 8º é maior e o que está nele cresce junto */
+  .mapa .rua { position: absolute; inset: 0; pointer-events: none; text-shadow: none; }
+  .trilha li { --u: calc(var(--d) * (var(--sw) + 1.7778 * var(--s)) / 2182); left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+  /* a fase da Velha: a cadeira e a mesa do prato grande, o número numa bolinha em cima, à esquerda */
+  .trilha li.velha::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 100%; translate: none; background: url(../arte/ui/mp-velha-pc.webp) center / 100% 100% no-repeat; }
+  .trilha li.velha > b { inset: auto; left: calc(50% - 4 * var(--u)); top: calc(50% - 4 * var(--u)); translate: -50% -50%; box-sizing: border-box; width: calc(3.6 * var(--u)); height: calc(3.6 * var(--u)); padding: 0; border: calc(.35 * var(--u)) solid #241a22; border-radius: 50%; background: #f8ecd0; color: #1d1721; font-size: calc(2.5 * var(--u)); }
+  .trilha li.velha.d2 > b { font-size: calc(2.1 * var(--u)); }
+  .trilha li.velha.d3 > b { font-size: calc(1.6 * var(--u)); }
+
+  .trilha .pl-c { background-image: url(../arte/ui/mp-carimbo-pc.webp); }
+
+  /* o que a parada deu: na pedra do chão, embaixo da tábua */
+  .mapa .mp-fala { position: absolute; left: 81.21%; top: 95.4%; translate: -50% -50%; width: calc(.3 * var(--sw)); margin: 0; color: #f3e7cc; font: 600 max(14px, calc(.0145 * var(--sw)))/1.1 var(--letra-texto); text-align: center; text-wrap: balance; }
+
+  /* as pedras: o botão é o contorno de giz da imagem */
+  .mapa .parada, .pd-nota { position: absolute; top: 78.44%; box-sizing: border-box; width: 27.46%; height: 17.13%; margin: 0; padding: 0; border: 0; background: none; color: #f3e7cc; font: 600 14px/1.1 var(--letra-texto); text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
+  .mapa .parada { cursor: pointer; }
+  .mapa .parada:nth-child(1), .pd-nota.e { left: 4.7%; }
+  .mapa .parada:nth-child(2), .pd-nota.d, .mapa .mp-ro { left: 35.12%; }
+  .mapa .parada[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; pointer-events: none; }
+  .mapa .parada:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
+
+  /* passo da fase: as linhas no meio da pedra */
+  .p-c { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: calc(.007 * var(--sw)); }
+  .p-c > * { position: static; translate: none; }
+  .c-fase { font-size: calc(.032 * var(--sw)); font-weight: 800; }
+  .c-meta { font-size: max(14px, calc(.0198 * var(--sw))); font-weight: 600; white-space: normal; text-wrap: balance; }
+  .c-premio { color: #f2d28f; font-size: max(14px, calc(.021 * var(--sw))); font-weight: 800; }
+  .mapa .parada:has(.com-velha) { top: 77.4%; height: 19.2%; } /* com a regra: um pouco mais alta */
+  .com-velha { gap: 1px; padding: 0 3%; }
+  .com-velha .c-fase { font-size: calc(.025 * var(--sw)); }
+  .com-velha .c-meta, .com-velha .c-premio { font-size: max(14px, calc(.0165 * var(--sw))); }
+  .p-c.com-velha > .c-velha, .pd-nota.d { font-size: max(14px, calc(.0148 * var(--sw))); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
+  .pd-nota.d { display: flex; flex-direction: column; justify-content: center; padding: 0 1.5%; font-size: max(14px, calc(.0175 * var(--sw))); }
+
+  /* passo da parada: o medalhão meio para fora da pedra, o nome e a descrição */
+  .na-parada .p-i { position: absolute; left: 50%; top: 0; translate: -50% -50%; width: calc(.072 * var(--sw)); height: calc(.072 * var(--sw)); pointer-events: none; }
+  .na-parada .p-t { position: absolute; inset: 0; display: block; pointer-events: none; }
+  .p-t b { position: absolute; left: 0; right: 0; top: 46%; translate: 0 -50%; font-size: calc(.025 * var(--sw)); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .p-t span { position: absolute; left: 3%; right: 3%; top: 58%; font-size: max(14px, calc(.0142 * var(--sw))); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+
+  /* só olhar: a fase atual na pedra da esquerda, o aviso na outra */
+  .mapa .mp-ro { top: 78.44%; translate: none; display: flex; align-items: center; justify-content: center; width: 27.46%; height: 17.13%; padding: 0 1%; font-size: max(14px, calc(.018 * var(--sw))); }
+
+  /* a tábua à direita das pedras */
+  #tela > .mapa > footer .ui-placa { position: absolute; left: 81.21%; top: 87%; translate: -50% -50%; display: grid; place-items: center; width: calc(.3 * var(--sw)); height: max(44px, .105 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-image: none; background: none; isolation: isolate; }
+  #tela > .mapa > footer .ui-placa::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(.324 * var(--sw)); height: calc(.1475 * var(--s)); translate: -50% -50%; background: url(../arte/ui/mp-tabua.webp) center / 100% 100% no-repeat; }
+  #tela > .mapa > footer .ui-placa .ui-t1 { color: #efd29c !important; font-family: var(--letra-titulo) !important; font-weight: 700; font-size: calc(.0242 * var(--sw)); line-height: 1; letter-spacing: 0; white-space: nowrap; -webkit-text-stroke: 0; text-shadow: 0 2px 2px rgba(30, 12, 2, .8) !important; }
+  #tela > .mapa.na-parada > footer .ui-placa .ui-t1 { font-size: calc(.0215 * var(--sw)); } /* "CONFIRMAR PARADA" é mais comprido */
+  #tela > .mapa > footer .ui-placa:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 }

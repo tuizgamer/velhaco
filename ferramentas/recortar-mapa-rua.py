@@ -172,3 +172,38 @@ caixa = (312, 2420, 1202, 2650)
 peca(cor, alfa, caixa, 'mp-tabua')
 pct('tabua com brilho', *caixa)
 pct('tabua', 346, 2454, 1168, 2617)
+
+# o computador (mp2-computador-*, 2688 x 1512): o fundo e a Velha do prato grande; o carimbo; tábua, gralha e prato dourado são os do celular
+PC, PCV = ler('mp2-computador-novo.jpeg'), ler('mp2-computador-vazia.jpeg')
+H, W = PCV.shape[:2]
+K = 1920 / W
+salvar(PCV, 'mesa/mapa-rua-pc.webp', 82)
+# os pratos na ordem da RUA (os números pintados na imagem estão fora de ordem); o 8º é o grande
+RUA = [(478, 505), (903, 484), (1306, 531), (952, 708), (919, 948), (1419, 768), (1857, 606), (2183, 903)]
+PRATOS = [circulo(PCV, x, y, 125, 170) if i == 7 else circulo(PCV, x, y, 60, 100) for i, (x, y) in enumerate(RUA)]
+for i, (cx, cy, r) in enumerate(PRATOS, 1):
+    print(f'prato pc {i}: x {cx / W * 100:.2f} y {cy / H * 100:.2f} d {2 * r / W * 100:.2f}')
+cx, cy, r = PRATOS[7]
+caixa = (int(cx - r), int(cy - r), int(np.ceil(cx + r)), int(np.ceil(cy + r)))
+peca(PC, disco((H, W), cx, cy, r), caixa, 'mp-velha-pc')
+pct('velha pc', *caixa)
+# o carimbo desta pintura tem o anel mais forte que o do celular: a mesma receita, no prato 1
+cx, cy, r = PRATOS[0]
+cr = PC.astype('float32')
+azul = np.clip((cr[..., 2] - cr[..., 0] + 30) / 75, 0, 1) * disco((H, W), cx, cy, r - 7)
+tinta = np.zeros_like(PC) + np.median(PC[azul > .95], 0).astype('uint8')
+q = round(r)
+peca(tinta, azul, (round(cx) - q, round(cy) - q, round(cx) + q, round(cy) + q), 'mp-carimbo-pc')
+# a lanterna vermelha da fase com opção difícil: a do prato que na imagem tem o "6" (a do "3" pega o brilho dourado). Contorno por formas simples, em 4x
+f = np.zeros((4 * 96, 4 * 84), 'uint8')
+X0, Y0 = 1929, 604
+cv2.ellipse(f, (172, 142 - 74), (42, 50), 0, 0, 360, 255, -1)  # a alça e o vão dela
+cv2.ellipse(f, (171, 144 - 74), (27, 36), 0, 0, 360, 0, -1)
+cv2.ellipse(f, (172, 212), (135, 124), 0, 0, 360, 255, -1)  # o corpo
+cv2.ellipse(f, (171, 96), (66, 36), 0, 0, 360, 255, -1)  # a tampa e o pé
+cv2.ellipse(f, (173, 334), (68, 31), 0, 0, 360, 255, -1)
+alfa = np.zeros((H, W), 'float32')
+alfa[Y0:Y0 + 96, X0:X0 + 84] = cv2.resize(f, (84, 96), interpolation=cv2.INTER_AREA) / 255
+x, y, w, h = cv2.boundingRect((alfa > 0).astype('uint8'))
+peca(PC, alfa, (x, y, x + w, y + h), 'mp-lanterna')
+pct('lanterna', x, y, x + w, y + h)

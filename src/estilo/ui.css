@@ -222,8 +222,8 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 .etq { padding: 0 4px; border: solid transparent; border-width: 7px 9px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 7px 9px stretch; color: #3A2615; font: 600 13px/1.3 var(--letra-texto); }
 
 /* letra entalhada dos títulos (como na placa "FASE 1/8"): contorno grosso de tinta por baixo do creme e um degrau curto embaixo. Vale sobre o que cada tela define */
-:is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .mapa > header h1, .regras > header h1, .fim h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q) {
+:is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .regras > header h1, .fim h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q) {
   color: #f8e2a8 !important; -webkit-text-stroke: .18em #3b1d0b; paint-order: stroke fill; text-shadow: 0 .14em 0 #3b1d0b, 0 .22em .12em rgba(0, 0, 0, .4) !important;
 }
 /* a fonte dos títulos do menu: os mesmos de cima, mais os cartões e o carimbo (tinta escura, sem contorno) */
-:is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .mapa > header h1, .regras > header h1, .fim h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q, .ui-cartao .ui-t1, .ui-selo .ui-t1) { font-family: var(--letra-menu) !important; }
+:is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .regras > header h1, .fim h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q, .ui-cartao .ui-t1, .ui-selo .ui-t1) { font-family: var(--letra-menu) !important; }

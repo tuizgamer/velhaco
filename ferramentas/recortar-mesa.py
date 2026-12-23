@@ -345,38 +345,13 @@ def maos_velha(nome):
 for _n in ('gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca'):
     maos_velha(_n)
 
-# mapa pintado da Feira: só a folha de papel de cada pintura, com o contorno de tinta e sem a madeira
-def folha_mapa(arq, caixa, larg, nome):
-    """Recorta a folha (máscara por brilho, maior componente, preenchida por dentro). Devolve a caixa exata do recorte, em pixels da pintura."""
-    im, pad = ler(arq), 8
-    x0, y0, x1, y1 = (round(v * 2688 / 2576) for v in caixa)
-    x0 = max(x0 - pad, 0)  # em cima não sobra margem: a madeira ali tem veios claros
-    p = im[y0:y1 + pad, x0:x1 + pad]
-    m = cv2.morphologyEx((p.min(-1) > 90).astype('uint8'), cv2.MORPH_CLOSE, np.ones((25, 25), 'uint8'))
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((31, 31), 'uint8'))  # corta as frestas claras da madeira que encostam na folha
-    _, rot, st, _ = cv2.connectedComponentsWithStats(m)
-    m = (rot == 1 + st[1:, 4].argmax()).astype('uint8')
-    fora = np.pad(1 - m, 1, constant_values=1).astype('uint8')
-    cv2.floodFill(fora, np.zeros((fora.shape[0] + 2, fora.shape[1] + 2), 'uint8'), (0, 0), 2)
-    m = (fora[1:-1, 1:-1] != 2).astype('uint8')  # o que não é fora é papel: o desenho escuro não fura
-    m = cv2.dilate(m, np.ones((13, 13), 'uint8'))  # devolve o contorno de tinta
-    q = p.astype(int)
-    madeira = (q.max(-1) > 66) & (q.max(-1) - q.min(-1) > .36 * q.max(-1)) & (q.min(-1) < 125)  # castanho, mais saturado que o papel: madeira, não tinta
-    m = m & ~(madeira & (m - cv2.erode(m, np.ones((31, 31), 'uint8'))).astype(bool)).astype('uint8')  # só na faixa junto à borda
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
-    ys, xs = np.nonzero(m)
-    ya, yb, xa, xb = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    a = cv2.GaussianBlur(m * 255, (3, 3), 0)
-    im = Image.fromarray(np.dstack([p, a])[ya:yb, xa:xb], 'RGBA')
-    salvar(im, nome, round(larg * max(1, im.height / im.width)), 80)  # a largura é que manda
-    return x0 + xa, y0 + ya, xb - xa, yb - ya
+# o Caminho da Feira: ferramentas/recortar-mapa-rua.py
 
-
-print('mapa-pc caixa (x, y, w, h):', folha_mapa('v2_mapa_pc.jpg', (198, 355, 2380, 1095), 2000, 'mapa-pc'))  # o mapa do celular em pé: recortar-mapa-rua.py
-
-# as 8 marcas, em grade 4x2 sobre verde
+# as marcas em uso, de uma grade 4x2 sobre verde
 marcas = ler('v2_mapa_marcas.jpg')
 for i, nome in enumerate(('mascate', 'evento', 'banco', 'tesouro', 'normal', 'dificil', 'velha', 'feita')):
+    if nome not in ('banco', 'tesouro'):
+        continue  # as outras saíram do jogo
     h, w = marcas.shape[0] // 2, marcas.shape[1] // 4
     c = marcas[i // 4 * h:(i // 4 + 1) * h, i % 4 * w:(i % 4 + 1) * w].astype('float32')
     verde = c[..., 1] - np.maximum(c[..., 0], c[..., 2])
