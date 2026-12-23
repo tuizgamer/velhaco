@@ -120,7 +120,7 @@ flowchart LR
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé), `mapa.css` (computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-pc`, `marca-*`; `ui/mp-*` |
-| `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé) | `ev.` | `mesa/pessoa-*`, `marca-evento` |
+| `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*`, `marca-evento` |
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
 | `fim.js` (vitória e derrota) | `fim.css` | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/velha-venceu`, `velha-empate`, `gralha-asas`, `gralha-triste`, `corda`, `lamparina`, `bandeira-*` |
@@ -189,6 +189,7 @@ Pontos conferidos:
 | Caminho da Feira em pé: a cena pintada, com cada peça em fração dela (a faixa das pedras estica no celular alto); estados dos pratos (carimbo, gralha, próxima, Velha, lamparina) | `src/estilo/mapa-rua.css`; arte `mesa/mapa-rua-cel`, `ui/mp-*` (e `ms-menu`, `ms-moeda`); textos e classes em `src/telas/mapa.js`; recorte `ferramentas/recortar-mapa-rua.py` |
 | Partida a giz: o que celular em pé e computador têm igual (letra de giz, trilho, riscos, ícones) | `src/estilo/campo-giz.css` |
 | Evento e Banco como barraca de feira, em pé (textos e áreas de toque sobre o fundo pintado) | `src/estilo/barraca.css`; arte `mesa/barraca.webp` e `mesa/pessoa-*` |
+| A mesma barraca no computador (palco 16:9 que estica até 10%; ☰ no lugar da seta; ferramentas na parede só na Ourives) | `src/estilo/barraca-pc.css`; arte `mesa/barraca-pc.webp`, `ui/ev-tabua*`, `ui/ev-ferr-*`, `ui/ms-menu`, `ui/ms-moeda` |
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
 | Layout da partida no computador | `src/estilo/campo-pc.css` |
 | Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
@@ -207,7 +208,7 @@ Pontos conferidos:
 | Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
 | Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
-| Arte do chão da rua (fundos do celular e do computador, cova, moeda, saco, monte, gralha pousada) e da barraca dos eventos (fundo, ✓, moedas, carta dourada, seta) | `ferramentas/recortar-rua.py` |
+| Arte do chão da rua (fundos do celular e do computador, cova, moeda, saco, monte, gralha pousada) e da barraca dos eventos (fundo, ✓, moedas, carta dourada, seta; no computador, fundo, tábuas e ferramentas) | `ferramentas/recortar-rua.py` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
 | Falas e poses da gralha | `src/pecas/mesa.js` função `gralha`; falas do tutorial `tut.<n>` |
 | Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js`; lousa `src/pecas/lousa.js` e `src/estilo/tutorial.css`; lista dos capítulos na aba Aprender de `ajuda.js` |

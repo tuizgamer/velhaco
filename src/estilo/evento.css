@@ -1,5 +1,5 @@
 /* Evento, Banco e Recompensa (evento-*-novo.jpg, recompensa-novo.jpg): cartões de papel que se selecionam (borda dourada e ✓) e uma placa de couro que confirma.
-   Os cartões (.ev-op, src/pecas/opcao.js) valem em qualquer tela; o desenho em pé da Recompensa está no bloco do fim e o do evento em barraca.css. Depois de feira.css e folhas.css. */
+   Os cartões (.ev-op, src/pecas/opcao.js) valem em qualquer tela; o desenho em pé da Recompensa está no bloco do fim e o do evento em barraca.css e barraca-pc.css. Depois de feira.css e folhas.css. */
 .ev-ret { display: contents; }
 .ev-fita { display: none; }
 .ev-lista { display: grid; gap: 10px; }
@@ -34,7 +34,7 @@
 /* galeria: o cartão sozinho sobre a folha */
 .galeria .item > :is(.ev-lista, .recompensa) { width: 290px; padding: 12px; background: var(--miolo); color: var(--tinta); border-radius: 6px; }
 
-/* computador: o cartão cresce com a tela, a confirmação ao lado de "seguir sem escolher" */
+/* computador: a Recompensa (o evento é a barraca, em barraca-pc.css) */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .ev-lista { gap: calc(1 * var(--u)); }
   .ev-op > .ui-ic { height: calc(3.6 * var(--u)); }
@@ -42,17 +42,9 @@
   .ev-op .mt { width: calc(3.2 * var(--u)); }
   .ev-op > .uma { --cw: calc(2.6 * var(--u)); width: calc(2.6 * var(--u)); }
   .recompensa .ev-lista { margin-top: calc(.8 * var(--u)); }
-  .ev-cap { font-size: max(12px, .9 * var(--u)); }
-  .ev-falta { font-size: max(12px, .9 * var(--u)); }
   .ev-ck { width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); margin-top: calc(-1.1 * var(--u)); right: calc(1.2 * var(--u)); }
   .ev-ck::after { left: 32%; top: 12%; width: 22%; height: 46%; }
   .ev-op.ev-op.ev-op { padding-right: calc(4.4 * var(--u)); }
-  .evento > header .ui-bq { width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); }
-  .evento > footer { gap: calc(1.4 * var(--u)); }
-  .evento > footer .tabuleta { width: calc(24 * var(--u)); }
-  .evento > footer .ui-placa { --q: calc(.36 * var(--u)); width: calc(66 * var(--q)); min-height: calc(5.6 * var(--u)); height: auto; }
-  .evento > footer .ui-placa .ui-t1 { font-size: max(16px, calc(4 * var(--q))); white-space: nowrap; }
-  .evento > footer .ui-placa .ui-t1::after { content: " \25B6"; }
   .recompensa > footer .ui-placa .ui-t1::after { content: " \25B6"; }
   .recompensa .corpo .ev-lista > .opcao.ev-op { min-height: calc(6.4 * var(--u)); margin-top: 0; }
   .recompensa .ev-lista { gap: calc(.8 * var(--u)); }

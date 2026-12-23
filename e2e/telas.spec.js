@@ -383,6 +383,26 @@ test('mapa em pé: cada peça no lugar dela na imagem do Caminho da Feira', asyn
   }
 });
 
+test('barraca no computador: cada peça no lugar dela na imagem da feira', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'desenho do computador');
+  const { no, salva } = noMapa('evento');
+  await voltar(page, { 'velhaco.partida': salva });
+  await page.goto('/');
+  await a(page, 'cont').click();
+  await page.locator(`[data-no="${no}"]`).click();
+  await a(page, 'ok').click();
+  // centro x e y, em % da tela (1920x1080), medidos em campo-ideias/ev1-computador
+  const REF = { '.ui-bq .ui-ic': [4, 6.8], h1: [50, 22.5], '.ev-fita': [27.7, 81], '.ev-op:nth-child(1)': [71.8, 50.9], '.ev-op:nth-child(2)': [71.8, 67.6], 'footer .tabuleta': [60.7, 90.6], 'footer .ui-placa': [82.9, 90.6] };
+  for (const [s, [x, y]] of Object.entries(REF)) {
+    const b = await page.locator(`.evento ${s}`).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 19.2 - x), `${s} x`).toBeLessThan(1);
+    expect.soft(Math.abs((b.y + b.height / 2) / 10.8 - y), `${s} y`).toBeLessThan(1);
+  }
+  const p = await page.locator('.evento .pessoa').boundingBox(); // atrás do balcão, cortada na linha do tampo (o Banco usa outra)
+  expect(Math.abs((p.x + p.width / 2) / 19.2 - 28.1)).toBeLessThan(1);
+  expect(Math.abs((p.y + p.height) / 10.8 - 75.2)).toBeLessThan(1);
+});
+
 test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async ({ page }, info) => {
   const erros = vigiar(page);
   await voltar(page, RICO);

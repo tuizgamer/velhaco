@@ -42,7 +42,7 @@ export function montar(el, { run }, ir) {
   function quadro() {
     const e = escolhida();
     if (!e) return `<p class="ms-dica">${esc(dica())}</p>`;
-    return `<b class="ms-nome" data-cabe>${esc(e.nome)}</b><span class="ms-tipo" data-cabe>${esc(e.tipo)}</span>`
+    return `<b class="ms-nome${e.nome.length > 15 ? ' longo' : ''}" data-cabe>${esc(e.nome)}</b><span class="ms-tipo" data-cabe>${esc(e.tipo)}</span>`
       + `<p class="ms-desc">${esc(e.desc)}${e.fin ? `<span>${esc(e.fin)}</span>` : ''}</p>`
       + `<button class="ms-tabua ms-acao" type="button" data-a="${e.a}" data-k="acao" aria-disabled="${!!e.motivo}"><span data-cabe>${esc(e.acao)}</span></button>`;
   }

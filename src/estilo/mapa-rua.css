@@ -87,7 +87,8 @@
   .p-c.com-velha { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; padding: 0 4%; }
   .p-c.com-velha > * { position: static; translate: none; }
   .com-velha .c-fase { font-size: max(15px, calc(.047 * var(--sw))); }
-  .com-velha .c-meta, .com-velha .c-premio { margin: 0; max-width: none; font-size: max(13px, calc(.033 * var(--sw))); }
+  .com-velha .c-meta, .com-velha .c-premio { margin: 0; font-size: max(13px, calc(.033 * var(--sw))); }
+  .com-velha .c-premio { max-width: none; } /* o nome mais comprido passa um pouco, por igual dos dois lados */
   .p-c.com-velha > .c-velha, .pd-nota.d { font-size: max(13px, calc(.033 * var(--sw))); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
   .pd-nota.d b { display: block; color: #f2d28f; }
   .pd-nota.d { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 0 2%; }
