@@ -14,12 +14,12 @@ import { quadroConfirma } from '../pecas/quadros.js';
 import { snd } from '../som/efeitos.js';
 import { ligar, ondeVai } from './base.js';
 
-const FILEIRA = 5; // baralhos por fileira de bandejas; a régua de pontos só existe a partir da segunda fileira
+const FILEIRA = 6; // baralhos por fileira de bandejas; a régua de pontos só existe a partir da segunda fileira
 const descr = id => t(`deck.${id}.rule`).replace(/^<b>[^<]*<\/b>:\s*/, '').replace(/<[^>]+>/g, '').replace(/^./u, c => c.toLocaleUpperCase()); // o dicionário traz "<b>Nome</b>: ..." e o nome já está na plaqueta
 export function montar(el, params, ir) {
   const desafio = bossById(params.modo) ? params.modo : null, antiga = partidaSalva(), salva = !!antiga;
   let modo = desafio || (params.modo === 'infinita' && ladOpen(colecao()) ? 'infinita' : 'normal'), lad = 0, visto = colecao().sel, confirma = false, voltaFoco = false; // visto = baralho na folha; só vira o escolhido se for do jogador
-  const tranca = id => (ownsDeck(colecao(), id) ? '' : id === 'caos' ? t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }) : id === 'fauna' ? t('dk.lock.fauna') : t('dk.lock.shop', { p: ECO.DECK_PRICE[id] }));
+  const tranca = id => (ownsDeck(colecao(), id) ? '' : id === 'caos' ? t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }) : id === 'fauna' || id === 'espaco' ? t('dk.lock.' + id) : t('dk.lock.shop', { p: ECO.DECK_PRICE[id] }));
   const escolher = id => { visto = id; if (!tranca(id)) guardarColecao(pickDeck(colecao(), id)); };
   const passo = n => { const id = DECK_IDS[DECK_IDS.indexOf(visto) + n]; if (id) escolher(id); };
   const comecar = () => { const run = novaPartida(modo, lad); ir(ondeVai(run), { run }); };

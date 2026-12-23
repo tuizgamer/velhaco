@@ -36,5 +36,11 @@ export const DECKS = {
     comp: { cols: ['R', 'Y', 'G', 'B'], fixas: { G: 'bdacbdacbd', B: 'acbdacbdac', Y: 'dbcadbcadb', R: 'cadbcadbca' }, rep: 0, skip: 1, p2: 1, wild: 2, clear: 2, pedra: 2, extra: 0 },
     rules: R,
   },
+  espaco: { // 54 cartas fixas (PRD §20.1), com o astro no lugar do Tipo e a massa no Valor
+    sample: { c: 'Y', s: 'b', n: 7 }, attrs: ATTRS,
+    // a = estrela, b = planeta, c = lua, d = cometa; a posição é o Valor
+    comp: { cols: ['R', 'Y', 'G', 'B'], fixas: { G: 'bdbaddcabc', B: 'cccdbabdaa', Y: 'aadbccdbdb', R: 'dbacabaccd' }, rep: 0, skip: 1, p2: 1, wild: 2, clear: 2, pedra: 2, extra: 0 },
+    rules: { ...R, orbita: 1 }, // estrela, planeta e lua em fila formam o Alinhamento
+  },
 };
 export const DECK_IDS = Object.keys(DECKS);

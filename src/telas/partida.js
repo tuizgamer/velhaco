@@ -235,9 +235,10 @@ export function montar(el, params, ir) {
 
     if (anim?.f.shapes) ultima = conta(anim.f.shapes);
     const fala = [treino ? msg : '', previa || (c?.a && !treino ? nomeCarta(c) : treino ? '' : msg)].filter(Boolean).join(' ');
+    const faixa = (cl, h) => `<p class="${cl}${h.replace(/<[^>]*>/g, '').length > 46 ? ' longo' : ''}">${h}</p>`; // h: HTML já escapado; longo: letra menor no computador, para caber entre o # e a mão
     const pv = c?.a === 'wild'
       ? `<div class="fams"><span class="pk" data-cabe>${esc(t('pk'))}</span>${cores.map(f => `<button class="fam f${f}" data-w="${f}" data-k="w${f}" aria-pressed="${f === wc}" aria-label="${esc(nomeCor(f))}">${f === wc ? '<span class="chk">✓</span>' : ''}</button>`).join('')}</div>`
-      : `<p class="conta">${ultima || '–'}</p><p class="msg">${esc(treino ? fala : avisoFaixa())}</p>`; // um de cada vez: a conta enquanto pontua, o aviso no resto do tempo (no treino a fala é da gralha)
+      : faixa('conta', ultima || '–') + faixa('msg', esc(treino ? fala : avisoFaixa())); // um de cada vez: a conta enquanto pontua, o aviso no resto do tempo (no treino a fala é da gralha)
 
     const bid = bossOf(run), b = bid && bossById(bid);
     const nomeForma = ks => (!ks ? t('pt.ext.antes') : ks.length > 1 ? t('pt.ext.formas', { n: ks.length }) : shapeName(ks[0]));

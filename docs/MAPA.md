@@ -212,7 +212,7 @@ Pontos conferidos:
 | Compra, venda e fusão no Armazém | regra `src/meta/armazem.js`; tela `src/telas/armazem.js`; preços `src/content/economy.js` |
 | Música de uma tela | `src/main.js` função `tocar`; faixas e volume em `src/som/musica.js` |
 | Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
-| Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
+| Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`; ações e símbolos do Espaço: `recortar-espaco.py [pasta das imagens]`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
 | Arte do chão da rua (fundos do celular e do computador, cova, saco, monte, gralha pousada) e da barraca dos eventos (fundo, ✓, moeda de giz do preço, carta dourada, seta; no computador, fundo, tábuas e ferramentas) | `ferramentas/recortar-rua.py` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |

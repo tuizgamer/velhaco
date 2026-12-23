@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape } from './score.js';
 
-export const ENGINE_VERSION = '1.14.0';
+export const ENGINE_VERSION = '1.15.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -22,7 +22,7 @@ export const sellValue = (run, m) => (has(run, 'reembolso') ? m.paid : Math.floo
 // Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
 export const bossOf = run => run.pboss || run.boss; // Dona Risca (run.boss) tem a regra da Velha da fase (run.pboss)
 const deckRules = run => DECKS[run.deckId || 'inicial'].rules;
-export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq });
+export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq, orbita: deckRules(run).orbita });
 // meta de uma fase no baralho da partida (Caos: +15 %)
 // Ladeira: metas +x % (só quando há degrau, para lad 0 não mudar nem um número)
 const sc = (v, pct) => (pct ? (v * (100 + pct)) / 100 : v);

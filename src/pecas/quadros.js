@@ -3,7 +3,7 @@ import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
-import { FORMAS, mini } from './formas.js';
+import { FORMAS, ALINHAMENTO, mini } from './formas.js';
 import { comSimbolos } from './simbolos.js';
 import { botaoPerg, botaoTinta, etiquetaLig, linhaAcao, placa, troca } from './ui.js';
 
@@ -18,10 +18,10 @@ export const quadroPausa = o => `<div class="papel"><header class="fr-topo"><h2 
   + `<div class="fr-acoes">${linhaAcao(t('pa.regras'), 'ic-livro', { a: 'regras' })}${o.tela}${linhaAcao(t(o.treino ? 'aria.menu' : 'pa.sair'), 'ic-porta', { a: 'menu' })}${o.mapa ? linhaAcao(t('mp.hud'), 'ic-pergaminho', { a: 'mapa' }) : ''}${o.treino ? linhaAcao(t('pa.pular'), 'tinta-pular', { a: 'formar' }) : ''}</div></div></div>`
   + botaoTinta(t('pa.cont'), { a: 'fechar' });
 
-// Regras na mesma folha da Pausa. eq: bônus do "=" no baralho em uso (10, ou 15 no Numerólogo). O ENTENDI fica fora do miolo que rola
-export const quadroRegras = ({ eq }) => `<div class="papel regras-q"><header class="fr-topo"><h2 id="t-regras">${esc(t('rg.titulo'))}</h2></header><div class="rg-corpo">`
+// Regras na mesma folha da Pausa. eq: bônus do "=" no baralho em uso (10, ou 15 no Numerólogo); orbita: o baralho tem o Alinhamento. O ENTENDI fica fora do miolo que rola
+export const quadroRegras = ({ eq, orbita }) => `<div class="papel regras-q"><header class="fr-topo"><h2 id="t-regras">${esc(t('rg.titulo'))}</h2></header><div class="rg-corpo">`
   + `<section class="rg-ligs"><h3>${esc(t('rg.s1'))}</h3>${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: eq }))}</section>`
-  + `<section class="rg-formas"><h3>${esc(t('rg.s2'))}</h3>${FORMAS.map(([k, c]) => `<div class="ui-forma">${mini(k, c)}<p><b>${esc(shapeName(k))}</b> <span>${esc(t('rg.f.' + (k.startsWith('Linha') ? 'line' : k)))}</span></p></div>`).join('')}</section>`
+  + `<section class="rg-formas"><h3>${esc(t('rg.s2'))}</h3>${(orbita ? [...FORMAS, ALINHAMENTO] : FORMAS).map(([k, c]) => `<div class="ui-forma">${mini(k, c)}<p><b>${esc(shapeName(k))}</b> <span>${esc(t('rg.f.' + (k.startsWith('Linha') ? 'line' : k)))}</span></p></div>`).join('')}</section>`
   + `<section class="rg-acoes"><h3>${esc(t('rg.s3'))}</h3><ul>${[['tinta-limpar', 'cp.d.clear'], ['tinta-pular', 'cp.d.skip'], ['tinta-trocar', 'rg.a.desc']].map(([ic, k]) => `<li><i class="ui-ic ${ic}" aria-hidden="true"></i><span>${nomeEfeito(t(k))}</span></li>`).join('')}</ul></section></div></div>`
   + botaoTinta(t('rg.ok'), { a: 'fechar-r' });
 

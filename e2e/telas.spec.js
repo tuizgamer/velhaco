@@ -11,7 +11,7 @@ const vigiar = page => {
 };
 // aparelho de quem já viu a abertura e o treino; `mais` acrescenta chaves
 const voltar = (page, mais = {}) => page.addInitScript(g => { sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
-const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
+const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] }, espaco: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
 const a = (page, v) => page.locator(`[data-a="${v}"]`);
 
 test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', async ({ page }, info) => {
@@ -102,7 +102,7 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   expect(erros).toEqual([]);
 });
 
-for (const deck of ['mono', 'fauna', 'num', 'caos'])
+for (const deck of ['mono', 'fauna', 'espaco', 'num', 'caos'])
   test(`a partida veste o baralho ${deck}`, async ({ page }, info) => {
     const erros = vigiar(page);
     await page.goto(`/?semente=TESTE1&baralho=${deck}`);

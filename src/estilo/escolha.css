@@ -1,6 +1,6 @@
-/* Escolha do baralho (v2_escolha_pc.jpg e v2_escolha_celular.jpg): cinco bandejas com os montes, a folha com a prévia e o letreiro JOGAR.
+/* Escolha do baralho (v2_escolha_pc.jpg e v2_escolha_celular.jpg): seis bandejas com os montes, a folha com a prévia e o letreiro JOGAR.
    --bw é a largura da bandeja; a carta ocupa o pano dela. Depois de armazem.css. */
-.montes { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding: 2px 0 10px; }
+.montes { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; padding: 2px 0 10px; }
 .monte { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 8px; color: #efe6d6; text-shadow: 0 1px 3px #000; }
 .monte > b { display: none; }
 .bandeja { position: relative; display: block; width: var(--bw, 100%); aspect-ratio: 389 / 477; background: url(../arte/mesa/bandeja.webp) center / 100% 100% no-repeat; filter: drop-shadow(3px 5px 3px rgba(20, 12, 10, .5)); }
@@ -63,7 +63,7 @@
   .baralhos > footer .ui-placa { --q: calc(.4 * var(--u)); width: min(100%, calc(60 * var(--q))); }
 }
 
-/* celular em pé (UX de dez/2026): voltar de madeira, título e saldo na barra, os cinco montes, o baralho escolhido num pedestal com os vizinhos espiando
+/* celular em pé (UX de dez/2026): voltar de madeira, título e saldo na barra, os montes, o baralho escolhido num pedestal com os vizinhos espiando
    (deslizar ou ‹ › troca), o nome na plaquinha do pedestal, a folha com a ficha e a placa de couro. Mesma condição de campo-pe.css; paisagem e computador seguem acima. */
 @media (max-aspect-ratio: 4/5) {
   .tela.baralhos { grid-template-rows: 56px auto auto minmax(0, 1fr) auto; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
@@ -74,7 +74,7 @@
   .baralhos > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
   .baralhos > header .saldo > span { font-size: 0; }
   .baralhos > header .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
-  /* um só seletor: a fileira de montes some; a régua (trilho com um ponto por fileira e o pino na atual) só aparece a partir do 6º baralho */
+  /* um só seletor: a fileira de montes some; a régua (trilho com um ponto por fileira e o pino na atual) só aparece a partir da segunda fileira (FILEIRA em baralhos.js) */
   .baralhos .montes { display: none; }
   .baralhos .regua { grid-area: 2 / 1; display: flex; }
   /* pedestal: o escolhido grande no centro, um vizinho de cada lado espiando; setas de latão dos lados, o nome na plaquinha da frente */

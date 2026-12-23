@@ -2794,9 +2794,9 @@ Um baralho temático troca os nomes e os desenhos dos 3 atributos e acrescenta *
 | Família | Habitat: Floresta, Oceano, Deserto, Montanha | Bioma: Mata, Cerrado, Mangue, Caatinga | Estrela: anã vermelha, amarela, gigante azul, verde-aurora | Área: Saúde, Educação, Campo, Tecnologia |
 | Tipo | Dieta: herbívoro, carnívoro, onívoro, insetívoro | Raiz: pivotante, fasciculada, tuberosa, aérea | Corpo: estrela, planeta, lua, cometa | Ferramenta: mãos, livro, engrenagem, coração |
 | Valor | Tamanho: formiga a baleia | Altura: musgo a árvore gigante | Massa | Experiência: estagiário a mestre |
-| **Regra** | **Cadeia alimentar:** carnívoro come o herbívoro vizinho menor e soma o Valor dele | **Crescimento:** a carta que fica uma jogada no tabuleiro ganha +1, até 9 | **Órbita:** lua com planeta, e planeta com estrela, ligam sem nada em comum | **Força-tarefa:** forma com as 4 áreas vale ×3 |
-| Cartas raras | Espécie ameaçada, Migratória | Flores: Ipê, Orquídea, Vitória-régia, Flor-cadáver | Buraco negro, Supernova, Cometa | Professora, Médico, Engenheira, Agricultor |
-| Trapaças próprias | Bando, Ecossistema, Topo da cadeia | Estufa, Floresta alta, Jardineiro | Sistema solar, Telescópio, Eclipse | Plantão, Hora extra, Sindicato |
+| **Regra** | **Cadeia alimentar:** carnívoro come o herbívoro vizinho menor e soma o Valor dele | **Crescimento:** a carta que fica uma jogada no tabuleiro ganha +1, até 9 | **Órbita:** estrela, planeta e lua em fila formam um **Alinhamento** (detalhes abaixo) | **Força-tarefa:** forma com as 4 áreas vale ×3 |
+| Cartas raras | Espécie ameaçada, Migratória | Flores: Ipê, Orquídea, Vitória-régia, Flor-cadáver | Quasar, Supernova, Meteoro | Professora, Médico, Engenheira, Agricultor |
+| Trapaças próprias | Bando, Ecossistema, Topo da cadeia | Estufa, Floresta alta, Jardineiro | Sistema solar, Telescópio, Ocultação | Plantão, Hora extra, Sindicato |
 
 Já existe bastante arte de Fauna e Espaço em `Downloads\VELHACO`. Ela serve de referência de tema.
 
@@ -2874,6 +2874,45 @@ FRAME PATTERNS, large and bold, few repetitions: green has big overlapping leaf 
 
 The only characters allowed are the digits 0 to 9 and "+2". No names, no signatures, no other text.
 ```
+
+#### Espaço: regra, arte e as 40 cartas (decidido em 23/12/2026)
+
+**Só para teste,** como a Fauna: menu DEV ou `?baralho=espaco`. Sai depois do lançamento. Ticket VEL-127. **As 40 pinturas entraram em 23/12/2026,** corrigidas pelas fotos reais dos astros. As cores que fogem do real são de propósito, para a Família: Sol amarelo, auroras verdes de Júpiter e Ganimedes, disco verde da Vega e cometa K2 rosa.
+
+**Regra própria, a Órbita:**
+- **Alinhamento:** 3 cartas numeradas em fila, na ordem **estrela, planeta, lua**, com o planeta no meio, nos dois sentidos e em qualquer direção. Família e Valor não importam. Coringa e ações não entram.
+- **Bolas** = a soma dos Valores, ou a conta das ligações se for maior, **+ 30**, o mesmo número do Contraste. Xis pela cor, como nas outras formas. Usa o Molde da Linha.
+- Nas casas de uma Linha de 3, o Alinhamento toma o lugar dela. Dentro de uma Linha maior ou de um T, vale só a forma maior.
+- **Também é Contraste:** vale só o Contraste, e o jogador ganha **T$1**.
+- Medido em todas as trincas do baralho, sem Trapaças: Linha de 3 rende 56 pontos no meio da lista, Alinhamento 77 e Contraste 176. O Alinhamento aparece 4 vezes menos que a Linha de 3.
+- A "gravidade lateral" das versões antigas foi cortada: contraria a queda só para baixo.
+
+**Nomes trocados,** porque se repetiam: a carta rara Cometa (também é Tipo) virou **Meteoro**; a rara Buraco negro (agora é o desenho do Limpar) virou **Quasar**; a Trapaça Eclipse (também é Velha) virou **Ocultação**, que é a lua passando na frente de uma estrela. As raras e as Trapaças ainda não estão no código.
+
+**Arte, borda infinita:** sem moldura, com o espaço preto até a beirada. A única borda é o canto de recorte curvo na cor da Família, com o número e o símbolo claros (escuros no Amarelo). Era creme até 23/12/2026: astros como Urano e Io enganavam sobre a Família. O canto é camada do jogo; o resto é pintura.
+
+| Ação | Desenho |
+|---|---|
+| Pular | Buraco de minhoca. Aparece a versão 1 (com o facho); a versão 2 (sem o facho) fica pronta no código |
+| Comprar +2 | Duas cartas voando como cometas |
+| Coringa | A gralha surfando um cometa de 4 cores |
+| Limpar | Buraco negro |
+| Pedra | Satélite morto |
+
+**Numeração:** cada Valor tem os 4 Tipos, e cada Tipo tem 10 cartas. Dentro do Tipo, o Valor cresce mais ou menos com a massa.
+
+| Nº | Vermelho | Amarelo | Azul | Verde |
+|---|---|---|---|---|
+| **0** | 'Oumuamua (cometa) | Tau Ceti (estrela) | Encélado (lua) | Vênus (planeta) |
+| **1** | TRAPPIST-1e (planeta) | Sol (estrela) | Tritão (lua) | ZTF (cometa) |
+| **2** | Proxima Centauri (estrela) | 67P (cometa) | Europa (lua) | Terra (planeta) |
+| **3** | Deimos (lua) | Urano (planeta) | NEOWISE (cometa) | Sirius A (estrela) |
+| **4** | Barnard (estrela) | Lua da Terra (lua) | OGLE-390Lb (planeta) | Wirtanen (cometa) |
+| **5** | Proxima b (planeta) | Calisto (lua) | Achernar (estrela) | Lovejoy (cometa) |
+| **6** | AU Microscópio (estrela) | McNaught (cometa) | Netuno (planeta) | Io (lua) |
+| **7** | Fobos (lua) | Saturno (planeta) | Halley (cometa) | Vega (estrela) |
+| **8** | Lua de Sangue (lua) | Hale-Bopp (cometa) | Bellatrix (estrela) | Júpiter (planeta) |
+| **9** | C/2017 K2 (cometa) | J1407b (planeta) | Rigel (estrela) | Ganimedes (lua) |
 
 ### 20.2 Mais Velhas
 
