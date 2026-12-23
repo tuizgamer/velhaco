@@ -14,7 +14,6 @@ import './estilo/campo.css';
 import './estilo/maos.css';
 import './estilo/menu.css';
 import './estilo/feira.css';
-import './estilo/mapa.css';
 import './estilo/mapa-rua.css';
 import './estilo/cavalete.css';
 import './estilo/folhas.css';

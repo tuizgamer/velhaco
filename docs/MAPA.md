@@ -119,8 +119,8 @@ flowchart LR
 | `desafios.js` (Desafios da Velha) | `desafios.css` | `ds.`, `boss.` | `mesa/moldura-*`, `velha-*` |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
-| `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé), `mapa.css` (computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-pc`, `marca-*`; `ui/mp-*` |
-| `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*`, `marca-evento` |
+| `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
+| `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*` |
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
 | `fim.js` (vitória e derrota) | `fim.css` (celular em faixas; computador no palco da barraca) | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/fim-{derrota,vitoria}-{cel,pc}`; `ui/mp-tabua` |
@@ -187,7 +187,7 @@ Pontos conferidos:
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), textos no lugar da imagem, tábua e MENU como áreas de toque; prêmios rolam abaixo do risco | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
 | Chão da rua e topo a giz (partida, em pé) | `src/estilo/rua.css` |
 | Mascate: a gralha com as ofertas penduradas e o cavalete, cada item em fração da cena (o cavalete estica no celular alto) | `src/estilo/cavalete.css`; arte `mesa/mascate-*`, `mesa/cavalete`, `ui/ms-*`; oferta em `src/pecas/oferta.js`; quadro (nome, descrição, tábua) em `src/telas/mascate.js`; recorte `ferramentas/recortar-mascate-rua.py` |
-| Caminho da Feira em pé: a cena pintada, com cada peça em fração dela (a faixa das pedras estica no celular alto); estados dos pratos (carimbo, gralha, próxima, Velha, lamparina) | `src/estilo/mapa-rua.css`; arte `mesa/mapa-rua-cel`, `ui/mp-*` (e `ms-menu`, `ms-moeda`); textos e classes em `src/telas/mapa.js`; recorte `ferramentas/recortar-mapa-rua.py` |
+| Caminho da Feira: a cena pintada, com cada peça em fração dela (em pé a faixa das pedras estica no celular alto; no computador o palco é o da barraca); estados dos pratos (carimbo, gralha, próxima, Velha, lanterna) | `src/estilo/mapa-rua.css`; arte `mesa/mapa-rua-cel` e `mapa-rua-pc`, `ui/mp-*` (e `ms-menu`, `ms-moeda`); textos, classes e centro dos pratos em `src/telas/mapa.js`; recorte `ferramentas/recortar-mapa-rua.py` |
 | Partida a giz: o que celular em pé e computador têm igual (letra de giz, trilho, riscos, ícones) | `src/estilo/campo-giz.css` |
 | Evento e Banco como barraca de feira, em pé (textos e áreas de toque sobre o fundo pintado) | `src/estilo/barraca.css`; arte `mesa/barraca.webp` e `mesa/pessoa-*` |
 | A mesma barraca no computador (palco 16:9 que estica até 10%; ☰ no lugar da seta; ferramentas na parede só na Ourives) | `src/estilo/barraca-pc.css`; arte `mesa/barraca-pc.webp`, `ui/ev-tabua*`, `ui/ev-ferr-*`, `ui/ms-menu`, `ui/ms-moeda` |

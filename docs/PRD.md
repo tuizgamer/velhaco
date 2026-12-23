@@ -464,7 +464,7 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 
 ### 7.2 Caminho da Feira (mapa) ✅
 
-**Decidido em 22/12/2026 (VEL-123):** o mapa pintado fica, agora como um objeto: uma folha de papel aberta no chão da rua, presa por duas pedrinhas. As escolhas são duas pedras da rua escritas a giz, e uma tábua confirma. Imagens: `campo-ideias/mp2-celular-novo.jpeg`, `mp2-parada-novo.jpeg` e `mp2-computador-novo.jpeg`. A ideia da amarelinha (`mp1`) ficou guardada.
+**Decidido em 22/12/2026 (VEL-123):** o mapa pintado fica, agora como um objeto: uma folha de papel aberta no chão da rua, presa por duas pedrinhas. As escolhas são duas pedras da rua escritas a giz, e uma tábua confirma. Imagens: `campo-ideias/mp2-celular-novo.jpeg`, `mp2-parada-novo.jpeg` e `mp2-computador-novo.jpeg`. A fase com opção difícil tem uma lanterna vermelha ao lado do prato. A ideia da amarelinha (`mp1`) ficou guardada.
 
 - A **1ª partida** do jogador é em linha reta, com Mascate depois de cada fase. O mapa entra da 2ª em diante.
 - A **fase 8 é sempre uma Velha** sorteada.

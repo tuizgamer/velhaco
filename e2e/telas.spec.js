@@ -368,7 +368,7 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
   });
 
 test('mapa em pé: cada peça no lugar dela na imagem do Caminho da Feira', async ({ page }, info) => {
-  test.skip(info.project.name !== 'phone', 'o computador tem o mapa deitado');
+  test.skip(info.project.name !== 'phone', 'desenho do celular em pé');
   await page.setViewportSize({ width: 360, height: 640 });
   await voltar(page, { 'velhaco.partida': noMapa('evento').salva });
   await page.goto('/');
@@ -380,6 +380,22 @@ test('mapa em pé: cada peça no lugar dela na imagem do Caminho da Feira', asyn
     const b = await page.locator(`.mapa ${s}`).boundingBox();
     expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - REF[i][0]), `${s} x`).toBeLessThan(1);
     expect.soft(Math.abs((b.y + b.height / 2) / 6.4 - REF[i][1]), `${s} y`).toBeLessThan(1);
+  }
+});
+
+test('mapa no computador: cada peça no lugar dela na imagem do Caminho da Feira', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'desenho do computador');
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await voltar(page, { 'velhaco.partida': noMapa('evento').salva });
+  await page.goto('/');
+  await a(page, 'cont').click();
+  // centro x e y, em % da tela, medidos em campo-ideias/mp2-computador; os pratos na ordem do caminho
+  const REF = { '.mp-menu .ui-ic': [4.7, 8.1], h1: [50, 8], '[data-no="0"]': [18.3, 87], '[data-no="1"]': [48.9, 87], 'footer [data-a="ok"]': [81.2, 87] };
+  [[17.8, 33.5], [33.6, 32], [48.6, 35.2], [35.3, 46.8], [34.2, 62.8], [52.8, 50.9], [69, 40.1], [81.2, 59.7]].forEach((c, p) => { REF[`.trilha li[data-p="${p}"]`] = c; });
+  for (const [s, [x, y]] of Object.entries(REF)) {
+    const b = await page.locator(`.mapa ${s}`).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 19.2 - x), `${s} x`).toBeLessThan(1);
+    expect.soft(Math.abs((b.y + b.height / 2) / 10.8 - y), `${s} y`).toBeLessThan(1);
   }
 });
 

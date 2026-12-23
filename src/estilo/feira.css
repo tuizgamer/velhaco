@@ -30,7 +30,7 @@
 .evento > footer { flex: none; display: flex; justify-content: center; padding: 8px 0 0; }
 .evento > footer .tabuleta { flex: none; width: min(100%, 360px); min-height: clamp(56px, 8dvh, 72px); font-size: 15px; }
 
-/* o Caminho da Feira está em mapa.css */
+/* o Caminho da Feira está em mapa-rua.css */
 
 /* computador */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
