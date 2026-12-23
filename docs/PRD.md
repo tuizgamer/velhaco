@@ -879,7 +879,7 @@ A arte só começa depois que esta ordem estiver resolvida em blocos cinza, jog�
 | 5 | Pontuou | **Carimbo** | Bate sozinho quando uma forma fecha, e só aí fica violeta. Não é botão. **Desligado no jogo desde 19/12/2026:** código e arte ficam guardados, e o menu DEV o liga para teste |
 | 6 | Jogadas que sobram | **Riscos de giz**, em grupos de cinco, e o número | Some um risco por jogada. Precisa funcionar com **5 a 16** (Pressa, Ladeira e Fôlego) |
 | 7 | Descartes | **Saco** pintado na pedra do Descartar | No celular, número e riscos; no computador, só o número. Precisa funcionar com **1 a 6** (Ladeira, Reserva, Banco e Faísca). Toque com uma carta escolhida |
-| 8 | Trapaças | 5 **tampinhas** | Tremem quando atuam. Toque mostra o efeito |
+| 8 | Trapaças | 5 **tampinhas** | Toque mostra o efeito. **A que agiu** (VEL-132) fica maior, com anel de giz, 3 riscos e etiqueta de papel com o valor (×2, +6, T$1; em cima no computador, embaixo no celular), as outras apagadas; fica até a próxima carta. Na prévia (Dicas ligadas), anel nas que valeriam. Efeito fixo (Mão extra, descarte extra, 4×4): risco de giz embaixo. No Extrato, Bolso fundo e Agiota têm linha própria |
 | 9 | Fase, Tostões, menu e ajuda | Giz na pedra, no alto | Pequeno |
 | 10 | Velha da fase | Nome e regra a giz, e o chão com as marcas e um objeto dela. No computador, também uma mão dela ao lado do tabuleiro (§16.7) | Só quando existe |
 | 11 | Próximas 2 cartas | Presas com **pregador no varal** | Só se a reposição da §13.1 for aprovada |

@@ -84,6 +84,8 @@ const blocos = () => [
     ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }],
   ].map(([l, o, r, sel]) => item(`<div class="g-oferta">${oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, sel)}</div>`, l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Tampinhas no campo', [['agiu ×', ['agiu'], '×2'], ['agiu +', ['agiu'], '+6'], ['agiu T$', ['agiu'], 'T$1'], ['vai valer', ['vai']], ['apagada', ['apagada']], ['fixa', ['fixa']]]
+    .map(([l, est, val], i) => item(`<div class="tamps">${tampinha({ id: est[0] === 'fixa' ? 'mv' : MODS[i].id }, i, false, undefined, est, val)}</div>`, l)).join('')),
   bloco('Bola e Xis (claros na pedra e na lousa, escuros no papel)', item(`<p class="simbn">${bola()}11 ${xis()}3</p>`, 'claros') + item(`<div class="folha-rua estatica"><p>${comSimbolos(esc(t('tut.1.2')))}</p></div>`, 'no texto, escuros')),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')

@@ -10,7 +10,7 @@ test('a galeria abre sem erro', async ({ page }, info) => {
   page.on('console', m => m.type() === 'error' && erros.push(m.text()));
   await page.goto(GALERIA);
   await expect(page.locator('#galeria [data-bloco]').first()).toBeVisible();
-  await page.screenshot({ path: `test-results/screens/galeria-pt-${info.project.name}.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/screens/galeria-pt-${info.project.name}.png`, fullPage: true, timeout: 25_000 });
   expect(erros).toEqual([]);
 });
 

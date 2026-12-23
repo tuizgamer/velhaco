@@ -10,7 +10,7 @@ import { ladFx, clampLad, baseTarget, isEndlessVelha } from '../content/ladeira.
 import { STOPS, EVENTS, EV as EVN, DIFICIL } from '../content/events.js';
 import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
-import { scoreShape } from './score.js';
+import { scoreShape, junta } from './score.js';
 
 export const ENGINE_VERSION = '1.15.0';
 
@@ -164,12 +164,13 @@ function resolve(run) {
     const shapes = findShapes(run.board, run.size, rules);
     if (!shapes.length) break;
     if (lvl > 0 && has(run, 'cofre')) run.coins += 1;
-    const clr = new Set(), ctr = new Set(), pops = {}, shp = [];
+    const clr = new Set(), ctr = new Set(), pops = {}, shp = [], ag = [];
     run.st.casc = Math.max(run.st.casc, lvl + 1);
     for (const sh of shapes) {
       // Vidro: 1 em 4 (Vidro+: 1 em 8) quebra antes de pontuar (sem o ×2)
       const broken = new Set(cellsOf(sh).filter(i => /^vidro/.test(run.board[i].e) && int(run, run.board[i].e === 'vidro+' ? 8 : 4) === 0));
       const r = scoreShape(run.board, run.size, sh, lvl, run.mods, { ...rules, broken });
+      r.ag.forEach(a => junta(ag, { ...a }));
       run.score += r.pts;
       run.coins += r.coins;
       run.st.sh[sh.k] = (run.st.sh[sh.k] | 0) + 1;
@@ -186,7 +187,9 @@ function resolve(run) {
       if (sh.k === 'Contraste') sh.idx.forEach(i => ctr.add(i));
       run.best = Math.max(run.best, cellsOf(sh).length);
     }
-    frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, lvl, score: run.score, wait: 600 });
+    const cofre = lvl > 0 ? run.mods.findIndex(m => (m.id ?? m) === 'cofre') : -1;
+    if (cofre >= 0) junta(ag, { i: cofre, op: 'T$', n: 1 });
+    frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, ag, lvl, score: run.score, wait: 600 });
     clr.forEach(i => (run.board[i] = null));
     const caiu = descer(run.board, run.size, [...clr]);
     frames.push({ board: run.board.slice(), caiu, score: run.score, wait: 300 });
@@ -260,7 +263,10 @@ function win(run) {
   }
   if (run.map) run.map.at = run.blind;
   const bonus = pulo * (R.BLIND_REWARD + R.SKIP_BONUS);
-  run.gains = { base: R.BLIND_REWARD, moves, interest, ...(extra ? { extra } : {}), ...(pulo ? { pulo, bonus } : {}) };
+  // o que o Bolso e o Ágio renderam, já dentro de moves e interest (o extrato separa em linhas com o nome)
+  const bolso = has(run, 'bolso') ? moves / 2 : 0;
+  const agio = interest - Math.floor(Math.min(R.INTEREST_CAP, Math.floor(run.coins / R.INTEREST_EVERY)) * ladFx(run.lad).interest);
+  run.gains = { base: R.BLIND_REWARD, moves, interest, ...(extra ? { extra } : {}), ...(pulo ? { pulo, bonus } : {}), ...(bolso > 0 ? { bolso } : {}), ...(agio > 0 ? { agio } : {}) };
   run.gain = R.BLIND_REWARD + moves + interest + extra + bonus;
   run.coins += run.gain;
   if (pulo && run.blind === last && !run.endless) { run.phase = 'victory'; return; }

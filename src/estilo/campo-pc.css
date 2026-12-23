@@ -57,6 +57,10 @@
   .raiz .partida > .tamps { z-index: 6; left: 15.97%; top: 58.76%; width: max-content; height: auto; gap: 0; }
   .raiz .partida .tamps .tamp { --a: max(44px, 4.5 * var(--u)); width: var(--a); height: var(--a); margin: 0 calc((5.22vw - var(--a)) / 2); }
   .raiz .partida .tamps .tamp.vazia { background: url(../arte/ui/furo.webp) center / 110% no-repeat; }
+  /* quem agiu: etiqueta em cima, riscos no canto superior direito */
+  .raiz .partida .tamps button.tamp { --dt: var(--a); }
+  .raiz .partida .tamps .tamp .val { top: auto; bottom: calc(50% + .66 * var(--dt)); min-width: 2.4em; font-size: max(18px, 1.45 * var(--u)); line-height: 1.3; }
+  .raiz .partida .tamps .tamp .raios { rotate: 48deg; }
 
   /* o # e a carta */
   .raiz .partida > .area { left: 50%; top: 39.26%; display: block; }

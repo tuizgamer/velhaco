@@ -7,8 +7,11 @@ import { esc } from './esc.js';
 export const tampaArte = id => `<span class="tamp" data-t="${esc(id)}" aria-hidden="true"></span>`;
 
 // exp (só na partida): o balão de efeito está aberto (true) ou fechado (false); sem ele, o botão não leva aria-expanded
-export function tampinha(m, i, sel, exp) {
+// est (só na partida): classes agiu (val = "×2"), vai (prévia), apagada (outra está agindo) e fixa (efeito sempre ligado)
+export function tampinha(m, i, sel, exp, est = [], val = '') {
   if (!m) return `<span class="tamp vazia" role="img" aria-label="${esc(t('pt.aviso.vazio'))}"></span>`;
   const d = modById(m.id);
-  return `<button class="tamp${sel ? ' sel' : ''}" data-t="${esc(d.id)}" data-m="${i}" data-k="m${i}"${exp === undefined ? '' : ` aria-expanded="${exp}"${exp ? ' aria-controls="balao-tamp"' : ''}`} aria-label="${esc(t('pt.tamp.aria', { icon: d.icon, name: d.name, desc: d.desc }))}"><span aria-hidden="true">${esc(d.icon)}</span></button>`;
+  const agiu = est.includes('agiu'), vai = est.includes('vai'), fixa = est.includes('fixa');
+  const ouve = [agiu ? t('pt.tamp.valeu', { v: val }) : vai ? t('pt.tamp.vai') : '', fixa ? t('pt.tamp.fixa') : ''].filter(Boolean).join(', ');
+  return `<button class="tamp${sel ? ' sel' : ''}${est.map(c => ' ' + esc(c)).join('')}" data-t="${esc(d.id)}" data-m="${i}" data-k="m${i}"${exp === undefined ? '' : ` aria-expanded="${exp}"${exp ? ' aria-controls="balao-tamp"' : ''}`} aria-label="${esc(t('pt.tamp.aria', { icon: d.icon, name: d.name, desc: d.desc }) + (ouve ? ` (${ouve})` : ''))}"><span aria-hidden="true">${esc(d.icon)}</span>${agiu ? `<i class="raios" aria-hidden="true"><i></i><i></i><i></i></i><b class="val" aria-hidden="true">${esc(val)}</b>` : ''}</button>`;
 }
