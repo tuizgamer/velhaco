@@ -2765,7 +2765,7 @@ The only characters allowed are the digits 0 to 9 and "+2". No names, no signatu
 
 #### Espaço: regra, arte e as 40 cartas (decidido em 23/12/2026)
 
-**Só para teste,** como a Fauna: menu DEV ou `?baralho=espaco`. Sai depois do lançamento. Ticket VEL-127. **Faltam as 40 pinturas** (imagens 01 a 12): até lá, a carta numerada tem fundo preto e o canto.
+**Só para teste,** como a Fauna: menu DEV ou `?baralho=espaco`. Sai depois do lançamento. Ticket VEL-127. **As 40 pinturas entraram em 23/12/2026,** corrigidas pelas fotos reais dos astros. As cores que fogem do real são de propósito, para a Família: Sol amarelo, auroras verdes de Júpiter e Ganimedes, disco verde da Vega e cometa K2 rosa.
 
 **Regra própria, a Órbita:**
 - **Alinhamento:** 3 cartas numeradas em fila, na ordem **estrela, planeta, lua**, com o planeta no meio, nos dois sentidos e em qualquer direção. Família e Valor não importam. Coringa e ações não entram.

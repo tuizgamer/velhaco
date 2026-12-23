@@ -128,14 +128,12 @@
 .d-fauna .fR.v8 .desenho { background-image: url(../arte/cartas/fauna-R8.webp); }
 .d-fauna .fR.v9 .desenho { background-image: url(../arte/cartas/fauna-R9.webp); }
 
-/* ---- Espaço (recortar-espaco.py): sem moldura, o desenho no preto até a beirada, e o canto creme com o símbolo do astro.
-   As 40 pinturas numeradas ainda não chegaram: a numerada fica no preto. ---- */
+/* ---- Espaço (recortar-espaco.py): sem moldura, o desenho no preto até a beirada, e o canto creme com o símbolo do astro. ---- */
 .d-espaco .carta::before { display: none; }
 .d-espaco .carta .miolo { border: 0; border-radius: 5.5cqw; overflow: hidden; background: #000; }
 .d-espaco .carta .miolo::before, .d-espaco .carta .miolo::after { inset: 0; }
 .d-espaco .carta .desenho { inset: 0; width: auto; height: auto; background-position: center; background-size: cover; }
 .d-espaco .carta .canto { top: 0; left: 0; width: 38cqw; height: 56cqw; align-content: start; gap: 0; padding: 2.5cqw 13cqw 0 0; background: url(../arte/cartas/espaco-canto.svg) 0 0 / 100% 100% no-repeat; }
-.d-espaco .num .desenho { display: none; } /* sem as pinturas, não herdar o desenho do Inicial */
 .d-espaco .num .canto b { font-size: max(12px, 26cqw); }
 .d-espaco .num .canto i { width: max(9px, 16cqw); border-radius: 0; clip-path: none; mask: var(--corpo) center / contain no-repeat; }
 .d-espaco .carta.a-p2 .canto { height: 44cqw; padding: 5cqw 9cqw 0 0; }
@@ -149,6 +147,46 @@
 .d-espaco .sb { --corpo: url(../arte/cartas/corpo-b.webp); }
 .d-espaco .sc { --corpo: url(../arte/cartas/corpo-c.webp); }
 .d-espaco .sd { --corpo: url(../arte/cartas/corpo-d.webp); }
+.d-espaco .fR.v0 .desenho { background-image: url(../arte/cartas/espaco-R0.webp); }
+.d-espaco .fR.v1 .desenho { background-image: url(../arte/cartas/espaco-R1.webp); }
+.d-espaco .fR.v2 .desenho { background-image: url(../arte/cartas/espaco-R2.webp); }
+.d-espaco .fR.v3 .desenho { background-image: url(../arte/cartas/espaco-R3.webp); }
+.d-espaco .fR.v4 .desenho { background-image: url(../arte/cartas/espaco-R4.webp); }
+.d-espaco .fR.v5 .desenho { background-image: url(../arte/cartas/espaco-R5.webp); }
+.d-espaco .fR.v6 .desenho { background-image: url(../arte/cartas/espaco-R6.webp); }
+.d-espaco .fR.v7 .desenho { background-image: url(../arte/cartas/espaco-R7.webp); }
+.d-espaco .fR.v8 .desenho { background-image: url(../arte/cartas/espaco-R8.webp); }
+.d-espaco .fR.v9 .desenho { background-image: url(../arte/cartas/espaco-R9.webp); }
+.d-espaco .fY.v0 .desenho { background-image: url(../arte/cartas/espaco-Y0.webp); }
+.d-espaco .fY.v1 .desenho { background-image: url(../arte/cartas/espaco-Y1.webp); }
+.d-espaco .fY.v2 .desenho { background-image: url(../arte/cartas/espaco-Y2.webp); }
+.d-espaco .fY.v3 .desenho { background-image: url(../arte/cartas/espaco-Y3.webp); }
+.d-espaco .fY.v4 .desenho { background-image: url(../arte/cartas/espaco-Y4.webp); }
+.d-espaco .fY.v5 .desenho { background-image: url(../arte/cartas/espaco-Y5.webp); }
+.d-espaco .fY.v6 .desenho { background-image: url(../arte/cartas/espaco-Y6.webp); }
+.d-espaco .fY.v7 .desenho { background-image: url(../arte/cartas/espaco-Y7.webp); }
+.d-espaco .fY.v8 .desenho { background-image: url(../arte/cartas/espaco-Y8.webp); }
+.d-espaco .fY.v9 .desenho { background-image: url(../arte/cartas/espaco-Y9.webp); }
+.d-espaco .fB.v0 .desenho { background-image: url(../arte/cartas/espaco-B0.webp); }
+.d-espaco .fB.v1 .desenho { background-image: url(../arte/cartas/espaco-B1.webp); }
+.d-espaco .fB.v2 .desenho { background-image: url(../arte/cartas/espaco-B2.webp); }
+.d-espaco .fB.v3 .desenho { background-image: url(../arte/cartas/espaco-B3.webp); }
+.d-espaco .fB.v4 .desenho { background-image: url(../arte/cartas/espaco-B4.webp); }
+.d-espaco .fB.v5 .desenho { background-image: url(../arte/cartas/espaco-B5.webp); }
+.d-espaco .fB.v6 .desenho { background-image: url(../arte/cartas/espaco-B6.webp); }
+.d-espaco .fB.v7 .desenho { background-image: url(../arte/cartas/espaco-B7.webp); }
+.d-espaco .fB.v8 .desenho { background-image: url(../arte/cartas/espaco-B8.webp); }
+.d-espaco .fB.v9 .desenho { background-image: url(../arte/cartas/espaco-B9.webp); }
+.d-espaco .fG.v0 .desenho { background-image: url(../arte/cartas/espaco-G0.webp); }
+.d-espaco .fG.v1 .desenho { background-image: url(../arte/cartas/espaco-G1.webp); }
+.d-espaco .fG.v2 .desenho { background-image: url(../arte/cartas/espaco-G2.webp); }
+.d-espaco .fG.v3 .desenho { background-image: url(../arte/cartas/espaco-G3.webp); }
+.d-espaco .fG.v4 .desenho { background-image: url(../arte/cartas/espaco-G4.webp); }
+.d-espaco .fG.v5 .desenho { background-image: url(../arte/cartas/espaco-G5.webp); }
+.d-espaco .fG.v6 .desenho { background-image: url(../arte/cartas/espaco-G6.webp); }
+.d-espaco .fG.v7 .desenho { background-image: url(../arte/cartas/espaco-G7.webp); }
+.d-espaco .fG.v8 .desenho { background-image: url(../arte/cartas/espaco-G8.webp); }
+.d-espaco .fG.v9 .desenho { background-image: url(../arte/cartas/espaco-G9.webp); }
 /* Pular: para trocar de versão, troque "espaco-pular-" por "espaco-pular2-" na linha abaixo (só a citada entra no pacote) */
 .d-espaco .a-skip.fR .desenho { background-image: url(../arte/cartas/espaco-pular-R.webp); } .d-espaco .a-skip.fY .desenho { background-image: url(../arte/cartas/espaco-pular-Y.webp); } .d-espaco .a-skip.fB .desenho { background-image: url(../arte/cartas/espaco-pular-B.webp); } .d-espaco .a-skip.fG .desenho { background-image: url(../arte/cartas/espaco-pular-G.webp); }
 .d-espaco .a-p2.fR .desenho { background-image: url(../arte/cartas/espaco-mais-R.webp); }

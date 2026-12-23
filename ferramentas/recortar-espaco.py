@@ -1,7 +1,7 @@
 """Recorta as cartas do Baralho Espaço (referencias-design/cartas-espaco/, fora do git) para src/arte/cartas.
 Uso: python ferramentas/recortar-espaco.py [pasta das imagens]   (precisa de Pillow e numpy)
 
-Só as ações e os símbolos. Faltam as 40 pinturas numeradas (01 a 12), que ainda não chegaram: a numerada fica com o fundo preto e o canto.
+As 40 pinturas numeradas (01 a 12), as ações e os símbolos.
 O Pular tem duas versões: espaco-pular-* (a que aparece) e espaco-pular2-* (guardada); a troca é uma linha em src/estilo/baralhos.css.
 """
 import sys
@@ -14,6 +14,14 @@ REF, SAI = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / 'referencias-desig
 JANELA = 440, 603  # a mesma da Fauna
 # matiz e saturação de cada Família no portal do Pular; o azul é o original
 TINTAS = {'R': (253, 1.1), 'Y': (29, 1.05), 'G': (95, 1.0)}
+
+# as cartas de cada folha, da esquerda para a direita, de cima para baixo
+FOLHAS = {
+    '01-vermelho-traco-2': 'R4 R5 R8 R9', '02-vermelho-novo': 'R2 R1 R7 R0', '03-vermelho-novo': 'R6 R3',
+    '04-amarelo-novo': 'Y1 Y7 Y4 Y8', '05-amarelo-novo': 'Y0 Y9 Y5 Y2', '06-amarelo-novo': 'Y3 Y6',
+    '07-azul-novo': 'B9 B4 B0 B7', '08-azul-novo': 'B8 B6 B1 B3', '09-azul-novo': 'B5 B2',
+    '10-verde-novo': 'G7 G8 G9 G5', '11-verde-novo': 'G3 G2 G6 G4', '12-verde-novo': 'G0 G1',
+}
 
 
 def nova(nome):
@@ -67,6 +75,11 @@ def simbolos():
 
 
 if __name__ == '__main__':
+    for folha, cartas in FOLHAS.items():
+        p = paineis(f'{folha}.jpeg')
+        assert len(p) == len(cartas.split()), folha
+        for nome, im in zip(cartas.split(), p):
+            guardar(im, nome)
     for nome, folha in (('pular', '14-pular-ideias-novo.jpeg'), ('pular2', '14-pular-ideias-novo-2.jpeg')):
         p = paineis(folha)
         assert len(p) == 3, folha
