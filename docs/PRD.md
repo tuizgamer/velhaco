@@ -33,12 +33,14 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 8 | **Online:** depois do lançamento, com as respostas da §18 |
 | 9 | **Baralho de 54 cartas fixas** (§10) e cartas aprovadas (§16.5) |
 | 10 | **Gralha** como guia e Mascate (§4.1), giz é o jogo falando (§16.3), componentes do campo (§15.1) |
-| 11 | **Fase e Tostões** na plaquinha; **mapa e ajuda** num caderninho no canto |
+| 11 | **Fase e Tostões** na plaquinha; **mapa e ajuda** num caderninho no canto. (Substituída pela decisão 16: tudo a giz na pedra) |
 | 12 | **Revisão de UX no celular em pé (20/12/2026):** estudos em `referencias-design/estudo_ux-ui_mobile/`. Uma tela por vez, começando pelo **Menu inicial**; o mock `menu-inicial-novo.jpeg` está aprovado como arte. Deitado e computador reaproveitam as peças que servirem e ganham rodada própria depois |
 | 13 | **Letras (20/12/2026), substitui a §16.6:** Fraunces 700 em títulos e botões principais; Nunito 400/600 e itálico no texto, nas falas e nos menus; Zilla Slab 700 com `tabular-nums` nos números, preços e T$. Todas OFL, servidas pelo próprio site (nunca pelo Google, por causa da CSP). **Giz (22/12/2026):** tudo o que é escrito a giz usa a Scapholene, escolhida pelo usuário; a licença deixa usar e distribuir, mas não modificar o arquivo. O 0 e o 1 vêm da Nunito itálica, porque os dela se leem como Ø e 7. Texto a giz com menos de 20 px fica na Nunito, porque o traço é fino |
 | 14 | **Partida no celular em pé (20/12/2026):** o botão principal de todo quadro (Continuar, Continuar partida, Entendi, Ir ao Mascate) é a placa de couro do menu: couro = seguir em frente. As Dicas na mesa (sinais e pontos nas casas vazias ao escolher uma carta) começam desligadas e se ligam no quadro de pausa. Música: o Forró da Feira nos menus, no mapa e nos eventos; o Repente da Velha nas fases contra Velha; o tema calmo no Mascate, na montagem e na recompensa |
 | 15 | **Celular só em pé (21/12/2026):** no celular o jogo fica sempre em pé; não existe layout de celular deitado. Deitado (aparelho de toque, paisagem, menos de 600 px de altura) mostra por cima um quadro "Vire o celular para jogar em pé", e o jogo segue por baixo, sem perder estado. O manifesto trava em `portrait` e a tela cheia tenta travar a orientação. O computador segue deitado. Substitui o parágrafo "Celular deitado" da §15.2 |
 | 16 | **O campo é o chão da rua (22/12/2026, VEL-119):** a partida sai da mesa de madeira e vai para as pedras da rua da Feira, com tudo escrito a giz e sem placa em volta de cada informação. Imagem aprovada: `referencias-design/campo-ideias/01b-chao-da-rua-novo.jpeg`; chão vazio: `01c-chao-vazio-novo.jpeg`. Regra para todas as telas: **madeira fora da partida** (Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa), **pedra dentro dela** (partida, mapa, Mascate, eventos, vitória e derrota). Tabuleiro e cartas sempre retos, vistos de cima. Vale para o celular em pé e para o computador, cada um com a imagem dele. A luta contra Dona Risca terá o campo dela (§9.3), e outros campos serão vendidos por Tostões (§20.4) **Cada item fica na posição que tem na imagem aprovada, com erro de até 5% da tela: a 01b no celular em pé e, no computador, a `01f-rua-computador-novo.jpeg` (22/12/2026, §15.3; substitui a 01d).** As pedras de baixo são só pintura do fundo: Descartar e Baralho são texto escrito nelas, e a pedra do Descartar inteira é a área de toque. Sem mãos da Velha na partida, no celular e no computador. A letra a giz é a Scapholene (decisão 13). **Tela aprovada em 22/12/2026.** A faixa acima da mão fica vazia: a frase "Escolha uma carta e depois uma casa." aparece até a 1ª carta da partida e some; escolher uma carta não escreve a explicação dela (fica no Caderno e no Armazém), a não ser em carta de ação ou especial que o jogador **ainda não jogou** neste aparelho: aí sai uma linha curta (`uso.<id>`), até ele jogar a primeira. Só a conta dos pontos e os avisos de jogada impossível usam a faixa |
+| 17 | **A explicação do tutorial é uma lousa na rua (23/12/2026):** o Pitaco aponta para um cavalete de giz largo, no lugar da folha de papel. Vale para o celular e o computador. Imagens: `campo-ideias/tl-a-celular-novo.jpeg`, `tl-a-computador-novo.jpeg` e, com texto comprido, `tl-3-computador-novo.jpeg`. Título e texto alinhados à esquerda; no desenho, as cartas ficam dentro das casas. Ainda não está no código |
+| 18 | **Sistema de design (23/12/2026):** as regras que as telas aprovadas já seguem estão reunidas na §16.3. Tela nova parte dela |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -867,68 +869,57 @@ Medido em 19/12/2026 com os **baralhos de 54 cartas**, numa cópia das regras: 3
 
 A arte só começa depois que esta ordem estiver resolvida em blocos cinza, jogável.
 
-| Ordem | Informação | Objeto da mesa | Regra |
+| Ordem | Informação | Como aparece | Regra |
 |---|---|---|---|
 | 1 | Tabuleiro | `#` de giz no chão da rua  | O maior elemento da tela. Nada passa por cima dele |
-| 2 | Mão | Cartas na beira da mesa | Ao alcance do polegar |
+| 2 | Mão | Cartas deitadas na pedra, embaixo do tabuleiro | Ao alcance do polegar |
 | 3 | Pontos / meta | Giz direto na pedra | Número grande e barra. Muda de cara perto da meta |
 | 4 | Prévia da conta | Giz direto na pedra | `Linha · O 60 × X 2 = 120`. Sempre no mesmo lugar |
 | 5 | Pontuou | **Carimbo** | Bate sozinho quando uma forma fecha, e só aí fica violeta. Não é botão. **Desligado no jogo desde 19/12/2026:** código e arte ficam guardados, e o menu DEV o liga para teste |
-| 6 | Jogadas que sobram | **Varal de bandeirinhas** + chama da lamparina | Cai uma por jogada, e a chama diminui. O número continua escrito. Precisa funcionar com **5 a 16** bandeirinhas (Pressa, Ladeira e Fôlego) |
-| 7 | Descartes | **Saco com fitinhas** | Solta uma por descarte. Precisa funcionar com **1 a 6** fitinhas (Ladeira, Reserva, Banco e Faísca). Toque com uma carta escolhida |
+| 6 | Jogadas que sobram | **Riscos de giz**, em grupos de cinco, e o número | Some um risco por jogada. Precisa funcionar com **5 a 16** (Pressa, Ladeira e Fôlego) |
+| 7 | Descartes | **Saco** pintado na pedra do Descartar | No celular, número e riscos; no computador, só o número. Precisa funcionar com **1 a 6** (Ladeira, Reserva, Banco e Faísca). Toque com uma carta escolhida |
 | 8 | Trapaças | 5 **tampinhas** | Tremem quando atuam. Toque mostra o efeito |
-| 9 | Tostões, fase, mapa, ajuda | Fase e Tostões numa linha pequena da plaquinha; mapa e ajuda num **caderninho** no canto | Pequeno |
-| 10 | Velha da fase | Toalha de renda, mãos e sombra na borda de cima + 1 linha de regra | Só quando existe |
+| 9 | Fase, Tostões, menu e ajuda | Giz na pedra, no alto | Pequeno |
+| 10 | Velha da fase | Nome e regra a giz, e o chão com as marcas e um objeto dela. No computador, também uma mão dela ao lado do tabuleiro (§16.7) | Só quando existe |
 | 11 | Próximas 2 cartas | Presas com **pregador no varal** | Só se a reposição da §13.1 for aprovada |
-| 12 | Baralho | **Caixote de feira** com o número | Discreto |
+| 12 | Baralho | O monte virado para baixo e o número, na pedra | Discreto |
 
-**Regra da mesa:** se um objeto não tem função, ele sai no celular e fica discreto no computador.
+**Regra do chão:** se um objeto não tem função, ele sai no celular e fica discreto no computador.
 
-**Componentes aprovados em 19/12/2026.** Medidas das imagens de campo aprovadas:
+| Medida do tabuleiro | Valor |
+|---|---|
+| Celular: largura | **62% a 68%** da tela (o tamanho do `#` na 01b, decisão 16 da §0) |
+| Computador: altura | 60% da tela |
 
-| | Na imagem | Precisa |
-|---|---|---|
-| Celular: largura do tabuleiro | 74% | **62% a 68%** (o tamanho do `#` na 01b, decisão 16 da §0; eram 88% até 22/12/2026) |
-| Computador: altura do tabuleiro | 60% | 60%, está certo |
-
-A imagem dá o clima e os objetos. O tamanho final é do código, porque cada objeto é uma peça separada. Correções para a arte final:
-- **Fitinhas** em creme, latão e índigo, e não nas cores das Famílias. **Bandeirinhas** em creme e índigo escuro, e não azul vivo.
-- **Carimbo** liso, sem letras falsas. **Cartas no varal** iguais às do baralho, sem naipes.
-- Rabiscos só nos cantos e bem mais apagados. No celular, quase nenhum: o tabuleiro ocupa esse espaço.
-- No celular, o saco não pode cobrir a mão, e a plaquinha fica mais baixa.
-- Moldura da carta sempre na cor da Família até a borda, igual na mão e na casa.
+A moldura da carta tem sempre a cor da Família até a borda, igual na mão e na casa.
 
 ### 15.2 Celular em pé (390 × 844, a referência)
 
+O chão da rua, visto de cima, com tudo escrito a giz (decisão 16 da §0). Imagem aprovada: `campo-ideias/01b-chao-da-rua-novo.jpeg`.
+
 ```
 ┌──────────────────────────────┐
-│ ≡   FASE 3/8    T$14      ?  │  48  barra
-├──────────────────────────────┤
-│ 320 / 580  ▓▓▓▓▓▓▓░░░░░      │  56  plaquinha de preço
-│ Dona Régua: diagonal não vale│  32  só com Velha
-│   (◎)  (◎)  (◎)  ( )  ( )    │  52  tampinhas
-│ ┌────────┬────────┬────────┐ │
-│ │        │        │        │ │
-│ ├────────┼────────┼────────┤ │ 342  tabuleiro
-│ │        │        │        │ │      3 casas de 110
-│ ├────────┼────────┼────────┤ │
-│ │        │        │        │ │
-│ └────────┴────────┴────────┘ │
-│ Linha · O 60 × X 2 = 120     │  44  prévia
-│ jogadas ●●●●○○   descartes ●●○│  36
-│ [ 5 ][ 2 ][ 4 ][ 7 ][ 0 ]    │ 112  mão
-│ (saco)   (baralho) (carimbo) │ 72  ações
+│ ≡ ?      FASE 1/8       T$ 0 │
+│           35 / 90            │
+│        ▓▓▓▓▓───────          │
+│   (◎)  (◎)  ( )  ( )  ( )    │
+│          │       │           │
+│    ──────┼───────┼──────     │
+│          │       │           │
+│    ──────┼───────┼──────     │
+│          │       │           │
+│     frase ou conta em giz    │
+│  [ 1 ][ 2 ][ 6 ][ 7 ][ 3 ]   │
+│  JOGADAS 9      DESCARTES 3  │
+│  DESCARTAR   │   BARALHO 46  │
 └──────────────────────────────┘
-  Soma 794. Sobram 50 para a área segura do aparelho.
 ```
 
-- **Aparelho pequeno (360 × 640):** casas de 92, barras menores, e a regra da Velha entra na barra de cima. Soma 632.
-- **Tabuleiro 4×4:** casas de 84 na mesma largura.
+- **Posições:** medidas na 01b, em % da tela, em `src/estilo/campo-pe.css`.
+- **Aparelho pequeno (360 × 640):** tudo encolhe junto, e os alvos de toque seguem com 44 px.
+- **Tabuleiro 4×4:** casas menores na mesma largura.
 - **Mão com 8 cartas:** em leque, com pelo menos 44 px visíveis de cada carta.
-
-**Arte do celular** (substituída em 22/12/2026 pelo chão da rua, decisão 16 da §0; o texto abaixo é histórico), pela imagem `v2_campo2_celular.jpg` (19/12/2026): tabuleiro em giz, chapas de ardósia nos botões, marcas em giz e mão em leque leve. O tabuleiro segue com 88% da largura, e não 74%. A lamparina e a gralha pousada na plaquinha só entram em telas com 800 px de altura ou mais; nas outras, o espaço é do jogo. O varal ficou de fora: as jogadas já estão contadas em cima da mão.
-
-**Celular deitado** (substituído em 21/12/2026: o celular fica só em pé e deitado mostra o aviso para virar, decisão 15 da §0; o texto abaixo é histórico) (menos de 600 px de altura; decidido em 20/12/2026): o tabuleiro fica à esquerda, com quase toda a altura, e o resto vai numa coluna à direita, na mesma ordem do celular em pé. As mãos da Velha não aparecem, por falta de espaço.
+- **Deitado:** não existe. O celular mostra o aviso para virar (decisão 15 da §0).
 
 ### 15.3 Computador (16:9)
 
@@ -970,8 +961,9 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Menu** | Tampa aberta, Caderno na folha de rosto | Continuar, Jogar, Armazém, Caderno, Opções, saldo, letras já ganhas |
 | **Escolha do baralho** | 4 baralhos sobre a mesa | Baralho, regra em 1 linha, 6 espaços, degrau da Ladeira |
 | **Partida** | O chão da rua | §15.1 |
+| **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisão 17 da §0). Ainda não está no código | Capítulo e progresso (9 traços), título, desenho, texto; PULAR CAPÍTULO e SEGUIR. São 22 explicações, 10 delas só com texto |
 | **Fase completa** | Página do Caderno carimbada | Ganhos linha a linha, ir ao mapa |
-| **Mapa** | A rua desenhada numa tira de papel | Onde estou, 2 paradas, próxima fase, meta e prêmio |
+| **Mapa** | O mapa de papel aberto no chão da rua (§7.2) | Onde estou, 2 paradas, próxima fase, meta e prêmio |
 | **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
 | **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé e no computador (`campo-ideias/ev1-computador-novo.jpeg`: a pessoa à esquerda, a lousa e as tábuas à direita): nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
 | **Tesouro** | Personagem + balão | O que veio |
@@ -991,7 +983,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 
 **Títulos do menu (decidido em 22/12/2026):** fonte Charman Serif Black (nome interno: Kalheuh Display), com Fraunces de reserva. Nos títulos de tela, botões e topo, letra creme com contorno grosso de tinta e um degrau curto embaixo. O usuário confirmou que tem a licença.
 
-**Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 9 capítulos com a gralha: Fundamentos, Bolas e Xis, Cores, Símbolos, Números, Formas, Cartas de ação, Mascate/Tostões/termos e A Feira. Na 1ª vez rodam todos (pedido do usuário em 22/12/2026), sempre com "pular capítulo"; depois cada um se revê na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. Roteiro em `src/content/tutorial.js`, lousa em `src/pecas/lousa.js` (VEL-117).
+**Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 9 capítulos com a gralha: Fundamentos, Bolas e Xis, Cores, Símbolos, Números, Formas, Cartas de ação, Mascate/Tostões/termos e A Feira. Na 1ª vez rodam todos (pedido do usuário em 22/12/2026), sempre com "pular capítulo"; depois cada um se revê na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. O visual da lousa muda pela decisão 17 da §0. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. Roteiro em `src/content/tutorial.js`, lousa em `src/pecas/lousa.js` (VEL-117).
 
 ### 15.6 Regras de usabilidade
 
@@ -1013,7 +1005,7 @@ Hoje, sair de uma fase e começar a outra passando pelo Mascate custa **6 toques
 | Momento | O que acontece | Tempo |
 |---|---|---|
 | Escolher carta | Sobe 12 px, som curto | 80 ms |
-| Colocar | Cai, bate na madeira, levanta pó de giz | 120 ms |
+| Colocar | Cai, bate na pedra, levanta pó de giz | 120 ms |
 | **Carimbar** 🆕 | Carimbo desce, a mesa treme de leve, marca violeta nas formas | 180 ms |
 | Conta ✅ | Um passo por vez sobre a forma (`5`, `+2`, `×4`), tom subindo | 150 ms por passo, 90 na cascata |
 | Xis entra ✅ | Pancada com tremor proporcional aos pontos | 300 ms |
@@ -1085,16 +1077,86 @@ Antes de produzir qualquer coisa, desenhar **a mesma tela** (a partida no celula
 
 Vence a que ganhar em 1 a 3. A pergunta 4 só desempata.
 
-### 16.3 Princípios que valem nas duas rotas
+### 16.3 Sistema de design
+
+Revisado em 23/12/2026. Reúne o que as telas aprovadas já fazem. Tela nova parte daqui; se precisar quebrar uma regra, a mudança é decidida antes e entra aqui.
+
+#### Princípios
 
 1. **Cor forte = dá para jogar.** Vermelho, amarelo, verde e azul saturados aparecem **só nas cartas**. Cenário, papel e botões nunca usam essas 4 cores cheias.
-2. **Uma luz só.** Lamparina, do alto à esquerda. Quente perto, índigo longe. Toda peça nasce com essa luz.
-3. **60 / 30 / 10.** 60% noite e madeira escura, 30% papel e latão, 10% cor de carta e de ação.
-4. **O centro descansa.** Em volta do tabuleiro, a madeira é calma. Detalhe e enfeite vão para as bordas.
+2. **Uma luz só.** Quente do alto à esquerda, índigo longe. Fora da partida ela vem do lampião de querosene; na rua, também dos varais de lâmpadas. Nunca lanterna de papel.
+3. **60 / 30 / 10.** 60% noite, pedra e madeira escura; 30% papel, giz e latão; 10% cor de carta e de ação.
+4. **O centro descansa.** Atrás do tabuleiro e de todo texto, a superfície é lisa e calma. Detalhe e enfeite vão para as bordas.
 5. **Primeiro a silhueta.** Se o objeto não é reconhecido todo preto e pequeno, redesenhe.
-6. **Texto é do código.** A arte tem caixas vazias, com o tamanho definido pelo layout.
+6. **Texto é do código.** A arte tem superfícies vazias, com o tamanho definido pelo layout.
+7. **Giz é o jogo falando** (19/12/2026). O que é de tinta é objeto; o que é de giz é informação. Rabisco de enfeite fica bem apagado e só nas bordas.
+8. **Cada texto tem um suporte.** Lousa, pedra, papel ou tábua. Nada de texto solto no meio da cena nem de placa criada só para segurar um texto.
 
-**7. Giz é o jogo falando** (decidido em 19/12/2026). O que é de tinta é objeto; o que é de giz é informação: o `#`, os sinais `+ × =`, o risco por cima da forma fechada, a conta escrita na madeira e o alvo da carta. Rabisco de enfeite fica bem apagado e só nas bordas. **Cada sinal tem a sua cor de giz** (pedido do usuário, 19/12/2026, pela foto `v2_giz_cores_ref.png`): `+` azul-céu `#79C8F2`, `×` rosa `#FF86AD`, `=` amarelo-limão `#E6EC62`, `≠` laranja `#FFA45C`. São tons claros, para não parecer cor de Família, e não há violeta, que é do carimbo. Sem fundo atrás: só um contorno escuro fino. O desenho do sinal continua dizendo tudo a quem não vê a cor. Números e linhas do tabuleiro seguem brancos.
+#### Os dois lugares
+
+| | **Fora da partida** | **Dentro da partida** |
+|---|---|---|
+| Telas | Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa | Partida, mapa, Mascate, eventos, tutorial, vitória, derrota |
+| Chão | Madeira | Pedra da rua da Feira, à noite |
+| Onde se lê | Papel, com tinta | Pedra ou lousa, com giz |
+| Botão principal | Placa de **couro** com selo | **Tábua acesa** |
+| Sensação | Em casa, com calma | Na rua, jogando |
+
+A pedra tem dois pontos de vista: **de cima** quando se joga ou se escolhe no chão (partida, mapa, vitória e derrota) e **de frente** quando alguém fala com você (Mascate, eventos, tutorial). Tabuleiro, cartas e lousas ficam sempre retos, sem perspectiva.
+
+#### O que cada material quer dizer
+
+| Material | Quer dizer | Onde | Não usar para |
+|---|---|---|---|
+| **Giz na pedra** | O estado do jogo agora | Placar, fase, jogadas, conta, tabuleiro | Explicação comprida |
+| **Lousa** com moldura de madeira | Alguém explica ou oferece algo | Mascate, eventos, tutorial | Placar |
+| **Tábua** | Ação dentro da partida | Comprar, confirmar, seguir | Título ou informação |
+| **Couro com selo** | Seguir em frente, fora da partida | Jogar, Salvar e voltar | Ação secundária |
+| **Papel** | Fora da partida, a folha de leitura. Na rua, só uma **fala** ou um **objeto** | Folhas e livro; balão do Pitaco, mapa, etiqueta de preço | Explicação na rua |
+| **Tampinha de latão** | Trapaça ou Molde | Partida, Mascate, Caderno | Moeda (Tostão tem o T$) |
+| **Violeta** | Carimbo: aprovado | Extrato da fase | Botão, luz ou enfeite |
+
+A lousa é **preta** no cavalete do Pitaco (Mascate e tutorial) e **verde** na barraca dos feirantes (eventos).
+
+#### Ações
+
+- **Uma ação acesa por tela.** É a que faz seguir em frente ou confirmar. As outras ficam na tábua escura.
+- **A principal fica à direita,** a secundária à esquerda, as duas embaixo. Com uma tábua só, ela fica no centro no celular.
+- **Escolher e confirmar são dois toques** (mapa, eventos, recompensa, compra). A tábua só acende depois da escolha.
+- **Saída discreta** pode ser texto a giz sem tábua (MENU na vitória e na derrota), com área de toque de 44 px.
+- **Escolhido** = círculo ou contorno de giz, mais um sinal de forma (✓ ou brilho). **Indisponível** = apagado, com o motivo escrito.
+
+#### Composição
+
+| | Celular em pé | Computador |
+|---|---|---|
+| Cena com alguém falando | Personagem e lousa, um em cima do outro. A lousa ocupa quase toda a largura | Personagem à **esquerda**, lousa à **direita**, ações embaixo da lousa |
+| Lousa com desenho e texto | Título, desenho, texto | Desenho à esquerda, texto à direita |
+| Ações | No pé da tela, ao alcance do polegar | Embaixo do que elas confirmam |
+| Cabeçalho | ☰ ou ← à esquerda, título no centro, T$ à direita | Igual. Exceção: na partida, tudo segue a 01f |
+
+- **O computador não é o celular centralizado.** Se as laterais sobram vazias, a tela precisa de desenho próprio.
+- Toda tela nova nasce com as duas imagens, a do celular e a do computador.
+- Bloco de texto alinhado à esquerda. Centralizado só título, placar e frase de até 2 linhas.
+
+#### Quem fala
+
+- **Pitaco** fala em balão de papel e explica na lousa preta. Uma ideia por balão, até 4 linhas.
+- **Feirante** fala na beirada do balcão e oferece na lousa verde.
+- **O jogo** fala a giz, curto e sem personagem.
+- **A Velha** não fala na partida: a presença dela é o chão, o objeto e a mão (§16.7).
+
+#### Sinais de giz
+
+Cada sinal tem a sua cor (pedido do usuário, 19/12/2026, pela foto `v2_giz_cores_ref.png`): `+` azul-céu `#79C8F2`, `×` rosa `#FF86AD`, `=` amarelo-limão `#E6EC62`, `≠` laranja `#FFA45C`. São tons claros, para não parecer cor de Família, e não há violeta, que é do carimbo. Sem fundo atrás: só um contorno escuro fino. O desenho do sinal continua dizendo tudo a quem não vê a cor. Números e linhas do tabuleiro seguem brancos.
+
+#### O que o código ainda não segue (23/12/2026)
+
+- **Explicação do tutorial:** ainda é a folha de papel, também no computador (decisão 17 da §0).
+- **Computador:** Pausa, Regras dentro da partida, Abertura e Final são a versão estreita do celular no meio da tela.
+- **Moeda e saldo:** existem 7 desenhos (`saldo`, `topo-moeda`, `ms-moeda`, `moeda-ouro`, `moeda-giz`, `ev-moeda-giz`, `moeda-pc`), e o tamanho muda de tela para tela.
+- **Giz:** 4 tons diferentes no CSS para a mesma coisa.
+- **Título na rua:** a giz na partida e no fim, Fraunces no Mascate, Nunito no mapa e nos eventos.
 
 ### 16.4 Paleta
 
@@ -1105,15 +1167,27 @@ Contraste medido pela fórmula da WCAG.
 | Contorno e texto | Nanquim | `#17131F` | 14,4:1 sobre papel |
 | Fundo | Noite | `#232046` | |
 | Fundo claro | Índigo | `#34366B` | |
-| Mesa | Madeira escura | `#4A2A22` | Giz sobre ela: 11,3:1 |
-| Mesa iluminada | Madeira | `#7A4630` | |
+| Fora da partida | Madeira escura | `#4A2A22` | Giz sobre ela: 11,3:1 |
+| Fora da partida, na luz | Madeira | `#7A4630` | |
 | Detalhe | Barro | `#B5623C` | |
-| Caderno e carta | Papel | `#F3E3C3` | |
+| Caderno, carta e balão | Papel | `#F3E3C3` | |
 | Papel na sombra | Papel velho | `#D9BE93` | Nanquim sobre ele: 10,2:1 |
-| Tabuleiro, números | Giz | `#F7F1E3` | |
+| Tabuleiro, números, texto na rua | Giz | `#F7F1E3` | |
 | Metal, saldo | Latão | `#D9A441` | 6,8:1 sobre noite |
 | Luz | Lamparina | `#FFC65C` | 9,9:1 sobre noite |
-| **Ação** | **Violeta de carimbo** | `#6B3FA8` | Giz sobre ele: 6,4:1. Não é cor de Família, e é a cor da tinta de carimbo antiga. Sobre a madeira precisa de contorno de giz (1,8:1) |
+| **Carimbo** | **Violeta de carimbo** | `#6B3FA8` | Giz sobre ele: 6,4:1. Não é cor de Família, e é a cor da tinta de carimbo antiga |
+
+**Superfícies da rua.** São pintura, não cor chapada: o valor é a mediana medida nas imagens aprovadas em 23/12/2026, para conferir contraste.
+
+| Superfície | Cor medida | Giz `#F7F1E3` | Cuidado |
+|---|---|---|---|
+| Céu da feira | `#121B2D` | 15,3:1 | |
+| Lousa preta | `#2D2D32` | 12,2:1 | |
+| Lousa verde | `#26362C` | 11,3:1 | |
+| Tábua escura | `#4A2E23` | 10,9:1 | |
+| Pedra na sombra | `#3E464B` | 8,5:1 | |
+| Pedra na luz | `#7F6145` | 5,0:1 | O giz acinzentado `#DEDCD0`, usado na partida, cai para 4,1:1: só em letra grande. Os sinais coloridos ficam entre 2,5 e 3,1:1 e dependem do contorno escuro |
+| Tábua acesa | `#985F2C` | 4,7:1 | O creme `#F3E3C3` dá 4,1:1: só em letra grande |
 
 **Famílias: cor + desenho, sempre juntos**
 
@@ -1183,21 +1257,25 @@ Ajustes para a arte final:
 
 ### 16.6 Letras
 
-> Substituída pela decisão 13 da §0 (Fraunces, Nunito e Zilla Slab). A tabela abaixo fica como histórico.
+Decisão 13 da §0. Todas servidas pelo próprio site.
 
-| Uso | Direção | Candidatas para testar |
+| Letra | Uso | Limite |
 |---|---|---|
-| Logo | Manuscrito com jeito de placa pintada. Manter a ideia do logo atual (`F1_logo`) e redesenhar em vetor, com as **7 letras separadas**, porque elas são ganhas uma a uma | – |
-| Títulos | Grossa, de cartaz de feira | Alfa Slab One ou letra própria |
-| Texto e números | Muito legível, com 5 diferente de S e 2 diferente de Z | Atkinson Hyperlegible |
+| **Charman** Serif Black | Títulos de tela e botões fora da partida | Fraunces de reserva |
+| **Fraunces** 700 | Títulos e botões principais, inclusive o texto das tábuas | |
+| **Scapholene** | O que é escrito a giz | Só com 20 px ou mais. Menor que isso, Nunito. O 0 e o 1 vêm da Nunito itálica |
+| **Nunito** 400, 600 e itálico | Texto corrido, falas, menus e giz pequeno | |
+| **Zilla Slab** 700, `tabular-nums` | Números, preços e T$ | |
 
-Antes de usar, conferir a licença no arquivo original e os acentos do português e do espanhol. As fontes ficam no próprio site.
+O logo segue desenhado, com as **7 letras separadas**, porque elas são ganhas uma a uma (VEL-67).
 
 ### 16.7 Como a Velha aparece na partida
 
-Uma imagem por Velha, na borda de cima da mesa: **mãos, mangas e sombra**, sem corpo inteiro. Custa pouco, cabe no celular e dá presença. O retrato completo fica para os Desafios, a recompensa e o Caderno.
+Pelo lugar, e não por um retrato (22 e 23/12/2026, §9.3): o chão da rua ganha as marcas e **um objeto** dela, e a luz muda. No computador entra também **uma mão** ao lado do tabuleiro, sem cobrir casa nem texto. No celular não há mão, a não ser na mesa de Dona Risca. O retrato completo fica para os Desafios, a recompensa e o Caderno.
 
 ### 16.8 Lista de peças para a fatia jogável
+
+> Histórico: lista da época da mesa de madeira. As peças da rua estão nas imagens de `referencias-design/campo-ideias/`.
 
 Só o necessário para 1 fase + Mascate + 1 Velha, com acabamento final:
 
@@ -1214,6 +1292,8 @@ Só o necessário para 1 fase + Mascate + 1 Velha, com acabamento final:
 | Ícones | Menu, ajuda, som, Tostão, fase |
 
 ### 16.9 Prompts para os concept arts (Gemini)
+
+> Histórico. Desde 22/12/2026 os prompts ficam em `referencias-design/campo-ideias/prompts.md`, por rodada.
 
 Anexe `Downloads\VELHACO\menu\M2_ref_jogo.jpg` **só como referência de objetos**. Gere 4 variações de cada, e nunca corrija no meio: escolha e refine a escolhida.
 
@@ -2519,7 +2599,8 @@ No people, no hands, no animals, no playing cards, no book, no text, no letters,
 
 ### 16.10 Como manter tudo combinando
 
-- **Uma imagem-mãe.** A tela da partida aprovada vira a referência anexada em toda geração seguinte.
+- **Uma imagem-mãe por ponto de vista.** Na rua vista de cima, a `01f` (computador) e a `01b` (celular); na rua vista de frente, a `ms4`; na lousa com texto, a `tl-a`. A imagem-mãe é o primeiro anexo de toda geração nova.
+- **Duas imagens por tela e tamanho:** a pronta, com textos de verdade, para aprovar e medir; e a **vazia**, sem texto, balão nem tábua, que vira o fundo no código.
 - **Uma folha por grupo.** Peças que aparecem juntas são geradas juntas.
 - **Toda peça passa na mesa.** Só é aprovada montada na tela, no celular, nunca sozinha no fundo branco.
 - **Guarde o original,** o prompt e a versão final de cada peça, com o mesmo nome.
