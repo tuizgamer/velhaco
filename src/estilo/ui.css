@@ -152,6 +152,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 .ui-forma { grid-column: span 2; display: grid; justify-items: center; align-content: start; gap: 1px; text-align: center; }
 .ui-forma:nth-child(4) { grid-column: 2 / span 2; }
 .ui-forma:nth-child(5) { grid-column: 4 / span 2; }
+.ui-formas:has(> :nth-child(6)) > .ui-forma { grid-column: span 2; } /* com o Alinhamento: 3 + 3 */
 .ui-forma .mt { width: 58px; margin-bottom: 2px; grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .ui-forma .q { min-height: 0; font-size: 11px; line-height: 1; overflow: hidden; }
 .ui-forma b { font-size: 14px; font-weight: 700; line-height: 1.1; }

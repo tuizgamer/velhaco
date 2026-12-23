@@ -4,7 +4,7 @@ import { t } from '../i18n.js';
 // nome exibido da forma; sh.k continua sendo a chave interna em português
 // lv > 0 acrescenta o nível do Molde ("Linha de 3 · Nv 2")
 export const shapeName = (k, lv) => (k.startsWith('Linha de ') ? t('shape.line', { n: k.slice(9) }) : t('shape.' + k)) + (lv ? t('shape.lv', { lv }) : '');
-export const moldeOf = k => (k.startsWith('Linha') ? 'Linha' : k); // chave do Molde (run.lv)
+export const moldeOf = k => (k.startsWith('Linha') || k === 'Alinhamento' ? 'Linha' : k); // chave do Molde (run.lv)
 
 // bloco fixo = { x: 1 } (gelo) ou { x: 1, a: 'pedra' } (sem c/s/n): não liga, não forma e não cai. dull = cor que não liga por Família (Velha Desbotada)
 export const isFixed = c => !!(c && c.x);
@@ -18,6 +18,8 @@ export function linked(a, b, dull) {
 // Contraste: carta numerada (sem `a`: Coringa, ações, gelo e Pedra ficam de fora) e "tudo diferente" em Família, Tipo e Valor
 export const isNum = c => !!(c && !c.a && !c.x && c.s && c.c !== undefined && c.n !== undefined);
 export const allDiff = cs => ['c', 's', 'n'].every(a => new Set(cs.map(c => c[a])).size === cs.length);
+// Órbita (baralho Espaço): estrela (a), planeta (b) e lua (c) em fila, com o planeta no meio, de qualquer Família e Valor
+export const alinhadas = cs => cs.length === 3 && cs.every(isNum) && /^(abc|cba)$/.test(cs.map(c => c.s).join(''));
 const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 // pares vizinhos numerados "tudo diferente" e a casa vazia que continua a linha, em cada ponta: [{ pair: [p, q], cell }]
 export function contrasteGaps(B, n, noDiag) {
@@ -74,8 +76,8 @@ const ATTRS = ['c', 's', 'n'];
 const val = (card, a, dull) => (a === 'c' ? (card.c === dull ? undefined : card.c) : a === 's' ? card.s || undefined : card.n);
 const shared = (cards, dull) => ATTRS.filter(a => val(cards[0], a, dull) !== undefined && cards.every(c => val(c, a, dull) === val(cards[0], a, dull)));
 
-// rules = { noDiag, dull } (ver rulesOf em run.js): diagonais não contam / cor sem Família
-export function findShapes(B, n, { noDiag, dull } = {}) {
+// rules = { noDiag, dull, orbita } (ver rulesOf em run.js): diagonais não contam / cor sem Família / Alinhamento vale
+export function findShapes(B, n, { noDiag, dull, orbita } = {}) {
   const out = [];
   const V = (c, a) => val(c, a, dull), S = cards => shared(cards, dull);
   // linhas (e T) nas 4 direções: por atributo, trechos máximos onde todas as cartas têm o mesmo valor
@@ -127,6 +129,20 @@ export function findShapes(B, n, { noDiag, dull } = {}) {
         if (id.some(i => used.has(i) || !isNum(B[i])) || !allDiff(id.map(i => B[i]))) continue;
         id.forEach(i => used.add(i));
         out.push({ k: 'Contraste', idx: id });
+      }
+  }
+  // Alinhamento: toma o lugar da Linha de 3 nas mesmas casas (vale mais) e cede ao resto; no Contraste rende o bônus em T$ (score.js)
+  for (const [dr, dc] of orbita ? DIRS : []) {
+    if (noDiag && dr && dc) continue;
+    for (let r = 0; r < n; r++)
+      for (let c = 0; c < n; c++) {
+        const r2 = r + 2 * dr, c2 = c + 2 * dc;
+        if (r2 >= n || c2 < 0 || c2 >= n) continue;
+        const idx = [r * n + c, (r + dr) * n + c + dc, r2 * n + c2];
+        if (!idx.every(i => B[i]) || !alinhadas(idx.map(i => B[i]))) continue;
+        const ja = out.findIndex(s => idx.every(i => s.idx.includes(i))); // Linha maior, T e Contraste ficam como estão
+        if (ja < 0) out.push({ k: 'Alinhamento', idx });
+        else if (out[ja].k === 'Linha de 3') out[ja] = { k: 'Alinhamento', idx };
       }
   }
   // quadrado 2×2

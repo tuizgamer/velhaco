@@ -4,7 +4,7 @@ import { esc } from './esc.js';
 
 const ESP = { ouro: '✦', 'ouro+': '✦✦', vidro: '◇', 'vidro+': '◇◇' };
 
-// baralho em uso: muda a arte (classe d-<id> no <html>) o nome das Famílias no Monocromo e o dos Tipos na Fauna
+// baralho em uso: muda a arte (classe d-<id> no <html>) o nome das Famílias no Monocromo e o dos Tipos na Fauna e no Espaço
 let roupa = 'inicial';
 export function vestir(id) {
   document.documentElement.classList.remove('d-' + roupa);
@@ -12,7 +12,7 @@ export function vestir(id) {
   document.documentElement.classList.add('d-' + roupa);
 }
 export const nomeCor = c => t((roupa === 'mono' ? 'color.mono.' : 'color.') + c);
-const nomeTipo = s => t((roupa === 'fauna' ? 'sym.fauna.' : 'sym.') + s);
+const nomeTipo = s => t((roupa === 'fauna' || roupa === 'espaco' ? `sym.${roupa}.` : 'sym.') + s);
 
 export const nomeCarta = c => {
   if (c.x) return t(c.a === 'pedra' ? 'card.pedra' : 'card.ice');

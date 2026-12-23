@@ -106,7 +106,7 @@ export function criarPausa({ dlg, dlgR, run, ir, info, mudou = () => {}, aoFecha
     if (k) dlg.querySelector(`[data-k="${k}"]`)?.focus();
   }
   const abrir = () => { pintar(); dlg.showModal(); };
-  const regras = () => { dlgR.innerHTML = quadroRegras({ eq: DECKS[run.deckId].rules.eq }); dlgR.showModal(); };
+  const regras = () => { dlgR.innerHTML = quadroRegras(DECKS[run.deckId].rules); dlgR.showModal(); };
   const fechou = () => queueMicrotask(() => { if (!dlg.open && !dlgR.open) aoFechar(); });
   dlg.addEventListener('close', fechou);
   dlgR.addEventListener('close', () => { if (voltaPausa) { voltaPausa = false; abrir(); } else fechou(); });

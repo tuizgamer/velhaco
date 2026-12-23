@@ -86,7 +86,8 @@ const entrada = (visto, { peca = '', nome, desc, dica, trava }) => { const n = S
     : `<div class="bloco cp nv" title="${esc(t(dica))}"><span class="mini vazio" aria-hidden="true">?</span><div><b>${esc(t('cp.hidden', { n }))}</b><small>${esc(t('cp.unseen'))}</small></div></div>`; };
 
 function compendio(sub) {
-  const visto = numeros().seen[sub], tem = id => visto.includes(id), total = NUM.SEEN[sub].length;
+  const visto = numeros().seen[sub], tem = id => visto.includes(id);
+  const ids = NUM.SEEN[sub].filter(id => id !== 'Alinhamento' || tem(id)), total = ids.length; // o Alinhamento só aparece depois de feito: o baralho dele não saiu
   const fam = { s: 'b', n: 7 };
   seq = 0;
   let itens;
@@ -97,7 +98,7 @@ function compendio(sub) {
     const esp = SPECIALS.map(e => entrada(tem(e), { peca: carta(e === 'pedra' ? { a: 'pedra' } : { c: 'R', ...fam, e }), nome: t('card.' + e), desc: t('hint.' + e), dica: 'cp.h.special' }));
     itens = [...grupo('common', comuns), ...grupo('action', acoes), ...grupo('special', esp)];
   } else if (sub === 'shape') {
-    itens = NUM.SHAPES.map(k => entrada(tem(k), { nome: shapeName(k), desc: t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: k.slice(9) }), dica: 'cp.h.shape' }));
+    itens = ids.map(k => entrada(tem(k), { nome: shapeName(k), desc: t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: k.slice(9) }), dica: 'cp.h.shape' }));
   } else if (sub === 'mod') {
     itens = MODS.map(m => entrada(tem(m.id), { peca: tampaArte(m.id), nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id }));
   } else if (sub === 'boss') {

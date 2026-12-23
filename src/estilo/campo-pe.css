@@ -44,7 +44,8 @@
 
   /* dica, conta e Coringa: presos por baixo, para crescer para cima sem cobrir a mão */
   .raiz .partida > .previa { --u: calc(100vw / 845); left: 50%; top: 67.75%; translate: -50% -100%; width: 96%; }
-  .raiz .partida .previa .msg { width: 100%; flex: none; font-size: max(20px, 39 * var(--u)); text-wrap: balance; }
+  .raiz .partida .previa .msg { width: 100%; flex: none; font-size: max(min(20px, 5.1vw), 39 * var(--u)); text-wrap: balance; }
+  .raiz .partida .previa .msg.longo { font-size: max(16px, 4.5vw); } /* uma linha só: no celular pequeno, a segunda cobriria a última fileira */
   .raiz .partida .previa .conta { font-size: max(16px, 40 * var(--u)); }
   .raiz .partida > .previa:has(.fams) { top: 68.4%; }
 

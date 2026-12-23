@@ -15,7 +15,7 @@ const mk = (deck, specials = []) => createRun('COL' + deck, { deck, specials });
 
 describe('composição dos baralhos', () => {
   it('todos têm o mesmo tamanho (62 comuns) e o Inicial é o de hoje', () => {
-    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(id === 'fauna' ? 54 : 62);
+    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(id === 'fauna' || id === 'espaco' ? 54 : 62);
     expect(all(createRun('X')).length).toBe(63); // sem opts: presente inicial (5 especiais: 4 numeradas + Pedra)
     expect(createRun('X').deckId).toBe('inicial');
   });
@@ -205,7 +205,7 @@ describe('coleção (meta)', () => {
   it('SPECIALS e preços da economia são coerentes', () => {
     expect(SPECIALS).toEqual(['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+']);
     expect(ECO.SLOTS).toBe(6);
-    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos', 'fauna']);
+    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos', 'fauna', 'espaco']);
   });
 });
 

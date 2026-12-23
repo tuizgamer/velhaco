@@ -3,7 +3,7 @@ import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
-import { FORMAS, mini } from './formas.js';
+import { FORMAS, ALINHAMENTO, mini } from './formas.js';
 import { botaoPerg, etiquetaLig, placa, troca } from './ui.js';
 
 // enfeite de tinta: '' = arabesco (acima do título), 'fino' = divisória com flores, 'trac' = fio fino (a arte está em ui.css, .arabesco)
@@ -18,10 +18,10 @@ export const quadroPausa = o => `<div class="papel">${arabesco()}<h2 class="ui-t
   + `<div class="ui-sec">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t(o.treino ? 'aria.menu' : 'pa.sair'), 'ic-porta', { a: 'menu' })}${o.mapa ? botaoPerg(t('mp.hud'), 'ic-pergaminho', { a: 'mapa' }) : ''}${o.treino ? botaoPerg(t('pa.pular'), 'ic-pular', { a: 'formar' }) : ''}${o.tela}</div></div>`
   + placa(t('pa.cont'), '', { a: 'fechar' });
 
-// eq: bônus do "=" no baralho em uso (10, ou 15 no Numerólogo)
-export const quadroRegras = ({ eq }) => `<div class="papel regras-q">${arabesco()}<h2 class="ui-titulo" id="t-regras">${esc(t('rg.titulo'))}</h2>${arabesco('fino')}`
+// eq: bônus do "=" no baralho em uso (10, ou 15 no Numerólogo); orbita: o baralho tem o Alinhamento
+export const quadroRegras = ({ eq, orbita }) => `<div class="papel regras-q">${arabesco()}<h2 class="ui-titulo" id="t-regras">${esc(t('rg.titulo'))}</h2>${arabesco('fino')}`
   + `<h3>${esc(t('rg.s1'))}</h3><div class="ui-ligs">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: eq }))}</div>`
-  + `<h3>${esc(t('rg.s2'))}</h3><div class="ui-formas">${FORMAS.map(([k, c]) => `<div class="ui-forma">${mini(k, c)}<b>${esc(shapeName(k))}</b><small>${esc(t('rg.f.' + (k.startsWith('Linha') ? 'line' : k)))}</small></div>`).join('')}</div>`
+  + `<h3>${esc(t('rg.s2'))}</h3><div class="ui-formas">${(orbita ? [...FORMAS, ALINHAMENTO] : FORMAS).map(([k, c]) => `<div class="ui-forma">${mini(k, c)}<b>${esc(shapeName(k))}</b><small>${esc(t('rg.f.' + (k.startsWith('Linha') ? 'line' : k)))}</small></div>`).join('')}</div>`
   + `<h3>${esc(t('rg.s3'))}</h3><ul class="ui-acoes">${[['ic-limpar', 'cp.d.clear'], ['ic-pular', 'cp.d.skip'], ['ic-trocar', 'rg.a.desc']].map(([ic, k]) => `<li><i class="ui-ic ${ic}" aria-hidden="true"></i><span>${nomeEfeito(t(k))}</span></li>`).join('')}</ul></div>`
   + placa(t('rg.ok'), '', { a: 'fechar-r' });
 

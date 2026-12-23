@@ -26,6 +26,7 @@ export const FINISH_ODDS = { base: 82, brilho: 10, holo: 6, prisma: 2 };
 // Moldes (nível por forma, por partida): [Bolas, Xis] por nível. Linha de 3/4/5 contam como Linha.
 export const MOLDES = ['Linha', 'T', 'Quadrado', 'Z'];
 export const MOLDE_BONUS = { Linha: [10, 1], T: [15, 1], Quadrado: [15, 1], Z: [20, 2] };
+export const ALINHA = { bolas: 30, moedas: 1 }; // Alinhamento do baralho Espaço: Bolas a mais; T$ quando também é Contraste
 export const MOLDE_BASE = 3;     // preço do Molde no Mascate (antes da inflação)
 export const MAX_MODS = 5;       // espaços de Trapaça
 export const RARITIES = ['comum', 'incomum', 'raro'];

@@ -8,7 +8,7 @@ import { VELHAS } from '../content/bosses.js';
 import { TARGETS } from '../content/rules.js';
 
 export const NUM_KEY = 'velhaco.num';
-export const SHAPES = ['Linha de 3', 'Linha de 4', 'Linha de 5', 'T', 'Quadrado', 'Z', 'Contraste']; // nomes internos (sh.k do engine)
+export const SHAPES = ['Linha de 3', 'Linha de 4', 'Linha de 5', 'T', 'Quadrado', 'Z', 'Contraste', 'Alinhamento']; // nomes internos (sh.k do engine)
 export const CARDS = ['R', 'Y', 'G', 'B', 'skip', 'p2', 'wild', 'clear', ...SPECIALS]; // comuns (por Família), ações e especiais
 export const SEEN = { card: CARDS, shape: SHAPES, mod: MODS.map(m => m.id), boss: VELHAS.map(b => b.id), deck: DECK_IDS };
 const MAXN = 1e9, MAX_MS = 6 * 3600e3, MAX_LAD = 8, MAX_INF = 999;
