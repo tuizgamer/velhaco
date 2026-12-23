@@ -83,8 +83,18 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   await expect(ofertas).toHaveCount(4);
   await expect(acao).toHaveCount(0); // nada escolhido: só a dica
   await shot(page, 'mascate', info);
-  await page.locator('[data-a="rer"]').click();
+  const rer = page.locator('.ms-rer'), desc = page.locator('.ms-desc');
+  await expect(seguir).toHaveText('SEGUIR SEM COMPRAR');
+  await rer.click(); // tocar só escolhe: a lousa explica
+  await expect(rer).toHaveAttribute('aria-pressed', 'true');
+  await expect(desc).toContainText('custa T$2');
+  await expect(acao).toHaveText('RERROLAR T$1');
+  await expect(saldo).toHaveText('T$17');
+  await acao.click(); // a etiqueta confirma
   await expect(saldo).toHaveText('T$16');
+  await expect(acao).toHaveCount(0);
+  await expect(rer).toHaveAttribute('aria-pressed', 'false');
+  await expect(rer).toBeFocused(); // e não no seguir
   const trap = page.locator('.oferta:not(.molde)').first();
   await trap.click(); // tocar só escolhe
   await expect(trap).toHaveAttribute('aria-pressed', 'true');
@@ -94,19 +104,23 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   await expect(saldo).toHaveText('T$16');
   await expect(suas).toHaveCount(0);
   await shot(page, 'mascate-escolha', info);
-  await acao.click(); // a tábua compra
+  await acao.click(); // a etiqueta compra
   await expect(ofertas).toHaveCount(3); // a comprada sai da asa
   await expect(suas).toHaveCount(1);
   await expect(page.locator('.ms-dica')).toContainText('Compra feita');
-  await expect(page.locator('[data-a="rer"]')).toHaveAttribute('aria-disabled', 'true'); // e rerrolar não libera outra: fica apagado, com o motivo
-  await expect(page.locator('[data-a="rer"]')).toHaveAccessibleName(/Já comprou/);
+  await expect(rer).toHaveClass(/\bfora\b/); // e rerrolar não libera outra: fica apagado, e a lousa diz o motivo
+  await expect(rer).toHaveAccessibleName(/já comprou/);
+  await rer.click();
+  await expect(desc).toContainText('já comprou');
+  await expect(acao).toHaveText('TRAVADO');
+  await expect(acao).toHaveAttribute('aria-disabled', 'true');
   await ofertas.first().click(); // 1 compra por rodada
   await expect(acao).toHaveText('TRAVADO');
   await expect(acao).toHaveAttribute('aria-disabled', 'true');
   await shot(page, 'mascate-comprou', info);
   await expect(seguir).toHaveText('PRÓXIMA RODADA');
   await seguir.click();
-  await expect(seguir).toHaveText('SEGUIR');
+  await expect(seguir).toHaveText('SEGUIR SEM COMPRAR');
   await expect(ofertas).toHaveCount(4); // ofertas novas
   const tamp = page.locator('.mascate .tamp[data-m="0"]'), vender = page.locator('[data-a="vender"]');
   await tamp.click();
@@ -175,20 +189,24 @@ for (const lang of Object.keys(LANGS))
     await abrir(page);
     await pontuar(page);
     await page.locator('[data-a="prox"]').click();
-    await page.locator('.oferta.molde').click(); // o texto mais comprido do quadro
     for (const [w, h] of info.project.name === 'phone' ? [[360, 640], [390, 844]] : [[1024, 768], [1366, 650], [1920, 1080]]) {
       await page.setViewportSize({ width: w, height: h });
-      await shot(page, `mascate-${w}-${lang}`, info);
-      const m = await page.evaluate(() => {
-        const botoes = [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect());
-        return {
-          rola: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight,
-          fora: botoes.filter(r => r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1).length,
-          pequenos: botoes.filter(r => r.width < 43.9 || r.height < 43.9).length,
-          estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
-        };
-      });
-      expect(m).toEqual({ rola: false, fora: 0, pequenos: 0, estouram: [] });
+      for (const [alvo, nome] of [['.oferta.molde', ''], ['.ms-rer', '-rer']]) { // os textos mais compridos da lousa
+        await page.locator(alvo).click();
+        await shot(page, `mascate-${w}-${lang}${nome}`, info);
+        const m = await page.evaluate(() => {
+          const botoes = [...document.querySelectorAll('.mascate button')].map(b => b.getBoundingClientRect());
+          const quadro = document.querySelector('.ms-quadro').getBoundingClientRect(), desc = document.querySelector('.ms-desc').getBoundingClientRect();
+          return {
+            rola: document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight,
+            vaza: desc.bottom > quadro.bottom + 1 || desc.right > quadro.right + 1,
+            fora: botoes.filter(r => r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1).length,
+            pequenos: botoes.filter(r => r.width < 43.9 || r.height < 43.9).length,
+            estouram: [...document.querySelectorAll('.mascate [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
+          };
+        });
+        expect(m).toEqual({ rola: false, vaza: false, fora: 0, pequenos: 0, estouram: [] });
+      }
     }
   });
 
@@ -199,14 +217,14 @@ test('Mascate: cada peça no lugar dela na imagem da gralha com o cavalete', asy
   await pontuar(page);
   await page.locator('[data-a="prox"]').click();
   await page.locator('.oferta.l2').click();
-  // centro x e y, em % da tela, medidos em campo-ideias/ms4 (celular e computador); a lousa (tábua, Suas Trapaças e vagas) segue a hierarquia do VEL-128
+  // centro x e y, em % da tela, medidos em campo-ideias/ms4 (celular e computador); a lousa (Suas Trapaças e vagas) segue a hierarquia do VEL-128
   const pecas = ['.ms-menu .ui-ic', 'h1', '.oferta.l1 .tamp', '.oferta.l2 .tamp', '.oferta.l3 .tamp', '.oferta.l4 .tamp', '.ms-acao', 'h2', '.tamps .tamp:nth-child(1)', '.ms-rer', '.seguir'];
-  const REF = phone ? [[9.8, 7.3], [50, 7.3], [14.6, 43.9], [30.2, 46.7], [69.8, 46.6], [85.7, 44], [64, 73.5], [39, 83.4], [24.5, 79.4], [27.3, 94.6], [73, 94.6]]
-    : [[4, 6.8], [50, 7.4], [11.6, 51.9], [19.8, 58.1], [43.2, 57.8], [51.1, 52.4], [84.2, 54.4], [72.3, 71.7], [67.8, 64.8], [70.4, 89.5], [88.1, 89.4]];
+  const REF = phone ? [[9.8, 7.3], [50, 7.3], [14.6, 43.9], [30.2, 46.7], [69.8, 46.6], [85.7, 44], [67, 94.6], [39, 83.4], [24.5, 79.4], [46.2, 51.7], [25, 94.6]]
+    : [[4, 6.8], [50, 7.4], [11.6, 51.9], [19.8, 58.1], [43.2, 57.8], [51.1, 52.4], [76.4, 89.6], [72.3, 71.7], [67.8, 64.8], [29.4, 69], [29.5, 94]];
   for (const [i, s] of pecas.entries()) {
     const b = await page.locator(`.mascate ${s}`).boundingBox();
     expect.soft(Math.abs((b.x + b.width / 2) / w * 100 - REF[i][0]), `${s} x`).toBeLessThan(2);
-    expect.soft(Math.abs((b.y + b.height / 2) / h * 100 - REF[i][1]), `${s} y`).toBeLessThan(s === '.ms-acao' ? 4 : 2); // a tábua desce quando a descrição tem 2 linhas
+    expect.soft(Math.abs((b.y + b.height / 2) / h * 100 - REF[i][1]), `${s} y`).toBeLessThan(2);
   }
 });
 

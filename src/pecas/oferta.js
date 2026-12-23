@@ -1,4 +1,4 @@
-// Oferta do Mascate: a tampinha pendurada na asa (Trapaça ou Molde) com a etiqueta do preço. Tocar só seleciona; quem compra é a tábua do cavalete. o = item de run.offer.
+// Oferta do Mascate: a tampinha pendurada na asa (Trapaça ou Molde) com a etiqueta do preço. Tocar só seleciona; quem compra é a etiqueta grande do rodapé. o = item de run.offer.
 import { modById, RARITY, FINISHES } from '../content/mods.js';
 import { MAX_MODS, MOLDE_BONUS } from '../content/rules.js';
 import { t } from '../i18n.js';

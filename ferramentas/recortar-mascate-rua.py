@@ -139,5 +139,22 @@ def tabua(nome, caixa, limpo, brilho=0):
 
 
 tabua('ms-tabua-rer', (83, 2466, 740, 2618), (148, (137, 153), 690), 0)
-tabua('ms-tabua-seg', (783, 2466, 1424, 2618), (930, (870, 975), 1300), 0)
 tabua('ms-tabua-comprar', (484, 1897, 1026, 2003), (540, (522, 540), 975), 0)
+
+
+def etiqueta(nome, fonte, largura):
+    """Peça solta sobre magenta (também no furo e entre os cordões): o fundo e o halo viram transparência, o rosa sai da cor, corte rente."""
+    p = ler(fonte)
+    rosa = np.minimum(p[..., 0], p[..., 2]) - p[..., 1]
+    alfa = np.clip((.6 - rosa / 235) / .5, 0, 1)
+    alfa = cv2.erode(alfa, np.ones((5, 5), 'uint8'))  # a beirada misturada fica de fora; o contorno escuro é bem mais grosso
+    p[..., [0, 2]] -= np.maximum(rosa, 0)[..., None]  # papel e corda nunca têm azul acima do verde
+    im = Image.fromarray(np.dstack([p, alfa * 255]).clip(0, 255).round().astype('uint8'))
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox())
+    im = im.resize((largura, round(im.height * largura / im.width)), Image.LANCZOS)
+    im.save(ARTE / f'ui/{nome}.webp', quality=90, method=6)
+    print(f'{nome}: {im.size} {(ARTE / f"ui/{nome}.webp").stat().st_size / 1024:.1f} KB')
+
+
+etiqueta('ms-etq', 'ms-etiqueta-grande-novo.jpeg', 900)
+etiqueta('ms-rer', 'ms-etiqueta-rerrolar-novo.jpeg', 260)
