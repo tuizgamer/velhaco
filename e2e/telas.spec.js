@@ -169,6 +169,29 @@ test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (
   expect(erros).toEqual([]);
 });
 
+test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida', async ({ page }) => {
+  await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo","reta"]' });
+  await page.goto('/');
+  await a(page, 'desafios').click();
+  await a(page, 'jogar').click();
+  const folha = page.locator('.baralhos .corpo');
+  await expect(folha).toContainText('Velha do Eclipse');
+  await a(page, 'mesa').click();
+  await a(page, 'voltar').first().click();
+  await expect(folha).toContainText('Velha do Eclipse');
+  await page.locator('[data-id="num"]:visible').or(a(page, 'prox')).first().click(); // no celular, o Numerólogo fica 2 passos à direita
+  if (await a(page, 'prox').isVisible()) await a(page, 'prox').click();
+  await a(page, 'armazem').click();
+  await expect(page.locator('.pilula')).toHaveCount(1); // 2/3 só no Caos: Fauna e Espaço são "Em breve"
+  await a(page, 'mesa').click();
+  await a(page, 'voltar').first().click();
+  await a(page, 'voltar').click();
+  await expect(folha).toContainText('Velha do Eclipse');
+  await a(page, 'jogar').click();
+  await expect(page.locator('.partida')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.partida')).opts.boss)).toBe('eclipse');
+});
+
 test('desafios da Velha: tocar na moldura troca a folha e JOGAR leva à escolha do baralho', async ({ page }, info) => {
   const erros = vigiar(page);
   await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo"]' });
@@ -236,8 +259,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).sel)).toBe('mono');
   await a(page, 'armazem').click();
   await expect(page.locator('.armazem')).toBeVisible();
-  await a(page, 'voltar').click();
-  await a(page, 'baralhos').click();
+  await a(page, 'voltar').click(); // volta para cá, não para o menu
   await expect(page.locator('.corpo h2')).toHaveText('Monocromo'); // o escolhido continua o mesmo
   await a(page, 'jogar').click();
   await expect(page.locator('html')).toHaveClass(/d-mono/);

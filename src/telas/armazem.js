@@ -23,7 +23,8 @@ const limpa = s => s.replace(/<[^>]+>/g, ''); // o dicionário traz <b> confiáv
 const semNome = s => { const r = s.replace(/^<b>[^<]*<\/b>:?\s*/, ''); return r.charAt(0).toUpperCase() + r.slice(1); };
 const falta = n => t('arm.why.coins', { n });
 
-export function montar(el, { aba = 'deck' } = {}, ir) {
+// `modo` e `lad` só chegam de quem veio da Escolha do baralho: é para lá que o voltar leva
+export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
   if (!ABAS.includes(aba)) aba = 'deck';
   let cf = null; // ficha aberta sobre a lista: { de, id, a, texto, k }. `de` = deck, card ou back; com `a`, pede confirmação
   const gasta = n => { guardarBanco(banco() - n); guardarNumeros(NUM.coin(numeros(), 'armOut', n)); };
@@ -47,7 +48,7 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
       if (ownsDeck(col, id)) return linha('deck', id, nome, desc, col.sel === id ? `<span class="eq on"><i class="rosa" aria-hidden="true"></i><b>${esc(t('arm.equipped'))}</b></span>` : `<span class="seu">&#10003; ${esc(t('arm.own'))}</span>`);
       if (why === 'nosale') {
         const have = velhas().length, texto = t('dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have }).replace(/\s*\(\d+\/\d+\)\s*$/, '');
-        return linha('deck', id, nome, desc, `<i class="cadeado" aria-hidden="true"></i><span class="pilula">${have}/${ECO.CAOS_UNLOCK_BOSSES}</span><small>${esc(texto)}</small>`);
+        return linha('deck', id, nome, desc, `<i class="cadeado" aria-hidden="true"></i>${id === 'caos' ? `<span class="pilula">${have}/${ECO.CAOS_UNLOCK_BOSSES}</span>` : ''}<small>${esc(texto)}</small>`);
       }
       return linha('deck', id, nome, desc, preco(n, { a: 'deck', id }, 'arm.buy', '', !!why, why ? motivo(why, n - banco()) : '', why === 'coins'));
     }).join('');
@@ -139,8 +140,8 @@ export function montar(el, { aba = 'deck' } = {}, ir) {
   return ligar(el, html, d => {
     if (d.aba) { aba = d.aba; cf = null; return; }
     switch (d.a) {
-      case 'voltar': return ir('menu');
-      case 'mesa': return ir('mesa', { deck: colecao().sel, volta: 'armazem' });
+      case 'voltar': return modo ? ir('baralhos', { modo, lad }) : ir('menu');
+      case 'mesa': return ir('mesa', { deck: colecao().sel, volta: 'armazem', modo, lad });
       case 'ver': return abrir({ de: d.de, id: d.id, k: d.k });
       case 'deck': return pede(d, 'deck', t('arm.cf.deck', { name: nomeDe('deck', d.id), n: ECO.DECK_PRICE[d.id] }));
       case 'carta': return pede(d, 'card', t('arm.cf.card', { name: nomeDe('card', d.id), n: price(colecao(), d.id) }));

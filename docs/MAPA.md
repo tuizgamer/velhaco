@@ -48,6 +48,7 @@ flowchart TD
   desafios -->|voltar| menu
   armazem -->|Montar| mesa
   armazem -->|voltar| menu
+  armazem -->|voltar, se veio de lá: guarda modo e degrau| baralhos
   mesa -->|voltar: armazem ou baralhos| armazem
   recompensa -->|concluir| menu
 

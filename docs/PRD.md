@@ -288,7 +288,7 @@ Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito
 1. *(Dona Risca olha a linha fechada)* "Faz tempo que ninguém chega'qui."
 2. *(Sete faíscas de giz pousam nas páginas em branco)* "Uotro'nome se perdeu no empate. Esse você ganhou."
 3. *(O Pitaco olha o papel da caixinha)* "O Pitaco não passa mais em branco."
-4. *(Dona Risca oferece o giz)* "O giz agora ta na sua mão."
+4. *(Dona Risca oferece o giz)* "O giz agora tá na sua mão."
 
 A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página da letra O (frases aprovadas em 20/12/2026):
 - **Apagar o risco:** "Apaguei o risco. A madeira ficou limpa, e a rua continuou acesa."

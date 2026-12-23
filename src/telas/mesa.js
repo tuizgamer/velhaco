@@ -11,7 +11,7 @@ import { ownsDeck, freeCount, canSlot, addToSlot, removeFromSlot } from '../meta
 import { dizer, ligar } from './base.js';
 import { snd } from '../som/efeitos.js';
 
-export function montar(el, { deck, volta } = {}, ir) {
+export function montar(el, { deck, volta, modo, lad } = {}, ir) {
   if (!ownsDeck(colecao(), deck)) deck = colecao().sel;
   if (volta !== 'armazem') volta = 'baralhos';
   const motivo = why => (why === 'max' ? t('mt.why.max', { n: ECO.MAX_COPIES }) : why === 'coins' ? t('mt.why.coins', { n: ECO.SWAP_FEE - banco() }) : t('mt.why.' + why));
@@ -45,7 +45,7 @@ export function montar(el, { deck, volta } = {}, ir) {
     });
   };
   return ligar(el, html, d => {
-    if (d.a === 'voltar') return ir(volta);
+    if (d.a === 'voltar') return ir(volta, { modo, lad });
     if (d.a === 'tirar' || d.a === 'por') ult = d.id;
     if (d.a === 'tirar') troca(removeFromSlot(colecao(), deck, +d.s, banco()));
     else if (d.a === 'por') troca(addToSlot(colecao(), deck, d.id, banco()));

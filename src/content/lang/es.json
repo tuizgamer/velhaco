@@ -209,7 +209,7 @@
   "mod.big.desc": "Tablero 4×4 desde la próxima fase (no se puede vender)",
   "mod.mult.name": "Impulso",
   "mod.mult.desc": "+1 de Equis en toda figura",
-  "rl.1": "Cada carta tiene <b>Familia</b>, <b>Tipo</b> y <b>Valor</b> (mira la ficha del mazo abajo). Cada carta en la mesa es una jugada. Saltar no gasta jugada.",
+  "rl.1": "Cada carta tiene <b>Familia</b>, <b>Tipo</b> y <b>Valor</b>. Cada carta en la mesa es una jugada. Saltar no gasta jugada.",
   "rl.2": "Las cartas vecinas (también en diagonal) se unen si tienen algo en común, y eso define la cuenta. El signo entre ellas muestra el efecto: <b>+</b> misma Familia (suma el Valor), <b>×</b> mismo Tipo (multiplica por el Valor; 0 vale ×1), <b>=</b> mismo Valor (+10).",
   "rl.3": "Figuras: <b>Línea</b> de 3 a 5 (4 cartas +20, 5 cartas +50), <b>T</b> (3 en línea horizontal + 1 carta encima del medio, que multiplica por su Valor), <b>Cuadrado</b> 2×2 (+20 y +1 de Equis) y <b>Z</b> en zigzag (+25 y +1 de Equis). Una figura necesita cartas iguales en algo: misma Familia, mismo Tipo o mismo Valor (en todas las cartas de la figura, incluida la de arriba de la T). La cuenta corre de la primera a la última carta.",
   "rl.4": "Equis de las Familias en la figura: Mono ×3 · Complementario (Rojo+Verde, Amarillo+Azul) ×2 · Análogo ×1,5 · Trío ×2 · Arcoíris ×4. Cada cascada suma +1.",
