@@ -121,7 +121,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .fantbox { container-type: inline-size; }
 .fant, .fpts { display: flex; justify-content: center; padding: 0 .15em; font-size: min(var(--gz, 24px), 21cqw); } /* +12345 cabe na casa */
 /* giz: cada caractere é um desenho de 1em; os números são mais estreitos que os sinais */
-.gz { flex: none; display: inline-block; width: 1em; height: 1em; background: var(--cor-giz, #efe6d6); mask: url(../arte/mesa/giz.webp) calc(var(--g) * 100% / 13) var(--r, 0%) / 1400% 300%; }
+.gz { flex: none; display: inline-block; width: 1em; height: 1em; background: var(--cor-giz, var(--giz)); mask: url(../arte/mesa/giz.webp) calc(var(--g) * 100% / 13) var(--r, 0%) / 1400% 300%; }
 .gz.r1 { --r: 50%; } .gz.r2 { --r: 100%; }
 /* cada sinal tem a sua cor de giz; os números e as linhas do tabuleiro seguem brancos */
 .lig, .fant, .lousa-sinal { --mais: #79c8f2; --vezes: #ff86ad; --igual: #e6ec62; --dif: #ffa45c; filter: drop-shadow(0 0 1px #1a1114) drop-shadow(0 1px 1.5px rgba(26, 17, 20, .9)); }
@@ -173,6 +173,17 @@ html.sem-carimbo .pop { background: var(--fundo); }
 
 .tamp { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: var(--caixa); border: 2px solid var(--borda); border-radius: 50%; font-size: 20px; font-weight: 700; }
 .tamp.vazia { background: transparent; border-style: dashed; }
+/* no campo, a Trapaça que agiu: maior, anel de giz, 3 riscos e a etiqueta com o valor. --dt = diâmetro da tampinha desenhada */
+.tamps button.tamp { --dt: 44px; position: relative; }
+.tamps button.tamp.agiu { scale: 1.08; z-index: 1; }
+.tamps button.tamp.apagada { opacity: .5; }
+.tamps .tamp:is(.agiu, .vai)::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(1.34 * var(--dt)); aspect-ratio: 1; translate: -50% -50%; background: url(../arte/ui/ms-anel.webp) center / 100% 100% no-repeat; -webkit-mask: radial-gradient(closest-side, transparent 73%, #000 76% 87%, transparent 90%); mask: radial-gradient(closest-side, transparent 73%, #000 76% 87%, transparent 90%); pointer-events: none; }
+.tamps .tamp.fixa::after { content: ""; position: absolute; left: 50%; top: calc(50% + var(--dt) / 2); width: calc(.8 * var(--dt)); height: 4px; translate: -50% 0; background: url(../arte/mesa/risco-h.webp) center / 100% 100% no-repeat; pointer-events: none; }
+.tamps .tamp .raios { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.tamps .tamp .raios i { --l: calc(.22 * var(--dt)); position: absolute; left: calc(-.06 * var(--dt)); top: calc(-.57 * var(--dt) - var(--l)); width: calc(.12 * var(--dt)); height: var(--l); transform-origin: 50% calc(.57 * var(--dt) + var(--l)); background: url(../arte/mesa/risco-v.webp) center / 100% 100% no-repeat; }
+.tamps .tamp .raios i:first-child { transform: rotate(-32deg); }
+.tamps .tamp .raios i:last-child { transform: rotate(32deg); }
+.tamps .tamp .val { position: absolute; left: 50%; top: calc(50% + var(--dt) / 2 - 2px); translate: -50% 0; min-width: 30px; padding: 0 3px; background: url(../arte/mesa/etiqueta.webp) center / 100% 100% no-repeat; color: var(--tinta); font: 800 14px/16px var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; text-align: center; text-shadow: none; white-space: nowrap; pointer-events: none; }
 
 /* galeria (só no build de teste) */
 .galeria { max-width: 960px; margin: 0 auto; padding: 12px; }

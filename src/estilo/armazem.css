@@ -44,9 +44,7 @@
 .armazem::before { border-width: 20px; border-image-width: 26px; }
 .armazem > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
 .armazem > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
-.armazem > header .saldo, .regras > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
-:is(.armazem, .regras) > header .saldo > span { font-size: 0; }
-:is(.armazem, .regras) > header .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
+.armazem > header .saldo, .regras > header .saldo { --t: 112px; }
 @media (min-height: 760px) and (max-aspect-ratio: 5/4) {
   .balcao.armazem { grid-template-rows: 112px auto minmax(0, 1fr) auto; }
   .armazem::after { display: block; left: -8px; width: 70px; height: 56px; }
@@ -109,11 +107,11 @@
   .balcao { --u: min(1vw, 1.7778dvh); padding: 0 5.3vw 6.5dvh 5.6vw; }
   .balcao::after { left: 2.3vw; width: calc(15.9 * var(--u)); height: calc(12.8 * var(--u)); }
   .balcao > header .bt { min-width: max(44px, 3.2 * var(--u)); min-height: max(44px, 3.2 * var(--u)); font-size: max(18px, 1.5 * var(--u)); }
-  .balcao :is(.corpo, footer) .bt { min-height: max(44px, 2.8 * var(--u)); padding: 0 calc(1 * var(--u)); font-size: max(14px, 1 * var(--u)); }
-  .balcao h2 { font-size: max(16px, 1.15 * var(--u)); }
+  .balcao :is(.corpo, footer) .bt { min-height: max(44px, 2.8 * var(--u)); padding: 0 calc(1 * var(--u)); font-size: max(18px, 1 * var(--u)); }
+  .balcao h2 { font-size: max(18px, 1.15 * var(--u)); }
   .balcao h1 { font-size: max(24px, 3 * var(--u)); }
-  .balcao .bloco { font-size: max(15px, 1.05 * var(--u)); padding: calc(.5 * var(--u)) 0; }
-  .balcao .bloco small { font-size: max(13px, .85 * var(--u)); }
+  .balcao .bloco { font-size: max(18px, 1.05 * var(--u)); padding: calc(.5 * var(--u)) 0; }
+  .balcao .bloco small { font-size: max(18px, .85 * var(--u)); }
   .ver { --cw: calc(3.1 * var(--u)); min-width: 44px; }
   .palco, .palco.p-deck { --cw: calc(10.5 * var(--u)); }
   .palco.p-back, .palco.p-card { --cw: calc(13 * var(--u)); }
@@ -123,7 +121,7 @@
   .mesa-montagem .saldo { --t: calc(23.5 * var(--u)); position: absolute; right: 5.3vw; top: calc(1.1 * var(--u)); }
   .mesa-montagem > header h1 { text-align: left; }
   .mesa-montagem .corpo { grid-area: 2 / 2; margin: calc(1.6 * var(--u)) calc(3.4 * var(--u)) calc(1.2 * var(--u)); padding: 0 8px 18px; }
-  .mesa-montagem > footer { grid-area: 2 / 2 / 4 / 3; margin: calc(1.6 * var(--u)) calc(3.8 * var(--u)) calc(2 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
+  .mesa-montagem > footer { grid-area: 2 / 2 / 4 / 3; margin: calc(1.6 * var(--u)) calc(3.8 * var(--u)) calc(2 * var(--u)); font-size: max(18px, 1.15 * var(--u)); }
   /* o Armazém */
   .balcao.armazem { grid-template: 23.6dvh minmax(0, 1fr) auto / 23.6vw minmax(0, 1fr); column-gap: 3.8vw; padding-inline: 5.6vw 5.3vw; }
   .armazem::before { grid-area: 2 / 2 / 4 / 3; border-width: calc(2.4 * var(--u)); border-image-width: calc(3.4 * var(--u)); }
@@ -135,7 +133,7 @@
   .armazem > header .saldo, .regras > header .saldo { --t: calc(23.5 * var(--u)); position: absolute; right: 5.3vw; top: calc(1.1 * var(--u)); }
   /* as quatro tábuas em coluna: a selecionada passa um pouco da borda da folha e leva o selo, com a fita entrando na folha */
   .armazem .abas { grid-area: 2 / 1 / 4 / 2; grid-template-columns: 1fr; grid-auto-rows: calc(9 * var(--u)); align-content: space-between; align-items: stretch; gap: 0; padding: calc(.6 * var(--u)) 0 0; margin: 0; }
-  .aba { --k: calc(.0288 * var(--u)); grid-auto-flow: column; justify-content: start; justify-self: start; align-items: center; align-content: center; gap: calc(.8 * var(--u)); width: 26.6vw; min-height: 0; padding: 0 calc(2 * var(--u)) 0 calc(3 * var(--u)); font-size: max(16px, 1.65 * var(--u)); text-align: left; }
+  .aba { --k: calc(.0288 * var(--u)); grid-auto-flow: column; justify-content: start; justify-self: start; align-items: center; align-content: center; gap: calc(.8 * var(--u)); width: 26.6vw; min-height: 0; padding: 0 calc(2 * var(--u)) 0 calc(3 * var(--u)); font-size: max(18px, 1.65 * var(--u)); text-align: left; }
   .aba[aria-pressed="true"] { min-height: 0; width: 28.2vw; }
   .aba[aria-pressed="true"]::after { right: calc(-2.8 * var(--u)); top: 50%; width: calc(7.7 * var(--u)); translate: 0 -50%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
   .aba-ic { width: calc(4.6 * var(--u)); height: calc(4.6 * var(--u)); flex: none; }
@@ -143,19 +141,21 @@
   .armazem .bloco.linha { grid-template-columns: auto minmax(0, 1fr) calc(12 * var(--u)); gap: calc(1.4 * var(--u)); }
   .armazem .ver { --cw: calc(4.4 * var(--u)); }
   .armazem .nm { font: 800 max(18px, 1.55 * var(--u))/1.1 var(--letra-texto); }
-  .armazem .ds { font-size: max(15px, 1.1 * var(--u)); }
-  .armazem .txt small, .armazem .acao small { font-size: max(13px, .9 * var(--u)); }
+  .armazem .ds { font-size: max(18px, 1.1 * var(--u)); }
+  .armazem .txt small, .armazem .acao small { font-size: max(18px, .9 * var(--u)); }
   .armazem .acao .ui-placa { --q: max(2.4px, .2 * var(--u)); width: calc(8.6 * var(--u)); height: calc(3.1 * var(--u)); }
-  .armazem .acao .ui-placa .ui-t1 { font-size: max(16px, 1.3 * var(--u)); }
-  .armazem .acao .ui-perg { font-size: max(14px, 1.05 * var(--u)); }
+  .armazem .acao .ui-placa .ui-t1 { font-size: max(18px, 1.3 * var(--u)); }
+  .armazem .acao .ui-perg { font-size: max(18px, 1.05 * var(--u)); }
   .armazem .acao .ui-perg .ui-ic { display: block; }
-  .armazem .eq { font-size: max(11px, .95 * var(--u)); }
+  .armazem .eq { font-size: max(18px, .95 * var(--u)); }
   .armazem .rosa { width: calc(4.6 * var(--u)); height: calc(5.9 * var(--u)); }
   .armazem .rosa::after { font-size: calc(2.2 * var(--u)); }
-  .armazem .seu, .armazem .pilula { font-size: max(14px, 1.1 * var(--u)); }
+  .armazem .seu, .armazem .pilula { font-size: max(18px, 1.1 * var(--u)); }
   .cadeado { width: calc(2.6 * var(--u)); height: calc(3.9 * var(--u)); min-width: 28px; min-height: 42px; }
-  .armazem > footer { grid-area: 2 / 2 / 4 / 3; margin: calc(1.6 * var(--u)) calc(3.8 * var(--u)) calc(2 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
+  .armazem > footer { grid-area: 2 / 2 / 4 / 3; margin: calc(1.6 * var(--u)) calc(3.8 * var(--u)) calc(2 * var(--u)); font-size: max(18px, 1.15 * var(--u)); }
   .armazem > footer:not(:has(.ficha)) { grid-area: 3 / 2; margin: 0 0 calc(2.6 * var(--u)); }
-  .armazem > footer:not(:has(.ficha)) .ui-perg { width: max(calc(16.4 * var(--u)), 250px); min-height: max(44px, 2.9 * var(--u)); font-size: max(15px, 1.15 * var(--u)); }
+  .armazem > footer:not(:has(.ficha)) .ui-perg { width: max(calc(21 * var(--u)), 290px); min-height: max(44px, 2.9 * var(--u)); font-size: max(18px, 1.15 * var(--u)); }
   .armazem > footer:not(:has(.ficha)) .ui-perg .ui-ic { display: block; width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
+  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
+  .balcao .ui-perg, .confirma .conf-d { font-size: max(18px, 1.05 * var(--u)); }
 }

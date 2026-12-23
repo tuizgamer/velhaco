@@ -2,7 +2,7 @@
 .partida.lousa-on { position: relative; }
 /* Lousa: base = coluna simples (quadro, gralha, tábuas). Em pé e no computador a cena pintada é o fundo (mais abaixo) e tudo fica sobre ela.
    Giz num tom só, em 3 forças: 100% título, números e o traço atual; 80% texto e linhas; 50% os traços que faltam. */
-.lousa { --giz: #f7f1e3; --giz80: rgba(247, 241, 227, .8); --giz50: rgba(247, 241, 227, .5); --tx: 16px; --th1: 30px; --cap: 14px; --cw: min(84px, 19vw); --sn: 28px; --mt: 40px; --tp: 58px; --num: 44px; --rot: 14px;
+.lousa { --tx: 16px; --th1: 30px; --cap: 14px; --cw: min(84px, 19vw); --sn: 28px; --mt: 40px; --tp: 58px; --num: 44px; --rot: 14px;
   position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: safe center; align-items: center; overflow: clip; padding: max(8px, env(safe-area-inset-top, 0px)) 10px max(8px, env(safe-area-inset-bottom, 0px)); background: #12192c; color: var(--giz); font: 400 16px/1.3 var(--letra-texto); text-align: left; }
 .lousa > * { flex: none; width: min(100%, 640px); }
 .lousa-topo { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 8px solid #7a5232; border-bottom: 0; background: #2d2d32; box-shadow: inset 0 -2px var(--giz80); }

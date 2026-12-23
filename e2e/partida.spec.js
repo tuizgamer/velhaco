@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LANGS } from '../src/content/lang/index.js';
+import { ENGINE_VERSION } from '../src/engine/run.js';
 
 const shot = (page, nome, info) => page.screenshot({ path: `test-results/screens/${nome}-${info.project.name}.png` });
 const vigiar = page => {
@@ -462,3 +463,32 @@ for (const lang of Object.keys(LANGS))
     const r = await page.evaluate(() => [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 4).map(e => e.textContent));
     expect(r).toEqual([]);
   });
+
+test('a tampinha que agiu ganha a etiqueta, sem cobrir casa nenhuma', async ({ page }, info) => {
+  // partida salva em que o Mascate só oferece o Estilingue (mult), que age em toda forma
+  await page.addInitScript(p => {
+    sessionStorage.setItem('velhaco.titulo', '1');
+    const ja = { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.dicas': '1', 'velhaco.partida': p };
+    if (!sessionStorage.getItem('pronto')) for (const [k, v] of Object.entries(ja)) localStorage.setItem(k, v);
+    sessionStorage.setItem('pronto', '1');
+  }, JSON.stringify({ v: ENGINE_VERSION, seed: 'TESTE1', opts: { pool: ['mult'] }, actions: [], ms: 0 }));
+  await page.goto('/');
+  await page.locator('[data-a="cont"]').click();
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('.oferta:not(.molde)').first().click();
+  await page.locator('.ms-acao').click();
+  await expect(page.locator('.mascate .tamp[data-m]')).toHaveCount(1);
+  while (await page.locator('.seguir').count()) await page.locator('.seguir').click();
+  await pontuar(page);
+  await expect(page.locator('.partida.anim')).toHaveCount(0);
+  const etiqueta = page.locator('.tamps .tamp.agiu .val');
+  await expect(etiqueta).toHaveText('+1');
+  await expect(etiqueta).toBeVisible();
+  await shot(page, 'partida-tampinha', info);
+  const cobre = await etiqueta.evaluate(e => {
+    const a = e.getBoundingClientRect();
+    return [...document.querySelectorAll('.casa')].filter(c => { const b = c.getBoundingClientRect(); return Math.min(a.right, b.right) - Math.max(a.left, b.left) > .5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > .5; }).length;
+  });
+  expect(cobre).toBe(0);
+});

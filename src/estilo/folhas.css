@@ -98,16 +98,24 @@
   .balcao.so-folha > header { grid-area: 1 / 1 / 2 / 4; padding: 0 0 0 calc(16.5 * var(--u) - 3.3vw); }
   .so-folha .corpo { grid-area: 3 / 2; margin: calc(2.4 * var(--u)) calc(2.6 * var(--u)) calc(1.2 * var(--u)); padding: 0 8px 18px; }
   .so-folha > footer { grid-area: 4 / 2; width: min(100%, 380px); padding: calc(1 * var(--u)) 0 0; }
-  .so-folha .bloco { font-size: max(15px, 1.05 * var(--u)); }
-  .so-folha .tabuleta { font-size: max(16px, 1.15 * var(--u)); }
-  .opcoes .volume { font-size: max(15px, 1.05 * var(--u)); }
-  .mesa-montagem .corpo .slot { font-size: max(14px, .95 * var(--u)); }
+  .so-folha .bloco { font-size: max(18px, 1.05 * var(--u)); }
+  .so-folha .tabuleta { font-size: max(18px, 1.15 * var(--u)); }
+  .opcoes .volume { font-size: max(18px, 1.05 * var(--u)); }
+  .mesa-montagem .corpo .slot { font-size: max(18px, .95 * var(--u)); }
   .opcoes { grid-template-rows: calc(13 * var(--u)) auto fit-content(calc(100dvh - 22 * var(--u))) auto; }
-  .recompensa .corpo .opcao { grid-template-columns: calc(5.2 * var(--u)) minmax(0, 1fr); min-height: calc(7.4 * var(--u)); margin-top: calc(.8 * var(--u)); font-size: max(15px, 1.05 * var(--u)); }
+  .recompensa .corpo .opcao { grid-template-columns: calc(5.2 * var(--u)) minmax(0, 1fr); min-height: calc(7.4 * var(--u)); margin-top: calc(.8 * var(--u)); font-size: max(18px, 1.05 * var(--u)); }
   .recompensa .opcao .uma { width: calc(5.2 * var(--u)); }
   .recompensa .pagina:has(> .ret) { grid-template-columns: calc(5 * var(--u)) minmax(0, 1fr); }
   .recompensa .ret { width: calc(5 * var(--u)); }
-  .recompensa .opcao b { font-size: max(16px, 1.2 * var(--u)); }
+  .recompensa .opcao b { font-size: max(18px, 1.2 * var(--u)); }
+  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
+  .opcoes .tp, .opcoes .tampas .bt.tela-cheia.rotulo { width: 120px; font-size: 18px; }
+  .mesa-montagem :is(.mt-intro, .mt-faixa, .mt-cab h2, .mt-pil, .slot > b, .slot small, .slot .etq, .oco b), .mesa-montagem .livres .slot > b { font-size: 18px; }
+  .so-folha > footer .ui-placa .ui-t1 { font-size: max(18px, 3.8 * var(--q)); }
+  .opcoes .degraus .bt { flex: 1 1 auto; padding: 0 4px; white-space: nowrap; }
+  .mesa-montagem .cartas { column-gap: 2px; }
+  .mesa-montagem .slot .etq { border-width: 3px 2px; padding: 0; white-space: nowrap; } /* "Trocar • T$ 1" numa linha só com 18px */
+  .so-folha h2 { font-size: max(18px, 1.15 * var(--u)); }
 }
 
 /* celular em pé (UX de dez/2026): barra única (voltar de madeira, título, saldo), folha sem rolagem e placa de couro. Mesma condição de desafios.css */
@@ -119,9 +127,7 @@
   :is(.mesa-montagem, .opcoes) > header :is(.bt, .ui-bq) { grid-row: auto; }
   .opcoes > header { grid-template-columns: 48px minmax(0, 1fr) 48px; }
   :is(.mesa-montagem, .opcoes) > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
-  .mesa-montagem > header .saldo { --t: 112px; grid-column: 3; justify-self: auto; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
-  .mesa-montagem > header .saldo > span { font-size: 0; }
-  .mesa-montagem > header .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
+  .mesa-montagem > header .saldo { --t: 112px; grid-column: 3; justify-self: auto; }
   :is(.mesa-montagem, .opcoes) .corpo { margin: 14px 8px 12px; padding: 0 2px 8px; }
   :is(.mesa-montagem, .opcoes) > footer { width: 100%; padding: 8px 0 0; }
   .opcoes .bloco { padding: 10px 0; }

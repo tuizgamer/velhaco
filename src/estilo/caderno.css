@@ -72,11 +72,11 @@
   .caderno > header { padding-left: 17vw; }
   /* duas abas em cada página, como na ideia aprovada (v2_caderno_abas_ideia.png) */
   .caderno .abas.fich { justify-self: center; gap: calc(var(--w) * .01); width: var(--w); padding: 0 calc(var(--w) * .09) 0 calc(var(--w) * .1); margin-bottom: calc(var(--w) * -.018); }
-  .caderno .abas.fich .bt.bt { flex: 0 1 calc(var(--w) * .155); min-height: max(50px, calc(var(--w) * .05)); padding: 0 4px calc(var(--w) * .014); font-size: max(14px, calc(var(--w) * .0135)); }
+  .caderno .abas.fich .bt.bt { flex: 0 1 calc(var(--w) * .155); min-height: max(50px, calc(var(--w) * .05)); padding: 0 4px calc(var(--w) * .014); font-size: max(18px, calc(var(--w) * .0135)); }
   .caderno .abas.fich .bt.bt:nth-child(3) { margin-left: auto; }
   .caderno .abas.fich .bt.bt[aria-pressed="true"] { min-height: max(58px, calc(var(--w) * .057)); }
   .caderno .corpo { position: relative; z-index: 1; grid-area: 3 / 1; justify-self: center; align-self: start; display: block; width: var(--w); aspect-ratio: 2280 / 1067; margin: 0; padding: 0; overflow: visible; background: url(../arte/mesa/livro.webp) 0 0 / 100% 100% no-repeat; mask-image: none; }
-  .caderno .pg { position: absolute; top: 7.3%; height: 74.4%; overflow-y: auto; scrollbar-width: none; padding: 0 1.2% 2.4em 0; font-size: clamp(14px, calc(var(--w) * .0122), 18px); mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); }
+  .caderno .pg { position: absolute; top: 7.3%; height: 74.4%; overflow-y: auto; scrollbar-width: none; padding: 0 1.2% 2.4em 0; font-size: 18px; mask-image: linear-gradient(#000 calc(100% - 2.4em), transparent); }
   .caderno .pg::-webkit-scrollbar { display: none; }
   .caderno .pg.e { left: 6.6%; width: 41%; }
   .caderno .pg.d { left: 54%; width: 39.4%; }
@@ -89,9 +89,7 @@
 /* ---- Caderno renovado (caderno-novo-1/2.jpeg): barra única, VELHACO em quadros de carimbo, sub-abas 3+2 coladas no topo, "#NN ???" compacto, barras de progresso ---- */
 .caderno > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
 .caderno > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
-.caderno > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
-.caderno > header .saldo > span { font-size: 0; }
-.caderno > header .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
+.caderno > header .saldo { --t: 112px; }
 .balcao.caderno { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
 .caderno::after { display: none; }
 @media (min-height: 760px) and (max-aspect-ratio: 5/4) {
@@ -126,4 +124,7 @@
   .caderno .abas.sub .bt, .caderno .abas.sub .bt:nth-child(n+4) { grid-column: auto; }
   .caderno .abas.sub { grid-template-columns: repeat(5, 1fr); }
   .folha { font-size: clamp(22px, 2.4vw, 34px); gap: 8px; }
+  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
+  .caderno .abas.sub .bt, .caderno .pg :is(small, .trava, .nota), .caderno .pg .nv b { font-size: 18px; }
+  .caderno .abas.fich .bt.bt { font-size: max(18px, calc(var(--w) * .0135)); }
 }

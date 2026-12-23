@@ -37,6 +37,12 @@
   .raiz .partida .tamps .tamp { --d: calc(80 * var(--u)); --a: max(44px, var(--d)); width: var(--a); height: var(--a); margin: 0 calc((11.27vw - var(--a)) / 2); padding: calc((var(--a) - var(--d)) / 2); background-origin: content-box; background-clip: content-box; }
   .raiz .partida .tamps .tamp.vazia { background: url(../arte/ui/furo.webp) center / calc(89.5 * var(--u)) no-repeat; }
   .raiz .partida .tamps .tamp.sel { outline-offset: calc((var(--d) - var(--a)) / 2); }
+  /* quem agiu: etiqueta embaixo, riscos em cima (pecas.css). --vao = do meio das tampinhas ao meio do #; em tela baixa a etiqueta sobe na tampinha para não cobrir a 1ª fileira */
+  .raiz .partida .tamps button.tamp { --dt: var(--d); --vao: 22.78dvh; }
+  .raiz .partida .tamps .tamp .val { top: calc(50% + min(var(--dt) / 2 - 4px, (var(--vao) - var(--larg) / 2) / 1.08 - 16.5px)); }
+  .raiz .partida.risca .tamps button.tamp { --vao: 20.65dvh; }
+  .raiz .partida.risca.velha .tamps .tamp .raios { display: none; } /* a regra fica colada nas tampinhas */
+  .raiz .partida.velha .tamps .tamp .raios i { --l: calc(.14 * var(--dt)); top: calc(-.5 * var(--dt) - var(--l)); transform-origin: 50% calc(.5 * var(--dt) + var(--l)); }
 
   /* o # */
   .raiz .partida > .area { left: 50%; top: 45.85%; display: block; }

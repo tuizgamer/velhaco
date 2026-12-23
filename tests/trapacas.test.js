@@ -124,8 +124,8 @@ describe('efeitos das Trapaças novas', () => {
   it('bolso e agiota: jogadas que sobraram e teto de juros', () => {
     const mk = mods => { const r = createRun('ECO'); r.mods = mods.map(id => ({ id, paid: 4 })); r.coins = 40; r.score = r.target; r.moves = 7; endTurn(r); return r.gains; };
     expect(mk([])).toEqual({ base: 4, moves: 3, interest: 3 });
-    expect(mk(['bolso'])).toEqual({ base: 4, moves: 6, interest: 3 });
-    expect(mk(['agio'])).toEqual({ base: 4, moves: 3, interest: 5 });
+    expect(mk(['bolso'])).toEqual({ base: 4, moves: 6, interest: 3, bolso: 3 });
+    expect(mk(['agio'])).toEqual({ base: 4, moves: 3, interest: 5, agio: 2 });
   });
   it('reembolso (Troca de mãos): vender devolve o preço cheio', () => {
     const run = shopRun('REE');
@@ -185,5 +185,51 @@ describe('Acabamentos (Brilho, Holo, Prisma)', () => {
     for (let k = 0; k < 4000; k++) { openShop(run); run.offer.forEach(o => n[o.fin]++); }
     const t = 12000;
     for (const [f, p] of Object.entries(R.FINISH_ODDS)) expect(Math.abs((100 * n[f]) / t - p)).toBeLessThan(1.5);
+  });
+});
+
+describe('o que agiu (ag e gains)', () => {
+  const trio = () => row(C('R', 'circ', 5), C('R', 'circ', 5), C('R', 'circ', 5)); // Família, Tipo e Valor, Mono
+  const ag = (B, mods, lvl = 0, rules) => { const [sh] = findShapes(B, 3); return scoreShape(B, 3, sh, lvl, mods, rules).ag; };
+  it('cada op: soma o que acrescentou, × fica com o fator e T$ com as moedas', () => {
+    expect(ag(trio(), ['plus'])).toEqual([{ i: 0, op: '+', n: 10 }]);
+    expect(ag(trio(), ['sym', 'eco', 'chao', 'canto', 'mult'])).toEqual([
+      { i: 0, op: '+', n: 2 }, { i: 1, op: '×', n: 6 }, { i: 2, op: '×', n: 2 }, { i: 3, op: 'T$', n: 2 }, { i: 4, op: '+', n: 1 },
+    ]);
+    expect(ag(trio(), ['igual'])).toEqual([{ i: 0, op: '+', n: 10 }]);
+  });
+  it('quem não agiu fica de fora', () => {
+    expect(ag(trio(), ['vert', 'zero', 'casc', 'repete', 'torre', 'tee'])).toEqual([]);
+    expect(ag(trio(), ['igual'], 0, { eq: 15 })).toEqual([]); // baralho que já dá 15
+  });
+  it('Acabamento só conta se o efeito do id não agiu', () => {
+    expect(ag(trio(), [{ id: 'vert', fin: 'brilho' }])).toMatchObject([{ i: 0, op: '+', n: 30 }]);
+    expect(ag(trio(), [{ id: 'chao', fin: 'holo' }])).toEqual([{ i: 0, op: '×', n: 2 }]);
+  });
+  it('Contraste: posição não age, o multiplicador sim', () => {
+    const B = row(C('R', 'circ', 1), C('B', 'quad', 2), C('G', 'tri', 3));
+    expect(findShapes(B, 3)[0].k).toBe('Contraste');
+    expect(ag(B, ['chao', 'canto', 'mult'])).toEqual([{ i: 2, op: '+', n: 1 }]);
+  });
+  it('cascata: casc, repete e cofre no quadro do nível', () => {
+    const run = createRun('AG');
+    run.mods = [{ id: 'casc' }, { id: 'repete' }, { id: 'cofre', fin: 'holo' }];
+    run.target = 1e6;
+    run.board = [C('R', 'a', 1), C('R', 'b', 3), C('B', 'c', 6), E, C('B', 'b', 5), C('R', 'c', 2), C('B', 'a', 4), E, E]; // o tabuleiro do cofre, acima
+    const [n0, n1] = endTurn(run).frames.filter(f => f.ag).map(f => f.ag);
+    expect(n0).toEqual([{ i: 2, op: '+', n: 5, f: 1 }]); // sem cascata, o cofre só tem o Acabamento
+    expect(n1).toEqual([{ i: 0, op: '+', n: 1 }, { i: 2, op: 'T$', n: 1 }]);
+    expect(ag(trio(), ['repete'], 2)).toEqual([{ i: 0, op: '×', n: 2 }]);
+  });
+  it('gains separa o que o Bolso e o Ágio renderam', () => {
+    const ganha = mods => { const r = createRun('GANHO'); r.mods = mods.map(id => ({ id })); r.phase = 'play'; r.coins = 50; r.score = r.target; r.moves = 9; endTurn(r); return r; };
+    const sem = ganha([]), com = ganha(['bolso', 'agio']);
+    expect(sem.gains.bolso).toBeUndefined();
+    expect(sem.gains.agio).toBeUndefined();
+    expect(com.gains.bolso).toBe(com.gains.moves - sem.gains.moves);
+    expect(com.gains.agio).toBe(com.gains.interest - sem.gains.interest);
+    expect(com.gains.bolso).toBeGreaterThan(0);
+    expect(com.gains.agio).toBeGreaterThan(0);
+    expect(com.gain).toBe(sem.gain + com.gains.bolso + com.gains.agio);
   });
 });

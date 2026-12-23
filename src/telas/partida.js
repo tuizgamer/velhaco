@@ -1,5 +1,5 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
-import { createRun, apply, findShapes, scoreShape, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, SPECIALS } from '../engine/index.js';
+import { createRun, apply, findShapes, scoreShape, junta, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, SPECIALS } from '../engine/index.js';
 import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
@@ -61,6 +61,7 @@ const conta = l => {
   const { chips, pts } = l[0], k = shapeName(l[0].k), mult = num(l[0].mult, { maximumFractionDigits: 2 });
   return `<span class="ct"><span class="sr">${esc(t('pt.conta', { k, chips, mult, pts }))}</span><span aria-hidden="true"><span class="ct-k">${esc(k)}</span> <span class="simbn">${bola()}${esc(chips)}</span> <span class="simbn">${xis()}${esc(mult)}</span> = ${esc(pts)}</span></span>`;
 };
+const FIXAS = ['mv', 'dc', 'big']; // efeito fixo: riscadas embaixo, sempre
 const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreShape(B, n, sh, 0, mods, rules).pts, 0);
 
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
@@ -89,11 +90,13 @@ export function montar(el, params, ir) {
   const cap = treino && Number.isInteger(params.cap) && CAPITULOS[params.cap] ? params.cap : undefined;
   const passos = treino ? roteiro(cap) : [];
   let passo = 0, pausa = null; // pausa: segue a animação parada no meio, para o jogador olhar o campo
+  let ag = [], agFim = []; // Trapaças que agiram (engine): na tela até a próxima carta; agFim = o que fica quando a animação acaba
   let sel = null, balao = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
   // as parcelas do ganho (só as que o motor guardou em run.gains e que valem alguma coisa), para o extrato
   const parcelas = () => {
     const g = run.gains;
-    return [['pt.g.base', g.base], ['pt.g.moves', g.moves], ['pt.g.int', g.interest], ['pt.g.extra', g.extra], ['pt.g.bonus', g.bonus]].filter(([, n]) => n > 0).map(([k, n]) => [t(k), n]);
+    const linha = (k, n) => [t(k), n], trapaca = (id, n) => [modById(id).name, n]; // o que o Bolso e o Ágio renderam sai em linha própria
+    return [linha('pt.g.base', g.base), linha('pt.g.moves', g.moves - (g.bolso ?? 0)), trapaca('bolso', g.bolso), linha('pt.g.int', g.interest - (g.agio ?? 0)), trapaca('agio', g.agio), linha('pt.g.extra', g.extra), linha('pt.g.bonus', g.bonus)].filter(([, n]) => n > 0);
   };
   // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
@@ -110,6 +113,7 @@ export function montar(el, params, ir) {
     if (antes && s.cap !== antes.cap && !pulou) visto(antes.cap);
     if (comeco(k)) { Object.assign(run, structuredClone(TUTORIAL_RUN), { score: 0, moves: zerado, phase: 'play' }); REC.log = []; }
     passo = k;
+    ag = [];
     if (s.mao) run.hand = [...s.mao];
     if (s.mesa) run.board = [...s.mesa];
     if (s.lousa) ultima = '';
@@ -221,6 +225,7 @@ export function montar(el, params, ir) {
     const alvos = new Set(c ? B.flatMap((x, i) => ((c.a === 'clear' ? x : !x) ? [i] : [])) : []);
     const com = c && c.a !== 'clear' && c.a !== 'pedra';
     const lig = ligacoes(B, n, rules), antes = com ? total(B, n, formas, rules, run.mods) : 0;
+    const vale = new Set(); // prévia: as que valeriam em alguma casa em que a carta escolhida fecha forma
     const casas = B.map((x, i) => {
       let fant = null;
       if (com && !x && (dicas || treino)) {
@@ -228,9 +233,16 @@ export function montar(el, params, ir) {
         B2[i] = w;
         for (const j of viz(i, n, rules.noDiag)) if (B[j] && !isFixed(B[j])) { const l = links(w, B[j], rules.dull); s.c ||= l.c; s.s ||= l.s; s.n ||= l.n; }
         const f2 = findShapes(B2, n, rules), dele = f2.filter(q => cellsOf(q).includes(i));
+        for (const q of dele) for (const a of scoreShape(B2, n, q, 0, run.mods, rules).ag) vale.add(a.i);
         fant = { s: sinais(s), ctr: dele.some(q => q.k === 'Contraste'), pts: dele.length ? total(B2, n, f2, rules, run.mods) - antes : 0 };
       }
       return casa({ i, n, c: x, foco: i === foco, alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), dica: ativa && sel != null && licao()?.go?.[1] === i, clr: !!anim?.f.clr?.includes(i), caiu: anim?.f.caiu?.[i], pop: anim?.f.pops?.[i], ligs: lig[i] });
+    }).join('');
+
+    const tamps = Array.from({ length: MAX_MODS }, (_, i) => {
+      const m = run.mods[i], a = ag.find(x => x.i === i), fixa = FIXAS.includes(m?.id);
+      const est = [a ? 'agiu' : vale.has(i) ? 'vai' : ag.length && !fixa ? 'apagada' : '', fixa ? 'fixa' : ''].filter(Boolean);
+      return tampinha(m, i, i === balao, i === balao, est, a ? a.op + num(a.n) : '');
     }).join('');
 
     if (anim?.f.shapes) ultima = conta(anim.f.shapes);
@@ -271,7 +283,7 @@ export function montar(el, params, ir) {
       + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
       + (b ? `<div class="velha-l" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '')
-      + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, i === balao, i === balao)).join('')}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
+      + `<div class="tamps">${tamps}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}">${pv}</div>`
       + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '', treino ? peTreino : undefined)
@@ -301,6 +313,7 @@ export function montar(el, params, ir) {
   const irFim = () => ir('fim', { run });
   function depois() {
     anim = null;
+    ag = agFim;
     music.lvl = 0;
     if (perto()) snd('beat');
     if (run.phase === 'lost' || run.phase === 'victory') return irFim();
@@ -316,6 +329,7 @@ export function montar(el, params, ir) {
     const quadros = () => {
       if (k >= frames.length || (!veloz && !parar)) return depois();
       anim = { f: frames[k++], novas };
+      if (anim.f.ag) ag = anim.f.ag;
       if (anim.f.shapes) { music.lvl = anim.f.lvl; snd('score', anim.f.lvl); if (anim.f.ctr.length) snd('contraste'); }
       if (parar && anim.f.shapes) { parar = false; lecionar(passo + 1); pausa = quadros; say(msg); return desenhar(); }
       desenhar();
@@ -332,6 +346,9 @@ export function montar(el, params, ir) {
     if (REC.fechou) Object.assign(REC, { k: '', pts: 0, fechou: false });
     const novas = run.score > antes ? 1 : 0;
     if (novas) REC.log.unshift({ p: run.score - antes, ks: [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => s.k)))] });
+    // com animação fica o último nível; sem ela, o de todos os quadros juntos
+    const niveis = res.frames.filter(f => f.ag).map(f => f.ag);
+    agFim = veloz ? (niveis.at(-1) ?? []) : niveis.flat().reduce((o, a) => junta(o, { ...a }), []);
     for (const f of res.frames) for (const sh of f.shapes || []) if (sh.pts > REC.pts) Object.assign(REC, { k: sh.k, pts: sh.pts });
     const fez = formas ? t('pt.fez', { pts: run.score - antes, formas }) : '';
     if (!treino) msg = cheio() ? t('pt.cheio') : fez || t('msg.start');
@@ -346,7 +363,7 @@ export function montar(el, params, ir) {
     if (licao()?.go && licao().go[0] !== h) { snd('bad'); previa = t('msg.tuthint'); return desenhar(); }
     if (sel === h) sel = null;
     else if (semUso(c) && !run.disc) previa = t('pt.semuso');
-    else { sel = h; if (c.a === 'wild') wc = cores[0]; if (semUso(c)) previa = t('pt.sodesc'); }
+    else { sel = h; ag = []; if (c.a === 'wild') wc = cores[0]; if (semUso(c)) previa = t('pt.sodesc'); }
     snd(previa && sel !== h ? 'bad' : 'sel');
     say([sel === h ? nomeCarta(c) : '', sel === h ? novidade(c) : '', previa].filter(Boolean).join('. '));
     desenhar();
@@ -360,6 +377,7 @@ export function montar(el, params, ir) {
     if (!res) { snd('bad'); previa = t('pt.casa.no'); return desenhar(); }
     sel = null;
     previa = '';
+    ag = [];
     usou(c);
     snd('place');
     if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes, wait: 350 }); // o gelo racha antes de sumir
@@ -370,7 +388,7 @@ export function montar(el, params, ir) {
     const tem = run.disc;
     if (sel == null) previa = t('pt.disc.sel');
     else if (!run.disc) previa = t('pt.disc.zero');
-    else if (apply(run, { t: 'discard', h: sel })) { sel = null; previa = ''; msg = t(cheio() ? 'pt.cheio' : 'pt.descartou'); registrar([]); if (treino) lecionar(passo + 1); say(msg); }
+    else if (apply(run, { t: 'discard', h: sel })) { sel = null; previa = ''; ag = agFim = []; msg = t(cheio() ? 'pt.cheio' : 'pt.descartou'); registrar([]); if (treino) lecionar(passo + 1); say(msg); }
     snd(run.disc < tem ? 'page' : 'bad');
     if (run.phase === 'lost') return irFim();
     desenhar();

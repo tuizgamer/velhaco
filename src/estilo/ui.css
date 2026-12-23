@@ -71,10 +71,8 @@
 .ui-selo .ui-t1 { left: 50%; top: 41.8%; width: 88%; height: 33%; font-family: var(--letra-titulo); font-weight: 700; font-size: max(14px, calc(4.4 * var(--q))); line-height: 1; letter-spacing: .02em; }
 .ui-selo .ui-t2 { left: 50.5%; top: 73.6%; width: 30%; height: 20%; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; font-weight: 700; font-size: max(11px, calc(2.8 * var(--q))); line-height: 1; }
 
-/* saldo T$: moeda e plaqueta; o número em Zilla Slab. --t é a largura. */
-.menu .saldo, .galeria-ui .saldo { --t: 150px; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; font-size: max(14px, calc(.13 * var(--t))); font-weight: 700; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
-:is(.menu, .galeria-ui) .saldo > span { font-size: 0; }
-:is(.menu, .galeria-ui) .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
+/* saldo T$: a plaqueta é a de tela.css; --t é a largura. */
+.menu .saldo, .galeria-ui .saldo { --t: 150px; }
 
 .galeria .item > .ui-selo { background-color: var(--miolo); }
 

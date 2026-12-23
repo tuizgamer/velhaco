@@ -161,16 +161,6 @@ m = (rot == 1 + st[1:, 4].argmax()).astype('uint8')
 m = cv2.GaussianBlur(cv2.dilate(m, np.ones((9, 9), 'uint8')) * 255, (3, 3), 0)  # devolve o contorno de tinta
 salvar(Image.fromarray(np.dstack([folha, m]), 'RGBA'), 'folha', 1200, 82)
 
-# banco de Tostões: o "T$ 9.999" da pintura sai da ardósia, e o código escreve o saldo no lugar
-b = ler('v2_tostoes_banco.jpg')
-y0, y1, x0, x1 = (round(v * k) for v in (616, 852, 1000, 1990))
-ard = b[y0:y1, x0:x1].copy()
-letra = cv2.dilate((ard.max(-1) > 92).astype('uint8'), np.ones((13, 13), 'uint8'))
-ard = cv2.inpaint(ard, letra, 15, cv2.INPAINT_TELEA)
-b = b.copy()
-b[y0:y1, x0:x1] = np.where(letra[..., None] > 0, cv2.GaussianBlur(ard, (0, 0), 9), ard)
-salvar(sem_verde(b), 'banco', 860, 82)
-
 # a etiqueta de papel (lousa do tutorial), cortada de uma pintura antiga do Mascate
 def etiqueta():
     cel = ler('v2_mascate_celular.jpg')

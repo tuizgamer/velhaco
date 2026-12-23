@@ -4,6 +4,9 @@
   --miolo: #F3E3C3; --tinta: #17131F; --carimbo: #6B3FA8;
   --R: #D8343F; --Y: #F2A71B; --G: #3E9B4F; --B: #2477C9;
   --vao: 6px;
+  /* giz num tom só, em 3 forças (PRD §16.3): forte, normal e apagado */
+  --giz: #F7F1E3; --giz80: rgba(247, 241, 227, .8); --giz50: rgba(247, 241, 227, .5); --giz-rua: var(--giz);
+  --sombra-giz: 0 1px 2px rgba(8, 10, 16, .9), 0 0 6px rgba(8, 10, 16, .6);
   /* alturas das linhas da partida (celular em pé, 390 x 844) */
   --h-barra: 48px; --h-placa: 56px; --h-velha: 32px; --h-tamp: 52px; --h-previa: 44px; --h-cont: 36px; --h-mao: 112px; --h-acoes: 72px;
 }

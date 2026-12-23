@@ -41,7 +41,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 16 | **O campo é o chão da rua (22/12/2026, VEL-119):** a partida sai da mesa de madeira e vai para as pedras da rua da Feira, com tudo escrito a giz e sem placa em volta de cada informação. Imagem aprovada: `referencias-design/campo-ideias/01b-chao-da-rua-novo.jpeg`; chão vazio: `01c-chao-vazio-novo.jpeg`. Regra para todas as telas: **madeira fora da partida** (Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa), **pedra dentro dela** (partida, mapa, Mascate, eventos, vitória e derrota). Tabuleiro e cartas sempre retos, vistos de cima. Vale para o celular em pé e para o computador, cada um com a imagem dele. A luta contra Dona Risca terá o campo dela (§9.3), e outros campos serão vendidos por Tostões (§20.4) **Cada item fica na posição que tem na imagem aprovada, com erro de até 5% da tela: a 01b no celular em pé e, no computador, a `01f-rua-computador-novo.jpeg` (22/12/2026, §15.3; substitui a 01d).** As pedras de baixo são só pintura do fundo: Descartar e Baralho são texto escrito nelas, e a pedra do Descartar inteira é a área de toque. Sem mãos da Velha na partida, no celular e no computador. A letra a giz é a Scapholene (decisão 13). **Tela aprovada em 22/12/2026.** A faixa acima da mão fica vazia: a frase "Escolha uma carta e depois uma casa." aparece até a 1ª carta da partida e some; escolher uma carta não escreve a explicação dela (fica no Caderno e no Armazém), a não ser em carta de ação ou especial que o jogador **ainda não jogou** neste aparelho: aí sai uma linha curta (`uso.<id>`), até ele jogar a primeira. Só a conta dos pontos e os avisos de jogada impossível usam a faixa |
 | 17 | **A explicação do tutorial é uma lousa na rua (23/12/2026):** o Pitaco aponta para um cavalete de giz largo, no lugar da folha de papel. Vale para o celular e o computador. Imagens: `campo-ideias/tl-a-celular-novo.jpeg`, `tl-a-computador-novo.jpeg` e, com texto comprido, `tl-3-computador-novo.jpeg`. Título e texto alinhados à esquerda; no desenho, as cartas ficam dentro das casas. Ainda não está no código |
 | 18 | **Sistema de design (23/12/2026):** as regras que as telas aprovadas já seguem estão reunidas na §16.3. Tela nova parte dela |
-| 19 | **Papel, moeda, giz e letras na rua (23/12/2026):** (a) Pausa, Regras e Extrato da fase continuam em **papel**, porque o jogador tira uma folha para anotar durante a partida, mas sem couro, com o botão principal em tinta dentro da própria folha e com o tamanho próprio de cada tela; (b) título a giz no que é pedra ou lousa, Fraunces no que é letreiro (MASCATE e o toldo); (c) **uma moeda só**, um objeto físico de latão, que na partida fica pousada no chão; (d) um tom de giz só, com três forças por transparência; (e) texto de pelo menos 18 px no computador. Regras na §16.3. Ainda não está no código. **Muda a decisão 14:** nos quadros da partida, a placa de couro sai |
+| 19 | **Papel, moeda, giz e letras na rua (23/12/2026):** (a) Pausa, Regras e Extrato da fase continuam em **papel**, porque o jogador tira uma folha para anotar durante a partida, mas sem couro, com o botão principal em tinta dentro da própria folha e com o tamanho próprio de cada tela; (b) título a giz no que é pedra ou lousa, Fraunces no que é letreiro (MASCATE e o toldo); (c) **uma moeda só**, um objeto físico de latão, que na partida fica pousada no chão; (d) um tom de giz só, com três forças por transparência; (e) texto de pelo menos 18 px no computador. Regras na §16.3. **Muda a decisão 14:** nos quadros da partida, a placa de couro sai |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -879,7 +879,7 @@ A arte só começa depois que esta ordem estiver resolvida em blocos cinza, jog�
 | 5 | Pontuou | **Carimbo** | Bate sozinho quando uma forma fecha, e só aí fica violeta. Não é botão. **Desligado no jogo desde 19/12/2026:** código e arte ficam guardados, e o menu DEV o liga para teste |
 | 6 | Jogadas que sobram | **Riscos de giz**, em grupos de cinco, e o número | Some um risco por jogada. Precisa funcionar com **5 a 16** (Pressa, Ladeira e Fôlego) |
 | 7 | Descartes | **Saco** pintado na pedra do Descartar | No celular, número e riscos; no computador, só o número. Precisa funcionar com **1 a 6** (Ladeira, Reserva, Banco e Faísca). Toque com uma carta escolhida |
-| 8 | Trapaças | 5 **tampinhas** | Tremem quando atuam. Toque mostra o efeito |
+| 8 | Trapaças | 5 **tampinhas** | Toque mostra o efeito. **A que agiu** (VEL-132) fica maior, com anel de giz, 3 riscos e etiqueta de papel com o valor (×2, +6, T$1; em cima no computador, embaixo no celular), as outras apagadas; fica até a próxima carta. Na prévia (Dicas ligadas), anel nas que valeriam. Efeito fixo (Mão extra, descarte extra, 4×4): risco de giz embaixo. No Extrato, Bolso fundo e Agiota têm linha própria |
 | 9 | Fase, Tostões, menu e ajuda | Giz na pedra, no alto | Pequeno |
 | 10 | Velha da fase | Nome e regra a giz, e o chão com as marcas e um objeto dela. No computador, também uma mão dela ao lado do tabuleiro (§16.7) | Só quando existe |
 | 11 | Próximas 2 cartas | Presas com **pregador no varal** | Só se a reposição da §13.1 for aprovada |
@@ -962,7 +962,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Menu** | Tampa aberta, Caderno na folha de rosto | Continuar, Jogar, Armazém, Caderno, Opções, saldo, letras já ganhas |
 | **Escolha do baralho** | 4 baralhos sobre a mesa | Baralho, regra em 1 linha, 6 espaços, degrau da Ladeira |
 | **Partida** | O chão da rua | §15.1 |
-| **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisão 17 da §0). Ainda não está no código | Capítulo e progresso (9 traços), título, desenho, texto; PULAR CAPÍTULO e SEGUIR. São 22 explicações, 10 delas só com texto |
+| **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisão 17 da §0) | Capítulo e progresso (9 traços), título, desenho, texto; PULAR CAPÍTULO e SEGUIR. São 22 explicações, 10 delas só com texto |
 | **Fase completa** | A folha do Extrato, carimbada (§16.3) | Ganhos linha a linha, ir ao mapa |
 | **Mapa** | O mapa de papel aberto no chão da rua (§7.2) | Onde estou, 2 paradas, próxima fase, meta e prêmio |
 | **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
@@ -1181,13 +1181,8 @@ Cada sinal tem a sua cor (pedido do usuário, 19/12/2026, pela foto `v2_giz_core
 
 #### O que o código ainda não segue (23/12/2026)
 
-- **Explicação do tutorial:** ainda é a folha de papel, também no computador (decisão 17 da §0).
-- **Computador:** Pausa, Regras dentro da partida, Extrato, Abertura e Final são a versão estreita do celular no meio da tela.
-- **Folhas da partida:** ainda têm couro e interruptor verde.
-- **Moeda e saldo:** existem 7 desenhos (`saldo`, `topo-moeda`, `ms-moeda`, `moeda-ouro`, `moeda-giz`, `ev-moeda-giz`, `moeda-pc`), e o tamanho muda de tela para tela. Vira um.
-- **Giz:** 4 tons diferentes no CSS para a mesma coisa. Vira um, com as três forças.
-- **Título na rua:** falta o mapa passar para giz e os eventos para Fraunces.
-- **Texto no computador:** falta conferir o mínimo de 18 px.
+- **Computador:** Abertura e Final são a versão estreita do celular no meio da tela.
+- **18 px no computador, exceções:** o nome na plaquinha dos pedestais da escolha do baralho (15 px: em 18 o nome não cabe na arte), o "FASE n/8" dentro do carimbo do menu (cerca de 12 px), a setinha ▶ depois dos botões e o que é desenhado dentro das cartas e miniaturas.
 
 ### 16.4 Paleta
 

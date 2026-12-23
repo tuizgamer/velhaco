@@ -1,5 +1,5 @@
 /* Arte da mesa: a madeira e as peças aprovadas atrás, os blocos cinza por cima. Último a carregar. */
-:root { --chapa: rgba(38, 36, 40, .88); --caixa: rgba(64, 62, 66, .93); --giz: #efe6d6; }
+:root { --chapa: rgba(38, 36, 40, .88); --caixa: rgba(64, 62, 66, .93); }
 /* a luz da lamparina já vem pintada; o canto dela fica preso quando a tela corta a imagem */
 html { background: #4a3628 url(../arte/mesa/madeira-celular.webp) left top / cover no-repeat; }
 @media (min-aspect-ratio: 1/1) { html { background-image: url(../arte/mesa/madeira-pc.webp); } }

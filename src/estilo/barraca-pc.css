@@ -25,10 +25,10 @@
   /* ☰, saldo e título */
   #tela .evento > header > .ui-bq { position: absolute; left: 4.035%; top: 6.81%; translate: -50% -50%; display: grid; place-items: center; width: max(44px, .045 * var(--sw)); height: max(44px, .065 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; filter: none; }
   #tela .evento > header > .ui-bq .ui-ic { width: calc(.0271 * var(--sw)); height: calc(.041 * var(--s)); background: url(../arte/ui/ms-menu.webp) center / 100% 100% no-repeat; filter: none; -webkit-mask: none; mask: none; }
-  html #tela .evento > header > h1 { position: absolute; left: 50%; top: 22.5%; translate: -50% -50%; margin: 0; scale: .81 1; color: #ebdbbc !important; font: 700 calc(.0421 * var(--sw))/1 var(--letra-texto); font-family: var(--letra-texto) !important; letter-spacing: 0; text-align: center; text-transform: uppercase; white-space: nowrap; text-shadow: none !important; -webkit-text-stroke: .045em; }
+  html #tela .evento > header > h1 { position: absolute; left: 50%; top: 22.5%; translate: -50% -50%; margin: 0; color: #ebdbbc !important; font: 700 calc(.0421 * var(--sw))/1 var(--letra-titulo); font-family: var(--letra-titulo) !important; letter-spacing: 0; text-align: center; text-transform: uppercase; white-space: nowrap; text-shadow: none !important; -webkit-text-stroke: 0; }
   html #tela .evento.longo > header > h1 { font-size: calc(.036 * var(--sw)); }
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
-  html #tela .evento.balcao > header > .saldo { position: absolute; right: 2.64%; top: 7.05%; translate: 0 -50%; display: flex; align-items: center; gap: calc(.003 * var(--sw)); width: auto; height: auto; padding: 0; background: none; color: #f3e3c3; font-size: 0; text-shadow: 0 2px 3px #000; }
+  html #tela .evento.balcao > header > .saldo { position: absolute; right: 2.64%; top: 7.05%; translate: 0 -50%; display: flex; align-items: center; gap: calc(.003 * var(--sw)); width: auto; height: auto; padding: 0; background: none; color: var(--giz); font-size: 0; text-shadow: 0 2px 3px #000; }
   html #tela .evento.balcao > header > .saldo::before { content: ""; width: max(24px, calc(.0266 * var(--sw))); aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; clip-path: none; }
   #tela .evento > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font: 700 calc(.0208 * var(--sw))/1 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; }
 
@@ -44,7 +44,7 @@
 
   /* lousa: a 1ª opção em cima, a 2ª embaixo (centradas; texto comprido cresce o contorno). O que é escrito a giz usa a letra de giz, nunca menor que 20px */
   #tela .evento .ev-lista { position: absolute; left: 53.91%; top: 44.64%; width: 35.82%; height: 29.18%; display: block; }
-  #tela .evento .ev-op.ev-op.ev-op { position: absolute; left: 0; top: 21.3%; translate: 0 -50%; width: 100%; height: auto; min-height: max(44px, 42.6%); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin: 0; padding: calc(.008 * var(--s)) 0 calc(.005 * var(--s)) calc(.068 * var(--sw)); background: none; border: 0; border-radius: 4px; box-shadow: none; filter: none; transform: none; color: var(--creme); font: 400 max(20px, calc(.0196 * var(--sw)))/1.06 var(--letra-giz); font-synthesis: none; text-align: left; }
+  #tela .evento .ev-op.ev-op.ev-op { position: absolute; left: 0; top: 21.3%; translate: 0 -50%; width: 100%; height: auto; min-height: max(44px, 42.6%); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin: 0; padding: calc(.008 * var(--s)) 0 calc(.005 * var(--s)) calc(.068 * var(--sw)); background: none; border: 0; border-radius: 4px; box-shadow: none; filter: none; transform: none; color: var(--giz); font: 400 max(20px, calc(.0196 * var(--sw)))/1.06 var(--letra-giz); font-synthesis: none; text-align: left; }
   #tela .evento .ev-op.ev-op.ev-op:nth-child(2) { top: 78.7%; padding-block: 0; }
   #tela .evento .ev-op.ev-op.ev-op:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
   #tela .evento .ev-t { width: calc(.245 * var(--sw)); margin: 0; font-weight: 400; line-height: inherit; text-wrap: pretty; -webkit-text-stroke: .022em; }
@@ -54,13 +54,13 @@
   #tela .evento .ev-op > :first-child { position: absolute; left: calc(.0347 * var(--sw)); top: 50%; translate: -50% -50%; width: calc(.042 * var(--sw)); height: calc(.042 * var(--sw)); --cw: calc(.036 * var(--sw)); }
   #tela .evento .ev-op > .uma { left: calc(.0355 * var(--sw)); width: calc(.048 * var(--sw)); height: calc(.0473 * var(--sw)); background: url(../arte/ui/ev-carta-ouro.webp) center / 100% 100% no-repeat; }
   .evento .ev-op > .uma > * { visibility: hidden; }
-  #tela .evento .ev-op > .ui-ic { background: var(--creme); -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat; }
+  #tela .evento .ev-op > .ui-ic { background: var(--giz); -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat; }
   .evento .ev-op > .ic-pular { --mascara: url(../arte/ui/ic-pular.webp); }
   .evento .ev-op > .ic-trocar { --mascara: url(../arte/ui/ic-trocar.webp); }
-  #tela .evento .ev-op > .ev-cap { left: calc(.0339 * var(--sw)); width: calc(.042 * var(--sw)); height: calc(.0414 * var(--sw)); box-sizing: border-box; padding: 0 calc(.002 * var(--sw)) calc(.002 * var(--sw)) 0; border: 0; border-radius: 0; background: url(../arte/ui/ev-moeda-giz.webp) center / 100% 100% no-repeat; box-shadow: none; color: var(--creme); font: 400 max(20px, calc(.019 * var(--sw)))/1 var(--letra-giz); font-synthesis: none; -webkit-text-stroke: .022em; white-space: nowrap; }
+  #tela .evento .ev-op > .ev-cap { left: calc(.0339 * var(--sw)); width: calc(.042 * var(--sw)); height: calc(.0414 * var(--sw)); box-sizing: border-box; padding: 0 calc(.002 * var(--sw)) calc(.002 * var(--sw)) 0; border: 0; border-radius: 0; background: url(../arte/ui/ev-moeda-giz.webp) center / 100% 100% no-repeat; box-shadow: none; color: var(--giz); font: 400 max(20px, calc(.019 * var(--sw)))/1 var(--letra-giz); font-synthesis: none; -webkit-text-stroke: .022em; white-space: nowrap; }
   .evento .ev-op .mt { width: var(--cw); gap: 2px; }
-  .evento .ev-op .mt .q { border: 1px solid var(--creme); border-radius: 2px; background: none; color: var(--creme); font-size: 0; }
-  .evento .ev-op .mt .q.on { background: var(--creme); }
+  .evento .ev-op .mt .q { border: 1px solid var(--giz); border-radius: 2px; background: none; color: var(--giz); font-size: 0; }
+  .evento .ev-op .mt .q.on { background: var(--giz); }
 
   /* linhas de giz: o contorno da marcada; na 2ª sem marca, o risco que a separa da 1ª */
   #tela .evento .ev-op[aria-checked="true"]::before { content: ""; position: absolute; inset: 0; --g: max(3px, .0075 * var(--s));
@@ -74,7 +74,7 @@
   /* sem saldo: apagado e o motivo escrito (sem ✓, as linhas apertam para ele caber) */
   #tela .evento .ev-op.ev-op.ev-op[aria-disabled="true"] { padding-block: 0; line-height: 1.02; }
   #tela .evento .ev-op[aria-disabled="true"] > :is(.ev-t, :first-child) { opacity: .5; }
-  #tela .evento .ev-falta { align-self: flex-start; margin: 2px 0 0; padding: 0 6px; transform: none; border: 1px dashed var(--creme); border-radius: 4px; color: var(--creme); font: italic 800 max(12px, calc(.01 * var(--sw)))/1.2 var(--letra-texto); rotate: -2deg; }
+  #tela .evento .ev-falta { align-self: flex-start; margin: 2px 0 0; padding: 0 6px; transform: none; border: 1px dashed var(--giz); border-radius: 4px; color: var(--giz); font: italic 800 max(18px, calc(.01 * var(--sw)))/1.2 var(--letra-texto); rotate: -2deg; }
 
   /* Banco: 5 opções, a primeira na linha inteira e os 4 Moldes em 2 x 2 */
   #tela .evento .ev-lista:has(> :nth-child(5)) { left: 52.7%; top: 40.6%; width: 38.2%; height: 36.6%; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
