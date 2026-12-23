@@ -62,7 +62,7 @@ html:has(.mascate) { background: #131b30; }
 /* o quadro do cavalete, do mais ao menos importante: nome no topo, o que faz e, no pé, a raridade à esquerda e a tábua à direita (não mudam de lugar entre uma tampinha e outra) */
 .ms-quadro { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); width: calc(.61 * var(--sw)); top: calc(var(--ea) + .597 * var(--s) + .12 * var(--eb)); height: calc(.158 * var(--s) + .88 * var(--eb)); display: grid; grid-template: "n n" auto "d d" minmax(0, 1fr) "t a" auto / minmax(0, 1fr) auto; column-gap: calc(.02 * var(--sw)); text-align: left; }
 .ms-quadro > * { min-width: 0; margin: 0; }
-.ms-nome, .mascate h2 { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
+.ms-nome { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
 .ms-nome { grid-area: n; font-size: max(20px, calc(.066 * var(--sw))); line-height: .92; } /* o maior nome nos 3 idiomas tem 9,1em: cabe numa linha */
 .ms-tipo { grid-area: t; align-self: center; color: rgba(247, 241, 227, .8); font: 800 max(14px, calc(.032 * var(--sw)))/1.05 var(--letra-texto); text-transform: uppercase; text-wrap: balance; }
 .ms-desc { grid-area: d; margin-top: calc(.15 * var(--eb)); font-size: max(14px, calc(.04 * var(--sw) + .05 * var(--eb))); line-height: 1.1; text-wrap: pretty; }
@@ -86,15 +86,15 @@ html:has(.mascate) { background: #131b30; }
 
 /* suas Trapaças: o fio, o título e as 5 vagas */
 .ms-fio { position: absolute; left: calc(var(--x0) + .18 * var(--sw)); width: calc(.6376 * var(--sw)); top: calc(var(--tb) + .7555 * var(--s)); height: calc(.0149 * var(--s)); background: url(../arte/ui/ms-fio.webp) center / 100% 100% no-repeat; }
-.mascate h2 { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); top: calc(var(--tb) + .7848 * var(--s)); translate: 0 -50%; margin: 0; font-size: max(20px, calc(.042 * var(--sw))); line-height: 1; }
-.mascate .tamps .tamp { --d: calc(.095 * var(--sw)); position: absolute; left: calc(var(--x0) + var(--x) * var(--sw)); top: calc(var(--tb) + .8266 * var(--s)); translate: -50% -50%; width: max(44px, var(--d)); height: max(44px, var(--d)); min-width: 0; min-height: 0; margin: 0; padding: max(0px, (44px - var(--d)) / 2); outline: 0; background-origin: content-box; background-clip: content-box; }
+.mascate h2 { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); top: calc(var(--tb) + .8345 * var(--s)); translate: 0 -50%; margin: 0; color: rgba(247, 241, 227, .8); font: 800 max(14px, calc(.032 * var(--sw)))/1 var(--letra-texto); text-transform: uppercase; white-space: nowrap; } /* legenda, embaixo das tampinhas */
+.mascate .tamps .tamp { --d: calc(.095 * var(--sw)); position: absolute; left: calc(var(--x0) + var(--x) * var(--sw)); top: calc(var(--tb) + .794 * var(--s)); translate: -50% -50%; width: max(44px, var(--d)); height: max(44px, var(--d)); min-width: 0; min-height: 0; margin: 0; padding: max(0px, (44px - var(--d)) / 2); outline: 0; background-origin: content-box; background-clip: content-box; }
 .mascate .tamps .tamp.vazia { width: calc(.0992 * var(--sw)); height: calc(.0939 * var(--sw)); padding: 0; background: url(../arte/ui/ms-vaga.webp) center / 100% 100% no-repeat; border: 0; opacity: 1; }
 .mascate .tamps .tamp:focus-visible { outline: 3px solid #fff; border-radius: 50%; }
-.mascate .tamps .tamp:nth-child(1) { --x: .2672; }
-.mascate .tamps .tamp:nth-child(2) { --x: .3836; }
-.mascate .tamps .tamp:nth-child(3) { --x: .5013; }
-.mascate .tamps .tamp:nth-child(4) { --x: .6177; }
-.mascate .tamps .tamp:nth-child(5) { --x: .7335; }
+.mascate .tamps .tamp:nth-child(1) { --x: .2446; }
+.mascate .tamps .tamp:nth-child(2) { --x: .3723; }
+.mascate .tamps .tamp:nth-child(3) { --x: .5; }
+.mascate .tamps .tamp:nth-child(4) { --x: .6277; }
+.mascate .tamps .tamp:nth-child(5) { --x: .7554; }
 
 /* na galeria a oferta fica sozinha num pedaço de chão */
 .galeria .g-oferta { --sw: 360px; position: relative; width: 56px; height: 120px; margin: 10px 20px; }
@@ -143,8 +143,8 @@ html:has(.mascate) { background: #131b30; }
   .mascate footer > .ms-rer { left: calc(var(--x0) + .6176 * var(--sw)); width: calc(.1722 * var(--sw)); }
   .mascate footer > .seguir { left: calc(var(--x0) + .7991 * var(--sw)); width: calc(.1641 * var(--sw)); }
   .ms-fio { left: calc(var(--x0) + .6522 * var(--sw)); width: calc(.2753 * var(--sw)); top: calc(var(--ea) + .586 * var(--s)); height: calc(.012 * var(--s)); }
-  .mascate h2 { left: calc(var(--x0) + .6552 * var(--sw)); top: calc(var(--ea) + .628 * var(--s)); font-size: max(20px, calc(.022 * var(--sw))); }
-  .mascate .tamps .tamp { --d: calc(.0455 * var(--sw)); top: calc(var(--ea) + .695 * var(--s)); }
+  .mascate h2 { left: calc(var(--x0) + .6552 * var(--sw)); top: calc(var(--ea) + .717 * var(--s)); font-size: max(18px, calc(.0135 * var(--sw))); }
+  .mascate .tamps .tamp { --d: calc(.0455 * var(--sw)); top: calc(var(--ea) + .648 * var(--s)); }
   .mascate .tamps .tamp.vazia { width: calc(.0474 * var(--sw)); height: calc(.0449 * var(--sw)); }
   .mascate .tamps .tamp:nth-child(1) { --x: .6784; }
   .mascate .tamps .tamp:nth-child(2) { --x: .7345; }
