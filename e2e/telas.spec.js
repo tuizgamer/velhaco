@@ -515,7 +515,7 @@ test('derrota: o título na pedra e a folha de papel no lugar dela', async ({ pa
   expect(erros).toEqual([]);
 });
 
-test('tutorial: Voltar refaz o capítulo do começo, sem marcar como visto', async ({ page }) => {
+test('tutorial: Voltar leva à lousa anterior, com a mesa limpa e sem marcar como visto', async ({ page }) => {
   const erros = vigiar(page);
   await voltar(page);
   await page.goto('/');
@@ -525,28 +525,35 @@ test('tutorial: Voltar refaz o capítulo do começo, sem marcar como visto', asy
   await expect(a(page, 'vcap')).toHaveCount(0); // 1º passo: não há para onde voltar
   const jogarLinha = async () => {
     await a(page, 'licao').click();
-    await a(page, 'licao').click();
     await expect(page.locator('.casa .carta')).toHaveCount(0); // mesa limpa
     await expect(page.locator('.placa')).toContainText('0 / 250');
     for (const i of [6, 7, 8]) { await page.locator('.carta.dica').click(); await page.locator(`[data-i="${i}"]`).click(); }
     await expect(page.locator('.partida.pausa')).toBeVisible();
-    await expect(page.locator('.previa .conta .sr')).toHaveText('Linha de 3: 11 Bolas × 3 Xis = 33');
+    await expect(page.locator('.bilhete .fala')).toContainText('33 pontos');
+    await expect(page.locator('.previa .conta')).toBeHidden(); // a gralha já diz a conta
   };
+  const barra = page.locator('.avanco progress');
+  await expect(barra).toHaveJSProperty('value', 1);
+  await a(page, 'licao').click();
+  await expect(barra).toHaveJSProperty('value', 2);
   await jogarLinha();
+  await expect(barra).toHaveJSProperty('value', 6);
   await a(page, 'vcap').click(); // com o campo parado
-  await expect(page.locator('.lousa h1')).toBeVisible();
-  await jogarLinha(); // o capítulo recomeça limpo e se joga de novo até o fim
+  await expect(page.locator('.lousa h1')).toHaveText('As cartas', { ignoreCase: true });
+  await jogarLinha(); // recomeça limpo e se joga de novo até o fim
   await a(page, 'licao').click();
   await page.locator('.carta.dica').first().click();
   await a(page, 'desc').click();
   await a(page, 'licao').click();
   await expect(page.locator('.ap-item.visto')).toHaveCount(1);
-  // no 1º passo de um capítulo, Voltar leva ao anterior
+  // no 1º passo de um capítulo, Voltar leva à última lousa do anterior
   await a(page, 'tutorial').click();
   await a(page, 'pcap').click();
   await expect(page.locator('.lousa-topo b')).toHaveText('Bolas e Xis');
   await a(page, 'vcap').click();
   await expect(page.locator('.lousa-topo b')).toHaveText('Fundamentos');
+  await expect(page.locator('.lousa h1')).toHaveText('As cartas', { ignoreCase: true });
+  await a(page, 'vcap').click();
   await expect(a(page, 'vcap')).toHaveCount(0);
   for (let k = 0; k < 8; k++) await a(page, 'pcap').click(); // último capítulo (A Feira), depois a despedida
   for (let k = 0; k < 3; k++) await a(page, 'licao').click();

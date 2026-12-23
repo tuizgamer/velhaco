@@ -101,8 +101,6 @@
 
   /* treino: o bilhete (gralha, fala e botões) no lugar das tampinhas; o tabuleiro encolhe e desce e não muda de um passo para o outro */
   .raiz .partida.tut { --gh: min(116px, 17dvh); --larg: min(35.9dvh, 46.9dvh - var(--gh) - 54px, 78vw); }
-  /* campo parado: a conta logo abaixo do tabuleiro, baixa o bastante para não tocar na mão */
-  .raiz .partida.tut.pausa > .previa { top: calc(16.6% + var(--gh) + 48px + var(--larg) + 6px); translate: -50% 0; border-width: 4px 14px; }
   .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 6px; right: 6px; top: 16.6%; display: block; height: calc(var(--gh) + 46px); }
   .raiz .partida.tut > .area { top: calc(16.6% + var(--gh) + 48px); translate: -50% 0; }
 

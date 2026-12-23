@@ -88,9 +88,6 @@
   .raiz .partida .carimbo::before { inset: 0; width: auto; height: auto; }
   .raiz .partida .carimbo span { margin: 0; padding: 0 2px; font-size: 11px; }
 
-  /* treino */
-  .raiz .partida.tut.pausa > .previa { margin: 0; }
-
   /* menu DEV: pequeno e apagado */
   html:has(.partida) .dev { opacity: .55; }
   html:has(.partida) .dev summary { min-width: 44px; }

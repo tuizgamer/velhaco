@@ -139,15 +139,19 @@
   /* carimbo (desligado no jogo público; o menu DEV liga): na pedrinha entre o Descartar e a mão */
   .raiz .partida .carimbo, .raiz .partida .carimbo.bate { left: 27.5%; top: 71.5%; width: calc(4.6 * var(--u)); height: calc(5 * var(--u)); pointer-events: none; }
 
-  /* treino: o bilhete na área da esquerda, entre o placar e o DESCARTAR, crescendo para cima; a gralha de pé na beirada de cima */
-  .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 2.2%; bottom: 25.5%; display: block; width: 27.3%; }
-  .raiz .partida.tut .bilhete { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fala" "pe"; padding: 18px 18px 6px; }
-  .raiz .partida.tut .bilhete .ave { position: absolute; left: 8px; bottom: calc(100% - 18px); width: calc(9 * var(--u)); height: calc(6.9 * var(--u)); }
+  /* treino: o Pitaco grande, de pé no bilhete, na pedra do Extrato (que sai: o treino não precisa dele), olhando para o tabuleiro. O papel vai só da fala para baixo e cresce para cima; com fala comprida é a gralha que encolhe */
+  .raiz .partida.tut > .registro { display: none; }
+  .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 72.4%; top: 3%; bottom: 49.5%; display: block; width: 26.4%; }
+  .raiz .partida.tut .bilhete { height: 100%; box-sizing: border-box; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "ave" "fala" "pe"; padding: 0 18px 6px; }
+  .raiz .partida.tut .bilhete::before { grid-area: fala / fala / pe / pe; inset: -40px -18px -6px; }
+  .raiz .partida.tut .bilhete .avanco { grid-area: fala; left: auto; right: 0; top: -24px; } /* ao lado dos pés da gralha */
+  .raiz .partida.tut .bilhete .ave { align-self: end; width: 100%; height: 100%; max-height: calc(16.5 * var(--u)); margin: 0; translate: 0 -20px; transform: none; }
+  .raiz .partida.tut .bl-pe { gap: clamp(8px, 1vw, 14px); }
+  .raiz .partida.tut .bl-pe .ui-tinta { min-width: clamp(84px, 8vw, 120px); padding: 4px clamp(8px, 1vw, 16px); }
+  .raiz .partida.tut .bilhete .avanco { --t: clamp(8px, .75vw, 13px); width: max(45%, 128px); }
   .raiz .partida.tut .bl-link { font-size: max(18px, 1.05 * var(--u)); }
   .raiz .partida.tut .bilhete .fala { font-size: max(18px, 1.1 * var(--u)); line-height: 1.25; }
-  .raiz .partida.tut .previa .msg { display: none; } /* a fala é da gralha */
   .raiz .partida.tut > .tamps { display: none; }
-  .raiz .partida.tut.pausa > .previa { top: 80%; } /* a mão está vazia: a conta não cobre a fileira de baixo */
 
   .dev { top: auto; right: auto; bottom: 0; left: 0; } /* nas outras telas, como sempre */
   /* menu DEV: na beirada direita, entre JOGADAS e o Baralho */
