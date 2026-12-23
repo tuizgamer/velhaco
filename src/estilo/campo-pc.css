@@ -68,9 +68,10 @@
   .partida .casa.alvo:hover::before { background: rgba(239, 230, 214, .22); }
 
   /* dica, conta e Coringa: presos por baixo, para crescer para cima sem cobrir a mão */
-  .raiz .partida > .previa { left: 50%; top: 75%; translate: -50% -100%; width: 38%; }
+  .raiz .partida > .previa { left: 50%; top: 75%; translate: -50% -100%; width: 46%; }
   .raiz .partida .previa .msg { width: 100%; flex: none; line-height: 1.25; font-size: max(13px, 2.34 * var(--u)); text-wrap: balance; }
   .raiz .partida .previa .conta { font-size: max(16px, 2.1 * var(--u)); line-height: 1.25; }
+  .raiz .partida:not(.tut) .previa .longo { font-size: max(13px, 1.4 * var(--u)); line-height: 1.1; } /* duas linhas cabem na folga; maior, cobriria a última fileira */
 
   /* escolha da cor do Coringa: entre o # e a mão; a carta não sobe (o contorno já marca), senão cobriria os botões */
   .raiz .partida > .previa:has(.fams) { top: 76.2%; }
