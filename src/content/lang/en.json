@@ -699,6 +699,8 @@
   "dk.lock.espaco": "Coming soon",
   "tut.pular": "Skip chapter",
   "tut.voltar": "Back",
+  "tut.prog": "Chapter {c} of {cs}, step {n} of {de}",
+  "tut.prog.1": "Step {n} of {de}",
   "tut.visto": "seen",
   "tut.meta": "GOAL",
   "tut.cap.0": "Basics",

@@ -699,6 +699,8 @@
   "dk.lock.espaco": "Próximamente",
   "tut.pular": "Saltar capítulo",
   "tut.voltar": "Volver",
+  "tut.prog": "Capítulo {c} de {cs}, paso {n} de {de}",
+  "tut.prog.1": "Paso {n} de {de}",
   "tut.visto": "visto",
   "tut.meta": "META",
   "tut.cap.0": "Lo básico",

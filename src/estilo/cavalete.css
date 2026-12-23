@@ -71,12 +71,6 @@ html:has(.mascate) { background: #131b30; }
 .ms-desc .ms-fin { display: block; }
 .ms-quadro > .ms-dica { grid-area: 1 / 1 / -1 / -1; align-self: center; text-wrap: balance; }
 
-/* tábuas (.ms-tabua): só a lousa do tutorial usa (tutorial.css dá a madeira e o lugar). O botão tem pelo menos 44px de toque */
-.ms-tabua { --th: calc(.0565 * var(--s)); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 44px; margin: 0; padding: 0 4px; border: 0; background: none; color: #f1ddb2; font: 700 calc(.042 * var(--sw))/1.05 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; text-align: center; text-transform: uppercase; text-shadow: 0 2px 2px rgba(30, 12, 2, .8); }
-.ms-tabua::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: var(--th); translate: 0 -50%; border-radius: 6px; background: var(--madeira) center / 100% 100% no-repeat; }
-.ms-tabua:hover::before { filter: brightness(1.12); }
-.ms-acao::before { box-shadow: 0 0 16px 2px rgba(255, 186, 80, .5); }
-.ms-tabua:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
 
 /* os três botões do Mascate: etiqueta de papel (compra e venda), etiqueta do rerrolar no peito da gralha e letra de giz no chão (seguir) */
 :is(.mascate, .g-ms) :is(.ms-etq, .ms-rer, .ms-giz) { display: flex; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; font-variant-numeric: lining-nums tabular-nums; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }

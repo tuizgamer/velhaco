@@ -1,16 +1,22 @@
 /* Tutorial: a lousa (cena pintada no lugar do campo), o foco na jogada guiada, o campo parado e a aba Aprender. Depois de regras.css. */
 .partida.lousa-on { position: relative; }
-/* Lousa: base = coluna simples (quadro, gralha, tábuas). Em pé e no computador a cena pintada é o fundo (mais abaixo) e tudo fica sobre ela.
-   Giz num tom só, em 3 forças: 100% título, números e o traço atual; 80% texto e linhas; 50% os traços que faltam. */
+/* Lousa: base = coluna simples (quadro, gralha, botões). Em pé e no computador a cena pintada é o fundo (mais abaixo) e tudo fica sobre ela.
+   Giz num tom só, em 3 forças: 100% título, números, SEGUIR e a barra do capítulo; 80% texto, links e linhas. */
 .lousa { --tx: 16px; --th1: 30px; --cap: 14px; --cw: min(84px, 19vw); --sn: 28px; --mt: 40px; --tp: 58px; --num: 44px; --rot: 14px;
   position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: safe center; align-items: center; overflow: clip; padding: max(8px, env(safe-area-inset-top, 0px)) 10px max(8px, env(safe-area-inset-bottom, 0px)); background: #12192c; color: var(--giz); font: 400 16px/1.3 var(--letra-texto); text-align: left; }
 .lousa > * { flex: none; width: min(100%, 640px); }
-.lousa-topo { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 8px solid #7a5232; border-bottom: 0; background: #2d2d32; box-shadow: inset 0 -2px var(--giz80); }
-.lousa-topo b { flex: 0 1 auto; min-width: 0; font: 800 var(--cap)/1.2 var(--letra-texto); text-transform: uppercase; color: var(--giz80); }
-.lousa-pontos { display: flex; flex: 1 1 90px; gap: 3px; max-width: 216px; margin-left: auto; }
-.lousa-pontos i { flex: 1; height: 4px; border-radius: 3px; background: var(--giz50); }
-.lousa-pontos i.on { background: var(--giz80); }
-.lousa-pontos i.atual { background: var(--giz); }
+.lousa-topo { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 8px solid #7a5232; border-bottom: 0; background: #2d2d32; box-shadow: inset 0 -2px var(--giz80); }
+.lousa-topo b { flex: 0 1 auto; min-width: 0; margin-right: auto; }
+.lousa-topo :is(b, small) { font: 800 var(--cap)/1.2 var(--letra-texto); text-transform: uppercase; color: var(--giz80); }
+.lousa-topo small { flex: none; color: var(--giz); font-variant-numeric: lining-nums tabular-nums; }
+/* trilha: a cor é a do texto (giz na lousa, tinta no bilhete) */
+.avanco { --t: 14px; flex: 1 1 100px; display: flex; align-items: center; gap: calc(var(--t) * .4); color: var(--giz); }
+.avanco i { flex: none; box-sizing: border-box; width: calc(var(--t) * .7); height: calc(var(--t) * .7); margin: 0 calc(var(--t) * .15); border: 2px solid; border-radius: 50%; opacity: .8; }
+.avanco i.feito { width: var(--t); height: var(--t); margin: 0; border: 0; border-radius: 0; opacity: 1; background: currentColor; clip-path: polygon(0 55%, 16% 38%, 38% 60%, 84% 8%, 100% 24%, 38% 92%); }
+.avanco progress { flex: 1; width: 0; min-width: 0; height: calc(var(--t) * .8); box-sizing: border-box; padding: 2px; border: 2px solid; border-radius: 99px; background: none; color: inherit; overflow: hidden; -webkit-appearance: none; appearance: none; }
+.avanco progress::-webkit-progress-bar { background: none; }
+.avanco progress::-webkit-progress-value { border-radius: 99px; background: currentColor; }
+.avanco progress::-moz-progress-bar { border-radius: 99px; background: currentColor; }
 .lousa > .lousa-folha { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 12px; padding: 12px; border: 8px solid #7a5232; border-top: 0; background: #2d2d32; }
 .lousa-folha > * { flex: none; margin: 0; }
 .lousa-folha h1 { grid-area: t; font: 400 var(--th1)/1.05 var(--letra-giz); font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; }
@@ -46,10 +52,16 @@
 .lousa .ave { order: -1; height: 96px; }
 .lousa .fala { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 8px 12px; border: 2px solid var(--tinta); border-radius: 16px; font-size: var(--tx); line-height: 1.25; }
 .lousa .fala::after { content: ""; position: absolute; inset: auto auto min(18px, 30%) -8px; width: 13px; height: 13px; background: var(--miolo); border: solid var(--tinta); border-width: 0 0 2px 2px; transform: rotate(45deg); }
-.lousa-pe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; } /* Voltar, Pular e Seguir */
-/* tábuas de madeira (.ms-tabua em cavalete.css): a madeira ocupa o botão inteiro */
-.lousa .ms-tabua { --th: 100%; --madeira: url(../arte/ui/ms-tabua-rer.webp); height: 48px; font-size: 16px; text-wrap: balance; cursor: pointer; }
-.lousa .ms-acao { --madeira: url(../arte/ui/ms-tabua-comprar.webp); grid-column: 3; color: #ffe9b0; }
+.lousa-pe { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+/* Voltar e Pular: texto a giz. SEGUIR: a faixa da folha de papel (.ui-tinta), em giz cheio com letra escura; a tinta fica no ::before para a máscara não cortar o contorno do foco */
+.lousa-link { flex: none; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--giz80); font: 600 var(--tx)/1.2 var(--letra-texto); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lousa-link.volta::before { content: "‹"; content: "‹" / ""; display: inline-block; margin-right: .35em; }
+.lousa-link:hover { color: var(--giz); }
+.lousa-seguir { position: relative; isolation: isolate; min-width: 44%; min-height: 44px; margin: 0 0 0 auto; padding: 4px 1.2em; border: 0; background: none; color: #17131f; font: 700 calc(var(--tx) * 1.2)/1.1 var(--letra-titulo); letter-spacing: .02em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lousa-seguir::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--giz); -webkit-mask: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; mask: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; }
+.lousa-seguir:hover::before { background: #fff; }
+.lousa-seguir:active { translate: 0 1px; }
+.lousa :is(.lousa-link, .lousa-seguir):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 /* celular em pé (campo-ideias/tl-a-celular, 1512 x 2688): a cena tem --sw x --s; em tela mais alta, o meio da ardósia estica (3 faixas: os 19% de cima e os 40% de baixo não mudam) */
 @media (max-aspect-ratio: 4/5) {
   .lousa { --s: min(100dvh, 177.78vw); --sw: calc(var(--s) * .5625); --x0: calc((100% - var(--sw)) / 2); --tx: max(14px, calc(.041 * var(--sw))); --th1: max(20px, calc(.09 * var(--sw))); --cap: max(14px, calc(.037 * var(--sw)));
@@ -59,32 +71,35 @@
   .lousa.so-visual:has(.lousa-cartas > .carta:first-child:nth-last-child(4)) { --cw: min(calc(.24 * var(--sw)), calc(.15 * var(--s))); }
   .lousa-velha { max-width: calc(.23 * var(--s)); }
   .lousa-velha i { aspect-ratio: 9 / 10; }
-  .lousa::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--x0); width: var(--sw); pointer-events: none; border: solid transparent; border-width: calc(.19 * var(--s)) 0 calc(.4 * var(--s));
+  /* --desce: sem botões no chão, a cena desce e a ardósia ganha essa altura para o pé */
+  .lousa { --desce: calc(.065 * var(--s)); }
+  .lousa::before { content: ""; position: absolute; top: 0; bottom: calc(-1 * var(--desce)); left: var(--x0); width: var(--sw); pointer-events: none; border: solid transparent; border-width: calc(.19 * var(--s)) 0 calc(.4 * var(--s));
     border-image: url(../arte/mesa/lousa-cel.webp) 365 0 768 0 fill / calc(.19 * var(--s)) 0 calc(.4 * var(--s)) stretch;
     -webkit-mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent); mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent); }
-  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .14 * var(--sw)); width: calc(.72 * var(--sw)); top: calc(.146 * var(--s)); translate: 0 -50%; padding: 0; border: 0; background: none; box-shadow: none; }
-  .lousa-pontos { max-width: calc(.365 * var(--sw)); }
-  .lousa > .lousa-folha { position: absolute; left: calc(var(--x0) + .14 * var(--sw)); width: calc(.72 * var(--sw)); top: calc(.18 * var(--s)); bottom: calc(.37 * var(--s)); justify-content: flex-start; gap: calc(.018 * var(--s)); padding: 0; border: 0; background: none; }
+  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .14 * var(--sw)); width: calc(.72 * var(--sw)); top: calc(.143 * var(--s)); height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .lousa-topo .lousa-link { font-size: var(--cap); }
+  .lousa-topo b { line-height: 1; } /* nome em 2 linhas (espanhol em 360 px) cabe acima do risco */
+  .lousa-topo .avanco { --t: max(13px, calc(.036 * var(--sw))); position: absolute; left: 0; right: calc(2.2 * var(--cap)); top: calc(.041 * var(--s)); translate: 0 -50%; }
+  .lousa-topo:not(:has(small)) .avanco { right: 0; }
+  .lousa-topo small { position: absolute; right: 0; top: calc(.041 * var(--s)); translate: 0 -50%; }
+  .lousa > .lousa-pe { position: absolute; left: calc(var(--x0) + .14 * var(--sw)); width: calc(.72 * var(--sw)); bottom: calc(.372 * var(--s) - var(--desce)); height: max(44px, calc(.055 * var(--s))); margin: 0; }
+  .lousa > .lousa-folha { position: absolute; left: calc(var(--x0) + .14 * var(--sw)); width: calc(.72 * var(--sw)); top: calc(.205 * var(--s)); bottom: calc(.38 * var(--s) - var(--desce) + max(44px, .055 * var(--s))); justify-content: flex-start; gap: calc(.018 * var(--s)); padding: 0; border: 0; background: none; }
   .lousa > .lousa-folha:has(.lousa-velha) { align-content: start; row-gap: calc(.03 * var(--s)); }
   .lousa-folha > h1:only-child { margin-block: auto; }
   .lousa.so-visual > .lousa-folha > :not(h1) { margin-block: auto; }
   .lousa-formas .forma b, .lousa-formas .forma p { display: inline; }
   .lousa-formas .forma b::after { content: ": "; }
-  .lousa .gralha, .lousa-pe { display: contents; }
+  .lousa .gralha { display: contents; }
   .lousa .ave { display: none; }
-  .lousa .fala { position: absolute; right: calc(var(--x0) + .04 * var(--sw)); width: calc(.49 * var(--sw)); bottom: calc(.13 * var(--s)); min-height: calc(.1 * var(--s)); }
+  .lousa .fala { position: absolute; right: calc(var(--x0) + .04 * var(--sw)); width: calc(.49 * var(--sw)); bottom: calc(.13 * var(--s) - var(--desce)); min-height: calc(.1 * var(--s)); }
   .lousa .fala::after { bottom: min(calc(.07 * var(--s)), calc(100% - 26px)); }
-  .lousa .ms-tabua { position: absolute; bottom: max(calc(env(safe-area-inset-bottom, 0px) + 2px), calc(.054 * var(--s) - max(44px, .053 * var(--s)) / 2)); height: max(44px, calc(.053 * var(--s))); font-size: max(14px, calc(.042 * var(--sw))); }
-  .lousa .ms-rer { left: calc(var(--x0) + .052 * var(--sw)); width: calc(.438 * var(--sw)); }
-  .lousa .ms-acao { left: calc(var(--x0) + .518 * var(--sw)); width: calc(.429 * var(--sw)); }
-  /* com Voltar e Pular juntos, os três dividem a fileira; sozinho, o Voltar fica no lugar do Pular */
-  .lousa .ms-volta:has(+ .ms-rer) { width: calc(.25 * var(--sw)); }
-  .lousa .ms-volta + .ms-rer { left: calc(var(--x0) + .318 * var(--sw)); width: calc(.31 * var(--sw)); }
-  .lousa .ms-volta + .ms-rer ~ .ms-acao { left: calc(var(--x0) + .644 * var(--sw)); width: calc(.31 * var(--sw)); }
 }
 /* em pé mas pouco alto (perto de 9:16, sem sobra de ardósia): o tabuleiro e a letra do placar encolhem para caber sem rolar */
 @media (max-aspect-ratio: 4/5) and (min-aspect-ratio: 53/100) {
-  .lousa.misto:has(.lousa-velha) { --tx: max(14px, calc(.039 * var(--sw))); }
+  .lousa { --desce: calc(.085 * var(--s)); --tx: max(14px, calc(.039 * var(--sw))); }
+  .lousa > .lousa-folha { gap: calc(.012 * var(--s)); }
+  .lousa.so-visual:has(.lousa-cartas > .carta:first-child:nth-last-child(4)) { --cw: calc(.122 * var(--s)); }
+  .lousa-formas { gap: 3px; }
   .lousa-velha { max-width: calc(.19 * var(--s)); }
   .lousa-velha .carta { width: 80%; }
   .lousa > .lousa-folha:has(.lousa-velha) { row-gap: calc(.01 * var(--s)); }
@@ -94,34 +109,41 @@
   .lousa { --sw: min(100vw, 195.56dvh); --s: min(100dvh, 61.875vw); --x0: calc((100% - var(--sw)) / 2); --tx: max(18px, min(calc(.0145 * var(--sw)), calc(.025 * var(--s)))); --th1: max(20px, min(calc(.044 * var(--sw)), calc(.078 * var(--s)))); --cap: max(18px, calc(.0145 * var(--sw)));
     --cw: calc(.065 * var(--sw)); --sn: calc(.022 * var(--sw)); --mt: calc(.045 * var(--sw)); --tp: calc(.085 * var(--sw)); --num: min(calc(.048 * var(--sw)), calc(.085 * var(--s))); --rot: max(18px, calc(.0145 * var(--sw))); display: block; padding: 0; }
   .lousa.so-texto { --tx: max(18px, min(calc(.0165 * var(--sw)), calc(.028 * var(--s)))); }
-  .lousa.so-visual { --cw: calc(.095 * var(--sw)); --sn: calc(.032 * var(--sw)); --tp: calc(.11 * var(--sw)); --mt: min(calc(.055 * var(--sw)), calc(.09 * var(--s))); }
+  .lousa.so-visual { --cw: calc(.095 * var(--sw)); --sn: calc(.032 * var(--sw)); --tp: calc(.11 * var(--sw)); --mt: min(calc(.044 * var(--sw)), calc(.09 * var(--s))); }
   .lousa::before { content: ""; position: absolute; bottom: 0; left: var(--x0); width: var(--sw); height: var(--s); pointer-events: none; background: url(../arte/mesa/lousa-pc.webp) 0 0 / 100% 100% no-repeat;
     -webkit-mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent), linear-gradient(transparent, #000 min(calc(100vh - var(--s)), 6%)); -webkit-mask-composite: source-in;
     mask: linear-gradient(90deg, transparent, #000 min(calc((100vw - var(--sw)) / 2), 4%), #000 calc(100% - min(calc((100vw - var(--sw)) / 2), 4%)), transparent), linear-gradient(transparent, #000 min(calc(100vh - var(--s)), 6%)); mask-composite: intersect; }
-  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .366 * var(--sw)); width: calc(.556 * var(--sw)); bottom: calc(.787 * var(--s)); translate: 0 50%; padding: 0; border: 0; background: none; box-shadow: none; }
-  .lousa-pontos { max-width: calc(.217 * var(--sw)); }
-  .lousa > .lousa-folha { position: absolute; left: calc(var(--x0) + .366 * var(--sw)); width: calc(.556 * var(--sw)); bottom: calc(.26 * var(--s)); height: calc(.47 * var(--s)); justify-content: safe center; gap: calc(.03 * var(--s)); padding: 0; border: 0; background: none; }
+  .lousa > .lousa-topo { position: absolute; left: calc(var(--x0) + .366 * var(--sw)); width: calc(.556 * var(--sw)); bottom: calc(.787 * var(--s)); height: 0; gap: calc(.012 * var(--sw)); padding: 0; border: 0; background: none; box-shadow: none; }
+  .lousa-topo .lousa-link { font-size: var(--cap); }
+  .lousa-topo .avanco { --t: max(12px, calc(.012 * var(--sw))); order: 1; flex: 0 1 calc(.2 * var(--sw)); }
+  .lousa-topo b { flex: none; white-space: nowrap; }
+  .lousa-topo .lousa-link { order: 2; }
+  .lousa > .lousa-pe { position: absolute; left: calc(var(--x0) + .366 * var(--sw)); width: calc(.556 * var(--sw)); bottom: calc(.254 * var(--s)); height: max(44px, calc(.062 * var(--s))); margin: 0; }
+  .lousa-pe .lousa-seguir { min-width: 34%; height: 100%; }
+  .lousa > .lousa-folha { position: absolute; left: calc(var(--x0) + .366 * var(--sw)); width: calc(.556 * var(--sw)); bottom: calc(.258 * var(--s) + max(44px, .062 * var(--s))); height: calc(.484 * var(--s) - max(44px, .062 * var(--s))); justify-content: safe center; gap: calc(.02 * var(--s)); padding: 0; border: 0; background: none; }
   .lousa.so-visual > .lousa-folha { justify-content: flex-start; }
   .lousa.so-visual > .lousa-folha > :not(h1) { margin-block: auto; }
   .lousa.so-visual .lousa-cartas:has(> .carta:first-child:nth-last-child(4)) { display: flex; gap: calc(.02 * var(--sw)); }
   .lousa.so-visual .lousa-formas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(.012 * var(--s)) calc(.02 * var(--sw)); }
   .lousa.so-visual .lousa-formas .forma { font-size: max(18px, calc(.021 * var(--s))); }
-  /* desenho à esquerda (x 38,3 a 61,6 da cena), título, texto e números à direita (x 65,3 a 92) */
-  .lousa.misto > .lousa-folha { display: grid; grid-template-columns: 43% minmax(0, 1fr); grid-template-rows: 1fr auto auto auto 1fr; grid-template-areas: "v ." "v t" "v x" "v c" "v ."; align-content: stretch; column-gap: 7%; row-gap: calc(.03 * var(--s)); }
+  /* título na largura toda; desenho à esquerda, texto e números à direita */
+  .lousa.misto > .lousa-folha { display: grid; grid-template-columns: 38% minmax(0, 1fr); grid-template-areas: "t t" "v x"; align-content: safe center; align-items: center; column-gap: 5%; row-gap: calc(.01 * var(--s)); }
+  .lousa.misto > .lousa-folha:has(.lousa-tampas) { --tp: calc(.075 * var(--sw)); grid-template-columns: 30% minmax(0, 1fr); }
+  .lousa-texto:has(p:nth-child(6)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6%; }
+  .lousa-texto:has(p:nth-child(6)) p:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .lousa-formas .forma :is(b, p) { display: inline; }
+  .lousa-formas .forma b::after { content: ": "; }
   .lousa.misto .lousa-folha > :is(.lousa-velha, .lousa-cartas, .lousa-tampas) { align-self: center; }
-  .lousa.misto .lousa-velha { justify-self: center; max-width: calc(.36 * var(--s)); }
+  .lousa.misto .lousa-velha { justify-self: center; max-width: calc(.31 * var(--s)); }
+  .lousa.misto > .lousa-folha:has(.lousa-velha) { --num: calc(.062 * var(--s)); grid-template-columns: 43% minmax(0, 1fr); grid-template-areas: "v t" "v x" "v c"; row-gap: calc(.018 * var(--s)); }
+  .lousa-conta > span { display: flex; align-items: center; gap: .5em; }
   .lousa.misto .lousa-tampas { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; }
-  .lousa-conta { flex-direction: row; justify-content: flex-start; gap: calc(.06 * var(--sw)); }
-  .lousa .gralha, .lousa-pe { display: contents; }
+  .lousa-conta { flex-direction: row; justify-content: flex-start; gap: calc(.03 * var(--sw)); }
+  .lousa .gralha { display: contents; }
   .lousa .ave { display: none; }
   .lousa .fala { position: absolute; left: calc(var(--x0) + .06 * var(--sw)); width: calc(.219 * var(--sw)); bottom: calc(.665 * var(--s)); min-height: calc(.13 * var(--s)); font-size: max(18px, calc(.0138 * var(--sw))); }
   .lousa .fala::before, .lousa .fala::after { content: ""; position: absolute; inset: 100% auto auto 40%; width: calc(.022 * var(--sw)); height: calc(.052 * var(--s)); border: 0; background: var(--tinta); clip-path: polygon(0 0, 100% 0, 90% 100%); transform: none; }
   .lousa .fala::before { z-index: 1; margin: -2px 0 0 2px; width: calc(.022 * var(--sw) - 4px); height: calc(.052 * var(--s) - 5px); background: var(--miolo); }
-  .lousa .ms-tabua { position: absolute; bottom: calc(.07 * var(--s)); height: max(44px, calc(.07 * var(--s))); padding: 0 calc(.012 * var(--sw)); font-size: max(18px, calc(.013 * var(--sw))); }
-  .lousa .ms-rer { left: calc(var(--x0) + .327 * var(--sw)); width: calc(.166 * var(--sw)); }
-  .lousa .ms-acao { left: calc(var(--x0) + .799 * var(--sw)); width: calc(.166 * var(--sw)); }
-  .lousa .ms-volta:has(+ .ms-rer) { width: calc(.13 * var(--sw)); }
-  .lousa .ms-volta + .ms-rer { left: calc(var(--x0) + .467 * var(--sw)); }
 }
 /* No campo, a fala e os botões do treino são um bilhete só: o papel da folha-rua, sem os furos (a .gralha é a vaga; o bilhete cresce dentro dela) */
 .bilhete { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--ave, 64px) minmax(0, 1fr); grid-template-areas: "ave fala" "ave pe"; align-items: start; column-gap: 8px; padding: 12px 14px 6px 8px; color: var(--tinta); text-align: left; text-shadow: none; }
@@ -131,6 +153,9 @@
 .bilhete .fala { grid-area: fala; padding: 0; border-radius: 0; background: none; box-shadow: none; font-size: clamp(14px, 4vw, 17px); line-height: 1.28; }
 .bilhete .fala::after { display: none; }
 .bl-pe { grid-area: pe; display: flex; align-items: center; gap: 14px; min-height: 44px; margin-top: 2px; }
+/* a trilha corre na beirada de cima do bilhete */
+.bilhete:has(.avanco) { padding-top: 26px; }
+.bilhete .avanco { --t: 11px; position: absolute; left: 16px; right: 16px; top: 10px; color: var(--tinta); }
 .bl-link { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); font: 600 15px/1.2 var(--letra-texto); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bl-link:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
 .bl-pe .ui-tinta { width: auto; min-width: 100px; min-height: 44px; margin: 0 0 0 auto; padding: 4px 16px; font-size: 18px; }

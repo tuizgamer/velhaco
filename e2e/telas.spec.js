@@ -335,7 +335,7 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await voltar(page, { 'velhaco.partida': salva });
     await page.goto('/');
     await a(page, 'cont').click();
-    await expect(page.locator('.trilha li')).toHaveCount(8);
+    await expect(page.locator('.avanco li')).toHaveCount(8);
     await shot(page, `mapa-${parada}`, info);
     if (info.project.name === 'phone') expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1); // a cena cabe sem rolar
     await page.locator(`[data-no="${no}"]`).click(); // tocar só marca (brilho dourado)
@@ -374,7 +374,7 @@ test('mapa em pé: cada peça no lugar dela na imagem do Caminho da Feira', asyn
   await page.goto('/');
   await a(page, 'cont').click();
   // centro x e y, em % da tela, medidos em campo-ideias/mp2 (celular)
-  const pecas = ['.mp-menu .ui-ic', 'h1', ...[0, 1, 2, 3, 4, 5, 6, 7].map(p => `.trilha li[data-p="${p}"]`), '[data-no="0"] .p-i', '[data-no="1"] .p-i', 'footer [data-a="ok"]'];
+  const pecas = ['.mp-menu .ui-ic', 'h1', ...[0, 1, 2, 3, 4, 5, 6, 7].map(p => `.avanco li[data-p="${p}"]`), '[data-no="0"] .p-i', '[data-no="1"] .p-i', 'footer [data-a="ok"]'];
   const REF = [[9.7, 7.3], [50, 7.3], [29.5, 21.5], [65.2, 25.6], [38.1, 34.5], [35.8, 42], [58.1, 43.2], [66.1, 49.3], [40.7, 57.1], [67.8, 62.3], [27, 72.2], [73, 72.2], [50.1, 94.3]];
   for (const [i, s] of pecas.entries()) {
     const b = await page.locator(`.mapa ${s}`).boundingBox();
@@ -391,7 +391,7 @@ test('mapa no computador: cada peça no lugar dela na imagem do Caminho da Feira
   await a(page, 'cont').click();
   // centro x e y, em % da tela, medidos em campo-ideias/mp2-computador; os pratos na ordem do caminho
   const REF = { '.mp-menu .ui-ic': [4.7, 8.1], h1: [50, 8], '[data-no="0"]': [18.3, 87], '[data-no="1"]': [48.9, 87], 'footer [data-a="ok"]': [81.2, 87] };
-  [[17.8, 33.5], [33.6, 32], [48.6, 35.2], [35.3, 46.8], [34.2, 62.8], [52.8, 50.9], [69, 40.1], [81.2, 59.7]].forEach((c, p) => { REF[`.trilha li[data-p="${p}"]`] = c; });
+  [[17.8, 33.5], [33.6, 32], [48.6, 35.2], [35.3, 46.8], [34.2, 62.8], [52.8, 50.9], [69, 40.1], [81.2, 59.7]].forEach((c, p) => { REF[`.avanco li[data-p="${p}"]`] = c; });
   for (const [s, [x, y]] of Object.entries(REF)) {
     const b = await page.locator(`.mapa ${s}`).boundingBox();
     expect.soft(Math.abs((b.x + b.width / 2) / 19.2 - x), `${s} x`).toBeLessThan(1);
@@ -515,7 +515,7 @@ test('derrota: o título na pedra e a folha de papel no lugar dela', async ({ pa
   expect(erros).toEqual([]);
 });
 
-test('tutorial: Voltar refaz o capítulo do começo, sem marcar como visto', async ({ page }) => {
+test('tutorial: Voltar leva à lousa anterior, com a mesa limpa e sem marcar como visto', async ({ page }) => {
   const erros = vigiar(page);
   await voltar(page);
   await page.goto('/');
@@ -525,28 +525,34 @@ test('tutorial: Voltar refaz o capítulo do começo, sem marcar como visto', asy
   await expect(a(page, 'vcap')).toHaveCount(0); // 1º passo: não há para onde voltar
   const jogarLinha = async () => {
     await a(page, 'licao').click();
-    await a(page, 'licao').click();
     await expect(page.locator('.casa .carta')).toHaveCount(0); // mesa limpa
     await expect(page.locator('.placa')).toContainText('0 / 250');
     for (const i of [6, 7, 8]) { await page.locator('.carta.dica').click(); await page.locator(`[data-i="${i}"]`).click(); }
     await expect(page.locator('.partida.pausa')).toBeVisible();
     await expect(page.locator('.previa .conta .sr')).toHaveText('Linha de 3: 11 Bolas × 3 Xis = 33');
   };
+  const barra = page.locator('.avanco progress');
+  await expect(barra).toHaveJSProperty('value', 1);
+  await a(page, 'licao').click();
+  await expect(barra).toHaveJSProperty('value', 2);
   await jogarLinha();
+  await expect(barra).toHaveJSProperty('value', 6);
   await a(page, 'vcap').click(); // com o campo parado
-  await expect(page.locator('.lousa h1')).toBeVisible();
-  await jogarLinha(); // o capítulo recomeça limpo e se joga de novo até o fim
+  await expect(page.locator('.lousa h1')).toHaveText('As cartas', { ignoreCase: true });
+  await jogarLinha(); // recomeça limpo e se joga de novo até o fim
   await a(page, 'licao').click();
   await page.locator('.carta.dica').first().click();
   await a(page, 'desc').click();
   await a(page, 'licao').click();
   await expect(page.locator('.ap-item.visto')).toHaveCount(1);
-  // no 1º passo de um capítulo, Voltar leva ao anterior
+  // no 1º passo de um capítulo, Voltar leva à última lousa do anterior
   await a(page, 'tutorial').click();
   await a(page, 'pcap').click();
   await expect(page.locator('.lousa-topo b')).toHaveText('Bolas e Xis');
   await a(page, 'vcap').click();
   await expect(page.locator('.lousa-topo b')).toHaveText('Fundamentos');
+  await expect(page.locator('.lousa h1')).toHaveText('As cartas', { ignoreCase: true });
+  await a(page, 'vcap').click();
   await expect(a(page, 'vcap')).toHaveCount(0);
   for (let k = 0; k < 8; k++) await a(page, 'pcap').click(); // último capítulo (A Feira), depois a despedida
   for (let k = 0; k < 3; k++) await a(page, 'licao').click();

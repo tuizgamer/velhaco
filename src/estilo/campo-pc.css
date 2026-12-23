@@ -142,6 +142,8 @@
   /* treino: o bilhete na área da esquerda, entre o placar e o DESCARTAR, crescendo para cima; a gralha de pé na beirada de cima */
   .raiz .partida.tut > .gralha { position: absolute; z-index: 4; left: 2.2%; bottom: 25.5%; display: block; width: 27.3%; }
   .raiz .partida.tut .bilhete { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fala" "pe"; padding: 18px 18px 6px; }
+  .raiz .partida.tut .bilhete:has(.avanco) { padding-top: 34px; }
+  .raiz .partida.tut .bilhete .avanco { left: calc(9 * var(--u) + 14px); top: 14px; } /* ao lado da gralha */
   .raiz .partida.tut .bilhete .ave { position: absolute; left: 8px; bottom: calc(100% - 18px); width: calc(9 * var(--u)); height: calc(6.9 * var(--u)); }
   .raiz .partida.tut .bl-link { font-size: max(18px, 1.05 * var(--u)); }
   .raiz .partida.tut .bilhete .fala { font-size: max(18px, 1.1 * var(--u)); line-height: 1.25; }
