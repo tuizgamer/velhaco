@@ -35,10 +35,10 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 10 | **Gralha** como guia e Mascate (§4.1), giz é o jogo falando (§16.3), componentes do campo (§15.1) |
 | 11 | **Fase e Tostões** na plaquinha; **mapa e ajuda** num caderninho no canto |
 | 12 | **Revisão de UX no celular em pé (20/12/2026):** estudos em `referencias-design/estudo_ux-ui_mobile/`. Uma tela por vez, começando pelo **Menu inicial**; o mock `menu-inicial-novo.jpeg` está aprovado como arte. Deitado e computador reaproveitam as peças que servirem e ganham rodada própria depois |
-| 13 | **Letras (20/12/2026), substitui a §16.6:** Fraunces 700 em títulos e botões principais; Nunito 400/600 e itálico no texto, nas falas e nos menus; Zilla Slab 700 com `tabular-nums` nos números, preços e T$. Todas OFL, servidas pelo próprio site (nunca pelo Google, por causa da CSP) |
+| 13 | **Letras (20/12/2026), substitui a §16.6:** Fraunces 700 em títulos e botões principais; Nunito 400/600 e itálico no texto, nas falas e nos menus; Zilla Slab 700 com `tabular-nums` nos números, preços e T$. Todas OFL, servidas pelo próprio site (nunca pelo Google, por causa da CSP). **Giz (22/12/2026):** tudo o que é escrito a giz usa a Scapholene, escolhida pelo usuário; a licença deixa usar e distribuir, mas não modificar o arquivo. O 0 e o 1 vêm da Nunito itálica, porque os dela se leem como Ø e 7. Texto a giz com menos de 20 px fica na Nunito, porque o traço é fino |
 | 14 | **Partida no celular em pé (20/12/2026):** o botão principal de todo quadro (Continuar, Continuar partida, Entendi, Ir ao Mascate) é a placa de couro do menu: couro = seguir em frente. As Dicas na mesa (sinais e pontos nas casas vazias ao escolher uma carta) começam desligadas e se ligam no quadro de pausa. Música: o Forró da Feira nos menus, no mapa e nos eventos; o Repente da Velha nas fases contra Velha; o tema calmo no Mascate, na montagem e na recompensa |
 | 15 | **Celular só em pé (21/12/2026):** no celular o jogo fica sempre em pé; não existe layout de celular deitado. Deitado (aparelho de toque, paisagem, menos de 600 px de altura) mostra por cima um quadro "Vire o celular para jogar em pé", e o jogo segue por baixo, sem perder estado. O manifesto trava em `portrait` e a tela cheia tenta travar a orientação. O computador segue deitado. Substitui o parágrafo "Celular deitado" da §15.2 |
-| 16 | **O campo é o chão da rua (22/12/2026, VEL-119):** a partida sai da mesa de madeira e vai para as pedras da rua da Feira, com tudo escrito a giz e sem placa em volta de cada informação. Imagem aprovada: `referencias-design/campo-ideias/01b-chao-da-rua-novo.jpeg`; chão vazio: `01c-chao-vazio-novo.jpeg`. Regra para todas as telas: **madeira fora da partida** (Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa), **pedra dentro dela** (partida, mapa, Mascate, eventos, vitória e derrota). Tabuleiro e cartas sempre retos, vistos de cima. Vale para o celular em pé e para o computador, cada um com a imagem dele. A luta contra Dona Risca terá o campo dela (§9.3), e outros campos serão vendidos por Tostões (§20.4) **Cada item fica na posição que tem na imagem aprovada, com erro de até 5% da tela: a 01b no celular em pé e, no computador, a `01d-rua-computador-novo.jpeg` (22/12/2026, §15.3).** As pedras de baixo são só pintura do fundo: Descartar e Baralho são texto escrito nelas, e a pedra do Descartar inteira é a área de toque. Sem mãos da Velha na partida, no celular e no computador. A letra a giz da partida é a Nunito. **Tela aprovada em 22/12/2026.** A faixa acima da mão fica vazia: a frase "Escolha uma carta e depois uma casa." aparece até a 1ª carta da partida e some; escolher uma carta não escreve a explicação dela (fica no Caderno e no Armazém), a não ser em carta de ação ou especial que o jogador **ainda não jogou** neste aparelho: aí sai uma linha curta (`uso.<id>`), até ele jogar a primeira. Só a conta dos pontos e os avisos de jogada impossível usam a faixa |
+| 16 | **O campo é o chão da rua (22/12/2026, VEL-119):** a partida sai da mesa de madeira e vai para as pedras da rua da Feira, com tudo escrito a giz e sem placa em volta de cada informação. Imagem aprovada: `referencias-design/campo-ideias/01b-chao-da-rua-novo.jpeg`; chão vazio: `01c-chao-vazio-novo.jpeg`. Regra para todas as telas: **madeira fora da partida** (Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa), **pedra dentro dela** (partida, mapa, Mascate, eventos, vitória e derrota). Tabuleiro e cartas sempre retos, vistos de cima. Vale para o celular em pé e para o computador, cada um com a imagem dele. A luta contra Dona Risca terá o campo dela (§9.3), e outros campos serão vendidos por Tostões (§20.4) **Cada item fica na posição que tem na imagem aprovada, com erro de até 5% da tela: a 01b no celular em pé e, no computador, a `01f-rua-computador-novo.jpeg` (22/12/2026, §15.3; substitui a 01d).** As pedras de baixo são só pintura do fundo: Descartar e Baralho são texto escrito nelas, e a pedra do Descartar inteira é a área de toque. Sem mãos da Velha na partida, no celular e no computador. A letra a giz é a Scapholene (decisão 13). **Tela aprovada em 22/12/2026.** A faixa acima da mão fica vazia: a frase "Escolha uma carta e depois uma casa." aparece até a 1ª carta da partida e some; escolher uma carta não escreve a explicação dela (fica no Caderno e no Armazém), a não ser em carta de ação ou especial que o jogador **ainda não jogou** neste aparelho: aí sai uma linha curta (`uso.<id>`), até ele jogar a primeira. Só a conta dos pontos e os avisos de jogada impossível usam a faixa |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -771,7 +771,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 | **RN-08** | Online, só apelido gerado por listas, código de amigo e partidas. Sem chat, foto, idade ou e-mail obrigatório. "Apagar minha conta" remove tudo |
 | **RN-09** | O servidor nunca confia na pontuação enviada. Ele refaz a partida com semente, ações e opções |
 | **RN-10** | O que vem do aparelho é validado ao carregar. Dado inválido volta ao padrão, e item desconhecido sai |
-| **RN-11** | Compra é definitiva. Toda compra, venda e fusão pede confirmação, com o produto grande na tela ✅ (19/12/2026: antes, só a partir de T$60; como o botão agora mostra só o preço, vale para todas). No Mascate, a confirmação é no próprio botão: o 1º toque pergunta, o 2º compra ou vende (19/12/2026) |
+| **RN-11** | Compra é definitiva. Toda compra, venda e fusão pede confirmação, com o produto grande na tela ✅ (19/12/2026: antes, só a partir de T$60; como o botão agora mostra só o preço, vale para todas). No Mascate, o 1º toque escolhe a tampinha e mostra o que ela faz no cavalete; o 2º, na tábua COMPRAR ou VENDER, vale (22/12/2026) |
 | **RN-12** | Carta que está num espaço de baralho fica reservada: não se vende nem se funde |
 | **RN-13** | Recompensa de Velha não se perde: se fechar o jogo, ela espera no menu, com as mesmas 3 opções |
 | **RN-14** | Cada conquista, letra e Trapaça liberada sai uma única vez. Apagar os números não tranca nada |
@@ -928,26 +928,27 @@ A imagem dá o clima e os objetos. O tamanho final é do código, porque cada ob
 
 ### 15.3 Computador (16:9)
 
-O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Imagem aprovada: `referencias-design/campo-ideias/01d-rua-computador-novo.jpeg`. Substitui a mesa de madeira com bandeirinhas, plaquinha, saco e caixote (`v2_campo2_pc.jpg`, 19/12/2026).
+O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Imagem aprovada: `referencias-design/campo-ideias/01f-rua-computador-novo.jpeg`. Substitui a mesa de madeira com bandeirinhas, plaquinha, saco e caixote (`v2_campo2_pc.jpg`, 19/12/2026).
 
 ```
 ┌───────────────────────────────────────────────────────────┐
-│ ≡ ?   (Velha)     │        │                    caixote   │
-│ FASE 1/8 │ T$ 99  │        │            JOGADAS 9         │
-│                ───┼────────┼───         ||||  ||||  gralha│
-│    35/90          │        │            DESCARTES 3       │
-│ ▓▓▓▓───────    ───┼────────┼───         |||               │
-│ (◎)(◎)( )( )( )   │        │              EXTRATO         │
-│                   │        │             +15 +12 +8       │
+│ ≡ ?  VELHA: regra │        │                    caixote   │
+│ FASE 1/8 │ T$ 99  │        │           EXTRATO            │
+│                ───┼────────┼───     Linha          +15    │
+│    35/90          │        │        Quadrado       +12    │
+│ ▓▓▓▓───────    ───┼────────┼───     T               +8    │
+│ (◎)(◎)( )( )( )   │        │                      gralha  │
+│                   │        │           JOGADAS 9          │
 │  DESCARTAR    frase ou conta em giz       BARALHO         │
-│    saco       [ 1 ] [ 2 ] [ 6 ] [ 7 ] [ 3 ]   46   monte  │
+│    saco 3     [ 1 ] [ 2 ] [ 6 ] [ 7 ] [ 3 ]   46   monte  │
 └───────────────────────────────────────────────────────────┘
 ```
 
-- **Posições:** centro e tamanho medidos na 01d, em % da tela, aplicados em `src/estilo/campo-pc.css`; os testes conferem as peças principais. A pintura estica com a tela; as peças não deformam.
-- **Extrato:** os pontos das 3 últimas jogadas que pontuaram na fase, a mais nova em cima. Fica só em memória. A conta (`Linha · 60 × 2 = 120`) aparece embaixo do tabuleiro enquanto pontua, como no celular.
+- **Posições:** centro e tamanho medidos na 01f, em % da tela, aplicados em `src/estilo/campo-pc.css`; os testes conferem as peças principais. A pintura estica com a tela; as peças não deformam.
+- **Extrato:** o nome da forma e os pontos das 3 últimas jogadas que pontuaram na fase, a mais nova em cima. Fica só em memória: depois de recarregar a página, uma linha soma o que já havia. A conta (`Linha · 60 × 2 = 120`) aparece embaixo do tabuleiro enquanto pontua, como no celular.
 - **Gralha:** pousada na pedra, parada e sem balão. As mensagens saem na faixa embaixo do tabuleiro, com a mesma regra do celular (decisão 16 da §0). No tutorial ela volta a falar, no lugar das tampinhas.
-- **Velha:** a regra fica na pedra vazia ao lado do ?.
+- **Velha:** o nome e a regra ficam na pedra ao lado do ?.
+- **Descartes:** só o número, ao lado do saco. No celular continua o contador com riscos.
 - **Caixote de milho:** só enfeite do chão. A 01e (chão vazio) veio com ele no canto errado; o fundo do jogo usa o canto da 01d.
 
 ### 15.4 Os estados que toda tela precisa ter
@@ -967,7 +968,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Partida** | O chão da rua | §15.1 |
 | **Fase completa** | Página do Caderno carimbada | Ganhos linha a linha, ir ao mapa |
 | **Mapa** | A rua desenhada numa tira de papel | Onde estou, 2 paradas, próxima fase, meta e prêmio |
-| **Mascate** | Caixinha do Pitaco aberta | 4 ofertas, saldo, minhas Trapaças na ordem, Moldes, rerrolar, seguir |
+| **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
 | **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé: nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
 | **Tesouro** | Personagem + balão | O que veio |
 | **Vitória** | Letra ou linha fechada a giz | Pontos, conquistas, Trapaças liberadas |
