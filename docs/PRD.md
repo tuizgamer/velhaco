@@ -973,8 +973,8 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
 | **Evento / Banco** | Barraca na rua da Feira (22/12/2026, VEL-121), no celular em pé e no computador (`campo-ideias/ev1-computador-novo.jpeg`: a pessoa à esquerda, a lousa e as tábuas à direita): nome no toldo, a pessoa atrás do balcão, a frase na beirada, as opções a giz na lousa e as ações nas 2 tábuas de baixo. Uma barraca para os quatro. Imagens: `campo-ideias/ev1-barraca-novo.jpeg` e `ev2-barraca-novo.jpeg` | Custo e ganho de cada opção, seguir sem escolher |
 | **Tesouro** | Personagem + balão | O que veio |
-| **Vitória** | Letra ou linha fechada a giz | Pontos, conquistas, Trapaças liberadas |
-| **Derrota** | `#` empatado, "Deu velha!" | Quanto faltou, 1 dica, tentar de novo |
+| **Vitória** | O `#` com a linha fechada a giz no chão da rua, Pitaco de asas abertas (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-vitoria-novo.jpeg` e `fm1-vitoria-computador.jpeg` | Pontos, conquistas, Trapaças liberadas; tábua NOVO JOGO e, embaixo, MENU. Com recompensa pendente: tábua RECOMPENSA e, a giz, NOVO JOGO e MENU |
+| **Derrota** | O `#` empatado e meio apagado no chão da rua, "Deu velha!" (22/12/2026, VEL-58). Imagens: `campo-ideias/fm1-derrota-novo.jpeg` e `fm1-derrota-computador.jpeg` | Pontos e meta, fase, quanto faltou, 1 dica; tábua TENTAR NOVAMENTE e, embaixo, MENU. Com recompensa pendente: tábua RECOMPENSA e, a giz, TENTAR NOVAMENTE e MENU |
 | **Recompensa** | A Velha oferece 3 cartas | As 3, com o efeito de cada |
 | **Desafios** | Retratos das Velhas na parede | Regra, letra, já vencida |
 | **Armazém** | Galpão com 4 balcões | Um vendedor por vez, saldo |

@@ -123,7 +123,7 @@ flowchart LR
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*`, `marca-evento` |
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
-| `fim.js` (vitória e derrota) | `fim.css` | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/velha-venceu`, `velha-empate`, `gralha-asas`, `gralha-triste`, `corda`, `lamparina`, `bandeira-*` |
+| `fim.js` (vitória e derrota) | `fim.css` (celular em faixas; computador no palco da barraca) | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/fim-{derrota,vitoria}-{cel,pc}`; `ui/mp-tabua` |
 | `base.js` (quadros Pausa e Regras) | `ui.css` (`.ui-folha`), `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | (só CSS) |
 
 Fontes: `src/estilo/fontes.css` (Fraunces, Nunito, Zilla Slab; Scapholene em `--letra-giz`, o que é escrito a giz na partida, sem modificar o arquivo; arquivos em `src/fontes/`).
@@ -174,7 +174,7 @@ Pontos conferidos:
 | Texto de botão ou título | `src/content/lang/pt.json`, `en.json`, `es.json` (mesma chave nos 3). A tela chama `t('chave')` em `src/telas/<tela>.js` |
 | Acrescentar idioma | `src/content/lang/` + uma linha em `src/content/lang/index.js`; guia em `docs/TRADUCAO.md` |
 | Barra à tinta (volume das Opções, progresso do Caderno) | `src/pecas/ui.js` função `barra` (e o `.ui-barra vol` do volume); `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
-| Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` ou `fim.css` |
+| Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` |
 | Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
 | Cartão de pergaminho do menu | `src/pecas/ui.js` função `cartao`; `ui.css` (`.ui-cartao`); posição em `menu.css` |
 | Tampinha redonda (Opções, som, tela cheia) | `src/pecas/ui.js` função `tampa`; `ui.css` (`.ui-tampa`) |
@@ -184,7 +184,8 @@ Pontos conferidos:
 | Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
-| Chão da rua e topo a giz (partida e fim, em pé) | `src/estilo/rua.css` |
+| Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), textos no lugar da imagem, tábua e MENU como áreas de toque; prêmios rolam abaixo do risco | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
+| Chão da rua e topo a giz (partida, em pé) | `src/estilo/rua.css` |
 | Mascate: a gralha com as ofertas penduradas e o cavalete, cada item em fração da cena (o cavalete estica no celular alto) | `src/estilo/cavalete.css`; arte `mesa/mascate-*`, `mesa/cavalete`, `ui/ms-*`; oferta em `src/pecas/oferta.js`; quadro (nome, descrição, tábua) em `src/telas/mascate.js`; recorte `ferramentas/recortar-mascate-rua.py` |
 | Caminho da Feira em pé: a cena pintada, com cada peça em fração dela (a faixa das pedras estica no celular alto); estados dos pratos (carimbo, gralha, próxima, Velha, lamparina) | `src/estilo/mapa-rua.css`; arte `mesa/mapa-rua-cel`, `ui/mp-*` (e `ms-menu`, `ms-moeda`); textos e classes em `src/telas/mapa.js`; recorte `ferramentas/recortar-mapa-rua.py` |
 | Partida a giz: o que celular em pé e computador têm igual (letra de giz, trilho, riscos, ícones) | `src/estilo/campo-giz.css` |
