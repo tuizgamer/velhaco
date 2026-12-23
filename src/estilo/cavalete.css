@@ -64,6 +64,7 @@ html:has(.mascate) { background: #131b30; }
 .ms-quadro > * { flex: none; margin: 0; }
 .ms-nome, .mascate h2 { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
 .ms-nome { max-width: 100%; overflow: hidden; font-size: max(20px, calc(.08 * var(--sw))); line-height: max(1.05em, .034 * var(--s)); }
+.ms-nome.longo { font-size: max(20px, calc(.074 * var(--sw))); } /* o maior nome nos 3 idiomas tem 9,1em */
 .ms-tipo { color: #b7ab93; font: 800 max(14px, calc(.029 * var(--sw)))/max(1.1em, .0271 * var(--s)) var(--letra-texto); text-transform: uppercase; }
 .ms-quadro > .ms-desc { min-height: calc(.027 * var(--s)); margin-bottom: calc(.0132 * var(--s)); line-height: 1.15; text-wrap: balance; }
 .ms-desc span { display: block; }
@@ -141,6 +142,7 @@ html:has(.mascate) { background: #131b30; }
   .ms-quadro { left: calc(var(--x0) + .648 * var(--sw)); width: calc(.286 * var(--sw)); top: calc(var(--ea) + .285 * var(--s)); height: calc(.2865 * var(--s)); }
   .ms-quadro:has(.ms-desc span) .ms-nome { font-size: max(20px, calc(.028 * var(--sw))); }
   .ms-nome { font-size: max(20px, calc(.038 * var(--sw))); line-height: max(1.05em, .044 * var(--s)); }
+  .ms-nome.longo { font-size: max(20px, calc(.0305 * var(--sw))); }
   .ms-tipo { font-size: max(14px, calc(.0162 * var(--sw))); line-height: max(1.1em, .056 * var(--s)); }
   .ms-quadro > .ms-desc { min-height: calc(.046 * var(--s)); margin-bottom: calc(.0213 * var(--s)); }
   .ms-quadro > .ms-folga { flex-basis: calc(.03 * var(--s)); }
