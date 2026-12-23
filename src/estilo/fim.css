@@ -1,49 +1,75 @@
-/* Vitória e derrota (v2_vitoria_pc.jpg): lamparina, título, o # de giz, o Pitaco com a fala, a folha com as linhas, a placa de couro e os botões de pergaminho.
-   Celular em pé: título, # e Pitaco em cima, fala, folha, placa e botões, tudo na mesma coluna. A placa e o botão são as peças de ui.css. */
-.fim { position: relative; max-width: none; text-align: center; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: max(66px, 9dvh) minmax(70px, 22dvh) auto minmax(0, 1fr) auto; gap: 0 8px; width: 100%; height: 100dvh; padding: env(safe-area-inset-top, 0px) max(10px, 4vw) calc(8px + env(safe-area-inset-bottom, 0px)); overflow: hidden; color: #efe6d6; }
-.fim > * { position: relative; z-index: 1; }
-.fim p { margin: 0; }
-.fim::before { content: ""; position: absolute; z-index: 2; left: -14px; top: 0; width: 100px; height: 82px; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; pointer-events: none; }
-.fim h1 { grid-area: 1 / 1 / 2 / 3; align-self: center; margin: 0; padding: 0 84px; font: 700 clamp(22px, 6.4vw, 34px)/1.1 var(--letra-titulo); letter-spacing: .02em; text-align: center; color: #F3D98B; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
-/* o # de giz: a vitória pinta o tabuleiro da pintura; a derrota usa o # empatado (velha-empate.webp, mesmo recorte) */
-.fim-v { display: block; grid-area: 2 / 1; min-height: 0; background: none left center / contain no-repeat; }
-.venceu .fim-v { background-image: url(../arte/mesa/velha-venceu.webp); }
-.perdeu .fim-v { background-image: url(../arte/mesa/velha-empate.webp); }
-.fim-c { display: contents; }
-.fim-c > * { position: relative; z-index: 1; }
-.fim-g { display: block; grid-area: 2 / 2; min-height: 0; background: url(../arte/mesa/gralha-asas.webp) right bottom / contain no-repeat; transform: scaleX(-1); }
-.perdeu .fim-g { background-image: url(../arte/mesa/gralha-triste.webp); }
-.fim .fala { grid-area: 3 / 1 / 4 / 3; align-self: center; margin: 6px 0; padding: 8px 12px; font-size: 14px; line-height: 1.25; text-align: center; }
-.fim .fala::after { display: none; }
-/* a folha de papel: as linhas e os prêmios escritos nela; rola por dentro se precisar */
-.fim-folha { grid-area: 4 / 1 / 5 / 3; display: grid; align-content: start; gap: 0; min-height: 0; margin: 2px 0 4px; padding: 14px 18px 18px; border: 30px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 30px stretch; overflow-y: auto; scrollbar-width: none; color: var(--tinta); font-size: 15px; line-height: 1.3; mask-image: linear-gradient(#000 calc(100% - 16px), transparent); }
-.fim-folha::-webkit-scrollbar { display: none; }
-.fim-folha :is(p, li) { margin: 0; padding: 5px 0 8px; background: url(../arte/ui/divisoria-fina.webp) center bottom / 100% auto no-repeat; } /* o fio de tinta no lugar do tracejado */
-.fim-folha p:first-child { font-size: 1.1em; font-weight: 800; }
-.fim-folha ul { margin: 6px 0 0; padding: 0; list-style: none; }
-.fim-folha li { font-weight: 700; }
-.fim-folha > :last-child, .fim-folha li:last-child { background: none; }
-.fim-pe { grid-area: 5 / 1 / 6 / 3; display: grid; gap: 6px; }
-.fim .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); justify-self: center; }
-.fim .ui-placa .ui-t1 { font-size: max(15px, calc(4.6 * var(--q))); }
-.fim-tab { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-/* bandeirinhas: só na vitória, no canto de cima, acima da folha */
-.fim.venceu::after { content: ""; position: absolute; z-index: 0; top: 0; right: 0; width: clamp(96px, 26vw, 340px); height: clamp(40px, 6vw, 62px); background: url(../arte/mesa/bandeira-creme.webp) 8% 55% / 17% auto no-repeat, url(../arte/mesa/bandeira-indigo.webp) 29% 60% / 17% auto no-repeat, url(../arte/mesa/bandeira-creme.webp) 50% 62% / 17% auto no-repeat, url(../arte/mesa/bandeira-indigo.webp) 71% 60% / 17% auto no-repeat, url(../arte/mesa/bandeira-creme.webp) 92% 54% / 17% auto no-repeat, url(../arte/mesa/corda.webp) right top / 100% 30px no-repeat; pointer-events: none; }
-/* derrota: luz mais fria sobre a madeira, por baixo da folha e dos botões */
-.fim.perdeu::after { content: ""; position: absolute; z-index: 0; inset: 0; background: rgba(38, 48, 118, .3); pointer-events: none; }
-/* computador: # à esquerda, Pitaco com a fala no meio, folha e botões à direita */
-@media (min-aspect-ratio: 5/4) {
-  .fim { grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr) minmax(0, 1fr); grid-template-rows: max(54px, 12dvh) minmax(0, 1fr) auto auto; gap: 0 3vw; padding: env(safe-area-inset-top, 0px) 5vw calc(8px + env(safe-area-inset-bottom, 0px)); }
-  .fim::before { width: min(100px, 8vw); height: min(82px, 6.6vw); }
-  .fim h1 { grid-area: 1 / 1 / 2 / 4; font-size: clamp(24px, 3vw, 44px); }
-  .fim-v { grid-area: 2 / 1 / 5 / 2; align-self: center; width: 100%; aspect-ratio: 918 / 939; max-height: 100%; background-position: center; }
-  .fim-c { grid-area: 2 / 2 / 5 / 3; display: grid; grid-template-rows: auto auto; align-content: end; min-height: 0; }
-  .fim-g { grid-area: auto; width: 100%; aspect-ratio: 5 / 4; max-height: 56dvh; background-position: center bottom; } /* da altura da pose, para a fala ficar junto dela */
-  .perdeu .fim-g { aspect-ratio: 5 / 6; }
-  .fim .fala { grid-area: auto; align-self: start; margin: 0 0 14px; padding: 10px 14px; font-size: clamp(14px, 1.3vw, 20px); text-align: left; }
-  .fim .fala::after { display: block; left: 40%; }
-  .fim-folha { grid-area: 2 / 3 / 3 / 4; margin: 0 0 10px; font-size: clamp(14px, 1.2vw, 19px); }
-  .fim-pe { grid-area: 3 / 3 / 5 / 4; }
-  .fim .ui-placa { --q: clamp(3.6px, .5vw, 5.4px); }
-  .fim.venceu::after { width: clamp(180px, 24vw, 340px); }
+/* Vitória e derrota (campo-ideias/fm1-*): a pedra, o # de giz e o Pitaco são o fundo pintado; os textos ficam no lugar que têm na imagem
+   e os botões são áreas de toque sobre a tábua e o "MENU". Arte: ferramentas/recortar-fim.py. */
+html:has(.fim) { background: #131b30; }
+.fim { position: fixed; isolation: isolate; max-width: none; margin: 0; overflow: clip; color: #d9d4c8; font-family: var(--letra-texto); text-align: center; font-synthesis: none; }
+.fim::before { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.fim :is(h1, p, ul, button) { box-sizing: border-box; margin: 0; padding: 0; }
+.fim > :is(h1, .fim-pts, .fim-sub, .fim-mais, .fim-tabua, .fim-sob) { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; }
+.fim > p.sr { position: absolute; }
+/* o que é escrito a giz: o traço engrossa a letra até perto da pincelada */
+.fim > :is(h1, .fim-pts) { width: max-content; color: #efebe0; font-family: var(--letra-giz) !important; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: nowrap; -webkit-text-stroke: .025em currentColor; text-shadow: 0 2px 4px rgba(8, 10, 16, .6); }
+.fim > .fim-pts { word-spacing: -.2em; font-variant-numeric: lining-nums tabular-nums; }
+.fim > .fim-sub { width: max-content; max-width: var(--larg); line-height: 1.05; text-wrap: balance; text-shadow: 0 2px 3px rgba(8, 10, 16, .8); }
+/* dica e prêmios: começam na linha da imagem e vão até a tábua; o que não couber rola */
+.fim > .fim-mais { top: var(--y0); translate: -50% 0; width: var(--larg); max-height: calc(var(--y1) - var(--y0)); overflow-y: auto; overscroll-behavior: contain; line-height: var(--lh); text-wrap: balance; text-shadow: 0 2px 3px rgba(8, 10, 16, .8); scrollbar-width: thin; scrollbar-color: rgba(233, 228, 215, .5) transparent; }
+.fim-mais ul { list-style: none; }
+.fim-mais p + ul { margin-top: .35em; }
+.fim-mais.mais { mask-image: linear-gradient(#000 calc(100% - var(--lh)), transparent); }
+.fim button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: none; box-shadow: none; filter: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fim button:focus-visible, .fim-mais:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
+/* a tábua é a do Caminho da Feira (a mesma da pintura), com o brilho em volta */
+.fim > .fim-tabua { isolation: isolate; width: var(--lt); height: max(44px, var(--at)); color: #f2d59c; font-family: var(--letra-titulo); font-weight: 700; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: 0 2px 2px rgba(30, 12, 2, .8); }
+.fim > .fim-tabua::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: calc(var(--lt) * 1.0827); height: calc(var(--at) * 1.411); translate: -50% -50%; background: url(../arte/ui/mp-tabua.webp) center / 100% 100% no-repeat; }
+.fim > .fim-sob { display: flex; justify-content: center; align-items: center; gap: var(--vao); width: max-content; max-width: 100%; }
+.fim .fim-txt { padding: 0 8px; color: #bdb8ae; font-weight: 600; line-height: 1; text-transform: uppercase; white-space: nowrap; text-shadow: 0 2px 3px rgba(8, 10, 16, .8); }
+
+/* celular (e tudo o que não é o computador): a cena tem --sw x --s. Em tela mais alta que 9:16 a faixa do # e do Pitaco não deforma:
+   a do título (0 a 19%) e a das pedras de baixo (58% em diante) esticam, na proporção da altura de cada uma */
+@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .fim {
+    --sat: env(safe-area-inset-top, 0px); --alt: calc(100dvh - var(--sat) - env(safe-area-inset-bottom, 0px));
+    --s: min(var(--alt), 177.78vw); --sw: calc(var(--s) * .5625); --sobra: calc(var(--alt) - var(--s));
+    --ea: calc(var(--sobra) * .3115); --eb: calc(var(--sobra) - var(--ea)); --sb: calc(var(--s) + var(--eb) / .42); --tb: calc(var(--ea) + .58 * (var(--s) - var(--sb)));
+    left: 0; top: var(--sat); width: 100%; height: var(--alt); --x: 50%;
+  }
+  .fim::before { left: calc((100% - var(--sw)) / 2); top: 0; box-sizing: border-box; width: var(--sw); height: var(--alt); border: solid transparent; border-width: calc(.19 * var(--s) + var(--ea)) 0 calc(.42 * var(--s) + var(--eb)); }
+  .fim.perdeu::before { border-image: url(../arte/mesa/fim-derrota-cel.webp) 365 0 806 fill / calc(.19 * var(--s) + var(--ea)) 0 calc(.42 * var(--s) + var(--eb)) stretch; }
+  .fim.venceu::before { border-image: url(../arte/mesa/fim-vitoria-cel.webp) 365 0 806 fill / calc(.19 * var(--s) + var(--ea)) 0 calc(.42 * var(--s) + var(--eb)) stretch; }
+  .fim > h1 { --y: calc(.702 * (.19 * var(--s) + var(--ea))); font-size: calc(.147 * var(--sw)); }
+  .fim > h1.longo { font-size: calc(.105 * var(--sw)); }
+  .fim > h1.maior { font-size: calc(.089 * var(--sw)); }
+  .fim > .fim-pts { --y: calc(var(--tb) + .6395 * var(--sb)); font-size: calc(.128 * var(--sw)); }
+  .fim > .fim-pts.longo { font-size: calc(.1 * var(--sw)); }
+  .fim > .fim-pts.maior { font-size: calc(.078 * var(--sw)); }
+  .fim > .fim-sub { --y: calc(var(--tb) + .6905 * var(--sb)); --larg: calc(.74 * var(--sw)); font-size: max(14px, calc(.0413 * var(--sw))); }
+  .fim > .fim-mais { --lh: max(17px, calc(.0475 * var(--sw))); --y0: calc(var(--tb) + .751 * var(--sb) - var(--lh) / 2); --y1: calc(var(--tb) + .844 * var(--sb)); --larg: calc(.7 * var(--sw)); font-size: max(14px, calc(.0423 * var(--sw))); }
+  .fim > .fim-tabua { --y: calc(var(--tb) + .882 * var(--sb)); --lt: calc(.561 * var(--sw)); --at: calc(.064 * var(--s)); font-size: calc(.0488 * var(--sw)); }
+  .fim > .fim-tabua.longo { font-size: calc(.043 * var(--sw)); }
+  .fim > .fim-tabua.maior { font-size: calc(.036 * var(--sw)); }
+  .fim > .fim-sob { --y: calc(var(--tb) + .9502 * var(--sb)); --vao: calc(.05 * var(--sw)); }
+  .fim .fim-txt { font-size: max(14px, calc(.044 * var(--sw))); }
+}
+
+/* computador: o mesmo palco da barraca (barraca-pc.css), 16:9 que estica até 10%; o resto é a cor da noite */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .fim { --sw: min(100vw, 195.56dvh); --s: min(100dvh, 61.875vw); --x: 75.2%; left: calc((100vw - var(--sw)) / 2); top: calc((100dvh - var(--s)) / 2); width: var(--sw); height: var(--s); }
+  .fim::before { inset: 0; background: 0 0 / 100% 100% no-repeat; --fx: min((100vw - var(--sw)) / 2, 3%); --fy: min((100dvh - var(--s)) / 2, 3%);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent), linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent, #000 var(--fx), #000 calc(100% - var(--fx)), transparent) intersect, linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); }
+  .fim.perdeu::before { background-image: url(../arte/mesa/fim-derrota-pc.webp); }
+  .fim.venceu::before { background-image: url(../arte/mesa/fim-vitoria-pc.webp); }
+  .fim > h1 { --x: 50%; --y: 17%; font-size: calc(.102 * var(--sw)); }
+  .fim > h1.longo { font-size: calc(.076 * var(--sw)); }
+  .fim > h1.maior { font-size: calc(.065 * var(--sw)); }
+  .fim > .fim-pts { --y: 41.9%; font-size: calc(.069 * var(--sw)); }
+  .fim > .fim-pts.longo { font-size: calc(.055 * var(--sw)); }
+  .fim > .fim-pts.maior { font-size: calc(.042 * var(--sw)); }
+  .fim > .fim-sub { --y: 50.7%; --larg: calc(.355 * var(--sw)); font-size: max(14px, calc(.0215 * var(--sw))); }
+  .fim > .fim-mais { --lh: max(18px, calc(.0247 * var(--sw))); --y0: calc(.612 * var(--s) - var(--lh) / 2); --y1: calc(.77 * var(--s)); --larg: calc(.355 * var(--sw)); font-size: max(14px, calc(.0228 * var(--sw))); }
+  .fim > .fim-tabua { --x: 74.8%; --y: 82.6%; --lt: calc(.304 * var(--sw)); --at: calc(.11 * var(--s)); font-size: calc(.0264 * var(--sw)); }
+  .fim > .fim-tabua.longo { font-size: calc(.0235 * var(--sw)); }
+  .fim > .fim-tabua.maior { font-size: calc(.021 * var(--sw)); }
+  .fim > .fim-sob { --y: 93.9%; --vao: calc(.03 * var(--sw)); }
+  .fim .fim-txt { font-size: max(14px, calc(.0235 * var(--sw))); }
+  html:has(.fim) .dev { opacity: .45; }
 }

@@ -57,7 +57,7 @@ for folha, tol, nomes, lado in (
         Image.fromarray(ler(folha)).close()
         raise SystemExit(f'{folha}: esperava {len(nomes)} peças')
     for im, nome in zip(achadas, nomes):
-        if nome not in ('placa', 'placa-acesa', 'gralha-loja'):  # fora de uso; a folha ainda traz todas
+        if nome not in ('placa', 'placa-acesa', 'gralha-loja', 'gralha-triste', 'bandeira-creme', 'bandeira-indigo', 'bandeira-creme-cai', 'bandeira-indigo-cai'):  # fora de uso; a folha ainda traz todas
             salvar(im, nome, lado)
 
 # madeira: as duas pinturas do fundo, com a luz já pintada
@@ -263,27 +263,6 @@ for nome, caixa in (('risco-h', (835, 537, 1745, 562)), ('risco-v', (1123, 270, 
         r[750:800] = r[690:740]  # aqui passava o risco da forma pronta
     Image.fromarray(r, 'RGBA').save(SAI / f'{nome}.webp', quality=80, method=6)
 
-# corda: um pedaço limpo, esticado em linha reta e repetido sobre uma curva nova
-P = 2688 / 100  # 1% da largura da imagem, em pixels
-xs = np.arange(1885, 2100)
-topo, pe = np.array([[1880, 14.4], [1920, 29.6], [1980, 51], [2040, 69], [2100, 84]]), 7
-centro = np.polyval(np.polyfit(topo[:, 0], topo[:, 1], 2), xs)
-yy = (centro[None, :] + np.linspace(-pe, pe, 25)[:, None]) * k
-fita = cv2.remap(campo, np.broadcast_to(xs * k, yy.shape).astype('float32'), yy.astype('float32'), cv2.INTER_LINEAR)
-
-
-def corda(larg, alt, curva):
-    """RGBA com a corda seguindo curva(x), de 0 a 1, em pixels."""
-    y, x = np.mgrid[0:alt, 0:larg].astype('float32')
-    d = (y - curva(x / larg)) / k + pe  # distância ao centro, na escala da fita
-    u = np.abs((x / k) % (2 * fita.shape[1] - 2) - (fita.shape[1] - 1))  # vai e volta, sem emenda
-    cor = cv2.remap(fita, u.astype('float32'), (d / (2 * pe) * 24).astype('float32'), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    return np.dstack([cor, (np.clip(pe - np.abs(d - pe), 0, 1) * 255).astype('uint8')])
-
-
-# varal das jogadas: 45% da largura, barriga de 3,5%
-Image.fromarray(corda(round(45 * P), round(4.2 * P), lambda t: 4 * t * (1 - t) * 3.5 * P), 'RGBA').save(SAI / 'corda.webp', quality=80, method=6)
-
 # chapa: moldura de ardósia em 9 partes (border-image), feita com os cantos e as bordas do botão "Descartar"
 cel, j, L, M = ler('v2_campo2_celular.jpg'), 1512 / 1449, 40, 24
 x0, y0, x1, y1 = (round(v * j) for v in (43, 2323.5, 480, 2531.5))
@@ -345,39 +324,13 @@ def maos_velha(nome):
 for _n in ('gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca'):
     maos_velha(_n)
 
-# mapa pintado da Feira: só a folha de papel de cada pintura, com o contorno de tinta e sem a madeira
-def folha_mapa(arq, caixa, larg, nome):
-    """Recorta a folha (máscara por brilho, maior componente, preenchida por dentro). Devolve a caixa exata do recorte, em pixels da pintura."""
-    im, pad = ler(arq), 8
-    x0, y0, x1, y1 = (round(v * 2688 / 2576) for v in caixa)
-    x0 = max(x0 - pad, 0)  # em cima não sobra margem: a madeira ali tem veios claros
-    p = im[y0:y1 + pad, x0:x1 + pad]
-    m = cv2.morphologyEx((p.min(-1) > 90).astype('uint8'), cv2.MORPH_CLOSE, np.ones((25, 25), 'uint8'))
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((31, 31), 'uint8'))  # corta as frestas claras da madeira que encostam na folha
-    _, rot, st, _ = cv2.connectedComponentsWithStats(m)
-    m = (rot == 1 + st[1:, 4].argmax()).astype('uint8')
-    fora = np.pad(1 - m, 1, constant_values=1).astype('uint8')
-    cv2.floodFill(fora, np.zeros((fora.shape[0] + 2, fora.shape[1] + 2), 'uint8'), (0, 0), 2)
-    m = (fora[1:-1, 1:-1] != 2).astype('uint8')  # o que não é fora é papel: o desenho escuro não fura
-    m = cv2.dilate(m, np.ones((13, 13), 'uint8'))  # devolve o contorno de tinta
-    q = p.astype(int)
-    madeira = (q.max(-1) > 66) & (q.max(-1) - q.min(-1) > .36 * q.max(-1)) & (q.min(-1) < 125)  # castanho, mais saturado que o papel: madeira, não tinta
-    m = m & ~(madeira & (m - cv2.erode(m, np.ones((31, 31), 'uint8'))).astype(bool)).astype('uint8')  # só na faixa junto à borda
-    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
-    ys, xs = np.nonzero(m)
-    ya, yb, xa, xb = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    a = cv2.GaussianBlur(m * 255, (3, 3), 0)
-    im = Image.fromarray(np.dstack([p, a])[ya:yb, xa:xb], 'RGBA')
-    salvar(im, nome, round(larg * max(1, im.height / im.width)), 80)  # a largura é que manda
-    return x0 + xa, y0 + ya, xb - xa, yb - ya
+# o Caminho da Feira: ferramentas/recortar-mapa-rua.py
 
-
-for arq, caixa, larg, nome in (('v2_mapa_pc.jpg', (198, 355, 2380, 1095), 2000, 'mapa-pc'), ('v2_mapa_celular.jpg', (100, 938, 1350, 2488), 1100, 'mapa-celular')):
-    print(nome, 'caixa (x, y, w, h):', folha_mapa(arq, caixa, larg, nome))
-
-# as 8 marcas, em grade 4x2 sobre verde
+# as marcas em uso, de uma grade 4x2 sobre verde
 marcas = ler('v2_mapa_marcas.jpg')
 for i, nome in enumerate(('mascate', 'evento', 'banco', 'tesouro', 'normal', 'dificil', 'velha', 'feita')):
+    if nome not in ('banco', 'tesouro'):
+        continue  # as outras saíram do jogo
     h, w = marcas.shape[0] // 2, marcas.shape[1] // 4
     c = marcas[i // 4 * h:(i // 4 + 1) * h, i % 4 * w:(i % 4 + 1) * w].astype('float32')
     verde = c[..., 1] - np.maximum(c[..., 0], c[..., 2])
@@ -417,7 +370,7 @@ def tampas(grossa=True, lado=160, saida='tampas'):
 
 tampas()
 
-# Caderno e fim de partida: livro aberto, abas, folha solta, selos e o giz da vitória (k = 2688 / 2576, definido mais acima)
+# Caderno: livro aberto, abas, folha solta, selos (k = 2688 / 2576, definido mais acima)
 # contorno do livro à mão, na escala 2576 (a cor da capa é a da madeira, então não dá para separar por cor)
 POLI = [(207, 495), (211, 477), (224, 470), (280, 468), (292, 457), (320, 452), (700, 444), (1200, 441), (1290, 447), (1335, 450), (1500, 442), (2000, 444), (2280, 457), (2310, 466), (2338, 472), (2355, 484), (2365, 505), (2366, 1300), (2352, 1326), (2332, 1334), (1349, 1334), (1362, 1380), (1376, 1410), (1377, 1433), (1350, 1414), (1323, 1428), (1318, 1400), (1308, 1360), (1304, 1334), (242, 1334), (222, 1324), (208, 1300)]
 def livro_recorte():
@@ -428,14 +381,6 @@ def livro_recorte():
     m = cv2.dilate(m, np.ones((5, 5), 'uint8'))
     a = cv2.GaussianBlur(m, (3, 3), 0)[y0:y1, x0:x1]
     return np.dstack([im[y0:y1, x0:x1], a]), (x0, y0)
-def giz2(img, x0, y0, x1, y1):
-    c = img[round(y0 * k):round(y1 * k), round(x0 * k):round(x1 * k)].astype('float32')
-    luz, cor = c.mean(-1), c.max(-1) - c.min(-1)
-    madeira = cv2.medianBlur(luz.astype('uint8'), 151).astype('float32')
-    a = np.clip((luz - madeira - 22) / 95, 0, 1) * np.clip((95 - cor) / 35, 0, 1)
-    return np.dstack([np.full(c.shape, (239, 230, 214), 'uint8'), (a * 255).astype('uint8')])
-
-
 def novo_caderno():
     r, _ = livro_recorte()
     salvar(Image.fromarray(r, 'RGBA'), 'livro', 2000, 80)
@@ -451,15 +396,12 @@ def novo_caderno():
     for i, im in enumerate(ach[3:], 1):  # o mesmo fator nos três: o disco tem o mesmo diâmetro
         f = 140 / 410
         im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS).save(SAI / f'selo-{i}.webp', quality=85, alpha_quality=85, method=6)
-    vit = ler('v2_vitoria_pc.jpg')
-    Image.fromarray(giz2(vit, 220, 435, 1100, 1335), 'RGBA').save(SAI / 'velha-venceu.webp', quality=80, method=6)
-
 
 
 novo_caderno()
 
 
-# Caderno no celular e o # de giz da derrota
+# Caderno no celular
 def livro_celular():
     """O caderno em pé da pintura (v2_caderno_celular.jpg, 1512x2688), só a capa e as folhas, para border-image (cantos e lombada ficam, o meio estica)."""
     im = ler('v2_caderno_celular.jpg')
@@ -478,13 +420,7 @@ def livro_celular():
     salvar(Image.fromarray(c, 'RGBA'), 'livro-celular', 1200, 80)
 
 
-def velha_empate():
-    """O # empatado: o mesmo recorte e a mesma escala de velha-venceu, para as duas trocarem sem pulo."""
-    Image.fromarray(giz2(ler('v2_derrota_pc.jpg'), 220, 435, 1100, 1335), 'RGBA').save(SAI / 'velha-empate.webp', quality=80, method=6)
-
-
 livro_celular()
-velha_empate()
 
 
 def aba():

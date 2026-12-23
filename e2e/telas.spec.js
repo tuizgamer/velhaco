@@ -337,7 +337,7 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await a(page, 'cont').click();
     await expect(page.locator('.trilha li')).toHaveCount(8);
     await shot(page, `mapa-${parada}`, info);
-    if (info.project.name === 'phone') expect(await page.evaluate(() => { const c = document.querySelector('.mapa .corpo'); return c.scrollHeight - c.clientHeight; })).toBeLessThanOrEqual(1); // cabe sem rolar: só o mapa encolhe
+    if (info.project.name === 'phone') expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1); // a cena cabe sem rolar
     await page.locator(`[data-no="${no}"]`).click(); // tocar só marca (brilho dourado)
     await expect(page.locator(`[data-no="${no}"]`)).toHaveAttribute('aria-pressed', 'true');
     await a(page, 'ok').click();
@@ -366,6 +366,38 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
     expect(erros).toEqual([]);
   });
+
+test('mapa em pé: cada peça no lugar dela na imagem do Caminho da Feira', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'desenho do celular em pé');
+  await page.setViewportSize({ width: 360, height: 640 });
+  await voltar(page, { 'velhaco.partida': noMapa('evento').salva });
+  await page.goto('/');
+  await a(page, 'cont').click();
+  // centro x e y, em % da tela, medidos em campo-ideias/mp2 (celular)
+  const pecas = ['.mp-menu .ui-ic', 'h1', ...[0, 1, 2, 3, 4, 5, 6, 7].map(p => `.trilha li[data-p="${p}"]`), '[data-no="0"] .p-i', '[data-no="1"] .p-i', 'footer [data-a="ok"]'];
+  const REF = [[9.7, 7.3], [50, 7.3], [29.5, 21.5], [65.2, 25.6], [38.1, 34.5], [35.8, 42], [58.1, 43.2], [66.1, 49.3], [40.7, 57.1], [67.8, 62.3], [27, 72.2], [73, 72.2], [50.1, 94.3]];
+  for (const [i, s] of pecas.entries()) {
+    const b = await page.locator(`.mapa ${s}`).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - REF[i][0]), `${s} x`).toBeLessThan(1);
+    expect.soft(Math.abs((b.y + b.height / 2) / 6.4 - REF[i][1]), `${s} y`).toBeLessThan(1);
+  }
+});
+
+test('mapa no computador: cada peça no lugar dela na imagem do Caminho da Feira', async ({ page }, info) => {
+  test.skip(info.project.name === 'phone', 'desenho do computador');
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await voltar(page, { 'velhaco.partida': noMapa('evento').salva });
+  await page.goto('/');
+  await a(page, 'cont').click();
+  // centro x e y, em % da tela, medidos em campo-ideias/mp2-computador; os pratos na ordem do caminho
+  const REF = { '.mp-menu .ui-ic': [4.7, 8.1], h1: [50, 8], '[data-no="0"]': [18.3, 87], '[data-no="1"]': [48.9, 87], 'footer [data-a="ok"]': [81.2, 87] };
+  [[17.8, 33.5], [33.6, 32], [48.6, 35.2], [35.3, 46.8], [34.2, 62.8], [52.8, 50.9], [69, 40.1], [81.2, 59.7]].forEach((c, p) => { REF[`.trilha li[data-p="${p}"]`] = c; });
+  for (const [s, [x, y]] of Object.entries(REF)) {
+    const b = await page.locator(`.mapa ${s}`).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / 19.2 - x), `${s} x`).toBeLessThan(1);
+    expect.soft(Math.abs((b.y + b.height / 2) / 10.8 - y), `${s} y`).toBeLessThan(1);
+  }
+});
 
 test('barraca no computador: cada peça no lugar dela na imagem da feira', async ({ page }, info) => {
   test.skip(info.project.name === 'phone', 'desenho do computador');
@@ -422,4 +454,46 @@ test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder
   await expect(page.locator('#girar')).toBeHidden();
   await expect(page.locator('#tela')).toHaveJSProperty('inert', false);
   await expect(page.locator('.tabuleiro')).toHaveAttribute('data-marca', '1');
+});
+
+// joga sempre a primeira jogada que cabe até perder; devolve a partida salva sem a última ação, e a ação
+function quasePerdida() {
+  for (let k = 0; k < 500; k++) {
+    const opts = { deck: 'inicial', specials: [] }, r = createRun('FIM' + k, opts);
+    let ultima;
+    while (r.phase === 'play') {
+      let a = null;
+      for (let h = 0; h < r.hand.length && !a; h++) for (let i = 0; i < r.board.length && !a; i++)
+        if (!r.hand[h].a && !r.board[i] && apply(structuredClone(r), { t: 'place', h, i })) a = { t: 'place', h, i };
+      if (!apply(r, (ultima = a ?? { t: 'discard', h: 0 }))) break;
+    }
+    if (r.phase === 'lost') return { ultima, salva: JSON.stringify({ v: ENGINE_VERSION, seed: r.seed, opts, actions: r.actions.slice(0, -1), ms: 1000 }) };
+  }
+  throw new Error('nenhuma semente perdeu');
+}
+
+test('derrota: cada texto e botão no lugar dele na imagem', async ({ page }, info) => {
+  const phone = info.project.name === 'phone', { ultima, salva } = quasePerdida();
+  if (phone) await page.setViewportSize({ width: 360, height: 640 });
+  const erros = vigiar(page);
+  await voltar(page, { 'velhaco.partida': salva });
+  await page.goto('/');
+  await a(page, 'cont').click();
+  await page.locator('.mao button.carta').nth(ultima.h).click();
+  if (ultima.t === 'place') await page.locator('.casa').nth(ultima.i).click();
+  else await a(page, 'desc').click();
+  await expect(page.locator('.fim.perdeu')).toBeVisible({ timeout: 15_000 });
+  await page.evaluate(() => document.fonts.ready);
+  await shot(page, 'derrota', info);
+  const [w, h] = phone ? [360, 640] : [1920, 1080];
+  // centro x e y, em % da tela, medidos em campo-ideias/fm1-derrota (celular e computador)
+  const pecas = ['h1', '.fim-pts', '.fim-sub', '.fim-tabua', '.fim-txt'];
+  const REF = phone ? [[50, 13.3], [50, 63.9], [50, 69.1], [50, 88.2], [50, 95]] : [[50, 16.8], [75.5, 42], [75.2, 50.8], [75, 82.8], [75.2, 93.9]];
+  for (const [i, s] of pecas.entries()) {
+    const b = await page.locator(`.fim ${s}`).boundingBox();
+    expect.soft(Math.abs((b.x + b.width / 2) / w * 100 - REF[i][0]), `${s} x`).toBeLessThan(1);
+    expect.soft(Math.abs((b.y + b.height / 2) / h * 100 - REF[i][1]), `${s} y`).toBeLessThan(1);
+  }
+  await expect(page.locator('.fim-tabua')).toBeFocused();
+  expect(erros).toEqual([]);
 });
