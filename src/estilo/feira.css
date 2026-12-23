@@ -14,7 +14,7 @@
 .balcao .tabuleta.tabuleta[aria-disabled="true"] { opacity: 1; filter: brightness(.55) saturate(.6); }
 .balcao .tabuleta:focus-visible { outline-color: #fff; }
 
-/* Evento e Banco: quem atende (.pessoa) fica atrás da folha com o texto e as opções; no celular em pé, em cima dela; no computador, ao lado. Seguir sem escolher é a tabuleta */
+/* Evento e Banco: quem atende (.pessoa) fica atrás da folha com o texto e as opções; no computador, ao lado (em pé é a barraca, barraca.css). Seguir sem escolher é a tabuleta */
 .pessoa { background: var(--p) center bottom / contain no-repeat; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); pointer-events: none; }
 .pessoa[data-p="troca"] { --p: url(../arte/mesa/pessoa-troca.webp); }
 .pessoa[data-p="ourives"] { --p: url(../arte/mesa/pessoa-ourives.webp); }

@@ -75,7 +75,7 @@ def traco(nome, junta=71):
 
 def salvar(im, nome, lado):
     im = im.copy()
-    if nome in ('aba2-off', 'aba2-on', 'ev-moldura'):  # a folha traz uma legenda ("(1) Normal", "Variation 2") embaixo da peça: corta no primeiro vão vazio
+    if nome in ('aba2-off', 'aba2-on'):  # a folha traz uma legenda ("(1) Normal", "Variation 2") embaixo da peça: corta no primeiro vão vazio
         vazio = [y for y in range(im.height) if not np.asarray(im.getchannel('A'))[y].any()]
         if vazio:
             im = im.crop((0, 0, im.width, vazio[0]))
@@ -195,8 +195,6 @@ for folha, total, nomes, lado, junta in (
     ('aba2-tabua.jpg', 3, {'aba2-off': 0, 'aba2-on': 1}, 900, 71),
     ('aba2-selo.jpg', 6, {'aba2-selo': 1}, 400, 71),
     ('aba2-ic-deck.jpg', 3, {'aba2-ic-deck': 2}, 256, 71),
-    ('ev-moldura.jpg', 3, {'ev-moldura': 1}, 900, 71),
-    ('ev-fita.jpg', 3, {'ev-fita': 1}, 1000, 71),
     ('regua.jpg', 3, {'regua': 0, 'regua-pino': 1, 'regua-ponto': 2}, 1200, 71),
     ('topo-quadrado.jpg', 1, {'topo-botao': 0}, 192, 71),
     ('topo-moeda.jpg', 1, {'topo-moeda': 0}, 420, 71),

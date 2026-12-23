@@ -5,7 +5,7 @@ import { botaoQ } from './ui.js';
 
 export const botao = (texto, { cls = '', off = false, aria = '', ...dados }) => `<button class="bt ${cls}" type="button" data-cabe ${Object.entries(dados).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')} data-k="${esc(Object.values(dados).join('-'))}"${off ? ' aria-disabled="true"' : ''}${aria ? ` aria-label="${esc(aria)}"` : ''}>${esc(texto)}</button>`;
 // banco de Tostões: o saldo escrito na ardósia da placa. Vai em toda tela em que se gasta
-export const saldoT = (n, aria) => `<b class="saldo" aria-label="${esc(aria)}"><span data-cabe>T$${esc(n)}</span></b>`;
+export const saldoT = (n, aria) => `<b class="saldo" data-n="${esc(n)}" aria-label="${esc(aria)}"><span data-cabe>T$${esc(n)}</span></b>`;
 // topo (fixo, acima do que rola), corpo e pe já são HTML pronto (com todo valor escapado); titulo e saldo são texto
 // bq: o voltar é o botão quadrado de madeira com a seta de latão (as telas novas)
 export const quadro = ({ cls = '', titulo, saldo = null, topo = '', corpo, pe = '', voltar = true, bq = false }) => `<section class="tela ${cls}"><header>${voltar ? (bq ? botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }) : botao('←', { a: 'voltar', aria: t('back') })) : ''}<h1 data-cabe>${esc(titulo)}</h1>${saldo === null ? '' : saldoT(saldo, t('arm.bank', { n: saldo }))}</header>${topo}<div class="corpo">${corpo}</div>${pe ? `<footer>${pe}</footer>` : ''}</section>`;

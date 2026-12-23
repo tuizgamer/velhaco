@@ -1,0 +1,100 @@
+/* Evento e Banco no celular em pé: a barraca de feira (campo-ideias/ev1, 845 x 1500). Toldo, balcão, lousa e tábuas já estão pintados no
+   fundo (mesa/barraca.webp): aqui só o texto por cima e as áreas de toque. left/top = x/845 e y/1500; tamanhos em --k (1 ponto da pintura).
+   O computador segue em feira.css e evento.css. Depois de rua.css. */
+@media (max-aspect-ratio: 4/5) {
+  html:has(.evento) { background: #16213a url(../arte/mesa/barraca.webp) 0 0 / 100vw 100dvh no-repeat; } /* esticado: % da pintura = % da tela */
+
+  #tela > .evento {
+    --k: min(100dvh / 1500, 100vw / 790); --creme: #e9dcbd;
+    position: relative; display: block; width: 100%; max-width: none; height: 100dvh; /* sem as áreas seguras: os itens têm de cair sobre o fundo, que é a tela inteira */
+    margin: 0; padding: 0; overflow: clip; color: var(--creme); font-family: var(--letra-texto);
+  }
+  #tela > .evento::before, #tela > .evento::after { content: none; }
+  #tela .evento :is(header, footer, .ev-ret, .corpo) { display: contents; }
+  .ev-texto { display: none; }
+
+  /* toldo: seta, saldo e título */
+  #tela .evento > header > .ui-bq { position: absolute; left: 15.92%; top: 8.17%; translate: -50% -50%; background: none; }
+  #tela .evento > header > .ui-bq .ui-ic { width: calc(47 * var(--k)); height: calc(35 * var(--k)); background: url(../arte/ui/seta-tinta.webp) center / 100% 100% no-repeat; filter: none; -webkit-mask: none; mask: none; }
+  html #tela .evento > header > h1 { position: absolute; left: 49.94%; top: 16.23%; translate: -50% -50%; margin: 0; scale: .81 1; color: #ebdbbc !important; font: 700 calc(61 * var(--k))/1 var(--letra-texto); font-family: var(--letra-texto) !important; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; text-shadow: none !important; -webkit-text-stroke: .045em; }
+  html #tela .evento.longo > header > h1 { font-size: calc(52 * var(--k)); }
+  /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
+  html #tela .evento.balcao > header > .saldo { position: absolute; right: 13.6%; top: 8.17%; translate: 0 -50%; display: flex; align-items: center; gap: 0; scale: .77 1; transform-origin: right; width: auto; height: auto; padding: 0; background: none; color: #322d3c; font: 700 calc(55 * var(--k))/1 var(--letra-texto); font-size: 0; text-shadow: none; white-space: nowrap; }
+  html #tela .evento.balcao > header > .saldo::before { content: ""; flex: none; margin-right: calc(13 * var(--k)); width: calc(70 * var(--k)); height: calc(55 * var(--k)); background: url(../arte/ui/moeda-ouro.webp) center / 100% 100% no-repeat; clip-path: none; }
+  #tela .evento > header > .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: calc(47 * var(--k)); font-variant-numeric: lining-nums tabular-nums; -webkit-text-stroke: .2em #e9dcbd; paint-order: stroke fill; } /* contorno creme: com 3 dígitos o número passa por cima da listra roxa */
+
+  /* quem atende: atrás do balcão, cortado na linha do fundo (y=836). --w x --h = o pedaço visível da imagem, em pontos da pintura */
+  #tela .evento .pessoa { --p-k: min(100dvh / 1500, 100vw / 760); position: absolute; left: 49.76%; top: 55.73%; translate: -50% -100%; flex: none; width: calc(var(--w) * var(--p-k)); height: calc(var(--h) * var(--p-k)); min-height: 0; max-height: none; margin: 0; background: var(--p) center top / 100% auto no-repeat; filter: none; }
+  .pessoa[data-p="ourives"] { --w: 387; --h: 472; }
+  .pessoa[data-p="troca"] { --w: 386; --h: 472; }
+  .pessoa[data-p="afiador"] { --w: 426; --h: 504; }
+  #tela .evento .pessoa[data-p="banco"] { --w: 491; --h: 510; left: 50%; top: 57.33%; } /* a mesa apoiada no tampo do balcão, sem os pés */
+
+  #tela .evento .ev-fita { position: absolute; left: 50%; top: 61.57%; translate: -50% -50%; display: block; width: 100%; margin: 0; scale: .84 1; color: var(--creme); font: 600 calc(34 * var(--k))/1.05 var(--letra-texto); text-align: center; text-wrap: balance; -webkit-text-stroke: .045em; }
+
+  /* lousa */
+  #tela .evento .ev-lista { position: absolute; left: 13.85%; top: 66.53%; width: 73.14%; height: 18.33%; display: block; }
+  #tela .evento .ev-op.ev-op.ev-op { position: absolute; left: 0; top: 0; width: 100%; height: 45.45%; min-height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; margin: 0; padding: 0 calc(70 * var(--k)) 0 calc(119 * var(--k)); background: none; border: 0; border-radius: 4px; box-shadow: none; filter: none; transform: none; color: var(--creme); font: 600 max(11px, calc(32.5 * var(--k)))/1.22 var(--letra-texto); text-align: left; }
+  #tela .evento .ev-op.ev-op.ev-op:nth-child(2) { top: 55.27%; height: 44.73%; }
+  #tela .evento .ev-op.ev-op.ev-op:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  #tela .evento .ev-t { align-self: stretch; margin-right: calc(-42 * var(--k)); scale: .9 1; transform-origin: left; text-wrap: balance; -webkit-text-stroke: .045em; }
+
+  /* ícone: absoluto, centrado na coluna da esquerda */
+  #tela .evento .ev-op > :first-child { position: absolute; left: calc(60 * var(--k)); top: 50%; translate: -50% -50%; width: calc(70 * var(--k)); height: calc(70 * var(--k)); --cw: calc(70 * var(--k)); }
+  #tela .evento .ev-op > .uma { left: calc(61.5 * var(--k)); width: calc(83 * var(--k)); height: calc(82 * var(--k)); background: url(../arte/ui/ev-carta-ouro.webp) center / 100% 100% no-repeat; }
+  .evento .ev-op > .uma > * { visibility: hidden; }
+  #tela .evento .ev-op > .ui-ic { background: var(--creme); -webkit-mask: var(--mascara) center / contain no-repeat; mask: var(--mascara) center / contain no-repeat; }
+  .evento .ev-op > .ic-pular { --mascara: url(../arte/ui/ic-pular.webp); }
+  .evento .ev-op > .ic-trocar { --mascara: url(../arte/ui/ic-trocar.webp); }
+  #tela .evento .ev-op > .ev-cap { left: calc(59 * var(--k)); width: calc(72 * var(--k)); height: calc(71 * var(--k)); box-sizing: border-box; padding: 0 calc(4 * var(--k)) calc(5 * var(--k)) 0; border: 0; border-radius: 0; background: url(../arte/ui/ev-moeda-giz.webp) center / 100% 100% no-repeat; box-shadow: none; color: var(--creme); font: 700 calc(24 * var(--k))/1 var(--letra-texto); letter-spacing: -.05em; white-space: nowrap; }
+  .evento .ev-op .mt { gap: 2px; }
+  .evento .ev-op .mt .q { border: 1px solid var(--creme); border-radius: 2px; background: none; color: var(--creme); font-size: 0; }
+  .evento .ev-op .mt .q.on { background: var(--creme); }
+
+  /* linhas de giz: o contorno da marcada; na 2ª sem marca, o risco que a separa da 1ª */
+  #tela .evento .ev-op[aria-checked="true"]::before { content: ""; position: absolute; inset: 0; --g: max(3px, calc(9 * var(--k)));
+    background: url(../arte/mesa/risco-h.webp) top / 100% var(--g) no-repeat, url(../arte/mesa/risco-h.webp) bottom / 100% var(--g) no-repeat,
+      url(../arte/mesa/risco-v.webp) left / var(--g) 100% no-repeat, url(../arte/mesa/risco-v.webp) right / var(--g) 100% no-repeat; }
+  #tela .evento .ev-op:nth-child(2)[aria-checked="false"]::before { content: ""; position: absolute; left: calc(24 * var(--k)); width: calc(100% - 57 * var(--k)); top: calc(-13 * var(--k)); height: max(2.4px, calc(5.6 * var(--k))); background: url(../arte/mesa/risco-h.webp) center / 100% 100% no-repeat; }
+
+  #tela .evento .ev-ck { left: calc(100% - 76 * var(--k)); right: auto; top: calc(10 * var(--k)); width: calc(76 * var(--k)); height: calc(99 * var(--k)); margin: 0; border: 0; border-radius: 0; background: url(../arte/ui/ev-certo.webp) center / 100% 100% no-repeat; }
+  #tela .evento .ev-ck::after { content: none; }
+
+  /* a 2ª cresce um pouco para fora: o texto de 3 linhas não encosta no contorno */
+  #tela .evento .ev-op:nth-child(2)[aria-checked="true"]::before { inset: calc(-8 * var(--k)) 0; }
+
+  /* sem saldo: apagado e o motivo escrito; sem ✓, o texto usa a largura toda e sobra linha para o motivo */
+  #tela .evento .ev-lista:not(:has(> :nth-child(5))) > .ev-op[aria-disabled="true"] { padding-right: calc(8 * var(--k)); font-size: max(11px, calc(30 * var(--k))); line-height: 1.12; }
+  #tela .evento .ev-lista:not(:has(> :nth-child(5))) > .ev-op[aria-disabled="true"] .ev-t { margin-right: calc(-8 * var(--k)); }
+  #tela .evento .ev-op[aria-disabled="true"] > :is(.ev-t, :first-child) { opacity: .5; }
+  #tela .evento .ev-falta { align-self: flex-start; margin: 0; padding: 0 5px; border: 1px dashed var(--creme); border-radius: 4px; color: var(--creme); font: italic 800 11px/1.15 var(--letra-texto); rotate: -2deg; }
+
+  /* Banco: 5 opções, a primeira na linha inteira e os 4 Moldes em 2 x 2 */
+  #tela .evento .ev-lista:has(> :nth-child(5)) { left: 12.19%; top: 64.4%; width: 75.62%; height: 22.13%; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  #tela .evento .ev-lista:has(> :nth-child(5)) > .ev-op.ev-op { position: relative; top: auto; height: auto; min-height: 44px; padding: 0 calc(30 * var(--k)) 0 calc(80 * var(--k)); font-size: max(11px, calc(27 * var(--k))); line-height: 1.15; }
+  #tela .evento .ev-lista:has(> :nth-child(5)) > .ev-op:first-child { grid-column: 1 / -1; padding-inline: calc(100 * var(--k)) calc(60 * var(--k)); font-size: max(12px, calc(31 * var(--k))); }
+  #tela .evento .ev-lista:has(> :nth-child(5)) > .ev-op > :first-child { left: calc(42 * var(--k)); width: calc(54 * var(--k)); height: calc(54 * var(--k)); }
+  #tela .evento .ev-lista:has(> :nth-child(5)) .ev-ck { left: auto; right: calc(2 * var(--k)); top: 4px; width: calc(38 * var(--k)); height: calc(46 * var(--k)); }
+  /* o risco do Banco é um por coluna */
+  #tela .evento .ev-lista:has(> :nth-child(5)) > .ev-op:is(:nth-child(2), :nth-child(3))[aria-checked="false"]::before { content: ""; position: absolute; left: 4%; width: 92%; top: calc(-2 * var(--k)); height: max(2.4px, calc(5.6 * var(--k))); background: url(../arte/mesa/risco-h.webp) center / 100% 100% no-repeat; }
+
+  #tela .evento .ev-lista:has(> :nth-child(5)) .ev-t { margin-right: calc(-12 * var(--k)); }
+
+  /* tábuas pintadas: os botões são só o toque e o texto */
+  #tela .evento > footer > :is(.tabuleta.tabuleta.tabuleta, .ui-placa) { position: absolute; top: 94.6%; translate: 0 -50%; transform: none; display: grid; place-content: center; height: 5.47%; min-height: 44px; margin: 0; padding: 0 6px; border: 0; border-image: none; border-radius: calc(12 * var(--k)); background: none; box-shadow: none; filter: none; opacity: 1; color: #f2dcb6; font: 700 calc(35 * var(--k))/1.05 var(--letra-texto); letter-spacing: 0; text-align: center; text-transform: uppercase; text-wrap: balance; text-shadow: 0 1px 2px rgba(30, 15, 5, .8); -webkit-text-stroke: .045em; }
+  /* a letra é comprimida como na pintura: o botão nasce mais largo e encolhe até a tábua */
+  #tela .evento > footer > .tabuleta.tabuleta.tabuleta { left: -3.17%; width: 60.65%; }
+  #tela .evento > footer > .ui-placa { left: 43.52%; width: 59.34%; }
+  #tela .evento > footer > :is(.tabuleta, .ui-placa) { scale: .72 1; }
+  #tela .evento > footer .ui-placa .ui-tx { position: relative; }
+  html #tela .evento > footer .ui-placa .ui-t1 { color: inherit !important; font: inherit; font-family: var(--letra-texto) !important; letter-spacing: 0; text-shadow: inherit !important; -webkit-text-stroke: inherit; }
+  #tela .evento > footer > :focus-visible { outline: 3px solid #fff; outline-offset: 0; }
+  /* desligado: véu escuro só na tábua (o botão pode ser mais alto que ela) e letra apagada */
+  #tela .evento > footer > .ui-placa[aria-disabled="true"] { color: #b9a78a; }
+  #tela .evento > footer > .ui-placa[aria-disabled="true"]::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(82 * var(--k) * 1.02); translate: 0 -50%; border-radius: calc(12 * var(--k)); background: rgba(9, 8, 14, .55); }
+
+  /* menu DEV: pequeno, no céu acima do toldo */
+  html:has(.evento) .dev { top: 0; left: 50%; right: auto; bottom: auto; translate: -50% 0; opacity: .45; }
+  html:has(.evento) .dev { font-size: 10px; }
+  html:has(.evento) .dev summary { min-width: 44px; height: 24px; }
+}

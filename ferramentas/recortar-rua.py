@@ -1,5 +1,6 @@
 """Recorta o chão de rua (referencias-design/campo-ideias) para a partida no celular em pé: o fundo (chão vazio + as 2 pedras de baixo,
-sem letra nem desenho), a cova, a moeda, o saco, o monte e o grão de giz.
+sem letra nem desenho), a cova, a moeda, o saco, o monte e o grão de giz;
+e a barraca dos eventos (fundo vazio, ✓, moedas, carta dourada e seta).
 Uso: python ferramentas/recortar-rua.py   (precisa de Pillow, numpy e opencv)
 """
 from pathlib import Path
@@ -91,3 +92,36 @@ apagar(178, 2362, 470, 262)  # DESCARTAR e o saco
 apagar(842, 2352, 545, 272)  # BARALHO, o número e o monte
 emenda = np.clip((np.arange(vazio.shape[0]) - 2292) / 34, 0, 1)[:, None, None]
 salvar(vazio * (1 - emenda) + cheio * emenda, 'mesa/rua-celular.webp', 1080)
+
+# ---- barraca dos eventos: o fundo vazio (ev2) e as peças pequenas da ev1, separadas pela diferença entre as duas (mesma cena, alinhada) ----
+pronta, fundo = ler('ev1-barraca-novo.jpeg'), ler('ev2-barraca-novo.jpeg')
+salvar(fundo, 'mesa/barraca.webp', 1080, 68)
+K = pronta.shape[1] / 845  # as coordenadas abaixo são as da pintura em 845 x 1500
+
+
+def peca(nome, x0, y0, x1, y1, tira=None, maior=False):
+    """Peça com alfa pela diferença ev1 − ev2; a cor é a da ev1 sem o fundo. `tira`: disco a esvaziar (cx, cy, r). `maior`: só o maior traço."""
+    x0, y0, x1, y1 = (round(v * K) for v in (x0, y0, x1, y1))
+    a, b = pronta[y0:y1, x0:x1], fundo[y0:y1, x0:x1]
+    alfa = np.clip((np.abs(a - b).max(2) - 22) / 70, 0, 1)
+    if maior:
+        _, rot, st, _ = cv2.connectedComponentsWithStats((alfa > .25).astype('uint8'))
+        alfa *= cv2.dilate((rot == 1 + st[1:, 4].argmax()).astype('uint8'), np.ones((3, 3), 'uint8'))
+    if tira:
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        alfa *= np.clip(np.hypot(xx - tira[0] * K, yy - tira[1] * K) - tira[2] * K, 0, 1)
+    cor = (a - b * (1 - alfa[..., None])) / np.maximum(alfa, .05)[..., None]
+    salvar(np.dstack([np.clip(cor, 0, 255), alfa * 255]), f'ui/{nome}.webp', x1 - x0, 88)
+
+
+peca('ev-certo', 664, 1008, 740, 1099, maior=True)
+peca('ev-carta-ouro', 137, 1020, 220, 1102)
+peca('ev-moeda-giz', 140, 1176, 212, 1247, tira=(174, 1209.5, 25))
+peca('seta-tinta', 111, 105, 158, 140, maior=True)
+
+# moeda dourada: opaca, recortada pela elipse de tinta
+x0, y0, x1, y1 = (round(v * K) for v in (624, 96, 677, 150))
+alfa = np.zeros(((y1 - y0) * 4, (x1 - x0) * 4), 'uint8')
+cv2.ellipse(alfa, (alfa.shape[1] // 2, alfa.shape[0] // 2), (alfa.shape[1] // 2 - 2, alfa.shape[0] // 2 - 2), 0, 0, 360, 255, -1, cv2.LINE_AA)
+alfa = cv2.resize(alfa, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+salvar(np.dstack([pronta[y0:y1, x0:x1], alfa]), 'ui/moeda-ouro.webp', x1 - x0, 88)
