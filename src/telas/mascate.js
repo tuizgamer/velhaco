@@ -30,7 +30,7 @@ export function montar(el, { run }, ir) {
     return { nome: d.name, tipo: RARITY[d.rarity].name, desc: d.desc, fin: acabamento(m.fin), a: 'vender', acao: fixa ? t('ms.fixa') : t('shop.sell', { p: sellValue(run, m) }), motivo: fixa };
   }
   const fala = () => { const e = escolhida(); return e ? [e.nome, e.tipo, e.desc, e.fin].filter(Boolean).join('. ') : dica(); };
-  el.innerHTML = '<div class="raiz"><div class="raiz"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>'; // a tela se refaz sozinha; os quadros ficam de fora dela
+  el.innerHTML = '<div class="raiz"><div class="raiz"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="folha-rua" aria-labelledby="t-regras"></dialog></div>'; // a tela se refaz sozinha; os quadros ficam de fora dela
   const [host, dlg, dlgR] = el.firstChild.children;
   const P = criarPausa({
     dlg, dlgR, run, ir,

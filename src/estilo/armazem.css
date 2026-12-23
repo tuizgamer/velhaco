@@ -45,6 +45,8 @@
 .armazem > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0; min-height: 56px; }
 .armazem > header h1 { text-align: center; color: #f0cf7a; font-family: var(--letra-titulo); font-size: clamp(20px, 6vw, 26px); letter-spacing: .03em; }
 .armazem > header .saldo, .regras > header .saldo { --t: 112px; display: grid; width: var(--t); height: calc(.3313 * var(--t)); padding: 0 calc(.06 * var(--t)) 0 calc(.38 * var(--t)); justify-items: center; align-items: center; background: url(../arte/ui/saldo.webp) center / 100% 100% no-repeat; color: #F3E3C3; font: 700 max(14px, calc(.13 * var(--t)))/1 var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 rgba(30, 15, 5, .7); }
+:is(.armazem, .regras) > header .saldo > span { font-size: 0; }
+:is(.armazem, .regras) > header .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(16px, calc(.18 * var(--t))); }
 @media (min-height: 760px) and (max-aspect-ratio: 5/4) {
   .balcao.armazem { grid-template-rows: 112px auto minmax(0, 1fr) auto; }
   .armazem::after { display: block; left: -8px; width: 70px; height: 56px; }

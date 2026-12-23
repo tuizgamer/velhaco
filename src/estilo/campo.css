@@ -62,15 +62,3 @@
   .partida:not(.tut) .fala { display: none; }
   .partida:not(.tut) .ave { position: absolute; z-index: 1; right: 60px; top: 18px; width: 90px; height: 72px; background-position: center bottom; transform: none; }
 }
-
-/* Extrato da fase: o pergaminho com pinos (.ui-folha, em ui.css) sobre a mesa; o miolo rola por dentro se a tela for baixa.
-   Em pé ele fica embaixo (campo-pe.css), no computador na coluna da direita (campo-pc.css). */
-.partida:has(> .fasefim:not(.treino)) { position: relative; }
-.partida > .fasefim:not(.treino) { position: absolute; z-index: 5; display: block; height: auto; padding: 0; }
-.extrato { width: 100%; }
-.extrato .papel { overflow-y: auto; scrollbar-width: none; }
-.extrato .papel::-webkit-scrollbar { display: none; }
-@media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .partida > .fasefim:not(.treino) { --top: calc(var(--h-barra) + var(--h-placa) + var(--h-velha) + var(--h-tamp)); left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: min(100% - 16px, 400px); margin: 0 auto; }
-  .extrato .papel { max-height: calc(100dvh - var(--top) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px - 54px - 74px); }
-}

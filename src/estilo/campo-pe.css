@@ -89,12 +89,8 @@
   /* carimbo (desligado no jogo público; o menu DEV liga): na pedra à direita do tabuleiro */
   .raiz .partida .carimbo, .raiz .partida .carimbo.bate { left: 89.4%; top: 45.85%; width: calc(115 * var(--u)); height: calc(125 * var(--u)); }
 
-  /* extrato da fase: a mão e a zona de baixo ficam escondidas; o quadro no centro, com a mesa escurecida atrás (os toques passam) */
+  /* extrato da fase (folha-rua.css): a mão e a zona de baixo ficam escondidas */
   .partida:has(> .fasefim:not(.treino)) :is(.previa, .mao, .dock) { visibility: hidden; }
-  .partida .ui-folha.extrato { --q: clamp(3.6px, 1.12vw, 4.4px); }
-  .raiz .partida > .fasefim:not(.treino) { inset: 0; z-index: 7; display: grid; place-items: center; width: auto; margin: 0; padding: 8px; background: rgba(10, 6, 3, .45); pointer-events: none; }
-  .partida > .fasefim:not(.treino) .extrato { pointer-events: auto; }
-  .raiz .partida .extrato .papel { max-height: calc(100dvh - 16px - 54px - 74px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
 
   /* treino: a gralha com a fala e Pular/Seguir no lugar das tampinhas; o tabuleiro encolhe e desce */
   .raiz .partida.tut { --gh: min(116px, 17dvh); --larg: min(35.9dvh, 46.9dvh - var(--gh) - 50px, 78vw); }

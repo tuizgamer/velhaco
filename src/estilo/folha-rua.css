@@ -6,8 +6,8 @@
   box-sizing: border-box; width: var(--w); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: calc(var(--w) * .11) calc(var(--w) * .075) calc(var(--w) * .07);
   border: 0; overflow: visible; isolation: isolate; background: none; color: var(--tinta); font-family: var(--letra-texto); line-height: 1.2; text-shadow: none;
 }
-dialog.folha-rua[open], .folha-rua.estatica { display: flex; flex-direction: column; }
-.folha-rua.estatica { position: relative; }
+dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex; flex-direction: column; }
+.folha-rua.estatica, .folha-rua.extrato { position: relative; }
 .folha-rua::backdrop { background: rgba(8, 10, 16, .55); }
 .folha-rua::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: calc(var(--w) * .087); border-image: url(../arte/ui/folha-rua-cel.webp) 80 fill stretch;
   -webkit-mask: url(../arte/ui/furo-rua.webp) left top / var(--furo) calc(var(--furo) * .833) round no-repeat, linear-gradient(#000 0 0) left bottom / 100% calc(100% - var(--furo) * .833 + 1px) no-repeat;
@@ -48,26 +48,90 @@ dialog.folha-rua[open], .folha-rua.estatica { display: flex; flex-direction: col
 @media (max-aspect-ratio: 4/5) {
   .folha-rua { --w: min(86vw, 460px); }
 }
+/* celular alto: sobrando tela, as linhas crescem e a folha toma ~3/4 da altura */
+@media (min-height: 701px) and (max-aspect-ratio: 4/5) {
+  .folha-rua { --linha: clamp(48px, 7dvh, 60px); }
+}
 /* tela baixa (360 x 640): o respiro encolhe primeiro */
 @media (max-height: 700px) and (max-aspect-ratio: 4/5) {
   .folha-rua { --linha: 48px; padding-top: calc(var(--w) * .09); padding-bottom: calc(var(--w) * .05); }
   .folha-rua .fr-ajustes, .folha-rua .fr-acoes { padding: 2px 0; }
   .folha-rua .ui-tinta { min-height: 52px; margin-top: 4px; }
 }
+/* ---- Regras: a mesma folha; uma coluna (computador: ligações e ações à esquerda, formas à direita) ---- */
+.folha-rua .regras-q, .folha-rua.extrato .papel { padding-bottom: 18px; -webkit-mask: linear-gradient(#000 calc(100% - 18px), transparent); mask: linear-gradient(#000 calc(100% - 18px), transparent); } /* o pé esfumado avisa que o miolo rola; sem rolar, cai no respiro */
+.regras-q, .folha-rua.extrato { --letra: max(14px, min(var(--w) * .044, 2.1dvh)); }
+.regras-q .fr-topo h2 { font-size: calc(var(--w) * .08); }
+.extrato .fr-topo h2 { font-size: calc(var(--w) * .066); text-wrap: balance; }
+.rg-corpo { display: grid; font-size: var(--letra); }
+.rg-corpo section { padding: calc(var(--w) * .022) 0; }
+.rg-corpo section + section { border-top: 1px solid rgba(23, 19, 31, .5); }
+.rg-corpo h3 { margin: 0 0 4px; font: 800 var(--letra)/1.2 var(--letra-texto); text-transform: uppercase; }
+.rg-corpo b { font-weight: 800; }
+.rg-corpo ul { margin: 0; padding: 0; list-style: none; }
+.rg-l, .ui-forma, .rg-acoes li { display: flex; align-items: center; gap: calc(var(--w) * .03); min-height: calc(var(--letra) * 2.2); }
+.rg-acoes li { padding: 2px 0; }
+.rg-sinal { --mais: #79c8f2; --vezes: #ff86ad; --igual: #e6ec62; flex: none; display: grid; place-items: center; width: calc(var(--letra) * 2.3); height: calc(var(--letra) * 1.9); border-radius: 8px; background: #2d2d32; font-size: calc(var(--letra) * 1.4); }
+.rg-sinal .g-mais { --cor-giz: var(--mais); } .rg-sinal .g-vezes { --cor-giz: var(--vezes); } .rg-sinal .g-igual { --cor-giz: var(--igual); }
+.ui-forma .mt { flex: none; width: calc(var(--letra) * 2.2); margin: 4px 0; gap: 2px; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.ui-forma .q { min-height: 0; border-width: 1px; border-radius: 2px; font-size: calc(var(--letra) * .5); line-height: 1; overflow: hidden; }
+.ui-forma .q.on:empty { background: var(--tinta); }
+.folha-rua .rg-acoes .ui-ic { width: calc(var(--letra) * 1.8); height: calc(var(--letra) * 1.8); margin: 0 calc(var(--letra) * .25); }
+.folha-rua .regras-q + .ui-tinta { width: calc(var(--w) * .8); white-space: nowrap; font-size: clamp(17px, calc(var(--w) * .052), 28px); }
+
+@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+  .rg-corpo { line-height: 1.25; }
+  .rg-corpo section { padding: 4px 0; }
+  .rg-l, .ui-forma, .rg-acoes li { min-height: 28px; }
+  .ui-forma .mt { width: 27px; margin: 2px 0; gap: 1px; }
+  .folha-rua .regras-q + .ui-tinta { margin-top: 0; min-height: 48px; }
+}
+
+/* ---- Extrato da fase: nota de feira, por cima do jogo escurecido (os toques passam ao redor) ---- */
+.raiz .partida > .fasefim:not(.treino) { position: fixed; inset: 0; z-index: 7; display: grid; grid-template-columns: none; place-items: center; width: auto; height: auto; margin: 0; padding: 8px; background: rgba(8, 10, 16, .55); pointer-events: none; }
+.folha-rua.extrato { pointer-events: auto; max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); text-align: left; }
+.extrato .fr-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-bottom: calc(var(--w) * .03); }
+.extrato .ui-carimbo { max-width: calc(var(--w) * .34); margin: calc(var(--w) * .018) 4px calc(var(--w) * .018) 6px; padding: 3px 6px; border: 2px solid var(--carimbo); border-radius: 6px; color: var(--carimbo); font: 700 max(14px, calc(var(--w) * .034))/1.15 var(--letra-titulo); text-align: center; transform: rotate(-4deg); }
+.extrato .papel { font-size: var(--letra); line-height: 1.35; }
+.ex-linha, .ex-pulo { font-weight: 600; }
+.folha-rua .ex-pulo { font-weight: 800; }
+.ex-par { margin: calc(var(--w) * .03) 0 0; padding: calc(var(--w) * .02) 0 0; border-top: 1px solid rgba(23, 19, 31, .5); list-style: none; }
+.ex-par li { display: flex; align-items: baseline; gap: 6px; min-height: calc(var(--letra) * 1.8); }
+.ex-par li > i { flex: 1; min-width: 12px; border-bottom: 2px dotted rgba(23, 19, 31, .6); transform: translateY(-3px); }
+.ex-par b, .ex-tot b { font-family: var(--letra-numero); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.folha-rua .ex-tot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-top: calc(var(--w) * .025); padding-top: calc(var(--w) * .02); border-top: 6px double var(--tinta); font-size: calc(var(--letra) * 1.15); font-weight: 800; }
+.ex-tot b { display: flex; align-items: center; margin-left: auto; font-size: calc(var(--letra) * 1.6); }
+.ex-moeda { width: 1.2em; height: 1.2em; margin-right: 8px; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
+.ex-ts { font-size: 0; }
+.extrato .ui-tinta { width: calc(var(--w) * .76); white-space: nowrap; font-size: clamp(19px, calc(var(--w) * .058), 30px); }
+
 /* computador: folha deitada, furos à esquerda, orelha à direita, duas colunas na mesma grade */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .folha-rua {
-    --w: min(77vw, 137dvh); --furo: calc(var(--w) * .0386); --ico: calc(var(--w) * .038); --txt: max(18px, calc(var(--w) * .022)); --linha: max(48px, calc(var(--w) * .082)); --trilho: max(64px, calc(var(--w) * .062));
+  .folha-rua:not(.extrato) {
+    --w: min(77vw, 137dvh); --furo: calc(var(--w) * .0386); --ico: calc(var(--w) * .045); --txt: max(18px, calc(var(--w) * .026)); --linha: max(48px, calc(var(--w) * .082)); --trilho: max(64px, calc(var(--w) * .072));
     padding: calc(var(--w) * .045) calc(var(--w) * .052) calc(var(--w) * .035) calc(var(--w) * .067);
   }
-  .folha-rua::before { border-width: calc(var(--w) * .078); border-image-source: url(../arte/ui/folha-rua-pc.webp); border-image-slice: 125 fill;
+  .folha-rua:not(.extrato)::before { border-width: calc(var(--w) * .078); border-image-source: url(../arte/ui/folha-rua-pc.webp); border-image-slice: 125 fill;
     -webkit-mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat;
     mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat; mask-origin: border-box; }
-  .fr-topo h2 { font-size: calc(var(--w) * .047); }
+  .folha-rua:not(.extrato) .fr-topo h2 { font-size: calc(var(--w) * .047); }
   .fr-topo p { font-size: var(--txt); }
   .folha-rua .dica-tela { font-size: var(--txt); }
   .fr-corpo { display: grid; grid-template-columns: 57% minmax(0, 1fr); margin-top: calc(var(--w) * .022); }
   .folha-rua .fr-ajustes { padding: 0 calc(var(--w) * .035) 0 0; }
-  .folha-rua .fr-acoes { padding: 0 0 0 calc(var(--w) * .035); border-top: 0; border-left: 2px solid rgba(23, 19, 31, .7); border-radius: 2px / 50%; }
+  .folha-rua .fr-acoes { align-content: space-between; padding: 0 0 0 calc(var(--w) * .035); border-top: 0; border-left: 2px solid rgba(23, 19, 31, .7); border-radius: 2px / 50%; }
   .folha-rua .ui-tinta { width: calc(var(--w) * .29); min-width: 220px; min-height: max(52px, calc(var(--w) * .056)); margin-top: calc(var(--w) * .02); font-size: max(22px, calc(var(--w) * .03)); }
+  /* Regras: duas colunas com traço de tinta */
+  .folha-rua .regras-q { --letra: max(18px, calc(var(--w) * .019)); }
+  .rg-corpo { grid-template-columns: 46% minmax(0, 1fr); grid-template-areas: "ligs formas" "acoes formas"; align-content: start; margin-top: calc(var(--w) * .008); }
+  .rg-corpo section { padding: calc(var(--w) * .012) calc(var(--w) * .03) calc(var(--w) * .012) 0; }
+  .rg-l, .ui-forma, .rg-acoes li { gap: calc(var(--w) * .014); }
+  .rg-ligs { grid-area: ligs; }
+  .rg-acoes { grid-area: acoes; }
+  .rg-corpo .rg-formas { grid-area: formas; padding: calc(var(--w) * .012) 0 0 calc(var(--w) * .03); border-top: 0; border-left: 2px solid rgba(23, 19, 31, .7); }
+  .folha-rua .regras-q + .ui-tinta { margin-top: 0; width: calc(var(--w) * .34); min-width: 300px; font-size: max(22px, calc(var(--w) * .021)); }
+  /* Extrato: segue estreito e com os furos em cima */
+  .folha-rua.extrato { --w: max(420px, min(38vw, 68dvh)); --letra: max(18px, calc(var(--w) * .038)); }
+  .extrato .ui-carimbo { font-size: max(18px, calc(var(--w) * .034)); }
+  .folha-rua.extrato .ui-tinta { min-width: 0; width: calc(var(--w) * .7); }
 }

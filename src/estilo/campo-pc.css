@@ -136,12 +136,6 @@
   /* carimbo (desligado no jogo público; o menu DEV liga): na pedrinha entre o Descartar e a mão */
   .raiz .partida .carimbo, .raiz .partida .carimbo.bate { left: 27.5%; top: 71.5%; width: calc(4.6 * var(--u)); height: calc(5 * var(--u)); pointer-events: none; }
 
-  /* extrato do fim da fase: à direita, sobre o que já não serve */
-  .raiz .partida:has(> .fasefim:not(.treino)) :is(.cont, .registro, .ave, .acoes > *) { display: none; }
-  .raiz .partida > .fasefim:not(.treino) { left: 74.3vw; right: .7vw; top: 12dvh; width: auto; height: auto; padding: 0; font-size: var(--txt); }
-  .raiz .partida > .fasefim .extrato { width: 100%; }
-  .extrato .papel { max-height: calc(88dvh - 24px - 54px - 74px); }
-
   /* treino: a gralha com a fala e, logo abaixo, Pular e Seguir, no lugar das tampinhas */
   .raiz .partida.tut > .tamps { display: none; }
   .raiz .partida.tut.pausa > .previa { top: 80%; } /* a mão está vazia: a conta não cobre a fileira de baixo */

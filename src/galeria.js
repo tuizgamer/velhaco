@@ -94,11 +94,11 @@ const blocos = () => [
     + item(`<div class="folha-rua estatica">${botaoTinta(t('pa.cont'), { a: 'fechar' })}${botaoTinta(t('pa.cont'), { a: 'fechar' }, true)}</div>`, 'botão de tinta: escuro e claro')
     + item(`<div class="folha-rua estatica"><div class="fr-icones">${['ic-dicas', 'ic-musica', 'ic-som', 'ic-rapido', 'ic-livro', 'ic-porta', 'ic-pergaminho', 'tinta-tela-abrir', 'tinta-tela-sair', 'tinta-pular', 'tinta-trocar', 'tinta-limpar', 'tinta-voltar'].map(i => `<i class="ui-ic ${i}" aria-hidden="true"></i>`).join('')}</div></div>`, 'ícones de tinta')
     + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('arm.mesa'), 'ic-play', { a: 'mesa' })}</div>`, 'botões de pergaminho')
-    + item(`<div class="ui-folha estatica">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div>`, 'etiquetas de ligação')
-    + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro dos quadros') + item(placa(t('mp.ok.stop'), '', { a: 'ok' }, false, 'seg'), 'placa com seta: confirmar parada, próximo')),
-  bloco('Partida: quadros de pergaminho (pausa, regras e extrato)', item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: true, treino: false })}</div>`, 'pausa')
+    + item(`<div class="folha-rua estatica"><div class="papel regras-q">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div></div>`, 'etiquetas de ligação')
+    + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro') + item(placa(t('mp.ok.stop'), '', { a: 'ok' }, false, 'seg'), 'placa com seta: confirmar parada, próximo')),
+  bloco('Partida: folhas de papel (pausa, regras e extrato)', item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: true, treino: false })}</div>`, 'pausa')
     + item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('shop.title'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: true })}</div>`, 'pausa no treino')
-    + item(`<div class="ui-folha estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
+    + item(`<div class="folha-rua estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
   bloco('Escolha do baralho (celular em pé): pedestal, setas, régua e confirmação', item(`<div class="monte">${bandeja('mono', '', { nome: t('dk.name.mono') })}</div>`, 'pedestal')
     + item(`<div class="monte">${bandeja('inicial', '', { sel: true, nome: t('dk.name.inicial') })}</div>`, 'escolhido (borda acesa, cartas bagunçadas)') + item(`<div class="monte">${bandeja('num', '', { fora: true, nome: t('dk.name.num') })}</div>`, 'trancado')

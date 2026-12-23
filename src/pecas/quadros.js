@@ -1,4 +1,4 @@
-// Quadros da partida: pausa (☰, folha-rua.css), regras (?) e extrato da fase (pergaminho, ui.css, .ui-folha). Só devolvem HTML.
+// Quadros da partida: pausa (☰), regras (?) e extrato da fase em folha de papel (folha-rua.css); a confirmação segue no pergaminho (ui.css, .ui-folha). Só devolvem HTML.
 import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
 import { t } from '../i18n.js';
@@ -17,19 +17,20 @@ export const quadroPausa = o => `<div class="papel"><header class="fr-topo"><h2 
   + `<div class="fr-acoes">${linhaAcao(t('pa.regras'), 'ic-livro', { a: 'regras' })}${o.tela}${linhaAcao(t(o.treino ? 'aria.menu' : 'pa.sair'), 'ic-porta', { a: 'menu' })}${o.mapa ? linhaAcao(t('mp.hud'), 'ic-pergaminho', { a: 'mapa' }) : ''}${o.treino ? linhaAcao(t('pa.pular'), 'tinta-pular', { a: 'formar' }) : ''}</div></div></div>`
   + botaoTinta(t('pa.cont'), { a: 'fechar' });
 
-// eq: bônus do "=" no baralho em uso (10, ou 15 no Numerólogo)
-export const quadroRegras = ({ eq }) => `<div class="papel regras-q">${arabesco()}<h2 class="ui-titulo" id="t-regras">${esc(t('rg.titulo'))}</h2>${arabesco('fino')}`
-  + `<h3>${esc(t('rg.s1'))}</h3><div class="ui-ligs">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: eq }))}</div>`
-  + `<h3>${esc(t('rg.s2'))}</h3><div class="ui-formas">${FORMAS.map(([k, c]) => `<div class="ui-forma">${mini(k, c)}<b>${esc(shapeName(k))}</b><small>${esc(t('rg.f.' + (k.startsWith('Linha') ? 'line' : k)))}</small></div>`).join('')}</div>`
-  + `<h3>${esc(t('rg.s3'))}</h3><ul class="ui-acoes">${[['ic-limpar', 'cp.d.clear'], ['ic-pular', 'cp.d.skip'], ['ic-trocar', 'rg.a.desc']].map(([ic, k]) => `<li><i class="ui-ic ${ic}" aria-hidden="true"></i><span>${nomeEfeito(t(k))}</span></li>`).join('')}</ul></div>`
-  + placa(t('rg.ok'), '', { a: 'fechar-r' });
+// Regras na mesma folha da Pausa. eq: bônus do "=" no baralho em uso (10, ou 15 no Numerólogo). O ENTENDI fica fora do miolo que rola
+export const quadroRegras = ({ eq }) => `<div class="papel regras-q"><header class="fr-topo"><h2 id="t-regras">${esc(t('rg.titulo'))}</h2></header><div class="rg-corpo">`
+  + `<section class="rg-ligs"><h3>${esc(t('rg.s1'))}</h3>${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: eq }))}</section>`
+  + `<section class="rg-formas"><h3>${esc(t('rg.s2'))}</h3>${FORMAS.map(([k, c]) => `<div class="ui-forma">${mini(k, c)}<p><b>${esc(shapeName(k))}</b> <span>${esc(t('rg.f.' + (k.startsWith('Linha') ? 'line' : k)))}</span></p></div>`).join('')}</section>`
+  + `<section class="rg-acoes"><h3>${esc(t('rg.s3'))}</h3><ul>${[['tinta-limpar', 'cp.d.clear'], ['tinta-pular', 'cp.d.skip'], ['tinta-trocar', 'rg.a.desc']].map(([ic, k]) => `<li><i class="ui-ic ${ic}" aria-hidden="true"></i><span>${nomeEfeito(t(k))}</span></li>`).join('')}</ul></section></div></div>`
+  + botaoTinta(t('rg.ok'), { a: 'fechar-r' });
 
+// Extrato da fase: folha estreita, como nota de feira (não é dialog: a partida mostra por cima do jogo escurecido).
 // o: { pulo (texto das fases puladas ou ''), pontos, meta, forma ({ nome, pts } ou null), parcelas ([[nome, valor]]), total, cta }
-export const quadroExtrato = o => `<div class="fasefim"><section class="ui-folha extrato" aria-labelledby="t-extrato"><div class="papel">${arabesco()}<h2 class="ui-titulo" id="t-extrato">${esc(t('ex.titulo'))}</h2>`
-  + `<p class="ui-carimbo" data-cabe>${esc(t('ex.carimbo'))}</p>${arabesco('fino')}`
+export const quadroExtrato = o => `<div class="fasefim"><section class="folha-rua extrato" aria-labelledby="t-extrato"><div class="papel"><header class="fr-topo"><h2 id="t-extrato">${esc(t('ex.titulo'))}</h2>`
+  + `<p class="ui-carimbo" data-cabe>${esc(t('ex.carimbo'))}</p></header>`
   + `${o.pulo ? `<p class="ex-pulo">${esc(o.pulo)}</p>` : ''}<p class="ex-linha">${esc(t('ex.pontos', { score: o.pontos, meta: o.meta }))}</p>${o.forma ? `<p class="ex-linha">${esc(t('ex.forma', { forma: o.forma.nome, pts: o.forma.pts }))}</p>` : ''}`
-  + `${o.parcelas.length ? `${arabesco('trac')}<ul class="ex-par">${o.parcelas.map(([n, v]) => `<li><span>${esc(n)}</span><i></i><b>+T$${esc(v)}</b></li>`).join('')}</ul>` : ''}${arabesco('trac')}`
-  + `<p class="ex-tot"><span>${esc(t('ex.total'))}</span><i></i><b>+T$${esc(o.total)}</b></p></div>${placa(o.cta, '', { a: 'prox' })}</section></div>`;
+  + `${o.parcelas.length ? `<ul class="ex-par">${o.parcelas.map(([n, v]) => `<li><span>${esc(n)}</span><i></i><b>+T$${esc(v)}</b></li>`).join('')}</ul>` : ''}`
+  + `<p class="ex-tot"><span>${esc(t('ex.total'))}</span><b><i class="ex-moeda" aria-hidden="true"></i>+<span class="ex-ts">T$</span>${esc(o.total)}</b></p></div>${botaoTinta(o.cta, { a: 'prox' })}</section></div>`;
 
 // confirmação de uma ação sem volta (ex.: apagar a partida salva): o fundo escurece a tela e a folha pergunta. `nao` é o botão seguro (data-a="nao"), `sim` a placa de couro (data-a="sim")
 export const quadroConfirma = ({ titulo, texto, sim, nao }) => `<div class="conf-fundo"><section class="ui-folha confirma" role="alertdialog" aria-modal="true" aria-labelledby="t-conf" aria-describedby="d-conf"><div class="papel">${arabesco()}<h2 class="ui-titulo" id="t-conf">${esc(titulo)}</h2>${arabesco('fino')}`

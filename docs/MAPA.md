@@ -124,7 +124,7 @@ flowchart LR
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `campo-risca.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `risca-*`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
 | `fim.js` (vitória e derrota) | `fim.css` (celular em faixas; computador no palco da barraca) | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/fim-{derrota,vitoria}-{cel,pc}`; `ui/mp-tabua` |
-| `base.js` (quadros Pausa e Regras) | Pausa: `folha-rua.css` (`.folha-rua`); Regras: `ui.css` (`.ui-folha`); `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | Pausa: `ui/folha-rua-*`, `furo-rua*`, `troca-*`, `tinta-botao*`, `ic-*` a tinta |
+| `base.js` (quadros Pausa e Regras) | `folha-rua.css` (`.folha-rua`); `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | Pausa: `ui/folha-rua-*`, `furo-rua*`, `troca-*`, `tinta-botao*`, `ic-*` a tinta |
 
 Fontes: `src/estilo/fontes.css` (Fraunces, Nunito, Zilla Slab; Scapholene em `--letra-giz`, o que é escrito a giz na partida, sem modificar o arquivo; arquivos em `src/fontes/`).
 
@@ -199,7 +199,7 @@ Pontos conferidos:
 | Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
 | Descartes no computador (número ao lado do saco, sem o contador DESCARTES) | `.qt` em `src/telas/partida.js`; `campo-pc.css` |
 | Largura e coluna da partida | `src/estilo/partida.css` |
-| Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo: Pausa em `src/estilo/folha-rua.css` (folha de papel, furos por máscara; peças `troca`, `linhaAcao`, `botaoTinta` em `ui.js`), Regras e Extrato em `src/estilo/ui.css` (`.ui-folha`) |
+| Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo: `src/estilo/folha-rua.css` (folha de papel, furos por máscara; Pausa, Regras e Extrato da fase; peças `troca`, `linhaAcao`, `etiquetaLig`, `botaoTinta` em `ui.js`). A confirmação segue no pergaminho (`ui.css`, `.ui-folha`) |
 | Arte da Pausa (folha, ícones e botão a tinta, interruptor) e a moeda (`ui/moeda.webp`, uma só em todas as telas; também dentro de `ui/saldo.webp`) | `ferramentas/recortar-folha-rua.py [pasta das imagens]`, rodado depois do `recortar-ui.py` |
 | Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |
 | Número de equilíbrio (meta, preço, custo) | `src/content/rules.js` (partida), `economy.js` (coleção e Armazém), `ladeira.js` (degraus e Feira sem fim) |

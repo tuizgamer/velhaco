@@ -169,7 +169,7 @@ export function montar(el, params, ir) {
   let dicas = lerDicas();
   const say = s => { document.getElementById('aviso').textContent = s; };
 
-  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="ui-folha" aria-labelledby="t-regras"></dialog></div>';
+  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="folha-rua" aria-labelledby="t-regras"></dialog></div>';
   const raiz = el.firstChild, [tela, dlg, dlgR] = raiz.children;
   let aberto = 'pausa'; // o botão do topo que abriu o quadro (o foco volta a ele)
   const P = criarPausa({

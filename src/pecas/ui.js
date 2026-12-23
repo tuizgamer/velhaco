@@ -30,8 +30,8 @@ export const linhaAcao = (texto, icone, dados) => `<button class="fr-acao" type=
 export const botaoTinta = (texto, dados, claro = false) => `<button class="ui-tinta${claro ? ' claro' : ''}" type="button" ${atr(dados)}><span data-cabe>${esc(texto)}</span></button>`;
 // botão secundário de pergaminho, com ícone
 export const botaoPerg = (texto, icone, dados) => `<button class="ui-perg" type="button" ${atr(dados)}><i class="ui-ic ${esc(icone)}" aria-hidden="true"></i><span data-cabe>${esc(texto)}</span></button>`;
-// etiqueta de ligação do quadro de regras: sinal de giz numa chapinha escura, nome e efeito ao lado
-export const etiquetaLig = (sinal, nome, efeito) => `<div class="ui-lig"><span class="ui-lg" aria-hidden="true">${giz(sinal)}</span><span class="ui-nome"><b data-cabe>${esc(nome)}</b><small data-cabe>${esc(efeito)}</small></span></div>`;
+// linha de ligação das Regras em papel: o sinal de giz numa chapinha escura (a cor de giz não se lê no papel), nome e efeito ao lado
+export const etiquetaLig = (sinal, nome, efeito) => `<div class="rg-l"><span class="rg-sinal" aria-hidden="true">${giz(sinal)}</span><p><b>${esc(nome)}</b> <span>${esc(efeito)}</span></p></div>`;
 // barra à tinta: trilho vazio com a hachura por cima, recortada em passos de 5% (classe q0 a q20: a CSP não deixa style no HTML).; o volume usa o mesmo trilho com o input por cima
 export const passo = (n, max) => (n > 0 && max > 0 ? Math.min(20, Math.max(1, Math.round((n / max) * 20))) : 0);
 export const barra = (n, max, nome) => `<span class="ui-barra q${passo(n, max)}" role="progressbar" aria-valuemin="0" aria-valuemax="${esc(max)}" aria-valuenow="${esc(n)}" aria-label="${esc(nome)}"></span>`;

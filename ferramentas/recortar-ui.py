@@ -201,7 +201,6 @@ for folha, total, nomes, lado, junta in (
     ('topo-seguir.jpg', 1, {'topo-seguir': 0}, 900, 71),
     ('../repintar-celular/02-pergaminho-novo.jpg', 3, {'pergaminho': 0}, 900, 71),
     ('../repintar-celular/03-cartao-novo.jpg', 2, {'cartao': 0, 'cartao-b': 1}, 900, 71),
-    ('../repintar-celular/07-ic-limpar-novo.jpg', 3, {'ic-limpar': 0}, 256, 71),
     ('../repintar-celular/08-ic-trocar-novo.jpg', 3, {'ic-trocar': 0}, 256, 71),
     ('../repintar-celular/10-aba2-ic-gold-novo.jpg', 3, {'aba2-ic-gold': 1}, 256, 71),
     ('../repintar-celular/11-aba2-ic-type-novo.jpg', 3, {'aba2-ic-type': 0}, 256, 71),
