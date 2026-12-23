@@ -146,16 +146,18 @@
   .lousa .fala::before { z-index: 1; margin: -2px 0 0 2px; width: calc(.022 * var(--sw) - 4px); height: calc(.052 * var(--s) - 5px); background: var(--miolo); }
 }
 /* No campo, a fala e os botões do treino são um bilhete só: o papel da folha-rua, sem os furos (a .gralha é a vaga; o bilhete cresce dentro dela) */
-.bilhete { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--ave, 64px) minmax(0, 1fr); grid-template-areas: "ave fala" "ave pe"; align-items: start; column-gap: 8px; padding: 12px 14px 6px 8px; color: var(--tinta); text-align: left; text-shadow: none; }
+.bilhete { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--ave, 100px) minmax(0, 1fr); grid-template-areas: "ave fala" "ave pe"; align-items: start; column-gap: 8px; padding: 12px 14px 6px 8px; color: var(--tinta); text-align: left; text-shadow: none; }
 .bilhete::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: 22px; border-image: url(../arte/ui/folha-rua-cel.webp) 80 fill stretch;
   background: linear-gradient(#f5eedb 0 0) center / calc(100% - 38px) calc(100% - 8px) no-repeat border-box, linear-gradient(#f5eedb 0 0) center / calc(100% - 8px) calc(100% - 38px) no-repeat border-box; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
-.bilhete .ave { grid-area: ave; width: 100%; height: 72px; }
+.bilhete .ave { grid-area: ave; align-self: end; width: 100%; height: 112px; margin-top: -40px; }
 .bilhete .fala { grid-area: fala; padding: 0; border-radius: 0; background: none; box-shadow: none; font-size: clamp(14px, 4vw, 17px); line-height: 1.28; }
 .bilhete .fala::after { display: none; }
 .bl-pe { grid-area: pe; display: flex; align-items: center; gap: 14px; min-height: 44px; margin-top: 2px; }
+/* baixa a pose de asas antes: ela entra de repente, quando a forma fecha */
+.bilhete::after { content: ""; position: absolute; width: 1px; height: 1px; opacity: 0; background: url(../arte/mesa/gralha-asas.webp); }
 /* a trilha corre na beirada de cima do bilhete */
 .bilhete:has(.avanco) { padding-top: 26px; }
-.bilhete .avanco { --t: 11px; position: absolute; left: 16px; right: 16px; top: 10px; color: var(--tinta); }
+.bilhete .avanco { --t: 11px; position: absolute; right: 16px; top: 10px; width: 50%; color: var(--tinta); }
 .bl-link { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); font: 600 15px/1.2 var(--letra-texto); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bl-link:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
 .bl-pe .ui-tinta { width: auto; min-width: 100px; min-height: 44px; margin: 0 0 0 auto; padding: 4px 16px; font-size: 18px; }
@@ -166,9 +168,8 @@
 /* campo parado: a forma fica visível, sem sumir, e a faixa mostra só a conta */
 .partida.pausa .casa.clr .carta { opacity: 1; }
 .partida.pausa .casa.clr { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 16px 4px rgba(255, 236, 190, .8); }
-.partida.tut.pausa .previa .msg { display: none; }
-.partida.tut.pausa > .previa { border: solid transparent; border-width: 8px 14px; border-image: url(../arte/mesa/etiqueta.webp) 24 fill / 12px stretch; background: var(--forro-faixa); color: var(--tinta); }
-.partida.tut.pausa > .previa .conta { color: var(--tinta); text-shadow: none; font-weight: 800; }
+/* no treino a gralha diz tudo, inclusive a conta: a faixa só fica para as cores do Coringa */
+.partida.tut .previa :is(.msg, .conta) { display: none !important; }
 /* campo parado: o "+33" sobe para cima da casa e não esconde o número da carta; na fileira de cima fica no pé da casa */
 .partida.tut.pausa .pop { top: auto; bottom: calc(100% + 2px); padding: 0 .25em; }
 .partida.tut.pausa .casa:nth-child(-n+3) .pop { bottom: 2px; }
