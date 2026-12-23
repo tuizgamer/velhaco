@@ -60,8 +60,8 @@ html:has(.mascate) { background: #131b30; }
 .oferta:focus-visible { outline: 0; }
 .oferta:focus-visible .tamp { outline: 3px solid #fff; outline-offset: 2px; border-radius: 50%; }
 
-/* o quadro do cavalete, do mais ao menos importante: nome no topo, o que faz e, no pé, a raridade à esquerda e a tábua à direita (não mudam de lugar entre uma tampinha e outra) */
-.ms-quadro { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); width: calc(.61 * var(--sw)); top: calc(var(--ea) + .597 * var(--s) + .12 * var(--eb)); height: calc(.158 * var(--s) + .88 * var(--eb)); display: grid; grid-template: "n n" auto "d d" minmax(0, 1fr) "t a" auto / minmax(0, 1fr) auto; column-gap: calc(.02 * var(--sw)); text-align: left; }
+/* o quadro do cavalete, do mais ao menos importante: nome no topo, o que faz e, no pé, a raridade (não muda de lugar entre uma tampinha e outra) */
+.ms-quadro { position: absolute; left: calc(var(--x0) + .195 * var(--sw)); width: calc(.61 * var(--sw)); top: calc(var(--ea) + .597 * var(--s) + .12 * var(--eb)); height: calc(.158 * var(--s) + .88 * var(--eb)); display: grid; grid-template: "n" auto "d" minmax(0, 1fr) "t" auto / minmax(0, 1fr); text-align: left; }
 .ms-quadro > * { min-width: 0; margin: 0; }
 .ms-nome { font-family: var(--letra-giz); font-weight: 400; font-synthesis: none; -webkit-text-stroke: .022em; text-transform: uppercase; white-space: nowrap; }
 .ms-nome { grid-area: n; font-size: max(20px, calc(.066 * var(--sw))); line-height: .92; } /* o maior nome nos 3 idiomas tem 9,1em: cabe numa linha */
@@ -70,20 +70,35 @@ html:has(.mascate) { background: #131b30; }
 .ms-desc .ms-fin { display: block; }
 .ms-quadro > .ms-dica { grid-area: 1 / 1 / -1 / -1; align-self: center; text-wrap: balance; }
 
-/* tábuas: o botão tem pelo menos 44px de toque; a madeira (::before) fica no tamanho da pintura */
+/* tábuas (.ms-tabua): só a lousa do tutorial usa (tutorial.css dá a madeira e o lugar). O botão tem pelo menos 44px de toque */
 .ms-tabua { --th: calc(.0565 * var(--s)); position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 44px; margin: 0; padding: 0 4px; border: 0; background: none; color: #f1ddb2; font: 700 calc(.042 * var(--sw))/1.05 var(--letra-titulo); font-variant-numeric: lining-nums tabular-nums; text-align: center; text-transform: uppercase; text-shadow: 0 2px 2px rgba(30, 12, 2, .8); }
 .ms-tabua::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 50%; height: var(--th); translate: 0 -50%; border-radius: 6px; background: var(--madeira) center / 100% 100% no-repeat; }
-.ms-tabua:not([aria-disabled="true"]):hover::before { filter: brightness(1.12); }
-.ms-tabua[aria-disabled="true"] { opacity: 1; color: #c9bda5; }
-.ms-tabua[aria-disabled="true"]::before { filter: grayscale(.7) brightness(.7); box-shadow: none; }
-.ms-quadro > .ms-acao { grid-area: a; --th: calc(.0395 * var(--s)); --madeira: url(../arte/ui/ms-tabua-comprar.webp); width: calc(.33 * var(--sw)); min-width: max-content; height: max(44px, var(--th)); margin-block: calc((var(--th) - max(44px, var(--th))) / 2); font-size: calc(.0385 * var(--sw)); white-space: nowrap; }
+.ms-tabua:hover::before { filter: brightness(1.12); }
 .ms-acao::before { box-shadow: 0 0 16px 2px rgba(255, 186, 80, .5); }
-.mascate footer > .ms-tabua { position: absolute; top: calc(var(--tb) + .9457 * var(--s)); translate: 0 -50%; height: max(44px, var(--th)); }
-.mascate footer > .ms-rer { --madeira: url(../arte/ui/ms-tabua-rer.webp); left: calc(var(--x0) + .0549 * var(--sw)); width: calc(.4345 * var(--sw)); }
-.mascate footer > .seguir { --madeira: url(../arte/ui/ms-tabua-seg.webp); left: calc(var(--x0) + .5179 * var(--sw)); width: calc(.4239 * var(--sw)); }
-.ms-rer small { font: 700 max(14px, calc(.03 * var(--sw)))/1 var(--letra-texto); text-transform: none; color: #ffe9b0; }
-.ms-tabua:has(small)::before { height: max(46px, var(--th)); } /* o motivo pode quebrar em 2 linhas */
 .ms-tabua:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
+
+/* os três botões do Mascate: etiqueta de papel (compra e venda), etiqueta do rerrolar no peito da gralha e letra de giz no chão (seguir) */
+:is(.mascate, .g-ms) :is(.ms-etq, .ms-rer, .ms-giz) { display: flex; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; font-variant-numeric: lining-nums tabular-nums; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(.mascate, .g-ms) :is(.ms-etq, .ms-rer, .ms-giz):focus-visible { outline: 3px solid #fff; outline-offset: 0; }
+/* o texto fica no papel à direita do furo (27% a 96% da peça) */
+:is(.mascate, .g-ms) .ms-etq { --w: calc(.54 * var(--sw)); width: var(--w); height: max(44px, var(--w) * 2 / 9); padding: 0 calc(.04 * var(--w)) 0 calc(.27 * var(--w)); background: url(../arte/ui/ms-etq.webp) center / 100% 100% no-repeat; color: #4a2410; font: 700 calc(.042 * var(--sw))/1 var(--letra-titulo); white-space: nowrap; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
+:is(.mascate, .g-ms) .ms-etq:not([aria-disabled="true"]):hover { filter: brightness(1.07) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
+:is(.mascate, .g-ms) .ms-etq[aria-disabled="true"] { opacity: 1; filter: grayscale(.6) brightness(.78) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); cursor: default; }
+/* a arte vai no ::before: a peça é mais estreita que os 44px de toque */
+:is(.mascate, .g-ms) .ms-rer { --pw: calc(.088 * var(--sw)); width: max(44px, var(--pw)); height: calc(var(--pw) * 489 / 260); isolation: isolate; color: #4a2410; font: 700 max(14px, calc(.038 * var(--sw)))/1 var(--letra-titulo); transform-origin: 50% 0; }
+:is(.mascate, .g-ms) .ms-rer::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: var(--pw); translate: -50% 0; background: url(../arte/ui/ms-rer.webp) center / 100% 100% no-repeat; }
+:is(.mascate, .g-ms) .ms-rer b { position: absolute; left: 50%; top: 81%; translate: -50% -50%; font: inherit; white-space: nowrap; }
+:is(.mascate, .g-ms) .ms-rer .longo { scale: .82 1; } /* 2 dígitos: aperta só na largura */
+:is(.mascate, .g-ms) .ms-rer:hover { filter: brightness(1.07); }
+:is(.mascate, .g-ms) .ms-rer.fora { filter: brightness(.55) saturate(.6); }
+:is(.mascate, .g-ms) .ms-rer.sel { scale: 1.1; filter: drop-shadow(0 0 3px #ffd27a) drop-shadow(0 0 9px #ffb43c); }
+:is(.mascate, .g-ms) .ms-rer.fora.sel { filter: brightness(.8) drop-shadow(0 0 3px #ffd27a) drop-shadow(0 0 9px #ffb43c); }
+:is(.mascate, .g-ms) .ms-giz { color: var(--giz); -webkit-text-stroke: .022em; font: 600 max(16px, calc(.05 * var(--sw)))/1 var(--letra-giz); font-synthesis: none; text-align: center; text-wrap: balance; text-shadow: var(--sombra-giz); }
+:is(.mascate, .g-ms) .ms-giz:hover { color: var(--giz); }
+.mascate .ms-rer { position: absolute; left: calc(var(--x0) + .462 * var(--sw)); top: calc(var(--ea) + .517 * var(--s)); translate: -50% -50%; }
+.mascate footer > :is(.ms-etq, .ms-giz) { position: absolute; top: calc(var(--tb) + .9457 * var(--s)); translate: -50% -50%; }
+.mascate footer > .ms-etq { left: calc(var(--x0) + .67 * var(--sw)); rotate: 4deg; }
+.mascate footer > .ms-giz { left: calc(var(--x0) + .235 * var(--sw)); width: calc(.34 * var(--sw)); }
 
 /* suas Trapaças: o fio, o título e as 5 vagas */
 .ms-fio { position: absolute; left: calc(var(--x0) + .18 * var(--sw)); width: calc(.6376 * var(--sw)); top: calc(var(--tb) + .7555 * var(--s)); height: calc(.0149 * var(--s)); background: url(../arte/ui/ms-fio.webp) center / 100% 100% no-repeat; }
@@ -100,6 +115,8 @@ html:has(.mascate) { background: #131b30; }
 /* na galeria a oferta fica sozinha num pedaço de chão */
 .galeria .g-oferta { --sw: 360px; position: relative; width: 56px; height: 120px; margin: 10px 20px; }
 .galeria .g-oferta .oferta { position: absolute; inset: 0; width: 100%; height: 100%; }
+.galeria .g-ms { --sw: 360px; --s: 640px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin: 10px 20px; }
+.galeria .g-ms :is(.ms-etq, .ms-rer, .ms-giz) { position: relative; }
 
 /* computador: o palco 16:9 estica no máximo 10%; além disso o resto fica da cor da noite. Frações de --sw (largura) e --s (altura) do palco */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
@@ -138,12 +155,12 @@ html:has(.mascate) { background: #131b30; }
   .ms-nome { font-size: max(20px, calc(.0285 * var(--sw))); line-height: 1; }
   .ms-tipo { font-size: max(18px, calc(.0135 * var(--sw))); }
   .ms-desc { margin-top: calc(.018 * var(--s)); font-size: max(18px, calc(.0165 * var(--sw))); line-height: 1.25; }
-  .ms-quadro > .ms-acao { --th: calc(.0655 * var(--s)); width: calc(.1666 * var(--sw)); font-size: calc(.019 * var(--sw)); }
-  .ms-tabua { font-size: calc(.019 * var(--sw)); }
-  .ms-rer small { font-size: max(18px, calc(.0125 * var(--sw))); }
-  .mascate footer > .ms-tabua { --th: calc(.0734 * var(--s)); top: calc(var(--ea) + .8952 * var(--s)); }
-  .mascate footer > .ms-rer { left: calc(var(--x0) + .6176 * var(--sw)); width: calc(.1722 * var(--sw)); }
-  .mascate footer > .seguir { left: calc(var(--x0) + .7991 * var(--sw)); width: calc(.1641 * var(--sw)); }
+  :is(.mascate, .g-ms) .ms-etq { --w: calc(.272 * var(--sw)); font-size: calc(.0218 * var(--sw)); }
+  :is(.mascate, .g-ms) .ms-rer { --pw: calc(.045 * var(--sw)); font-size: max(18px, calc(.0175 * var(--sw))); }
+  :is(.mascate, .g-ms) .ms-giz { color: var(--giz80); font-size: max(18px, calc(.026 * var(--sw))); white-space: nowrap; }
+  .mascate .ms-rer { left: calc(var(--x0) + .2943 * var(--sw)); top: calc(var(--ea) + .69 * var(--s)); }
+  .mascate footer > .ms-etq { left: calc(var(--x0) + .764 * var(--sw)); top: calc(var(--ea) + .896 * var(--s)); rotate: 5deg; }
+  .mascate footer > .ms-giz { left: calc(var(--x0) + .295 * var(--sw)); width: max-content; top: calc(var(--ea) + .94 * var(--s)); }
   .ms-fio { left: calc(var(--x0) + .6522 * var(--sw)); width: calc(.2753 * var(--sw)); top: calc(var(--ea) + .586 * var(--s)); height: calc(.012 * var(--s)); }
   .mascate h2 { left: calc(var(--x0) + .6552 * var(--sw)); top: calc(var(--ea) + .717 * var(--s)); font-size: max(18px, calc(.0135 * var(--sw))); }
   .mascate .tamps .tamp { --d: calc(.0455 * var(--sw)); top: calc(var(--ea) + .648 * var(--s)); }

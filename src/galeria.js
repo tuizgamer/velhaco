@@ -83,6 +83,14 @@ const blocos = () => [
     ['dá para comprar', { id: 'diag', fin: 'base', price: 4, ok: 0 }], ['escolhida', { id: 'mono', fin: 'prisma', price: 14, ok: 0 }, {}, true], ['travada', { id: 'zero', fin: 'holo', price: 9, ok: 0 }, { bought: 1 }],
     ['sem espaço', { id: 'bolso', fin: 'base', price: 4, ok: 0 }, { mods: Array(5).fill({}) }], ['Molde', { molde: 'Quadrado', price: 3, ok: 0 }],
   ].map(([l, o, r, sel]) => item(`<div class="g-oferta">${oferta(o, 0, { coins: 20, mods: [], bought: 0, lv: { Linha: 0, T: 0, Quadrado: 2, Z: 0 }, ...r }, sel)}</div>`, l)).join('')),
+  bloco('Botões do Mascate', [
+    ['confirmar', `<button class="ms-etq ms-acao" type="button"><span data-cabe>${esc(t('shop.reroll', { p: 1 }))}</span></button>`],
+    ['confirmar, apagada', `<button class="ms-etq ms-acao" type="button" aria-disabled="true"><span data-cabe>${esc(t('shop.lock'))}</span></button>`],
+    ['rerrolar', '<button class="ms-rer" type="button"><b data-cabe>T$1</b></button>'],
+    ['rerrolar escolhido', '<button class="ms-rer sel" type="button" aria-pressed="true"><b data-cabe>T$2</b></button>'],
+    ['rerrolar fora', '<button class="ms-rer fora" type="button"><b class="longo" data-cabe>T$10</b></button>'],
+    ['seguir', `<button class="ms-giz seguir" type="button"><span>${esc(t('ms.sem'))}</span></button>`],
+  ].map(([l, h]) => item(`<div class="g-ms">${h}</div>`, l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
   bloco('Tampinhas no campo', [['agiu ×', ['agiu'], '×2'], ['agiu +', ['agiu'], '+6'], ['agiu T$', ['agiu'], 'T$1'], ['vai valer', ['vai']], ['apagada', ['apagada']], ['fixa', ['fixa']]]
     .map(([l, est, val], i) => item(`<div class="tamps">${tampinha({ id: est[0] === 'fixa' ? 'mv' : MODS[i].id }, i, false, undefined, est, val)}</div>`, l)).join('')),

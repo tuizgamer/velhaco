@@ -498,7 +498,7 @@ Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca d
 
 - Mostra **3 Trapaças + 1 Molde**. O jogador faz **1 compra por rodada**; as outras ofertas travam. A visita tem 1 rodada, ou mais se várias fases passaram de uma vez (§7.3).
 - **Pular** não dá bônus, só os juros.
-- **Rerrolar:** T$1 na 1ª vez, +T$1 a cada nova vez na mesma visita. Não dá depois de comprar.
+- **Rerrolar:** T$1 na 1ª vez, +T$1 a cada nova vez na mesma rodada. Não dá depois de comprar. Pede confirmação (decisão 20).
 - **Vender Trapaça:** devolve metade do que foi pago, arredondado para baixo.
 - **5 espaços** de Trapaça. Com tudo cheio, é preciso vender uma. O Molde não ocupa espaço.
 - Na loja da fase 1, sempre há uma Trapaça comum de **Posição ou Cascata**, para ensinar.
@@ -779,7 +779,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 | **RN-08** | Online, só apelido gerado por listas, código de amigo e partidas. Sem chat, foto, idade ou e-mail obrigatório. "Apagar minha conta" remove tudo |
 | **RN-09** | O servidor nunca confia na pontuação enviada. Ele refaz a partida com semente, ações e opções |
 | **RN-10** | O que vem do aparelho é validado ao carregar. Dado inválido volta ao padrão, e item desconhecido sai |
-| **RN-11** | Compra é definitiva. Toda compra, venda e fusão pede confirmação, com o produto grande na tela ✅ (19/12/2026: antes, só a partir de T$60; como o botão agora mostra só o preço, vale para todas). No Mascate, o 1º toque escolhe a tampinha e mostra o que ela faz no cavalete; o 2º, na tábua COMPRAR ou VENDER, vale (22/12/2026) |
+| **RN-11** | Compra é definitiva. Toda compra, venda e fusão pede confirmação, com o produto grande na tela ✅ (19/12/2026: antes, só a partir de T$60; como o botão agora mostra só o preço, vale para todas). No Mascate, o 1º toque escolhe a tampinha e mostra o que ela faz no cavalete; o 2º, na etiqueta grande COMPRAR ou VENDER, vale (22/12/2026). Rerrolar segue o mesmo gesto (23/12/2026) |
 | **RN-12** | Carta que está num espaço de baralho fica reservada: não se vende nem se funde |
 | **RN-13** | Recompensa de Velha não se perde: se fechar o jogo, ela espera no menu, com as mesmas 3 opções |
 | **RN-14** | Cada conquista, letra e Trapaça liberada sai uma única vez. Apagar os números não tranca nada |

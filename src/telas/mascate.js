@@ -1,5 +1,5 @@
 // Mascate: a gralha de asas abertas com as ofertas penduradas e, na frente, o cavalete. Nenhuma regra aqui: cada rodada tem 1 compra (rerrolar também trava depois dela), e `next` abre a próxima rodada ou a próxima fase.
-// Tocar numa tampinha (da asa ou sua) só escolhe; a tábua do cavalete compra ou vende.
+// O 1º toque (tampinha da asa, sua, ou o rerrolar) só escolhe e a lousa explica; a etiqueta grande do rodapé confirma a compra, a venda ou o rerrolar.
 import { apply, sellValue } from '../engine/index.js';
 import { modById, RARITY } from '../content/mods.js';
 import { MAX_MODS, REROLL_BASE } from '../content/rules.js';
@@ -16,11 +16,19 @@ import { falar, snd } from '../som/efeitos.js';
 
 // run: a partida em curso, na fase 'shop'
 export function montar(el, { run }, ir) {
-  let sel = null, dita = ''; // sel: data-k da tampinha escolhida ('o2' = oferta 2, 'm0' = Trapaça sua)
+  let sel = null, dita = ''; // sel: data-k do que está escolhido ('o2' = oferta 2, 'm0' = Trapaça sua, 'rer' = rerrolar)
   const comprou = () => { const o = run.offer.find(q => q.ok); return o?.molde ? t('ms.comprou.molde', { name: nomeOferta(o), lv: run.lv[o.molde] }) : t('ms.comprou'); }; // Molde sobe nível e não entra na bandeja: o texto diz isso
   const dica = () => (run.bought ? comprou() : t('ms.toque'));
-  // o que o cavalete mostra: a tampinha escolhida e a ação da tábua (motivo = por que está apagada)
+  const custoRer = () => REROLL_BASE + run.rerolls;
+  // o que a lousa mostra do escolhido, e a ação da etiqueta (motivo = por que está apagada)
   function escolhida() {
+    if (sel === 'rer') {
+      const custo = custoRer(), falta = run.coins < custo;
+      return {
+        nome: t('ms.rer.t'), tipo: '', desc: run.bought ? t('ms.rer.feita') : t('ms.rer.d', { p: custo + 1 }), a: 'rerrolar',
+        acao: run.bought ? t('shop.lock') : falta ? t('shop.need', { p: custo - run.coins }) : t('shop.reroll', { p: custo }), motivo: run.bought || falta,
+      };
+    }
     if (sel?.[0] === 'o') {
       const o = run.offer[+sel.slice(1)], d = dadosOferta(o, run);
       return { ...d, a: 'comprar', acao: d.trava || t('shop.buy', { p: o.price }), motivo: d.trava };
@@ -43,24 +51,25 @@ export function montar(el, { run }, ir) {
   function quadro() {
     const e = escolhida();
     if (!e) return `<p class="ms-dica">${esc(dica())}</p>`;
-    return `<b class="ms-nome" data-cabe>${esc(e.nome)}</b><span class="ms-tipo">${esc(e.tipo)}</span>`
-      + `<p class="ms-desc">${comSimbolos(esc(e.desc))}${e.fin ? `<span class="ms-fin">${comSimbolos(esc(e.fin))}</span>` : ''}</p>`
-      + `<button class="ms-tabua ms-acao" type="button" data-a="${e.a}" data-k="acao" aria-disabled="${!!e.motivo}"><span data-cabe>${esc(e.acao)}</span></button>`;
+    return `<b class="ms-nome" data-cabe>${esc(e.nome)}</b>${e.tipo ? `<span class="ms-tipo">${esc(e.tipo)}</span>` : ''}`
+      + `<p class="ms-desc">${comSimbolos(esc(e.desc))}${e.fin ? `<span class="ms-fin">${comSimbolos(esc(e.fin))}</span>` : ''}</p>`;
   }
   function desenhar(tocado) { // tocado: botão que acabou de ser tocado (no celular o toque nem sempre dá foco)
     const k = tocado ?? (el.contains(document.activeElement) ? document.activeElement.dataset.k : null);
-    const custo = REROLL_BASE + run.rerolls, semRer = run.bought || run.coins < custo;
-    const motivo = run.bought ? t('ms.rer.feita') : run.coins < custo ? t('shop.need', { p: custo - run.coins }) : ''; // por que o rerrolar está apagado: escrito no botão
+    const e = escolhida(), custo = custoRer(), semRer = run.bought || run.coins < custo;
+    const motivo = run.bought ? t('ms.rer.feita') : run.coins < custo ? t('shop.need', { p: custo - run.coins }) : ''; // vai no nome do botão; na tela, a lousa diz
+    const seguir = run.bought ? t(run.rounds > 1 ? 'ms.proxima' : 'shop.next') : t('ms.sem');
     if (!run.dev) ver('mod', run.offer.flatMap(o => o.id || []));
     host.innerHTML = `<section class="tela mascate"><span class="ms-fundo" aria-hidden="true"></span><span class="ms-chao" aria-hidden="true"></span><span class="ms-cav" aria-hidden="true"></span>`
       + `<header>${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn ms-menu', a: 'pausa' })}<h1 data-cabe>${esc(t('shop.title'))}</h1>`
       + `<p class="ms-sub">${esc([t('ms.regra'), run.rounds > 1 ? t('ms.mais', { n: run.rounds - 1 }) : ''].filter(Boolean).join(' · '))}</p>${saldoT(run.coins, t('shop.wallet', { n: run.coins }))}</header>`
       + `<div class="ms-corpo"><div class="ofertas">${run.offer.map((o, i) => (o.ok ? '' : oferta(o, i, run, sel === 'o' + i))).join('')}</div>` // a comprada saiu da asa
+      + `<button class="ms-rer${sel === 'rer' ? ' sel' : ''}${semRer ? ' fora' : ''}" type="button" data-a="rer" data-k="rer" aria-pressed="${sel === 'rer'}" aria-label="${esc([t('shop.reroll', { p: custo }), motivo].filter(Boolean).join('. '))}"><b${custo > 9 ? ' class="longo"' : ''} data-cabe>T$${esc(custo)}</b></button>`
       + `<div class="ms-quadro">${quadro()}</div><span class="ms-fio" aria-hidden="true"></span>`
       + `<h2>${esc(t('shop.owned', { n: run.mods.length, max: MAX_MODS }))}</h2>`
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, sel === 'm' + i)).join('')}</div></div>`
-      + `<footer><button class="ms-tabua ms-rer" type="button" data-a="rer" data-k="rer" aria-disabled="${!!semRer}" aria-label="${esc([t('shop.reroll', { p: custo }), motivo].filter(Boolean).join('. '))}"><span data-cabe>${esc(t('shop.reroll', { p: custo }))}</span>${motivo ? `<small data-cabe>${esc(motivo)}</small>` : ''}</button>`
-      + `<button class="ms-tabua seguir" type="button" data-a="seguir" data-k="seguir"${run.rounds > 1 ? '' : ` aria-label="${esc(t('shop.next.aria', { n: run.blind + 2 }))}"`}><span data-cabe>${esc(t(run.rounds > 1 ? 'ms.proxima' : 'shop.next'))}</span></button></footer></section>`;
+      + `<footer>${e ? `<button class="ms-etq ms-acao" type="button" data-a="${e.a}" data-k="acao" aria-disabled="${!!e.motivo}"><span data-cabe>${esc(e.acao)}</span></button>` : ''}`
+      + `<button class="ms-giz seguir" type="button" data-a="seguir" data-k="seguir"${run.rounds > 1 ? '' : ` aria-label="${esc(`${seguir}. ${t('shop.next.aria', { n: run.blind + 2 })}`)}"`}><span>${esc(seguir)}</span></button></footer></section>`;
     if (k) (el.querySelector(`[data-k="${k}"]`) ?? el.querySelector('.seguir')).focus();
   }
   const refazer = k => { desenhar(k); const f = fala(); say(f); if (f !== dita) falar(dita = f, 0.25); };
@@ -68,7 +77,7 @@ export function montar(el, { run }, ir) {
   const ACOES = {
     comprar: () => apply(run, { t: 'buy', o: +sel.slice(1) }),
     vender: () => apply(run, { t: 'sell', m: +sel.slice(1) }),
-    rer: () => apply(run, { t: 'reroll' }),
+    rerrolar: () => apply(run, { t: 'reroll' }),
     seguir: () => apply(run, { t: 'next' }),
   };
   const clique = e => {
@@ -80,17 +89,17 @@ export function montar(el, { run }, ir) {
       return;
     }
     if (d.a === 'pausa') { snd('sel'); return P.abrir(); }
-    if (d.o != null || d.m != null) { // escolher (tocar de novo solta)
+    if (d.o != null || d.m != null || d.a === 'rer') { // escolher (tocar de novo solta)
       snd('sel');
       sel = sel === d.k ? null : d.k;
       return refazer(d.k);
     }
-    if (!ACOES[d.a]?.()) return snd('bad'); // o motivo está escrito no botão
+    if (!ACOES[d.a]?.()) return snd('bad'); // o motivo está escrito na etiqueta
     snd(d.a === 'comprar' ? 'buy' : d.a === 'vender' ? 'coin' : 'sel');
     sel = null;
     guardarPartida(run);
     if (run.phase !== 'shop') return ir(ondeVai(run), { run });
-    refazer(d.k);
+    refazer(d.a === 'rerrolar' ? 'rer' : d.k); // depois de rerrolar o foco não pode cair no seguir: um Enter repetido sairia da loja
   };
   el.addEventListener('click', clique); // #tela continua entre as telas: precisa soltar ao sair
 
