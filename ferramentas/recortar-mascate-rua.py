@@ -119,29 +119,6 @@ salvar(solta(272, 2028, 1236, 2068), 'ui/ms-fio.webp', KC)
 salvar(solta(100, 152, 196, 236), 'ui/ms-menu.webp', KC)
 
 
-def tabua(nome, caixa, limpo, brilho=0):
-    """Tábua sem letra: as duas pontas como estão e, no meio, um trecho limpo esticado (o veio é deitado)."""
-    x0, y0, x1, y1 = caixa
-    esq, (a, b), dir_ = limpo
-    q = solta(x0 - brilho, y0 - brilho, x1 + brilho, y1 + brilho, 8, 90) if brilho else np.zeros((y1 - y0, x1 - x0, 4), 'float32')
-    dentro = CEL[y0:y1, x0:x1].copy()
-    meio = cv2.resize(dentro[:, a - x0:b - x0], (dir_ - esq, y1 - y0), interpolation=cv2.INTER_LINEAR)
-    dentro[:, esq - x0:dir_ - x0] = meio
-    m = np.zeros(dentro.shape[:2], 'uint8')
-    cv2.rectangle(m, (12, 0), (m.shape[1] - 13, m.shape[0] - 1), 255, -1)
-    cv2.rectangle(m, (0, 12), (m.shape[1] - 1, m.shape[0] - 13), 255, -1)
-    for px in (12, m.shape[1] - 13):
-        for py in (12, m.shape[0] - 13):
-            cv2.circle(m, (px, py), 12, 255, -1, cv2.LINE_AA)
-    al = m[..., None] / 255
-    q[brilho:brilho + y1 - y0, brilho:brilho + x1 - x0] = q[brilho:brilho + y1 - y0, brilho:brilho + x1 - x0] * (1 - al) + np.dstack([dentro, m]) * al
-    salvar(q, f'ui/{nome}.webp', KC)
-
-
-tabua('ms-tabua-rer', (83, 2466, 740, 2618), (148, (137, 153), 690), 0)
-tabua('ms-tabua-comprar', (484, 1897, 1026, 2003), (540, (522, 540), 975), 0)
-
-
 def etiqueta(nome, fonte, largura):
     """Peça solta sobre magenta (também no furo e entre os cordões): o fundo e o halo viram transparência, o rosa sai da cor, corte rente."""
     p = ler(fonte)
