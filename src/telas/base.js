@@ -4,6 +4,7 @@ import { gravar, ler } from '../meta/perfil.js';
 import { setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
 import { music, setMusicVol } from '../som/musica.js';
 import { t } from '../i18n.js';
+import { tempo } from './tempos.js';
 import { esc } from '../pecas/esc.js';
 import { quadroPausa, quadroRegras } from '../pecas/quadros.js';
 export const ondeVai = run => ({ play: 'partida', shop: 'mascate', map: 'mapa', event: 'evento', lost: 'fim', victory: 'fim' })[run.phase];
@@ -37,8 +38,8 @@ export function ligar(el, html, agir, depois) {
 export const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('com-mov');
 
 // Troca de tela com a imagem escurecendo: espera a animação de saída, escurece, chama `trocar` e clareia. Toque ou tecla no meio pula para o fim.
-export function esmaecer(trocar, { espera = 0, dura = 2000 } = {}) {
-  if (semMovimento()) return trocar();
+// Vale também com movimento reduzido: só muda a luz, nada anda.
+export function esmaecer(trocar, { espera = 0, dura }) {
   const tela = document.getElementById('tela'), veu = document.createElement('div');
   veu.className = 'veu';
   document.body.append(veu);
@@ -52,7 +53,7 @@ export function esmaecer(trocar, { espera = 0, dura = 2000 } = {}) {
     veu.style.pointerEvents = 'none';
     tela.inert = false;
     trocar();
-    veu.animate({ opacity: [1, 0] }, { duration: 500, fill: 'both' }).onfinish = () => veu.remove();
+    veu.animate({ opacity: [1, 0] }, { duration: tempo('clarear'), fill: 'both' }).onfinish = () => veu.remove();
   };
 }
 
@@ -108,7 +109,7 @@ export const instalar = () => { const e = oferta; oferta = null; e?.prompt().cat
 // Quadros de Pausa (☰) e Regras (?), dentro e fora da partida (a partida e o Mascate usam os mesmos): cada tela dá os dois <dialog> e o que muda de uma para outra (`info`).
 // escala das animações: 1 normal, 0,5 e 0 = rápidas (opção Animações rápidas)
 export const leVeloz = () => ({ 1: 1, 2: 0.5, 0: 0 })[ler('velhaco.anim')] ?? 1;
-export const lerDicas = () => ler('velhaco.dicas') === '1'; // prévia de sinais e pontos nas casas vazias; desligada até o jogador pedir
+export const lerDicas = () => ler('velhaco.dicas') === '1'; // Ajuda de campo: onde a carta cabe, sinais e pontos nas casas vazias; desligada até o jogador ligar na Pausa
 
 // interruptores de Música e Efeitos: desligar zera o volume e guarda o último, ligar volta a ele (padrões do jogo: 5 e 10)
 const SOM = { mus: { set: setMusicVol, get: () => music.vol, ult: 5 }, sfx: { set: setSfxVol, get: () => vol.sfx, ult: 10 } };

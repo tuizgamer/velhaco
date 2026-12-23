@@ -16,8 +16,8 @@
   /* toldo: seta, saldo e título */
   #tela .evento > header > .ui-bq { position: absolute; left: 15.92%; top: 8.17%; translate: -50% -50%; background: none; }
   #tela .evento > header > .ui-bq .ui-ic { width: calc(47 * var(--k)); height: calc(35 * var(--k)); background: url(../arte/ui/seta-tinta.webp) center / 100% 100% no-repeat; filter: none; -webkit-mask: none; mask: none; }
-  html #tela .evento > header > h1 { position: absolute; left: 49.94%; top: 16.23%; translate: -50% -50%; margin: 0; color: #ebdbbc !important; font: 700 calc(53 * var(--k))/1 var(--letra-titulo); font-family: var(--letra-titulo) !important; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; text-shadow: none !important; -webkit-text-stroke: 0; }
-  html #tela .evento.longo > header > h1 { font-size: calc(46 * var(--k)); }
+  html #tela .evento > header > h1 { position: absolute; left: 49.94%; top: 16.23%; translate: -50% -50%; margin: 0; color: #ebdbbc !important; font: 700 calc(43 * var(--k))/1 var(--letra-titulo); font-family: var(--letra-titulo) !important; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; text-shadow: none !important; -webkit-text-stroke: 0; }
+  html #tela .evento.longo > header > h1 { font-size: calc(38 * var(--k)); }
   /* o "T$" já vem pintado na moeda: o texto "T$n" fica sem tamanho (o leitor de tela ainda o lê) e só o número, de data-n, aparece */
   html #tela .evento.balcao > header > .saldo { position: absolute; right: 13.6%; top: 8.17%; translate: 0 -50%; display: flex; align-items: center; gap: 0; scale: .77 1; transform-origin: right; width: auto; height: auto; padding: 0; background: none; color: #322d3c; font: 700 calc(55 * var(--k))/1 var(--letra-texto); font-size: 0; text-shadow: none; white-space: nowrap; }
   html #tela .evento.balcao > header > .saldo::before { content: ""; flex: none; margin-right: calc(13 * var(--k)); width: calc(max(24px, 55 * var(--k)) / .77); height: max(24px, 55 * var(--k)); background: url(../arte/ui/moeda.webp) center / 100% 100% no-repeat; clip-path: none; }
@@ -90,8 +90,8 @@
   html #tela .evento > footer .ui-placa .ui-t1 { color: inherit !important; font: inherit; font-family: var(--letra-texto) !important; letter-spacing: 0; text-shadow: inherit !important; -webkit-text-stroke: inherit; }
   #tela .evento > footer > :focus-visible { outline: 3px solid #fff; outline-offset: 0; }
   /* desligado: véu escuro só na tábua (o botão pode ser mais alto que ela) e letra apagada */
-  #tela .evento > footer > .ui-placa[aria-disabled="true"] { color: #b9a78a; }
-  #tela .evento > footer > .ui-placa[aria-disabled="true"]::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(82 * var(--k) * 1.02); translate: 0 -50%; border-radius: calc(12 * var(--k)); background: rgba(9, 8, 14, .55); }
+  #tela .evento > footer > .ui-placa.ui-placa.ui-placa[aria-disabled="true"] { color: #8f8068; }
+  #tela .evento > footer > .ui-placa[aria-disabled="true"]::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: calc(82 * var(--k) * 1.02); translate: 0 -50%; border-radius: calc(12 * var(--k)); background: rgba(9, 8, 14, .68); }
 
   /* menu DEV: pequeno, no céu acima do toldo */
   html:has(.evento) .dev { top: 0; left: 50%; right: auto; bottom: auto; translate: -50% 0; opacity: .45; }

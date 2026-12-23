@@ -9,8 +9,8 @@ const vigiar = page => {
   page.on('console', m => m.type() === 'error' && erros.push(m.text()));
   return erros;
 };
-// aparelho de quem já viu a abertura e o treino; `mais` acrescenta chaves
-const voltar = (page, mais = {}) => page.addInitScript(g => { sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
+// aparelho de quem já viu a abertura e o treino, com as trocas de tela sem espera; `mais` acrescenta chaves
+const voltar = (page, mais = {}) => page.addInitScript(g => { const anima = Element.prototype.animate; Element.prototype.animate = function (q, o) { return anima.call(this, q, { ...o, delay: 0, duration: 1 }); }; sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
 const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] }, espaco: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
 const a = (page, v) => page.locator(`[data-a="${v}"]`);
 
@@ -126,7 +126,7 @@ for (const deck of ['mono', 'fauna', 'espaco', 'num', 'caos'])
     await page.goto(`/?semente=TESTE1&baralho=${deck}`);
     for (let k = 0; k < 3; k++) {
       await page.locator('.mao button.carta.num').first().click();
-      await page.locator('.casa.alvo').nth(k * 2).click();
+      await page.locator('.casa.vazia').nth(k * 2).click();
       await expect(page.locator('.partida.anim')).toHaveCount(0);
     }
     await page.waitForLoadState('networkidle');
@@ -356,6 +356,8 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await expect(page.locator('.trilha li')).toHaveCount(8);
     await shot(page, `mapa-${parada}`, info);
     if (info.project.name === 'phone') expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1); // a cena cabe sem rolar
+    await expect(page.locator('[data-no][aria-pressed="true"]')).toHaveCount(0); // nada marcado, e confirmar apagado
+    await expect(a(page, 'ok')).toHaveAttribute('aria-disabled', 'true');
     await page.locator(`[data-no="${no}"]`).click(); // tocar só marca (brilho dourado)
     await expect(page.locator(`[data-no="${no}"]`)).toHaveAttribute('aria-pressed', 'true');
     await a(page, 'ok').click();

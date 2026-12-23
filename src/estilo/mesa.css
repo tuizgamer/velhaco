@@ -65,7 +65,7 @@ html.rola { background: var(--fundo); }
 .fala { box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 
 /* treino: no celular, o bilhete entra no lugar das tampinhas */
-.dica { animation: dica 1s ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
+.dica { animation: dica var(--t-dica) ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
 .carta.dica::after, .casa.dica::after { content: "▼"; position: absolute; inset: auto 0 auto 0; top: -6px; width: auto; height: auto; background: none; color: #fff; font-size: 22px; line-height: 1; text-align: center; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 @keyframes dica { 50% { outline-color: #f2a71b; } }
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {

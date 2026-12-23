@@ -29,7 +29,7 @@ html.rola, html.rola body { height: auto; overflow: auto; }
 }
 [aria-disabled="true"] { opacity: .5; }
 .bt[aria-disabled="true"] { border-style: dashed; }
-/* .com-mov: o menu DEV liga as animações mesmo com o aparelho pedindo menos movimento */
+/* o Pitaco do Título (.tt-o) pisca e grita sempre: troca de desenho, nada anda. .com-mov: o menu DEV liga as animações mesmo com o aparelho pedindo menos movimento */
 @media (prefers-reduced-motion: reduce) {
-  html:not(.com-mov) *, html:not(.com-mov) *::before, html:not(.com-mov) *::after { animation: none !important; transition: none !important; }
+  html:not(.com-mov) *:not(.tt-o i), html:not(.com-mov) *::before, html:not(.com-mov) *::after { animation: none !important; transition: none !important; }
 }

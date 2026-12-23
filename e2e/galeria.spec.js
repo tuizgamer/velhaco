@@ -37,22 +37,22 @@ test('o carimbo nasce desligado, o menu DEV liga, a escolha fica guardada, e no 
   await page.addInitScript(() => { if (localStorage.getItem('velhaco.dicas') === null) localStorage.setItem('velhaco.dicas', '1'); }); // a prévia nas casas nasce desligada (Opções)
   await page.goto('http://localhost:4174/?semente=TESTE1');
   await expect(page.locator('.carimbo')).toBeHidden(); // desligado por padrão
-  await page.locator('.dev summary').click();
+  await page.locator('.dev > summary').click();
   await expect(page.locator('[data-dev="carimbo"]')).toHaveText('Carimbo: não');
   await page.locator('[data-dev="carimbo"]').click();
   await expect(page.locator('.carimbo')).toBeVisible();
   await page.reload();
   await expect(page.locator('.carimbo')).toBeVisible(); // a escolha fica guardada
-  await page.locator('.dev summary').click();
+  await page.locator('.dev > summary').click();
   await page.locator('[data-dev="carimbo"]').click();
   await expect(page.locator('.carimbo')).toBeHidden();
   await page.goto('/?semente=TESTE1');
   await expect(page.locator('.casa').first()).toBeVisible();
   await expect(page.locator('.carimbo')).toBeHidden(); // no build público
   await page.goto('http://localhost:4174/?semente=TESTE1');
-  await page.locator('.dev summary').click();
+  await page.locator('.dev > summary').click();
   await page.locator('[data-dev="carimbo"]').click();
-  await page.locator('.dev summary').click(); // fecha o menu DEV: aberto, ele cobre o tabuleiro no celular
+  await page.locator('.dev > summary').click(); // fecha o menu DEV: aberto, ele cobre o tabuleiro no celular
   // ajuda de campo: sem ela, a carta escolhida não mostra onde cabe nem o resultado, mas ainda joga
   const carta = page.locator('.mao .num').first(), casas = page.locator('.casa');
   await carta.click();
@@ -65,11 +65,11 @@ test('o carimbo nasce desligado, o menu DEV liga, a escolha fica guardada, e no 
     document.body.append(p); const c = getComputedStyle(p.firstChild).backgroundColor; p.remove(); return c;
   }));
   expect(new Set(cores).size).toBe(5);
-  await page.locator('.dev summary').click();
-  await page.locator('[data-dev="ajuda"]').click();
-  await expect(page.locator('[data-dev="ajuda"]')).toHaveText('Ajuda de campo: não');
-  await expect(page.locator('.fantbox').first()).toBeHidden();
-  await page.locator('.dev summary').click();
+  await page.locator('[data-a="pausa"]').click();
+  await page.locator('dialog[open] [data-a="dicas"]').click(); // a ajuda de campo se liga e desliga na Pausa
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.fantbox')).toHaveCount(0);
+  await expect(page.locator('.casa.alvo')).toHaveCount(0);
   await casas.nth(0).click();
   await expect(page.locator('.casa .carta')).toHaveCount(2);
   await page.goto('/?semente=TESTE1');
@@ -81,11 +81,27 @@ test('atalhos do menu DEV abrem cada tela sem erro nem mexer no progresso', asyn
   const erros = [];
   page.on('pageerror', e => erros.push(e.message));
   await page.goto('http://localhost:4174/');
-  for (const [k, cls] of [['titulo', 'titulo'], ['menu', 'menu'], ['abertura', 'abertura'], ['final', 'final'], ['mapa', 'mapa'], ['mascate', 'mascate'], ['evento', 'evento'], ['vitoria', 'venceu'], ['derrota', 'perdeu'], ['treino', 'tut']]) {
-    await page.locator('.dev summary').click();
+  for (const [k, cls] of [['titulo', 'titulo'], ['menu', 'menu'], ['abertura', 'abertura'], ['final', 'final'], ['mapa', 'mapa'], ['mascate', 'mascate'], ['evento', 'evento'], ['vitoria', 'venceu'], ['derrota', 'perdeu'], ['partida', 'partida'], ['risca', 'partida'], ['treino', 'tut']]) {
+    await page.locator('.dev > summary').click();
     await page.locator(`[data-ir="${k}"]`).click();
     await expect(page.locator(`#tela .${cls}`).first()).toBeVisible();
   }
   expect(await page.evaluate(() => [localStorage.getItem('velhaco.partida'), localStorage.getItem('velhaco.bank')])).toEqual([null, null]);
   expect(erros).toEqual([]);
+});
+
+test('tempos do menu DEV: valem na hora, ficam guardados e voltam ao padrão', async ({ page }) => {
+  await page.goto('http://localhost:4174/');
+  const abrir = async () => { await page.locator('.dev > summary').click(); await page.locator('.dev-t > summary').click(); };
+  const css = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--t-grito'));
+  await abrir();
+  await page.locator('[data-t="grito"]').fill('0.3');
+  await page.locator('[data-t="grito"]').blur();
+  expect(await css()).toBe('300ms');
+  await page.reload();
+  await expect(page.locator('[data-t="grito"]')).toHaveValue('0.3');
+  expect(await css()).toBe('300ms');
+  await abrir();
+  await page.locator('[data-dev="padrao"]').click();
+  expect(await css()).toBe('1000ms');
 });

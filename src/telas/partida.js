@@ -21,6 +21,7 @@ import { FORMAS, cartaForma } from '../pecas/formas.js';
 import { lousa, lousaTopo } from '../pecas/lousa.js';
 import { tampaArte } from '../pecas/tampinha.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
+import { tempo } from './tempos.js';
 import { criarPausa, leVeloz, lerDicas, ondeVai, semMovimento } from './base.js';
 import { falar, snd } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
@@ -236,7 +237,7 @@ export function montar(el, params, ir) {
         for (const q of dele) for (const a of scoreShape(B2, n, q, 0, run.mods, rules).ag) vale.add(a.i);
         fant = { s: sinais(s), ctr: dele.some(q => q.k === 'Contraste'), pts: dele.length ? total(B2, n, f2, rules, run.mods) - antes : 0 };
       }
-      return casa({ i, n, c: x, foco: i === foco, alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), dica: ativa && sel != null && licao()?.go?.[1] === i, clr: !!anim?.f.clr?.includes(i), caiu: anim?.f.caiu?.[i], pop: anim?.f.pops?.[i], ligs: lig[i] });
+      return casa({ i, n, c: x, foco: i === foco, alvo: (dicas || treino) && alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), dica: ativa && sel != null && licao()?.go?.[1] === i, clr: !!anim?.f.clr?.includes(i), caiu: anim?.f.caiu?.[i], pop: anim?.f.pops?.[i], ligs: lig[i] });
     }).join('');
 
     const tamps = Array.from({ length: MAX_MODS }, (_, i) => {
@@ -333,7 +334,7 @@ export function montar(el, params, ir) {
       if (anim.f.shapes) { music.lvl = anim.f.lvl; snd('score', anim.f.lvl); if (anim.f.ctr.length) snd('contraste'); }
       if (parar && anim.f.shapes) { parar = false; lecionar(passo + 1); pausa = quadros; say(msg); return desenhar(); }
       desenhar();
-      timer = setTimeout(quadros, anim.f.wait * veloz * (reduz ? 0.5 : 1));
+      timer = setTimeout(quadros, tempo(anim.f.shapes ? 'pontos' : anim.f.caiu ? 'queda' : 'gelo') * veloz * (reduz ? 0.5 : 1));
     };
     quadros();
   }
@@ -380,7 +381,7 @@ export function montar(el, params, ir) {
     ag = [];
     usou(c);
     snd('place');
-    if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes, wait: 350 }); // o gelo racha antes de sumir
+    if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes }); // o gelo racha antes de sumir
     resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));
   }
   function descartar() {

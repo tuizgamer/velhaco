@@ -7,13 +7,14 @@ import { botao, saldoT } from '../pecas/quadro.js';
 import { placa, folheto, tampa } from '../pecas/ui.js';
 import { snd, sound, toggleMute } from '../som/efeitos.js';
 import { ligar, ondeVai, botaoTela, agirTela, esmaecer, leVeloz, semMovimento } from './base.js';
+import { tempo } from './tempos.js';
 
 // a gravura cresce até cobrir a janela, com o centro dela no centro da tela
 function aproximar(el) {
   const g = el.querySelector('.gravura').getBoundingClientRect(), cx = g.x + g.width / 2, cy = g.y + g.height / 2;
   const cena = el.querySelector('.cena'), c = cena.getBoundingClientRect(), k = Math.max(innerWidth / g.width, innerHeight / g.height);
   cena.style.transformOrigin = `${cx - c.x}px ${cy - c.y}px`;
-  cena.animate({ transform: ['none', `translate(${innerWidth / 2 - cx}px, ${innerHeight / 2 - cy}px) scale(${k})`] }, { duration: 2400, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' });
+  cena.animate({ transform: ['none', `translate(${innerWidth / 2 - cx}px, ${innerHeight / 2 - cy}px) scale(${k})`] }, { duration: tempo('camera'), easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' });
 }
 
 export function montar(el, _, ir) {
@@ -30,9 +31,9 @@ export function montar(el, _, ir) {
       + `${saldoT(banco(), t('m.bank', { n: banco() }))}<i class="pitaco"></i></div></section>`;
   };
   const entrar = (nome, params) => {
-    const calmo = leVeloz() === 1 && !semMovimento();
-    if (calmo) aproximar(el);
-    esmaecer(() => ir(nome, params), calmo ? { espera: 400 } : { dura: 200 });
+    const rapido = leVeloz() < 1, anda = !rapido && !semMovimento(); // com movimento reduzido a câmera fica parada e a tela só escurece
+    if (anda) aproximar(el);
+    esmaecer(() => ir(nome, params), { espera: anda ? tempo('espera') : 0, dura: tempo('entrar') * (rapido ? 0.15 : 1) });
     return false;
   };
   return ligar(el, html, d => {

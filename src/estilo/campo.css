@@ -44,10 +44,6 @@
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
 }
-/* menu DEV: sem a ajuda de campo, a mesa não mostra onde cabe nem quanto vai dar. O treino continua guiado */
-.sem-ajuda .partida:not(.tut) .fantbox { display: none; }
-.sem-ajuda .partida:not(.tut) .casa.alvo:not(:focus-visible) { outline: 0; background: none; }
-.sem-ajuda .partida:not(.tut) .casa.alvo::before { content: none; }
 /* celular alto: sobra lugar para a lamparina e para a gralha, pousada na plaquinha */
 @media (max-width: 899px) and (min-height: 800px) {
   :root { --h-barra: 84px; }

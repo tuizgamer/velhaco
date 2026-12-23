@@ -37,6 +37,7 @@ import { ler } from './meta/perfil.js';
 import { acordar } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
 import { guardarInstalacao, sincronizarTela } from './telas/base.js';
+import { aplicarTempos } from './telas/tempos.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
 import { montar as mascate } from './telas/mascate.js';
@@ -57,6 +58,7 @@ import { montar as titulo } from './telas/titulo.js';
 import { montarGirar } from './girar.js';
 
 montarGirar();
+aplicarTempos();
 let salvo = null;
 try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
 aplicarIdioma(escolherIdioma(salvo, navigator.languages?.length ? navigator.languages : [navigator.language]));

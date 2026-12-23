@@ -189,10 +189,10 @@ function resolve(run) {
     }
     const cofre = lvl > 0 ? run.mods.findIndex(m => (m.id ?? m) === 'cofre') : -1;
     if (cofre >= 0) junta(ag, { i: cofre, op: 'T$', n: 1 });
-    frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, ag, lvl, score: run.score, wait: 600 });
+    frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, ag, lvl, score: run.score });
     clr.forEach(i => (run.board[i] = null));
     const caiu = descer(run.board, run.size, [...clr]);
-    frames.push({ board: run.board.slice(), caiu, score: run.score, wait: 300 });
+    frames.push({ board: run.board.slice(), caiu, score: run.score });
   }
   return { frames, log };
 }
