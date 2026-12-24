@@ -27,7 +27,7 @@ export function montar(el, _, ir) {
       .replace('<button', `<button aria-label="${esc(`${rot}: ${b.name}`)}"${fora ? ' aria-disabled="true"' : ''}`);
     const seta = (a, aria) => `<button class="seta ${a}" type="button" data-a="${a}" data-k="${a}" aria-label="${esc(aria)}"></button>`;
     // .abertura: a mesma parede, barbante, folheto e livreto aberto (abertura.css)
-    return `<section class="tela parede abertura desafios"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('m.boss'))}</h1></div><div class="corda"></div>`
+    return `<section class="tela parede abertura desafios"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('m.boss'))}</h1></div><i class="chama" aria-hidden="true"></i><div class="corda"></div>`
       + `<div class="ab-folha"><div class="ds-quadro"><div class="ds-fig${risca ? ' v-grande' : ''}">${gravura(b)}${selo}</div></div>`
       + `<div class="ds-tx"><h2>${esc(b.name)}</h2><p>${esc(fora ? t('ds.risca.lock') : b.rule)}</p><i class="risco" aria-hidden="true"></i><p>${esc(t(risca ? 'ds.tag.risca' : 'ds.tag'))}</p>`
       + `<div class="ds-nome" role="img" aria-label="${esc(t('ds.prog.aria', { n: letras.length, l: letras.join(', ') || t('ds.nenhuma') }))}">${nome}</div><i class="risco" aria-hidden="true"></i>${enfrentar}</div>`

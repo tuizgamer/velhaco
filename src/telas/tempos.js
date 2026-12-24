@@ -29,6 +29,12 @@ export const TEMPOS = {
   solta: ['Recompensa', 'A carta escolhida se solta e vira', 1100],
   letra: ['Caderno', 'Letra nova carimbada e foto colada', 1300],
   compra: ['Mascate', 'Tampinha voa até o lugar e a moeda sai', 500],
+  pisca: ['Menu e Partida', 'Pitaco pisca e abre o rabo', 900],
+  olho: ['Menu e Partida', 'De quanto em quanto tempo o Pitaco pisca sozinho', 6000],
+  pula: ['Partida', 'Pitaco pula na jogada grande', 900],
+  chama: ['Parede', 'Chama do lampião treme', 3200],
+  vento: ['Parede', 'Barbante e folhetos balançam', 3400],
+  caminho: ['Mapa', 'O giz risca o caminho até a próxima fase', 1400],
   objeto: ['Partida', 'Objeto da Velha (ou o milho) reage ao toque', 1000],
   dica: ['Tutorial', 'Carta e casa da dica pulsam', 1000],
 };

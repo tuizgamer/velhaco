@@ -4,8 +4,17 @@
 .menu { height: 100dvh; overflow: hidden auto; background: #241c18; color: var(--tinta); }
 .logo { margin: 0; background: url(../arte/mesa/logo.webp) center / contain no-repeat; aspect-ratio: 2.713; font-size: 0; }
 .cena { position: relative; min-height: 100%; background: url(../arte/mesa/parede-pc.webp) center top / auto 860px repeat-x; }
-.cena .pitaco { display: none; }
+.cena :is(.pitaco, .chama) { display: none; }
+/* o toque vale na cabeça e no corpo; pés e rabo passam por cima dos folhetos */
 span.pitaco { pointer-events: none; }
+span.pitaco .no-fio::after { content: ""; position: absolute; inset: 0 28% 30% 0; pointer-events: auto; cursor: pointer; }
+/* o Pitaco: rabo e olho são tiras de 16 quadros (ferramentas/recortar-pitaco.py). Pisca sozinho de tempos em tempos; tocado (.mexe), pisca e abre o rabo em leque */
+.no-rabo, .no-olho { position: absolute; background: 0 0 / 1600% 100% no-repeat; }
+.no-rabo { left: 65.66%; top: 49.87%; width: 34%; height: 42.54%; background-image: url(../arte/mesa/gralha-rabo.webp); }
+.no-olho { left: 11.96%; top: 13.09%; width: 11.13%; height: 13.09%; background-image: url(../arte/mesa/gralha-olho.webp); animation: olho var(--t-olho) steps(16, jump-none) infinite; }
+@keyframes olho { 0%, 85% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+:is(.pitaco, .ave).mexe :is(.no-rabo, .no-olho), .pula :is(.no-rabo, .no-olho), button.pitaco:hover :is(.no-rabo, .no-olho) { animation: quadros var(--t-pisca) steps(16, jump-none); }
+@keyframes quadros { from { background-position: 0 0; } to { background-position: 100% 0; } }
 
 /* o folheto do meio (decisão 26): a fase impressa no papel, a gravura e os botões de tinta; o segundo é menor e em contorno. --q é 1% da largura do folheto */
 .feira-f { --q: calc(var(--larg) / 100); --w: calc(88 * var(--q)); position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; width: var(--larg); height: var(--alt); padding: calc(var(--alt) * .045) 0 calc(var(--alt) * .05); background: var(--capa) center / 100% 100% no-repeat; --capa: url(../arte/ui/fo-feira.webp); filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
@@ -20,9 +29,9 @@ span.pitaco { pointer-events: none; }
 /* a recompensa: o Pitaco segura no bico uma carta virada, com o lacre da Velha vencida; ela balança presa no bico. --vw é a largura da carta */
 button.pitaco { padding: 0; border: 0; background: none; color: #F0E0BE; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* duas camadas: atrás, o rabo e a parte de baixo do bico; na frente, a ave. A carta fica entre as duas. --fio: a faixa em que o barbante da parede aparece por cima do rabo */
-.pitaco > i { position: absolute; inset: 0; }
+:is(.pitaco, .ave) > i { position: absolute; inset: 0; }
 .no-fio { background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; }
-.pitaco .no-tras { background: url(../arte/mesa/gralha-tras.webp) center / contain no-repeat; mask: var(--fio, none); }
+.no-tras { background: url(../arte/mesa/gralha-tras.webp) center / contain no-repeat; mask: var(--fio, none); }
 .pr-c { position: absolute; right: 89.4%; top: 32.8%; rotate: -17deg; width: var(--vw); aspect-ratio: 3 / 4; transform-origin: 100% 0; animation: balanca var(--t-balanca) ease-in-out infinite alternate; }
 .pr-c .verso { position: absolute; inset: 0; width: 100%; }
 .pr-c .ds-selo { right: 50%; bottom: 14%; width: 62%; translate: 50% 0; }
@@ -41,6 +50,13 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
 .menu .saldo::before { content: ""; width: 1.4em; aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
 .menu .saldo::after { font: inherit; font-variant-numeric: lining-nums tabular-nums; }
 
+/* o vento: cada folheto balança preso pelo prendedor, um fora do passo do outro; o do meio, com dois, quase não mexe */
+.cena nav > * { transform-origin: 50% 0; animation: vento var(--t-vento) ease-in-out infinite alternate; }
+.cena nav > :nth-child(2n) { animation-delay: calc(var(--t-vento) * -.55); }
+.cena nav > :nth-child(3n) { animation-delay: calc(var(--t-vento) * -1.3); }
+.cena nav > .feira-f { --vai: .25deg; }
+@keyframes vento { from { transform: rotate(calc(-1 * var(--vai, .9deg))); } to { transform: rotate(var(--vai, .9deg)); } }
+
 /* janela quadrada ou baixa: sem o barbante, os folhetos em fila, e a tela rola */
 @media (min-aspect-ratio: 4/5) {
   .cena { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 12px; background-position: center bottom; }
@@ -49,11 +65,13 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
   .cena .util { order: -1; }
   .feira-f { --larg: 250px; --alt: 344px; }
   .cena .prende { display: none; }
+  .cena nav > * { animation: none; }
 }
 
 /* celular em pé */
 @media (max-aspect-ratio: 4/5) {
   .menu { --p: max(1vw, .5625dvh); --u: min(1vw, .5625dvh); --pin: 5.2dvh; overflow: hidden; }
+  .cena .chama { display: block; --cx: calc(9.06 * var(--p)); --cy: 17.5%; --ct: calc(3.6 * var(--p)); }
   .cena { height: 100%; background: url(../arte/mesa/parede-celular.webp) left top / calc(100 * var(--p)) 100% no-repeat; }
   .cena > *, .cena nav > * { position: absolute; }
   .cena nav { inset: 0; }
@@ -76,6 +94,7 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
 /* computador: a arte 16:9 inteira, no meio; a parede continua para os lados e para baixo */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .menu { --p: min(1vw, 1.7778dvh); --pin: calc(6.3 * var(--p)); overflow: hidden; }
+  .cena .chama { display: block; --cx: calc(50% - 28.94 * var(--p)); --cy: calc(13.45 * var(--p)); --ct: calc(3 * var(--p)); translate: -50% -50%; left: var(--cx); top: var(--cy); }
   .cena { display: block; height: 100%; padding: 0; background-size: calc(134.97 * var(--p)) auto; background-position: center top; }
   .cena > *, .cena nav > * { position: absolute; translate: -50% -50%; left: calc(50% + (var(--x) - 50) * var(--p)); top: calc(var(--y) * var(--p)); }
   .cena nav { position: static; display: block; }

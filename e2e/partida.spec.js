@@ -102,6 +102,7 @@ test('com animação: o placar sobe contando, o giz corta a forma que fechou a f
   await abrir(page);
   await pontuar(page);
   await expect(page.locator('.partida.contando .corte')).toHaveCount(1);
+  await expect(page.locator('.ave.pula')).toHaveCount(1); // jogada grande: o Pitaco pula (à vista só no computador)
   await expect(page.locator('.placa')).toHaveAttribute('aria-label', /^0 /); // ainda não contou
   await expect(page.locator('.placa')).toHaveAttribute('aria-label', /^432 /);
   await expect(page.locator('.fasefim')).toBeHidden(); // o risco vem antes do extrato

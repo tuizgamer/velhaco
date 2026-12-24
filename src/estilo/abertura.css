@@ -6,6 +6,7 @@
 /* o lampião fica na frente da página: a mesma parede por cima, recortada no contorno dele */
 .abertura::after { content: ""; position: absolute; z-index: 2; left: 0; top: 0; width: calc(100 * var(--p)); height: 100%; background: url(../arte/mesa/parede-lisa-cel.webp) 0 0 / 100% 100%; pointer-events: none;
   clip-path: polygon(8.1% 5.5%, 9.6% 5.6%, 9.6% 6.8%, 12% 7.6%, 14.1% 9.6%, 14.6% 12.2%, 14.8% 12.9%, 13.9% 13%, 15.7% 20.1%, 15.4% 20.7%, 13.9% 20.9%, 13.9% 22.1%, 14.6% 22.9%, 13% 23.4%, 5.2% 23.4%, 3.4% 22.9%, 4.2% 22.1%, 4.2% 20.9%, 2.4% 20.6%, 2.1% 20.1%, 3.4% 13%, 3.1% 12.8%, 3.7% 10.2%, 5.7% 7.8%, 8% 6.9%); }
+.abertura .chama { z-index: 3; }
 /* as gravuras (ou as pinturas do final) carregam de uma vez: trocar de quadro não pisca */
 .abertura::before { content: ""; position: absolute; width: 0; height: 0; background: url(../arte/ui/gr-1.webp), url(../arte/ui/gr-2.webp), url(../arte/ui/gr-3.webp), url(../arte/ui/gr-4.webp); }
 .abertura.final::before { background: url(../arte/mesa/final-1.webp), url(../arte/mesa/final-2.webp), url(../arte/mesa/final-3.webp), url(../arte/mesa/final-4.webp); }

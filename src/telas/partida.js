@@ -10,7 +10,7 @@ import { esc } from '../pecas/esc.js';
 import { carta, nomeCarta, nomeCor, vestir } from '../pecas/carta.js';
 import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
-import { carimbo, caixote, gralha } from '../pecas/mesa.js';
+import { carimbo, caixote, gralha, mexer } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
 import { balaoTampa, quadroBaralho, quadroExtrato } from '../pecas/quadros.js';
 import { tampinha } from '../pecas/tampinha.js';
@@ -24,7 +24,7 @@ import { tampaArte } from '../pecas/tampinha.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
 import { cortar } from './corte.js';
 import { tempo } from './tempos.js';
-import { criarPausa, ganhou, leVeloz, lerDicas, ondeVai, semMovimento } from './base.js';
+import { botaoTela, criarPausa, ganhou, leVeloz, lerDicas, ondeVai, semMovimento } from './base.js';
 import { falar, snd } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
 
@@ -329,7 +329,7 @@ export function montar(el, params, ir) {
     tela.classList.toggle('contando', contando());
     tela.classList.toggle('fechou', !!anim?.fecha);
     quadro();
-    if (L0?.lousa) return lousaHtml(L0);
+    if (L0?.lousa) return lousaHtml(L0) + botaoTela('no-canto');
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
     return (!treino && chao !== 'premio' ? '<i class="obj" aria-hidden="true"></i>' : '') + (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
       + `<div class="lousinha"><header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
@@ -338,7 +338,7 @@ export function montar(el, params, ir) {
       + `<div class="tamps">${tamps}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}">${pv}</div>`
-      + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '', treino ? peTreino : undefined)
+      + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '', treino ? peTreino : undefined, contando() && (anim.fecha || anim.f.score - anim.de >= run.target / 4))
       + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || !!licao()?.ler || (semUso(x) && !run.disc), dica: ativa && sel == null && (licao()?.go?.[0] === h || !!licao()?.ds) })).join('')}</div>`
       // as linhas novas só entram quando a animação da pontuação termina; o leitor de tela já ouve a pontuação
       + `<div class="registro" aria-hidden="true"><span class="tit">${esc(t('pt.conta.tit'))}</span><ol>${REC.log.slice(anim ? anim.novas : 0, (anim ? anim.novas : 0) + 3).map(l => `<li><span>${esc(nomeForma(l.ks))}</span><b>${esc('+' + num(l.p))}</b></li>`).join('')}</ol></div>`
@@ -489,7 +489,7 @@ export function montar(el, params, ir) {
   raiz.addEventListener('click', e => {
     if (balao != null && !e.target.closest('.balao, [data-m]')) fechaBalao(); // um toque fora fecha o balão
     if (anim && !pausa) return pular(); // qualquer toque na tela pula a animação
-    if (e.target.matches('.obj')) { e.target.onanimationend = () => e.target.classList.remove('mexe'); return e.target.classList.add('mexe'); } // o objeto do campo reage: enfeite
+    if (e.target.matches('.obj, .ave')) return mexer(e.target); // o objeto do campo reage: enfeite
     const b = e.target.closest('button[data-a],button[data-h],button[data-i],button[data-w],button[data-m]');
     if (!b) return;
     const d = b.dataset;

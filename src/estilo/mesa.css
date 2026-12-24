@@ -10,6 +10,7 @@ html.rola { background: var(--fundo); }
 
 /* poses da gralha: na folha ela olha para a esquerda; aqui, para o tabuleiro */
 .ave { display: block; background: url(../arte/mesa/gralha.webp) left bottom / contain no-repeat; transform: scaleX(-1); }
+.ave > i { display: none; } /* as camadas só no campo do computador (campo-pc.css) */
 .ave.g-dica { background-image: url(../arte/mesa/gralha-dica.webp); }
 .ave.g-asas { background-image: url(../arte/mesa/gralha-asas.webp); }
 .ave.g-aponta { background-image: url(../arte/mesa/gralha-aponta.webp); transform: none; } /* já olha para a direita */

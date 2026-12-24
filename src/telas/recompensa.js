@@ -22,7 +22,7 @@ export function montar(el, { volta } = {}, ir) {
     const col = colecao(), p = col.pend, v = p.boss === 'risca', nome = id => t((v ? 'arm.t.' : 'card.') + id);
     const cartas = rewardChoices(p.boss, p.seed, col.backs.own).map(id => premio({ id, arte: v ? verso(id) : especial(id), nome: nome(id), sel: sel === id })).join('');
     const meio = sel === null ? `<p>${esc(t(v ? 'rw.toque.v' : 'rw.toque'))}</p>` : `<h2>${esc(nome(sel))}</h2>${v ? '' : `<p>${rico(semNome(t('hint.' + sel)))}</p>`}`;
-    return `<section class="tela parede opx recompensa${entra ? ' entra' : ''}"><div class="topo"><h1 data-cabe>${esc(t('rw.title'))}</h1></div><i class="corda"></i><i class="corda c2"></i>`
+    return `<section class="tela parede opx recompensa${entra ? ' entra' : ''}"><div class="topo"><h1 data-cabe>${esc(t('rw.title'))}</h1></div><i class="chama" aria-hidden="true"></i><i class="corda"></i><i class="corda c2"></i>`
       + `<div class="rw-l" role="radiogroup" aria-label="${esc(t('rw.title'))}">${cartas}</div>`
       + `<div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola>`
       + `<div class="rw-q"><span class="ds-fig" aria-hidden="true"><i class="ab-g gv-${esc(p.boss)}"></i><i class="ds-selo selo-${esc(p.boss)}"></i></span><p>${esc(t(v ? 'rw.msg.v' : 'rw.msg', { name: bossById(p.boss)?.name ?? p.boss }))}</p></div>`

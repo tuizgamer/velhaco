@@ -56,7 +56,7 @@ export function montar(el, params, ir) {
     const jogar = botaoTinta(t('m.play'), { a: 'jogar' });
     return `<section class="tela parede baralhos">`
       + `<div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('dk.title'))}</h1></div>`
-      + '<i class="corda c1" aria-hidden="true"></i><i class="corda c2" aria-hidden="true"></i>'
+      + '<i class="chama" aria-hidden="true"></i><i class="corda c1" aria-hidden="true"></i><i class="corda c2" aria-hidden="true"></i>'
       + `<div class="montes">${montes}</div>`
       + `<div class="palco-b" role="group" aria-label="${esc(t('dk.title'))}">${vizinho(-1, 'ped-a')}<div class="ped-i cur">${capaBaralho(visto, !!fora)}<i class="prende" aria-hidden="true"></i></div>${vizinho(1, 'ped-p')}</div>`
       + `<div class="nav${nfil > 1 ? '' : ' uma-fil'}">${seta('ant', t('dk.ant'), fil === 0)}${pontos('pt-cel', DECK_IDS.length, ix, t('dk.nde', { n: ix + 1, max: DECK_IDS.length }))}${pontos('pt-pc', nfil, fil, t('dk.fil', { n: fil + 1, max: nfil }))}${seta('prox', t('dk.prox'), fil === nfil - 1)}</div>`

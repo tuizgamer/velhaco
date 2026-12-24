@@ -64,7 +64,7 @@ function folha() {
 }
 
 const SFX = {
-  page: [[196, 0.04, 'triangle'], [131, 0.08, 'triangle']], // toque grave: Título, abertura e abas do Caderno
+  page: [[196, 0.04, 'triangle'], [131, 0.08, 'triangle']], // toque grave: Título e Abertura
   sel: [[440, 0.05, 'sine']],
   place: [[220, 0.09, 'triangle'], [330, 0.07, 'triangle']],
   bad: [[140, 0.15, 'sawtooth']],

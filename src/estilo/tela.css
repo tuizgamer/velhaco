@@ -36,6 +36,10 @@
 .bt.tela-cheia { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; background: none; border: 0; box-shadow: none; }
 .tela-cheia::before { content: ""; width: 34px; height: 34px; background: url(../arte/ui/ic-tela-abrir.webp) center / contain no-repeat; }
 .tela-cheia[aria-pressed="true"]::before { background-image: url(../arte/ui/ic-tela-sair.webp); }
+/* no canto de cima, à esquerda (Título, Abertura e lousa do tutorial): a tampinha, como no menu */
+.bt.tela-cheia.no-canto { --tam: 48px; position: absolute; z-index: 11; left: max(10px, env(safe-area-inset-left, 0px)); top: max(8px, env(safe-area-inset-top, 0px)); width: var(--tam); height: var(--tam); border-radius: 50%; }
+.no-canto.tela-cheia::before { width: 100%; height: 100%; background-image: url(../arte/ui/tampa-tela-abrir.webp); }
+.no-canto.tela-cheia[aria-pressed="true"]::before { background-image: url(../arte/ui/tampa-tela-sair.webp); }
 /* com nome: o botão comum da lista, com o ícone à esquerda */
 .bt.tela-cheia.rotulo { display: flex; justify-content: center; gap: 10px; width: auto; height: auto; padding: 0 12px; background: var(--caixa); border: 2px solid var(--borda); }
 .bt.tela-cheia.rotulo::before { width: 28px; height: 28px; }

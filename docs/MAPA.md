@@ -216,6 +216,9 @@ Pontos conferidos:
 | Layout da partida no computador | `src/estilo/campo-pc.css` |
 | Animações fora da partida (carta que vira, letra carimbada, compra que voa) | `leva` em `recompensa.js` e `.css`; `novas` em `src/telas/caderno.js` (chave `velhaco.letras`) e `caderno.css`; `voar` em `src/telas/mascate.js`; `comMov` em `base.js` diz se podem rodar |
 | Pitaco do menu: ave na frente, rabo e bico de baixo atrás da carta e do barbante | `mesa/gralha-fio.webp` e `gralha-tras.webp`, por `ferramentas/recortar-pitaco.py`; faixa do barbante em `--fio` (`menu.css`) |
+| Pitaco em camadas (menu e partida no computador): piscar, abrir o rabo e pular | `pitaco` e `mexer` em `src/pecas/mesa.js`; `mesa/gralha-olho.webp` e `gralha-rabo.webp` (tiras de 16 quadros, `ferramentas/recortar-pitaco.py`); `menu.css` (`.no-rabo`, `.no-olho`) e `campo-pc.css` (`.pula`). A regra da jogada grande está em `partida.js`, na chamada de `gralha` |
+| Giz no caminho do mapa | `RUA` (pontos por onde a rua passa, um conjunto por desenho) e `trecho` em `src/telas/mapa.js`; `mapa-rua.css` (`.rua svg`). Mudou a pintura, mudam os pontos |
+| Chama do lampião, barbante e folhetos ao vento | `.chama` e `.corda` em `parede.css`; `vento` em `menu.css` |
 | A conta da jogada em ordem, o giz que corta a forma e o lacre da Velha vencida | `src/estilo/corte.css`; `src/telas/corte.js` (o risco); `contar` e `tocar` em `src/telas/partida.js`; `entra` em `src/telas/recompensa.js`; tempos `pontos`, `fecha` e `lacre` |
 | Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
 | Descartes na pedra do saco (número à esquerda, riscos à direita) | `.cont.desc` em `campo-giz.css`; lugar em `campo-pe.css`, `campo-pc.css` e `campo-risca.css`; `.qt` só dá o número ao nome do botão |
@@ -248,7 +251,7 @@ Pontos conferidos:
 | Sorteio ou embaralhar | `src/engine/rng.js`, `run.js`; mudou sorteio ou pontuação: suba `ENGINE_VERSION` em `src/engine/run.js` |
 | Nova tela | `src/telas/<nome>.js` com `montar(el, params, ir)`; registro no objeto de `criarRota` em `src/main.js`; `ir('<nome>')` na tela que leva a ela |
 | Título e Abertura | `src/telas/titulo.js`, `abertura.js`; `src/estilo/titulo.css`, `abertura.css`; arte `src/arte/ui/gr-*`, `src/arte/mesa/titulo-*`, `logo-sem-o`, `pitaco-o*` |
-| Botão de tela cheia | `src/telas/base.js` funções `botaoTela`, `agirTela` |
+| Botão de tela cheia | `src/telas/base.js` funções `botaoTela`, `agirTela`; no canto do Título, da Abertura e da lousa: `.no-canto` em `tela.css`. Folha aberta (Pausa, Regras) volta ao topo com `reerguer` |
 | Mãos da Velha (desenho) | arte `src/arte/mesa/maos-*` e medidas em `src/estilo/maos.css` (as duas mãos no layout de madeira); no computador, uma mão só na borda de cima (`.maos` em `campo-pc.css`, `--f` e `--tit` por Velha e idioma); no celular em pé, nenhuma |
 | Cor e hachura das cartas (famílias R, Y, G, B) | `src/pecas/carta.js`; `src/estilo/pecas.css` |
 | Galeria de peças (só dev) | `src/galeria.js` e `galeria.html` |
