@@ -38,8 +38,22 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 /* botão principal: a faixa de tinta */
 .ui-tinta { flex: none; display: grid; place-items: center; width: calc(var(--w, 360px) * .72); min-height: clamp(52px, calc(var(--w, 360px) * .165), 60px); margin: calc(var(--w, 360px) * .03) auto 0; padding: 4px calc(var(--w, 360px) * .02); border: 0; background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; color: var(--miolo); font: 700 clamp(20px, calc(var(--w, 360px) * .066), 30px)/1.1 var(--letra-titulo); letter-spacing: .02em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ui-tinta.claro { background-image: url(../arte/ui/tinta-botao-claro.webp); color: var(--tinta); }
-.ui-tinta:hover { filter: brightness(1.35); }
 .folha-rua button:active, .ui-tinta:active { translate: 0 1px; }
+/* escolhido (mouse em cima ou foco do teclado): cresce, a letra fica da cor do lampião e um traço claro corre por dentro. O de contorno se enche de tinta rala.
+   Só onde há mouse: no toque o :hover ficaria preso depois do dedo sair */
+.ui-tinta { position: relative; transition: scale .12s, color .12s; }
+.ui-tinta::after { content: ""; position: absolute; inset: 9% 2.2%; border: 2px solid currentColor; border-radius: 5px 8px 4px 9px / 8px 4px 9px 5px; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.ui-tinta:not([aria-disabled="true"]):focus-visible { scale: 1.035; color: #FFD27A; }
+.ui-tinta:not([aria-disabled="true"]):focus-visible::after { opacity: .9; }
+.ui-tinta.claro:not([aria-disabled="true"]):focus-visible { color: var(--tinta); }
+.ui-tinta.claro::after { border: 0; inset: 12% 1.5%; background: repeating-linear-gradient(115deg, var(--tinta) 0 2px, transparent 2px 7px); }
+.ui-tinta.claro:not([aria-disabled="true"]):focus-visible::after { opacity: .2; }
+@media (hover: hover) {
+  .ui-tinta:not([aria-disabled="true"]):hover { scale: 1.035; color: #FFD27A; }
+  .ui-tinta:not([aria-disabled="true"]):hover::after { opacity: .9; }
+  .ui-tinta.claro:not([aria-disabled="true"]):hover { color: var(--tinta); }
+  .ui-tinta.claro:not([aria-disabled="true"]):hover::after { opacity: .2; }
+}
 .folha-rua button:focus-visible, .ui-tinta:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .ui-troca:focus-visible { border-radius: 99px; }
 .galeria .fr-icones { display: flex; flex-wrap: wrap; gap: 12px; }

@@ -18,7 +18,7 @@ export function montar(el, _, ir) {
   const gravura = b => `<i class="ab-g ${tapada(b) ? 'ds-preto' : 'gv-' + b.id}" aria-hidden="true"></i>`;
   const html = () => {
     const b = VELHAS[ix], risca = b.id === 'risca', fora = tapada(b), letras = ganhas.map(id => LETRA[id]);
-    const selo = ganhas.includes(b.id) ? `<span class="ds-selo"><b>${esc(t('boss.done'))}</b></span>` : '';
+    const selo = ganhas.includes(b.id) ? `<span class="ds-selo selo-${esc(b.id)}" role="img" aria-label="${esc(t('boss.done'))}"></span>` : '';
     const nome = VELHAS.map(v => {
       const tem = ganhas.includes(v.id), cls = [tem && 'on', v === b && 'aqui', v.id === 'risca' && 'sete'].filter(Boolean).join(' ');
       return `<i${cls ? ` class="${cls}"` : ''} aria-hidden="true">${tem ? LETRA[v.id] : v.id === 'risca' ? '?' : ''}</i>`;

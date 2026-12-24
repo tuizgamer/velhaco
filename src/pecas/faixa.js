@@ -1,4 +1,4 @@
-// Faixa de abertura da fase: 1 segundo de giz sobre o tabuleiro, com a fase, a meta e a Velha. Só enfeite: tudo o que ela diz fica na tela.
+// Faixa de abertura da fase: 2 segundos de giz sobre o tabuleiro, com a fase, a meta e a Velha. Só enfeite: tudo o que ela diz fica na tela.
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
 

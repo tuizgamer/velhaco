@@ -40,6 +40,11 @@
 .va input::-moz-range-thumb { width: var(--d); height: var(--lin); border: 0; }
 .va input:focus-visible ~ .pi { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .fopx p { margin: 0 0 .5em; font-size: .95em; line-height: 1.3; }
+/* texto aberto por uma linha de cima: recuado, em sépia e na letra de texto, com um traço de tinta ao lado; a seta da linha vira para baixo */
+.fopx .sub { margin: 0 0 .5em .2em; padding: .15em 0 .15em .9em; border-left: 3px solid #A9793B; color: #6B3F1D; font-family: var(--letra-texto); }
+.fopx .sub p:last-child { margin-bottom: 0; }
+.fopx [aria-expanded="true"] .vai { rotate: 90deg; }
+.fopx [aria-expanded="true"] > span { font-weight: 700; }
 .fopx textarea { display: block; width: 100%; margin: 0 0 .5em; padding: .5em; border: 2px solid var(--tinta); border-radius: 5px; background: rgba(255, 250, 238, .5); color: inherit; font: inherit; font-size: max(16px, .95em); resize: none; } /* 16px: o iPhone não dá zoom */
 .fopx .ui-tinta { width: 100%; min-height: max(44px, 2.8em); margin: 0; font-size: 1.05em; }
 .fopx [role="alert"] { margin: .5em 0; font-weight: 700; }
