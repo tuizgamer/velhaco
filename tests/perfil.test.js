@@ -30,6 +30,26 @@ describe('perfil: partida salva', () => {
     guarda.set('velhaco.partida', '{');
     expect(P.partidaSalva()).toBeNull();
   });
+  it('partida de outra versão das regras: sai do aparelho e os Tostões vão para o Banco, uma vez só', () => {
+    const r = P.novaPartida('normal');
+    expect(P.fecharPartidaAntiga()).toBeNull(); // a de hoje continua
+    r.coins = 7;
+    P.guardarPartida(r);
+    const velha = v => guarda.set('velhaco.partida', JSON.stringify({ ...JSON.parse(guarda.get('velhaco.partida') ?? '{}'), v: '1.0.0', ...v }));
+    velha();
+    const antes = P.banco();
+    expect(P.fecharPartidaAntiga()).toEqual({ coins: 7 });
+    expect([P.banco(), P.numeros().coins.run, guarda.has('velhaco.partida')]).toEqual([antes + 7, 7, false]);
+    expect(P.fecharPartidaAntiga()).toBeNull();
+    for (const coins of [undefined, -5, 1.5, '9', 1e99]) { velha({ coins }); expect(P.fecharPartidaAntiga()).toEqual({ coins: 0 }); }
+    expect(P.banco()).toBe(antes + 7);
+  });
+  it('a Feira sem fim não guarda saldo na partida salva', () => {
+    const r = P.novaPartida('infinita');
+    r.coins = 7;
+    P.guardarPartida(r);
+    expect(JSON.parse(guarda.get('velhaco.partida')).coins).toBe(0);
+  });
   it('treino e partida de teste não são salvos', () => {
     P.guardarPartida({ tutorial: true });
     P.guardarPartida({ dev: true });

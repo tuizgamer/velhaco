@@ -84,6 +84,29 @@ describe('engine', () => {
       expect(ks([E, E, E, E, C('G', 'd', 2), E, ...row])).toEqual(['Linha de 3']); // só liga ao meio por número
       expect(ks([E, E, E, E, C('R', 'd', 9), E, ...row])).toEqual(['T']);
     });
+    describe('T nas 4 direções', () => {
+      const T = B => { const l = findShapes(B, 3); return l.map(s => [s.k, s.top]); };
+      const linha = (casas, ...cs) => { const B = Array(9).fill(null); casas.forEach((i, k) => (B[i] = cs[k])); return B; };
+      const r = [C('R', 'a', 1), C('R', 'b', 2), C('R', 'c', 3)], p = C('R', 'd', 9);
+      it.each([['acima', [6, 7, 8, 4], 4], ['abaixo', [0, 1, 2, 4], 4], ['à esquerda', [2, 5, 8, 4], 4], ['à direita', [0, 3, 6, 4], 4]])('a carta %s do meio', (_, casas, top) =>
+        expect(T(linha(casas, ...r, p))).toEqual([['T', top]]));
+      it('a carta fora do meio e a linha na diagonal não fazem T', () => {
+        expect(T(linha([0, 1, 2, 3], ...r, p)).some(s => s[0] === 'T')).toBe(false);
+        expect(T(linha([0, 4, 8, 1], ...r, p)).some(s => s[0] === 'T')).toBe(false);
+      });
+      it('com os dois lados, vale a carta de maior Valor; no empate, a de cima', () => {
+        const mesa = (a, b) => findShapes(linha([3, 4, 5, 1, 7], ...r, a, b), 3).find(s => s.idx[0] === 3).top;
+        expect(mesa(C('R', 'd', 4), C('R', 'd', 8))).toBe(7);
+        expect(mesa(C('R', 'd', 8), C('R', 'd', 8))).toBe(1);
+      });
+      it('serve qualquer coisa que as 4 cartas tenham em comum, não só a 1ª da linha', () =>
+        expect(T(linha([6, 7, 8, 4], C('R', 'a', 1), C('R', 'a', 2), C('R', 'a', 3), C('B', 'a', 5)))).toEqual([['T', 4]]));
+      it('em pé: 2 +3 +4 = 9, ×5 da carta ao lado, ×3 de Mono', () => {
+        const B = linha([0, 3, 6, 4], C('R', 'a', 2), C('R', 'b', 3), C('R', 'c', 4), C('R', 'd', 5)), [sh] = findShapes(B, 3);
+        expect(scoreShape(B, 3, sh, 0, [])).toMatchObject({ chips: 45, mult: 3, pts: 135 });
+        expect(scoreShape(B, 3, sh, 0, ['vert']).chips).toBe(90); // o Prumo vale para o T em pé
+      });
+    });
   });
 
   it('ação inválida não muda nada nem entra no log', () => {

@@ -1,5 +1,5 @@
 // Pontuação de uma forma: Bolas (soma/multiplica pelas ligações) × Xis (cor + forma + cascata + mods).
-import { links, cellsOf, shapeName, moldeOf, alinhadas } from './board.js';
+import { links, cellsOf, shapeName, moldeOf, alinhadas, isNum } from './board.js';
 import { MOLDE_BONUS, ALINHA } from '../content/rules.js';
 import { t } from '../i18n.js';
 
@@ -46,7 +46,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
       if (firstX && has('eco')) { acc *= w; steps.push(t('step.bis', { w })); age('eco', '×', w); }
       firstX = false;
     }
-    if (lk.n) { const w = has('igual') ? 15 : eq ?? 10; acc += w; steps.push('+' + w); if (has('igual') && w > (eq ?? 10)) age('igual', '+', w - (eq ?? 10)); }
+    if (lk.n) { const w = (eq ?? 10) + (has('igual') ? 5 : 0); acc += w; steps.push('+' + w); if (has('igual')) age('igual', '+', 5); }
   }
   if (sh.k === 'Alinhamento') { acc = Math.max(acc, cs.reduce((a, c) => a + val(c), 0)) + ALINHA.bolas; steps.push('+' + ALINHA.bolas); } // sem ligação, conta a soma dos Valores
   const all = cs.slice(), df = sh.idx[1] - sh.idx[0];
@@ -59,7 +59,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
     if (id === 'vert' && df === n) { acc *= 2; steps.push(t('step.vert')); age(id, '×', 2); }
     else if (id === 'diag' && (df === n + 1 || df === n - 1)) { acc += 30; steps.push('+30'); age(id, '+', 30); }
     else if (id === 'centro' && mid.some(i => touch.has(i))) { acc *= 2; steps.push(t('step.centro')); age(id, '×', 2); }
-    else if (id === 'trio' && all.every(c => val(c) === val(all[0]))) { acc *= 3; steps.push(t('step.trio')); age(id, '×', 3); }
+    else if (id === 'trio' && all.every(c => isNum(c) && c.n === all[0].n)) { acc *= 3; steps.push(t('step.trio')); age(id, '×', 3); }
     else if (id === 'chao' && cells.every(i => i >= n * (n - 1))) { acc *= 2; steps.push(t('step.chao')); age(id, '×', 2); }
     else if (id === 'canto') {
       const k = cells.filter(i => corners.includes(i)).length;
@@ -84,8 +84,8 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
     else if (id === 'arco') { mult += 2 * kinds; age(id, '+', 2 * kinds); }
     else if (id === 'mono' && kinds === 1) { mult *= 2; age(id, '×', 2); }
     else if (id === 'torre' && cells.some(i => i < n)) { mult += 3; steps.push(t('step.torre')); age(id, '+', 3); }
-    if (fin === 'holo') { mult += 5; steps.push(t('step.holo')); acab(i, '+', 5); }
-    else if (fin === 'prisma') { mult *= 1.5; steps.push(t('step.prisma')); acab(i, '×', 1.5); }
+    if (fin === 'holo') { mult += 3; steps.push(t('step.holo')); acab(i, '+', 3); }
+    else if (fin === 'prisma') { mult *= 3; steps.push(t('step.prisma')); acab(i, '×', 3); }
   });
   for (const i of cells) {
     if (!/^vidro/.test(board[i].e || '')) continue;

@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape, junta } from './score.js';
 
-export const ENGINE_VERSION = '1.16.0';
+export const ENGINE_VERSION = '1.17.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -22,7 +22,7 @@ export const sellValue = (run, m) => (has(run, 'reembolso') ? m.paid : Math.floo
 // Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
 export const bossOf = run => run.pboss || run.boss; // Dona Risca (run.boss) tem a regra da Velha da fase (run.pboss)
 const deckRules = run => DECKS[run.deckId || 'inicial'].rules;
-export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq, orbita: deckRules(run).orbita });
+export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq, orbita: deckRules(run).orbita, vale: (B, n, sh, rules) => scoreShape(B, n, sh, 0, run.mods, rules).pts });
 // meta de uma fase no baralho da partida (Caos: +15 %)
 // Ladeira: metas +x % (só quando há degrau, para lad 0 não mudar nem um número)
 const sc = (v, pct) => (pct ? (v * (100 + pct)) / 100 : v);
@@ -32,8 +32,15 @@ export const hardTarget = (b, m = 1, endless = false, pct = 0) => {
   const T = x => baseTarget(x, endless);
   return Math.round(sc(m * (T(b) + Math.round(DIFICIL.up * (T(b) - (b ? T(b - 1) : T(0))))), pct));
 };
-// meta da fase b do mapa (difícil ou não), igual à que startBlind usa: a UI mostra no mapa
-export const phaseTarget = (run, b, hard) => (hard ? hardTarget(b, deckRules(run).tgt, run.endless, ladFx(run.lad).tgt) : targetOf(run, b));
+// fase 8 do mapa: a Velha final, que ninguém pula. Quem chega com pontos de sobra encontra uma meta mais alta
+const velhaFinal = (run, b) => !!run.map && !run.endless && b === R.TARGETS.length - 1;
+const calcMeta = (run, b, hard) => {
+  if (hard) return hardTarget(b, deckRules(run).tgt, run.endless, ladFx(run.lad).tgt);
+  const T = targetOf(run, b);
+  return velhaFinal(run, b) ? Math.max(T, run.score + Math.round(R.VELHA_FINAL * (T - targetOf(run, b - 1)))) : T;
+};
+// meta da fase b do mapa (difícil ou não), igual à que startBlind usa: a UI mostra no mapa. A da Velha final fica fixada ao entrar nela
+export const phaseTarget = (run, b, hard) => (velhaFinal(run, b) && b === run.blind ? run.target : calcMeta(run, b, hard));
 
 // ids de carta especial válidos nos espaços do baralho: 'x+' = versão fundida (3 iguais)
 export const SPECIALS = ['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+'];
@@ -85,7 +92,7 @@ function startBlind(run, node) {
   Object.assign(run, {
     moves: Math.max(1, Math.floor((R.MOVES + (has(run, 'mv') ? R.MV_EXTRA : 0) - fx.moves) / (bs === 'pressa' ? 2 : 1))), // Pressa: metade
     disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd - fx.disc),
-    target: phaseTarget(run, run.blind, run.hard),
+    target: calcMeta(run, run.blind, run.hard),
     phase: 'play',
   });
   fill(run);
@@ -258,7 +265,7 @@ function win(run) {
   const extra = run.hard ? DIFICIL.reward : 0;
   // os pontos já batem a meta das próximas fases: passa todas agora, com o prêmio de cada uma e um bônus
   let pulo = 0;
-  while ((run.blind < last || run.endless) && run.score >= targetOf(run, run.blind + 1)) {
+  while ((run.blind < last || run.endless) && !velhaFinal(run, run.blind + 1) && run.score >= targetOf(run, run.blind + 1)) {
     if (run.map) { if (run.endless) extendMap(run); run.map.stop[run.blind] = -1; run.map.pick[run.blind + 1] = 0; }
     run.target = targetOf(run, ++run.blind);
     pulo++;
@@ -295,7 +302,8 @@ const EV = {
 function treasure(run) {
   if (int(run, 2)) return [molde(run, 1)];
   const e = ['ouro', 'vidro'][int(run, 2)];
-  run.deck.splice(int(run, run.deck.length + 1), 0, { c: R.COLORS[int(run, 4)], s: R.SYMBOLS[int(run, 4)], n: int(run, 10), e });
+  const { cols } = DECKS[run.deckId].comp; // só Famílias que o baralho tem
+  run.deck.splice(int(run, run.deck.length + 1), 0, { c: cols[int(run, cols.length)], s: R.SYMBOLS[int(run, 4)], n: int(run, 10), e });
   return [{ k: 'card', e }];
 }
 

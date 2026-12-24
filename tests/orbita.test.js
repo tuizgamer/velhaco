@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findShapes, scoreShape, createRun } from '../src/engine/index.js';
+import { findShapes, scoreShape, createRun, rulesOf } from '../src/engine/index.js';
 
 const C = (c, s, n) => ({ c, s, n });
 const E = null;
@@ -45,5 +45,11 @@ describe('baralho Espaço: Alinhamento', () => {
     expect(scoreShape(B, 3, sh, 0, [], on).coins).toBe(1);
     expect(scoreShape(B, 3, sh, 0, [], {}).coins).toBe(0);
     expect(ks([...row(A, P, L).slice(0, 6), K, K, K])).not.toContain('Alinhamento');
+  });
+  it('o T só toma o lugar do Alinhamento se não valer menos', () => {
+    const mesa = n => [E, E, E, E, C('R', 'd', n), E, C('R', 'a', 2), C('R', 'b', 4), C('R', 'c', 5)];
+    const run = createRun('E2', { deck: 'espaco' }), r = rulesOf(run);
+    expect(ks(mesa(2), r)).toEqual(['Alinhamento']); // 11 × 2 = 22 contra 11 + 30 = 41
+    expect(ks(mesa(9), r)).toEqual(['T']); // 99 contra 41
   });
 });

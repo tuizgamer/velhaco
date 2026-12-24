@@ -76,10 +76,16 @@ describe('efeitos das Trapaças novas', () => {
     expect(score(B, []).chips).toBe(60);
     expect(score(B, ['eco']).chips).toBe(3 * 4 * 4 * 5);
   });
-  it('igual (Cartas marcadas): = vale +15', () => {
+  it('igual (Cartas marcadas): cada = soma +5 a mais, também no Numerólogo', () => {
     const B = row(C('R', 'a', 3), C('G', 'b', 3), C('Y', 'c', 3));
     expect(score(B, []).chips).toBe(3 + 10 + 10);
     expect(score(B, ['igual']).chips).toBe(3 + 15 + 15);
+    expect(scoreShape(B, 3, findShapes(B, 3)[0], 0, ['igual'], { eq: 15 }).chips).toBe(3 + 20 + 20);
+  });
+  it('trio (Gêmeos): carta sem Valor não conta como igual', () => {
+    const acao = a => ({ c: 'R', a });
+    expect(score([acao('skip'), E, E, E, acao('p2'), E, E, E, acao('wild')], ['diag', 'trio']).chips).toBe(30);
+    expect(score(row(C('R', 'a', 0), acao('p2'), C('R', 'b', 0)), ['trio']).ag).toEqual([]);
   });
   it('trio (Gêmeos): todos os Valores iguais, Bolas ×3', () => {
     const B = row(C('R', 'a', 3), C('G', 'b', 3), C('Y', 'c', 3));
@@ -139,27 +145,27 @@ describe('efeitos das Trapaças novas', () => {
 describe('Acabamentos (Brilho, Holo, Prisma)', () => {
   const B = row(C('R', 'a', 5), C('R', 'b', 2), C('R', 'c', 4)); // O 11 × Xis 3 (Mono)
   const fin = (fin, id = 'diag') => [{ id, paid: 4, fin }];
-  it('Brilho: +30 Bolas por forma; Holo: +5 Xis; Prisma: Xis ×1,5', () => {
+  it('Brilho: +30 Bolas por forma; Holo: +3 Xis; Prisma: Xis ×3', () => {
     expect(score(B, fin('base'))).toMatchObject({ chips: 11, mult: 3, pts: 33 });
     expect(score(B, fin('brilho'))).toMatchObject({ chips: 41, mult: 3, pts: 123 });
-    expect(score(B, fin('holo'))).toMatchObject({ chips: 11, mult: 8, pts: 88 });
-    expect(score(B, fin('prisma'))).toMatchObject({ chips: 11, mult: 4.5, pts: 50 });
+    expect(score(B, fin('holo'))).toMatchObject({ chips: 11, mult: 6, pts: 66 });
+    expect(score(B, fin('prisma'))).toMatchObject({ chips: 11, mult: 9, pts: 99 });
   });
   it('os passos da conta mostram o acabamento', () => {
     expect(score(B, fin('brilho')).steps).toContain('Brilho +30');
-    expect(score(B, fin('holo')).steps).toContain('Holo X+5');
-    expect(score(B, fin('prisma')).steps).toContain('Prisma X×1,5');
+    expect(score(B, fin('holo')).steps).toContain('Holo X+3');
+    expect(score(B, fin('prisma')).steps).toContain('Prisma X×3');
     expect(score(B, fin('base')).steps).toEqual(['5', '+2', '+4']);
   });
   it('cada Trapaça com acabamento conta, na ordem de compra (Holo antes de Prisma ≠ depois)', () => {
     const a = score(B, [{ id: 'x', fin: 'holo' }, { id: 'y', fin: 'prisma' }]).mult;
     const b = score(B, [{ id: 'y', fin: 'prisma' }, { id: 'x', fin: 'holo' }]).mult;
-    expect([a, b]).toEqual([12, 9.5]); // (3+5)×1,5 e 3×1,5+5
+    expect([a, b]).toEqual([18, 12]); // (3+3)×3 e 3×3+3
   });
-  it('preço = preço da fase + T$2 / T$3 / T$5', () => {
+  it('preço = preço da fase + T$2 / T$3 / T$8', () => {
     expect(FINISHES.brilho.cost).toBe(2);
     expect(FINISHES.holo.cost).toBe(3);
-    expect(FINISHES.prisma.cost).toBe(5);
+    expect(FINISHES.prisma.cost).toBe(8);
     const run = createRun('FIN');
     run.coins = 0;
     const seen = new Set();
@@ -180,7 +186,7 @@ describe('Acabamentos (Brilho, Holo, Prisma)', () => {
     apply(run, { t: 'buy', o: 0 });
     expect(run.mods[0]).toEqual({ id: run.offer[0].id, paid: 20, fin: 'holo' });
   });
-  it('chances: ~82% Base, 10% Brilho, 6% Holo, 2% Prisma', () => {
+  it('chances: ~84% Base, 10% Brilho, 5% Holo, 1% Prisma', () => {
     const run = createRun('ODDS'), n = { base: 0, brilho: 0, holo: 0, prisma: 0 };
     for (let k = 0; k < 4000; k++) { openShop(run); run.offer.forEach(o => n[o.fin]++); }
     const t = 12000;
@@ -200,7 +206,6 @@ describe('o que agiu (ag e gains)', () => {
   });
   it('quem não agiu fica de fora', () => {
     expect(ag(trio(), ['vert', 'zero', 'casc', 'repete', 'torre', 'tee'])).toEqual([]);
-    expect(ag(trio(), ['igual'], 0, { eq: 15 })).toEqual([]); // baralho que já dá 15
   });
   it('Acabamento só conta se o efeito do id não agiu', () => {
     expect(ag(trio(), [{ id: 'vert', fin: 'brilho' }])).toMatchObject([{ i: 0, op: '+', n: 30 }]);
@@ -217,7 +222,7 @@ describe('o que agiu (ag e gains)', () => {
     run.target = 1e6;
     run.board = [C('R', 'a', 1), C('R', 'b', 3), C('B', 'c', 6), E, C('B', 'b', 5), C('R', 'c', 2), C('B', 'a', 4), E, E]; // o tabuleiro do cofre, acima
     const [n0, n1] = endTurn(run).frames.filter(f => f.ag).map(f => f.ag);
-    expect(n0).toEqual([{ i: 2, op: '+', n: 5, f: 1 }]); // sem cascata, o cofre só tem o Acabamento
+    expect(n0).toEqual([{ i: 2, op: '+', n: 3, f: 1 }]); // sem cascata, o cofre só tem o Acabamento
     expect(n1).toEqual([{ i: 0, op: '+', n: 1 }, { i: 2, op: 'T$', n: 1 }]);
     expect(ag(trio(), ['repete'], 2)).toEqual([{ i: 0, op: '×', n: 2 }]);
   });

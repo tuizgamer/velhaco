@@ -23,5 +23,5 @@ export function oferta(o, i, run, sel = false) {
   const d = dadosOferta(o, run), apagada = run.bought || (!o.molde && run.mods.length >= MAX_MODS);
   const aria = [d.nome, d.tipo, d.desc, d.fin, `T$${o.price}`, d.trava].filter(Boolean).join('. ');
   return `<button class="oferta l${o.molde ? 4 : i + 1}${o.molde ? ' molde' : ''}${sel ? ' sel' : ''}${apagada ? ' fora' : ''}" type="button" data-o="${i}" data-k="o${i}" aria-pressed="${!!sel}" aria-label="${esc(aria)}">`
-    + `${tampaArte(o.id || 'molde')}<span class="of-arte" aria-hidden="true"></span><span class="of-p" data-cabe>${o.molde ? `<small>${esc(t('shop.molde'))}</small>` : ''}<b${o.price > 9 ? ' class="longo"' : ''}>T$${esc(o.price)}</b></span></button>`;
+    + `${tampaArte(o.id || 'molde', o.fin)}<span class="of-arte" aria-hidden="true"></span><span class="of-p" data-cabe>${o.molde ? `<small>${esc(t('shop.molde'))}</small>` : ''}<b${o.price > 9 ? ' class="longo"' : ''}>T$${esc(o.price)}</b></span></button>`;
 }
