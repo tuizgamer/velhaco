@@ -47,7 +47,6 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 22 | **Botões e progresso do tutorial (23/12/2026, VEL-136):** as tábuas saem do chão. (a) Na lousa, as ações são a giz e ficam dentro dela: SEGUIR = faixa cheia de giz com letra escura, no pé à direita; Voltar = texto a giz, no pé à esquerda; Pular capítulo = texto no alto à direita, longe do polegar. (b) O progresso conta passos, não só capítulos: ✓ no capítulo feito, uma barra que enche a cada passo no atual e um anel em cada um que falta, na lousa e no bilhete (no bilhete, com metade da largura). Ao rever um capítulo só, aparece apenas a barra dele. (c) Voltar leva à **lousa anterior** e zera os pontos do treino. (d) No campo, o Pitaco fica grande: no computador, de pé no bilhete, na pedra do Extrato, que some durante o treino; no celular, com a cabeça para fora do papel. (e) A faixa da conta sai do treino, porque a fala já diz a conta. Aprovado na prévia, sem imagem nova |
 | 23 | **Versos das cartas (23/12/2026, VEL-137):** cada baralho tem o próprio verso, e o do Inicial é o Clássico. Um verso equipado no Tipógrafo vale para todos. O losango pintado no monte do campo vira verso extra. Extras novos, vendidos no Tipógrafo: Losango, Pitaco, Carranca, Chita, Bandeirinhas, Calçadão, Sanfona, Cata-vento, Pião, Carrossel, Lampião, Caju, Fuxico, Boi-bumbá e Tampinhas (T$40 a T$150, §11.5). Na **primeira vitória** sobre Dona Risca, o jogador também escolhe **de graça 1 entre 3 versos sorteados** entre os que estão à venda e ele ainda não tem, além do Risco. Os 8 atuais são refeitos em 3:4. São 28 versos ao todo, no jogo desde 23/12/2026 (`referencias-design/versos/`) |
 | 24 | **Escolher antes de confirmar (23/12/2026):** no Caminho da Feira e no Evento nada vem marcado, e a placa de confirmar fica apagada e escura até o jogador tocar numa opção (com uma opção só, ela já vem marcada). O mouse em cima mostra o contorno de giz. A **ajuda de campo** (onde a carta cabe, sinais e pontos) nasce desligada e se liga na Pausa; no tutorial ela aparece sempre |
-| 25 | **Abertura, Escolha do baralho e "Abandonar a partida?" em papel (23/12/2026, VEL-140, em validação):** as três saem do pergaminho com tachinhas e usam a folha de papel e tinta da §16.3. Abandonar: dois botões de tinta, VOLTAR em contorno e NOVA PARTIDA cheio. Abertura: PULAR e a barra de progresso dentro da folha; no computador, folha deitada com o quadro à esquerda e a frase à direita (o Final usa a mesma). Escolha: Feira sem fim vira interruptor, Montar baralho vira ação sublinhada. O botão principal na madeira segue a placa de couro. No menu, "FASE n/8" volta à etiqueta pendurada na placa, e o texto de baixo não muda mais o JOGAR de lugar |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -1145,7 +1144,7 @@ A lousa é **preta** no cavalete do Pitaco (Mascate e tutorial) e **verde** na b
 
 #### A folha de papel na partida
 
-- Vale para **Pausa, Regras e Extrato da fase** e, fora da partida, para a confirmação, a Abertura e a Escolha do baralho (decisão 25; nas duas últimas, o botão principal é a placa de couro, na madeira). É uma folha arrancada do caderninho, por cima do jogo escurecido.
+- Vale para **Pausa, Regras e Extrato da fase**. É uma folha arrancada do caderninho, por cima do jogo escurecido.
 - **Papel e tinta, sem couro, sem selo e sem tábua.** O botão principal fica **dentro da folha**, no pé: uma faixa cheia de tinta (`#17131F`) com letra creme em Fraunces. A tábua embaixo da folha foi testada e recusada em 23/12/2026.
 - **Do tamanho da tela.** No computador, Pausa e Regras usam a folha larga, com duas colunas, e o Extrato uma folha estreita e alta, como uma nota de feira; no celular a folha é alta, com uma coluna.
 - Interruptor de latão, sem verde: as cores vivas são das cartas. Ligado e desligado se distinguem **sem palavra e sem depender da cor**: ligado é cheio de tinta, com ✓ creme e a bolinha de latão à direita; desligado é só o contorno, com um anel oco à esquerda (`ds-interruptor-novo`, linha de cima); o leitor de tela continua dizendo o estado.
@@ -1194,7 +1193,7 @@ Cada sinal tem a sua cor (pedido do usuário, 19/12/2026, pela foto `v2_giz_core
 
 #### O que o código ainda não segue (23/12/2026)
 
-- **Pergaminho com tachinhas:** Armazém, Mesa de montagem, Desafios, Regras, Opções e Recompensa ainda não usam a folha de papel da decisão 25.
+- **Computador:** Abertura e Final são a versão estreita do celular no meio da tela.
 - **18 px no computador, exceções:** o nome na plaquinha dos pedestais da escolha do baralho (15 px: em 18 o nome não cabe na arte), o "FASE n/8" dentro do carimbo do menu (cerca de 12 px), a setinha ▶ depois dos botões e o que é desenhado dentro das cartas e miniaturas.
 
 ### 16.4 Paleta
