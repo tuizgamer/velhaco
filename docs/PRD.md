@@ -47,6 +47,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 22 | **Botões e progresso do tutorial (23/12/2026, VEL-136):** as tábuas saem do chão. (a) Na lousa, as ações são a giz e ficam dentro dela: SEGUIR = faixa cheia de giz com letra escura, no pé à direita; Voltar = texto a giz, no pé à esquerda; Pular capítulo = texto no alto à direita, longe do polegar. (b) O progresso conta passos, não só capítulos: ✓ no capítulo feito, uma barra que enche a cada passo no atual e um anel em cada um que falta, na lousa e no bilhete (no bilhete, com metade da largura). Ao rever um capítulo só, aparece apenas a barra dele. (c) Voltar leva à **lousa anterior** e zera os pontos do treino. (d) No campo, o Pitaco fica grande: no computador, de pé no bilhete, na pedra do Extrato, que some durante o treino; no celular, com a cabeça para fora do papel. (e) A faixa da conta sai do treino, porque a fala já diz a conta. Aprovado na prévia, sem imagem nova |
 | 23 | **Versos das cartas (23/12/2026, VEL-137):** cada baralho tem o próprio verso, e o do Inicial é o Clássico. Um verso equipado no Tipógrafo vale para todos. O losango pintado no monte do campo vira verso extra. Extras novos, vendidos no Tipógrafo: Losango, Pitaco, Carranca, Chita, Bandeirinhas, Calçadão, Sanfona, Cata-vento, Pião, Carrossel, Lampião, Caju, Fuxico, Boi-bumbá e Tampinhas (T$40 a T$150, §11.5). Na **primeira vitória** sobre Dona Risca, o jogador também escolhe **de graça 1 entre 3 versos sorteados** entre os que estão à venda e ele ainda não tem, além do Risco. Os 8 atuais são refeitos em 3:4. São 28 versos ao todo, no jogo desde 23/12/2026 (`referencias-design/versos/`) |
 | 24 | **Escolher antes de confirmar (23/12/2026):** no Caminho da Feira e no Evento nada vem marcado, e a placa de confirmar fica apagada e escura até o jogador tocar numa opção (com uma opção só, ela já vem marcada). O mouse em cima mostra o contorno de giz. A **ajuda de campo** (onde a carta cabe, sinais e pontos) nasce desligada e se liga na Pausa; no tutorial ela aparece sempre |
+| 25 | **O couro sai do jogo (23/12/2026, VEL-140):** o botão principal é feito do material onde ele está. No **papel**, a faixa de tinta preta da Pausa; na **lousa**, a faixa de giz; na **barraca da rua**, a tábua acesa. A placa de couro com selo sai de todas as telas, também fora da partida (menu, escolha do baralho e as demais). **Muda a decisão 14** e a tabela dos dois lugares da §16.3 |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -1114,7 +1115,7 @@ Bolas e Xis têm símbolo próprio desenhado (para não se lerem como o número 
 | Telas | Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa | Partida, mapa, Mascate, eventos, tutorial, vitória, derrota |
 | Chão | Madeira | Pedra da rua da Feira, à noite |
 | Onde se lê | Papel, com tinta | Pedra ou lousa, com giz. Papel só na folha que o jogador tira (Pausa, Regras, Extrato) e na do fim da partida |
-| Botão principal | Placa de **couro** com selo | **Tábua acesa**. Na folha de papel, faixa de tinta; na lousa do tutorial, faixa de giz |
+| Botão principal | **Faixa de tinta**, dentro do papel | **Tábua acesa**. Na folha de papel, faixa de tinta; na lousa do tutorial, faixa de giz |
 | Sensação | Em casa, com calma | Na rua, jogando |
 
 A pedra tem dois pontos de vista: **de cima** quando se joga ou se escolhe no chão (partida, mapa, vitória e derrota) e **de frente** quando alguém fala com você (Mascate, eventos, tutorial). Tabuleiro, cartas e lousas ficam sempre retos, sem perspectiva.
@@ -1126,7 +1127,7 @@ A pedra tem dois pontos de vista: **de cima** quando se joga ou se escolhe no ch
 | **Giz na pedra** | O estado do jogo agora | Placar, fase, jogadas, conta, tabuleiro | Explicação comprida |
 | **Lousa** com moldura de madeira | Alguém explica ou oferece algo | Mascate, eventos, tutorial | Placar |
 | **Tábua** | Ação dentro da partida, presa a um objeto da cena | As ações da barraca dos eventos | Título ou informação; botão solto no chão |
-| **Couro com selo** | Seguir em frente, fora da partida | Jogar, Salvar e voltar | Ação secundária |
+| **Faixa de tinta** | Seguir em frente, no papel | Jogar, Continuar, Salvar e voltar | Ação secundária, que é só o contorno de tinta |
 | **Papel** | Fora da partida, a folha de leitura. Na rua, uma **fala**, um **objeto** ou a **folha que você tira para anotar** | Folhas e livro; balão do Pitaco, mapa, etiqueta de preço; Pausa, Regras, Extrato e o fim da partida (vitória e derrota) | A aula do Pitaco e as ofertas: isso é lousa |
 | **Moeda de latão**, com T$ | Tostões | Ao lado de todo saldo. Na partida, pousada na pedra | Enfeite ou botão |
 | **Tampinha de latão** | Trapaça ou Molde | Partida, Mascate, Caderno | Tostão, que é a moeda |
@@ -1194,6 +1195,7 @@ Cada sinal tem a sua cor (pedido do usuário, 19/12/2026, pela foto `v2_giz_core
 #### O que o código ainda não segue (23/12/2026)
 
 - **Computador:** Abertura e Final são a versão estreita do celular no meio da tela.
+- **Couro:** as telas fora da partida ainda usam a placa de couro (decisão 25). Trocam junto com o desenho novo de cada uma (VEL-140).
 - **18 px no computador, exceções:** o nome na plaquinha dos pedestais da escolha do baralho (15 px: em 18 o nome não cabe na arte), o "FASE n/8" dentro do carimbo do menu (cerca de 12 px), a setinha ▶ depois dos botões e o que é desenhado dentro das cartas e miniaturas.
 
 ### 16.4 Paleta
