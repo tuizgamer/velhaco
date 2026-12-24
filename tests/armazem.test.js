@@ -103,6 +103,31 @@ describe('Tipógrafo', () => {
   });
 });
 
+describe('recompensa de Dona Risca: 1 verso entre 3', () => {
+  const todos = Object.keys(ECO.BACK_PRICE), com = own => ({ ...COL.fresh(), backs: { own, eq: '' } });
+  it('3 versos à venda que faltam ao jogador, sempre os mesmos para a mesma semente', () => {
+    const c = A.rewardChoices('risca', 'S1');
+    expect(new Set(c).size).toBe(3);
+    expect(A.rewardChoices('risca', 'S1')).toEqual(c);
+    expect(A.rewardChoices('risca', 'S1', [c[0]])).toEqual([c[1], c[2], expect.any(String)]); // comprar um não sorteia os outros de novo
+    for (let i = 0; i < 50; i++) expect(A.rewardChoices('risca', 'S' + i, todos.slice(0, 16))).toHaveLength(2);
+  });
+  it('levar dá o verso, não uma carta, e uma vez só', () => {
+    const st = A.setPending(COL.fresh(), 'risca', 'S1'), [id] = A.rewardChoices('risca', 'S1');
+    expect(A.claim(st, 'ouro')).toBe(st);
+    const r = A.claim(st, id);
+    expect(r.backs.own).toEqual([id]);
+    expect(r.cards).toEqual(st.cards);
+    expect(r.pend).toBeNull();
+    expect(COL.clamp(r).backs.own).toEqual([id]);
+  });
+  it('quem já tem todos não fica com uma recompensa vazia', () => {
+    expect(A.setPending(com(todos), 'risca', 'S1').pend).toBeNull();
+    const st = A.setPending(A.setPending(com(todos.slice(1)), 'risca', 'S1'), 'gelo', 2);
+    expect(A.buyBack(st, todos[0], 1e6).st.pend).toEqual({ boss: 'gelo', seed: '2' }); // comprou o último: vem a próxima da fila
+  });
+});
+
 describe('recompensa da Velha', () => {
   it('3 opções distintas e determinísticas por (Velha, seed)', () => {
     const c = A.rewardChoices('gelo', 'S1');

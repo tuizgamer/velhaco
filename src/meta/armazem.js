@@ -2,7 +2,7 @@
 // Todas devolvem { st, cost|gain } ou { why }; quem chama debita/credita o Banco (como em colecao.js).
 import { ECO } from '../content/economy.js';
 import { DECKS } from '../content/decks.js';
-import { hashSeed, int } from '../engine/rng.js';
+import { hashSeed, int, shuffle } from '../engine/rng.js';
 import { grantCard, grantDeck, freeCount, ownsDeck, unlockedDeck } from './colecao.js';
 
 const edit = (st, f) => { const o = structuredClone(st); f(o); return o; };
@@ -58,7 +58,7 @@ export function buyBack(st, id, bal) {
   if (!ECO.BACK_PRICE[id]) return { why: 'nosale' };
   if (st.backs.own.includes(id)) return { why: 'owned' };
   if (bal < ECO.BACK_PRICE[id]) return { why: 'coins' };
-  return { st: edit(st, o => { o.backs.own.push(id); }), cost: ECO.BACK_PRICE[id] };
+  return { st: edit(st, o => { o.backs.own.push(id); if (o.pend && !choicesOf(o, o.pend).length) proxima(o); }), cost: ECO.BACK_PRICE[id] };
 }
 // equipa; tocar no equipado volta ao verso do baralho
 export const equipBack = (st, id) => (st.backs.own.includes(id) ? edit(st, o => { o.backs.eq = o.backs.eq === id ? '' : id; }) : st);
@@ -67,8 +67,11 @@ export const equipField = st => (st.ach.includes('risca') ? edit(st, o => { o.ca
 
 // ---- Recompensa da 1ª vitória sobre uma Velha ----
 // 3 especiais distintas, sorteadas por pesos; a semente (Velha + seed da partida) não muda ao recarregar
-export function rewardChoices(boss, seed) {
-  const r = { rng: hashSeed(`REWARD-${boss}-${seed}`) }, w = { ...ECO.REWARD_W }, out = [];
+// Dona Risca dá verso em vez de carta: a ordem de todos os versos à venda sai da semente, e valem os 3 primeiros que faltam ao jogador
+export function rewardChoices(boss, seed, own = []) {
+  const r = { rng: hashSeed(`REWARD-${boss}-${seed}`) };
+  if (boss === 'risca') return shuffle(r, Object.keys(ECO.BACK_PRICE)).filter(id => !own.includes(id)).slice(0, ECO.REWARD_N);
+  const w = { ...ECO.REWARD_W }, out = [];
   while (out.length < ECO.REWARD_N && Object.keys(w).length) {
     let x = int(r, Object.values(w).reduce((a, b) => a + b, 0));
     const id = Object.keys(w).find(k => (x -= w[k]) < 0);
@@ -76,10 +79,12 @@ export function rewardChoices(boss, seed) {
   }
   return out;
 }
+const choicesOf = (st, p) => rewardChoices(p.boss, p.seed, st.backs.own);
+const proxima = o => { do o.pend = (o.pq || []).shift() || null; while (o.pend && !choicesOf(o, o.pend).length); }; // pula a que não tem mais o que dar
 // registra a recompensa pendente (uma só: a 1ª vitória sobre aquela Velha)
 // se já houver uma pendente, a nova entra na fila (pq) para não se perder
-export const setPending = (st, boss, seed) => edit(st, o => { const p = { boss, seed: String(seed) }; if (o.pend) o.pq = [...(o.pq || []), p]; else o.pend = p; });
+export const setPending = (st, boss, seed) => edit(st, o => { const p = { boss, seed: String(seed) }; if (!choicesOf(o, p).length) return; if (o.pend) o.pq = [...(o.pq || []), p]; else o.pend = p; });
 export function claim(st, id) {
-  if (!st.pend || !rewardChoices(st.pend.boss, st.pend.seed).includes(id)) return st;
-  return edit(grantCard(st, id), o => { o.pend = (o.pq || []).shift() || null; });
+  if (!st.pend || !choicesOf(st, st.pend).includes(id)) return st;
+  return edit(st.pend.boss === 'risca' ? st : grantCard(st, id), o => { if (st.pend.boss === 'risca') o.backs.own.push(id); proxima(o); });
 }

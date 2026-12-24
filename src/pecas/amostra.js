@@ -13,7 +13,9 @@ export function cartasDe(id) {
 }
 export const leque = id => `<span class="leque d-${id}" aria-hidden="true">${cartasDe(id).map(c => carta(c)).join('')}</span>`;
 // bandeja de madeira com o monte do baralho: duas cartas viradas e a carta de amostra. sel = escolhido (cartas bagunçadas), fora = trancado
+// back = verso equipado ('' = o do próprio baralho)
 // com `nome` vira pedestal (celular em pé): o nome vai na plaquinha da frente
-export const bandeja = (id, back, { sel = false, fora = false, nome } = {}) => `<span class="bandeja${nome === undefined ? '' : ' pedestal'}${sel ? ' sel' : ''}${fora ? ' fora' : ''}" aria-hidden="true"><span class="pilha">${verso(back).repeat(2)}<span class="uma d-${id}">${carta(DECKS[id].sample)}</span></span>${nome === undefined ? '' : `<b class="ped-nome">${esc(nome)}</b>`}</span>`;
-export const verso = id => `<span class="verso vs-${id || 'classico'}" aria-hidden="true"></span>`;
+export const bandeja = (id, back, { sel = false, fora = false, nome } = {}) => `<span class="bandeja${nome === undefined ? '' : ' pedestal'}${sel ? ' sel' : ''}${fora ? ' fora' : ''}" aria-hidden="true"><span class="pilha">${verso(back || id).repeat(2)}<span class="uma d-${id}">${carta(DECKS[id].sample)}</span></span>${nome === undefined ? '' : `<b class="ped-nome">${esc(nome)}</b>`}</span>`;
+// id de um verso do Tipógrafo ou de um baralho: cada baralho tem o seu
+export const verso = id => `<span class="verso vs-${id}" aria-hidden="true"></span>`;
 export const especial = id => `<span class="uma" aria-hidden="true">${carta(id === 'pedra' ? { a: 'pedra' } : { c: 'R', s: 'a', n: 7, e: id })}</span>`;

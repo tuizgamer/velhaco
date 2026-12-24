@@ -51,7 +51,7 @@ export function montar(el, { run }, ir) {
     document.fonts.ready.then(ver);
   };
   const { soltar } = ligar(el, html, x => {
-    if (x.a !== 'de-novo') return ir(x.a, {});
+    if (x.a !== 'de-novo') return ir(x.a, venceu && run.boss === 'risca' ? { volta: 'final' } : {});
     if (venceu && run.boss === 'risca') ir('final'); // Dona Risca vencida: o final do jogo
     else if (run.dev) ir('partida', { velha: run.boss, baralho: run.deckId }); // partida de teste, pelo endereço
     else if (venceu) ir('baralhos', {});

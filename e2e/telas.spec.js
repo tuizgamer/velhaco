@@ -435,6 +435,36 @@ test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async (
   expect(erros).toEqual([]);
 });
 
+test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da partida', async ({ page }, info) => {
+  const erros = vigiar(page), col = JSON.parse(RICO['velhaco.col']);
+  await voltar(page, { ...RICO, 'velhaco.bosses': SETE, 'velhaco.col': JSON.stringify({ ...col, pend: { boss: 'risca', seed: 'S1' }, pq: [] }) });
+  await page.goto('/');
+  await a(page, 'recompensa').click();
+  await expect(page.locator('.ev-op .verso')).toHaveCount(3);
+  await page.locator('.ev-op').first().click();
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'recompensa-verso', info);
+  const id = await page.locator('.ev-op').first().getAttribute('data-id');
+  await a(page, 'levar').click();
+  await a(page, 'armazem').click();
+  await page.locator('[data-aba="type"]').click();
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'armazem-versos', info);
+  await page.locator(`[data-a="verso"][data-id="${id}"]`).click();
+  await page.goto('/?semente=ABC&baralho=mono');
+  await expect(page.locator(`.baralho .vs-${id}`)).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('cada baralho mostra o próprio verso no monte da partida', async ({ page }, info) => {
+  await voltar(page, RICO);
+  for (const b of ['inicial', 'mono', 'num', 'caos', 'fauna', 'espaco']) {
+    await page.goto(`/?semente=ABC&baralho=${b}`);
+    await expect(page.locator(`.baralho .vs-${b}`)).toBeVisible();
+    if (b === 'mono') { await page.waitForLoadState('networkidle'); await shot(page, 'monte-verso', info); }
+  }
+});
+
 test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder a partida', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'só o aparelho de toque mostra o aviso');
   await voltar(page);

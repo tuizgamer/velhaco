@@ -83,3 +83,8 @@
   .recompensa.balcao { grid-template-rows: 100px auto minmax(0, 1fr) auto; }
   .recompensa::after { display: block; left: -8px; width: 70px; height: 56px; }
 }
+/* versos (prêmio de Dona Risca): os três lado a lado e grandes, porque a escolha é pela aparência */
+.recompensa .corpo .ev-lista:has(.verso) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.recompensa .corpo .ev-lista:has(.verso) > .opcao.ev-op.ev-op { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; margin: 0; padding: 10px 6px; text-align: center; }
+.recompensa .corpo .ev-lista:has(.verso) > .opcao > :is(.verso, b) { align-self: center; }
+.recompensa .corpo .ev-lista:has(.verso) .verso { width: min(100%, 20dvh); }
