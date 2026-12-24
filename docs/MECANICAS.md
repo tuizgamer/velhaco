@@ -98,7 +98,7 @@ Conta com as 25 liberadas. Só com as 16 iniciais: Comum 25% e 22%, Incomum 11% 
 - Pular, +2 e Coringa têm Família, mas não têm Tipo nem Valor. Contam 0 na soma e não entram no Contraste nem no Alinhamento.
 - Limpar tira qualquer coisa, inclusive gelo e Pedra, e nada desce.
 - Pedra e gelo não ligam e seguram quem está em cima.
-- Quando o monte acaba, o baralho **volta inteiro**, igual ao do começo (em cerca de 1 a cada 4 partidas do robô). O PRD §10 pede outra coisa: VEL-30.
+- Quando o monte acaba, **as cartas usadas** (pontuaram, Limpar ou descarte) são embaralhadas e viram o monte. As melhoradas e as ganhas ficam; as da mão e da mesa não se repetem.
 
 **Velhas**
 
@@ -129,7 +129,6 @@ Estado: ⏳ espera decisão do usuário.
 |---|---|---|---|---|
 | 6 | **3 peças não fazem quase nada:** Efeito dominó, Cofrinho e Reprise (falta cascata) | 0% | Dependem da VEL-33 | ⏳ |
 | 7 | **Bis** está muito acima das outras | +295% | Fica como está por enquanto (decidido em 23/12/2026): é Rara e trancada | Aceito |
-| 8 | Carta melhorada no Ourives ou ganha no Tesouro **some** quando o monte acaba e o baralho volta inteiro | Código (`draw`) | Resolver junto com a VEL-30 | Vai com a VEL-30 (decidido em 23/12/2026) |
 
 ## 6. Já resolvido
 
@@ -137,6 +136,7 @@ Estado: ⏳ espera decisão do usuário.
 - Arlequim caiu de +2 para +1 por Família: passava da Torre, que é Rara (1.18.0; item 7). Vitórias do robô com loja, 300 partidas, antes → depois: Inicial 17,7 → 16,7%; Monocromo 28,7 → 31,3%; Numerólogo 45,7 → 43,3%; Caos 7,3 → 5,3%. Tudo dentro da margem.
 - Mão só de Limpar, mesa vazia e sem trocas travava a partida. Agora ganha 1 troca, e um aviso diz o que fazer (1.18.0; item 9).
 - A folha de Regras não mostra mais o Contraste no Monocromo (item 10). Vale para todo baralho com menos de 3 Famílias.
+- Carta melhorada no Ourives ou ganha no Tesouro sumia quando o monte acabava (1.18.0; item 8). O resto da VEL-30 não mudou.
 - O Tesouro só dá carta de Família que o baralho tem (1.17.0; era o item 1).
 - Gêmeos exige cartas numeradas: ações e Coringa não contam como "iguais" (1.17.0; item 2).
 - **A Velha da fase 8 nunca é pulada** nas partidas com mapa (1.17.0; item 3). A meta dela é a maior entre a normal e *pontos da chegada + metade do degrau da fase 8* (`VELHA_FINAL` em `rules.js`). Sem mapa (1ª partida e Desafios) e na Feira sem fim, nada mudou. Medido com 200 partidas (Inicial / Monocromo / Numerólogo): sem subir a meta 25,5 / 33 / 58%; **com metade 19,5 / 28,5 / 51,5%**; com o degrau inteiro 15,5 / 20 / 36%.
