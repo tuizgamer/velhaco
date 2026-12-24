@@ -33,6 +33,7 @@
 .desafios .nav { position: absolute; z-index: 2; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); width: calc(48vw + 44px); height: 44px; translate: -50% 0; display: flex; align-items: center; justify-content: space-between; }
 
 @media (max-aspect-ratio: 4/5) {
+  .desafios h1 { max-width: 7.6em; font-size: min(9vw, 5dvh); } /* "OLD LADY CHALLENGES" cabe com folga: a letra sai mais larga em alguns aparelhos */
   .desafios .ab-folha { height: calc(80.7dvh - 52px - env(safe-area-inset-bottom, 0px)); padding: calc(var(--w) * .055) 0 calc(var(--w) * .07); }
   .desafios .ab-viz { height: calc(80.4dvh - 52px - env(safe-area-inset-bottom, 0px)); }
 }
