@@ -27,15 +27,23 @@
 .bandeja.pedestal.fora::after { left: 38%; top: 26%; width: 24%; height: 30%; }
 .ped-nome { position: absolute; left: 22%; top: 85%; width: 56%; height: 11%; overflow: hidden; font: 700 max(9px, calc(var(--bw, 160px) * .078))/calc(var(--bw, 160px) * .113) var(--letra-titulo); text-align: center; white-space: nowrap; text-overflow: ellipsis; color: #FBE9B0; text-shadow: 0 1px 0 rgba(30, 14, 4, .95), 0 0 3px rgba(30, 14, 4, .8); }
 .pedestal.fora .ped-nome { color: #CDBE98; }
-/* a folha termina antes do letreiro */
-.baralhos::before { grid-area: 3 / 1 / 4 / 2; }
+/* a folha (a pintura é a de folha-rua.css, na medida --w) termina antes da placa */
+.tela.baralhos { --w: min(calc(100vw - 16px), 460px); --furo: calc(var(--w) * .0736); --trilho: 60px; }
+.baralhos::before { grid-area: 3 / 1 / 4 / 2; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
 .baralhos .lado { display: contents; }
-.baralhos .lado > .bt { order: 1; justify-self: start; margin: 10px 0; }
+/* Feira sem fim: interruptor de tinta; o nome já diz o que liga, então não leva ícone */
+.baralhos .ui-linha { order: 1; grid-template-columns: minmax(0, 1fr) auto; }
+.baralhos .ui-linha > .ui-ic { display: none; }
+.baralhos .corpo :is(.fr-nome, .bloco.linha > div, .bloco > b, .aviso) { font-size: 17px; font-weight: 700; }
+.baralhos .fr-acao { --ico: 28px; --w: 360px; width: auto; min-height: 48px; font-size: 17px; font-weight: 700; }
+.baralhos .fr-acao > .ui-ic { flex: none; width: var(--ico); height: var(--ico); }
 .baralhos .previa-b { --cw: clamp(48px, min(15.5vw, 13dvh), 110px); }
-.baralhos .corpo h2 { margin: 6px 0 2px; font-size: 1.4em; }
+.baralhos .corpo h2 { margin: 6px 0 2px; font: 700 1.5em/1.1 var(--letra-titulo); }
 .baralhos .corpo p { margin: 0 0 4px; }
 .baralhos .bloco ul { margin: 6px 0 0; padding-left: 20px; }
-.baralhos .degraus .bt[aria-pressed="true"] { background: var(--tinta); color: #fff3dc; }
+.baralhos .degraus { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; margin: 6px 0; }
+.baralhos .degraus .bt { padding: 0; border-radius: 3px; background: none; font: 700 19px/1 var(--letra-numero); font-variant-numeric: lining-nums; }
+.baralhos .degraus .bt[aria-pressed="true"] { background: var(--tinta); color: var(--miolo); }
 .baralhos > header { gap: 12px; }
 .baralhos > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(88%, 420px); padding: 10px 0 2px; }
 /* letreiro (classe comum: JOGAR, SEGUIR): a moldura repete uma lâmpada por vez, então serve a qualquer largura; a tábua fica no fundo */
@@ -45,19 +53,21 @@
 .balcao footer .letreiro:focus-visible, .monte:focus-visible { outline-color: #fff; }
 /* só existem no celular em pé (bloco no fim do arquivo) */
 .baralhos :is(.ped, .regua, .arabesco), .baralhos > header .saldo { display: none; }
-.baralhos > footer .ui-placa .ui-t1 { white-space: nowrap; font-size: max(13px, calc(3.8 * var(--q))); }
+.baralhos > footer .ui-placa .ui-t1 { white-space: nowrap; font-size: max(18px, calc(5 * var(--q))); }
 .baralhos > footer .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); margin: 0 auto; }
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .baralhos { grid-template: 21.5dvh auto minmax(0, 1fr) / minmax(0, 47.3fr) minmax(0, 29.1fr); column-gap: 4.2vw; row-gap: 1.6dvh; padding: 0 9.5vw 6.5dvh 10vw; }
-  .baralhos::before { grid-area: 3 / 1; border-image-width: calc(3 * var(--u)); }
+  .tela.baralhos { --w: calc(33 * var(--u)); }
+  .baralhos::before { grid-area: 3 / 1; }
   .baralhos > header { grid-area: 1 / 1 / 2 / 3; padding: 0 0 2dvh 10vw; }
   .baralhos .montes { grid-area: 2 / 1 / 3 / 3; gap: 2vw; padding: 0; }
   .monte { --bw: calc(14.3 * var(--u)); gap: calc(.5 * var(--u)); }
-  .baralhos .corpo { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(1.6 * var(--u)); margin: calc(1 * var(--u)) calc(2.8 * var(--u)) calc(.8 * var(--u)); padding: 0 0 18px; font-size: max(18px, 1 * var(--u)); }
+  .baralhos .corpo { grid-area: 3 / 1; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(1.6 * var(--u)); margin: calc(2.4 * var(--u)) calc(2.8 * var(--u)) calc(.8 * var(--u)); padding: 0 0 18px; font-size: max(18px, 1 * var(--u)); }
   .baralhos .corpo > * { grid-column: 2; }
   .baralhos .corpo .bloco { font-size: inherit; }
   .baralhos .lado { grid-area: 1 / 1 / 12 / 2; position: sticky; top: 0; align-self: start; display: grid; justify-items: center; gap: calc(1.2 * var(--u)); width: calc(19.5 * var(--u)); padding-top: calc(.8 * var(--u)); }
-  .baralhos .lado > .bt { justify-self: center; margin: 0; }
+  .baralhos .ui-linha { width: 100%; }
+  .baralhos .corpo :is(.fr-nome, .bloco.linha > div, .bloco > b, .aviso, .fr-acao) { font-size: max(18px, 1.05 * var(--u)); }
   .baralhos .previa-b { --cw: calc(4.5 * var(--u)); }
   .baralhos > footer { grid-area: 3 / 2; align-self: center; width: 100%; height: 100%; max-height: calc(20 * var(--u)); padding: 0; }
   .baralhos > footer .ui-placa { --q: calc(.4 * var(--u)); width: min(100%, calc(60 * var(--q))); }
@@ -87,22 +97,20 @@
   .ped-i.ped-a { left: 0; transform: translate(-45%, -50%); }
   .ped-i.ped-p { left: 100%; transform: translate(-55%, -50%); }
   .ped-i:focus-visible { outline-color: #fff; }
-  /* a folha: sem o nome repetido (ele está na plaqueta), botões de pergaminho e o aviso de partida salva em faixa */
-  .baralhos .corpo { grid-area: 4 / 1; margin: 12px 14px 16px; }
+  /* a folha: ações sublinhadas a tinta e o aviso de partida salva logo abaixo da descrição */
+  .baralhos .corpo { grid-area: 4 / 1; margin: calc(var(--w) * .075) 14px 8px; }
   .baralhos .corpo > * { order: 6; }
   .baralhos .previa-b { order: 0; justify-self: center; }
   .baralhos .corpo h2 { order: 1; margin: 6px 0 2px; text-align: center; font: 700 clamp(22px, 6.4vw, 28px)/1.1 var(--letra-titulo); }
   .baralhos .corpo > p:not(.bloco) { order: 2; text-align: center; }
   .baralhos .corpo > .bloco.linha { order: 3; }
   .baralhos .corpo > .arabesco { order: 4; display: block; }
-  .baralhos .lado > .bt, .baralhos .corpo .bloco.suave { order: 5; }
+  .baralhos .ui-linha, .baralhos .corpo .bloco.suave { order: 5; }
   .baralhos .corpo > .bloco { border-bottom: 0; } /* a divisória fina separa; sem o tracejado em cima dela */
   .baralhos .corpo .bloco.suave b { font-weight: 800; }
   .baralhos .corpo .bloco.trancada::before { content: ""; float: left; width: 22px; height: 24px; margin: 0 6px 0 0; background: url(../arte/mesa/cadeado.webp) center / contain no-repeat; }
   .baralhos .previa-b { --cw: clamp(44px, min(14vw, 9dvh), 70px); }
-  .baralhos .bloco.linha .ui-perg { width: auto; min-width: 132px; padding: 0 12px; justify-self: end; }
-  .baralhos .corpo .bloco.aviso { margin-top: 6px; padding: 8px 10px; border: 3px double #8f3a2a; border-radius: 8px; background: rgba(216, 52, 63, .1); color: #6a2418; font-weight: 700; }
-  .baralhos .corpo .bloco.aviso { order: 9; margin: 8px 0 0; }
+  .baralhos .corpo .bloco.aviso { order: 2; margin: 6px 0 0; padding: 0; text-align: center; } /* no alto: no fim da folha ele ficava cortado */
   .baralhos .corpo .bloco.suave { font-size: 13px; opacity: .85; }
   .baralhos > footer { grid-area: 5 / 1; width: 100%; padding: 8px 0 0; }
 }

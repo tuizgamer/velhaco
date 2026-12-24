@@ -111,11 +111,11 @@ flowchart LR
 | Tela (`src/telas/`) | CSS (`src/estilo/`) | Textos (prefixo em `pt.json`) | Arte (`src/arte/`) |
 |---|---|---|---|
 | `titulo.js` | `titulo.css` | `tt.` | `mesa/titulo-pc`, `titulo-celular` |
-| `abertura.js` (História, 4 quadros) | `mesa.css` (`.ab-1` a `.ab-4`), `caderno.css` | `ab.`, `fin.`, `m.` | `mesa/abertura-1..4` |
+| `abertura.js` (História, 4 quadros) | `abertura.css`, `folha-rua.css` (a folha), `mesa.css` (`.ab-1` a `.ab-4`), `caderno.css` | `ab.`, `fin.`, `m.` | `mesa/abertura-1..4` |
 | `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `prendedor` (`ferramentas/recortar-titulo-menu.py`) |
 | `opcoes.js` | `folhas.css`, `ui.css` (`.ui-barra`) | `op.`, `cfg.`, `m.`, `tc.` | `ui/tampa-som`, `tampa-mudo`, `ic-tela-*`, `barra-vazia`, `barra-cheia` |
 | `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
-| `baralhos.js` (Escolha do baralho) | `escolha.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (balcão) | `dk.`, `lad.`, `inf.`, `m.` | `mesa/bandeja`, `cadeado`, `letreiro-*`, `tabua-*`; `ui/pedestal*`, `regua*`, `seta*`; `cartas/*` |
+| `baralhos.js` (Escolha do baralho) | `escolha.css`, `folha-rua.css` (a folha), `baralhos.css` (arte dos baralhos), `armazem.css` (balcão) | `dk.`, `lad.`, `inf.`, `m.` | `mesa/bandeja`, `cadeado`, `letreiro-*`, `tabua-*`; `ui/pedestal*`, `regua*`, `seta*`; `cartas/*` |
 | `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css`, `ui.css` (`.etq`) | `mt.`, `arm.`, `dk.`, `hint.` | `ui/slot-vazio`, `etiqueta`, `placa-couro` |
 | `armazem.js` | `armazem.css` | `arm.` | `mesa/tabuleta`, `lamparina`, `vende-deck`, `folha`; `cartas/verso-*` |
 | `desafios.js` (Desafios da Velha) | `desafios.css` | `ds.`, `boss.` | `mesa/moldura-*`, `velha-*` |

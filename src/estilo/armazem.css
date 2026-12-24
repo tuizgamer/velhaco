@@ -164,5 +164,5 @@
   .armazem > footer:not(:has(.ficha)) .ui-perg { width: max(calc(21 * var(--u)), 290px); min-height: max(44px, 2.9 * var(--u)); font-size: max(18px, 1.15 * var(--u)); }
   .armazem > footer:not(:has(.ficha)) .ui-perg .ui-ic { display: block; width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
   /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
-  .balcao .ui-perg, .confirma .conf-d { font-size: max(18px, 1.05 * var(--u)); }
+  .balcao .ui-perg { font-size: max(18px, 1.05 * var(--u)); }
 }

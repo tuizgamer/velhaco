@@ -1,28 +1,26 @@
-/* Abertura e final (abertura-novo.jpg): a folha de pergaminho com tachinhas no centro da mesa, a plaquinha "1 de 4" com as bolinhas de latão a cavalo na borda de cima,
-   o quadro pintado e o texto dentro, PULAR sublinhado e a placa de couro PRÓXIMO embaixo. A folha e os pinos são os de .ui-folha (ui.css). Depois de caderno.css e mesa.css. */
+/* Abertura e final: a folha de papel (folha-rua.css) na mesa, com "1 de 4", PULAR e a barra no alto, o quadro pintado, a frase e a placa de couro PRÓXIMO embaixo.
+   No computador a folha deita: o quadro à esquerda, a frase à direita. Depois de folha-rua.css, caderno.css, mesa.css e tutorial.css. */
 .abertura { position: relative; grid-template-rows: 0 minmax(0, 1fr) auto; }
-.abertura > header { min-height: 0; height: 0; overflow: hidden; } /* o título fica só para quem ouve: a plaquinha o mostra */
+.abertura > header { min-height: 0; height: 0; overflow: hidden; } /* o título fica só para quem ouve: a folha o mostra */
 .abertura::after { content: ""; position: absolute; left: -8px; top: 0; width: 84px; height: 70px; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; pointer-events: none; }
-.abertura .corpo { align-content: center; padding: 44px 14px 22px; }
-.abertura .ab-folha { width: min(100%, 440px); margin: 0 auto; }
-.abertura .ab-toque.bt { min-height: 0; gap: 12px; }
-.abertura .ab-toque .bloco { width: 100%; padding: 0 4px; border: 0; border-image: none; background: none; font: 600 20px/1.35 var(--letra-texto); text-wrap: balance; }
-.ab-placa { position: absolute; left: 50%; top: -38px; z-index: 2; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 7px 20px 6px; border: solid transparent; border-width: 5px 6px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 11px 10px stretch; background: var(--forro-etiqueta); color: #3a2615; white-space: nowrap; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
-.ab-placa b { font: 700 20px/1 var(--letra-titulo); font-variant-numeric: lining-nums; }
-.ab-bol { display: flex; gap: 7px; }
-.ab-bol i { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #7a6850, #3a2d20); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .4); }
-.ab-bol i.on { background: url(../arte/ui/pino-latao.webp) center / contain no-repeat; box-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
-.abertura > footer:has(.ui-placa) { flex-direction: column; align-items: center; gap: 4px; padding: 0 0 max(14px, env(safe-area-inset-bottom, 0px)); }
-.abertura > footer .bt.ab-pular { flex: none; min-height: 44px; padding: 4px 14px; background: none; border: 0; border-radius: 0; color: #e9d9b4; font: 500 16px/1 var(--letra-texto); letter-spacing: .06em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; text-shadow: 0 1px 3px #000; }
+.abertura .corpo { align-content: safe center; padding: 12px 0; }
+.abertura .ab-folha { max-height: none; margin: 0 auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+.ab-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.ab-topo b { font: 700 max(20px, calc(var(--w) * .066))/44px var(--letra-titulo); font-variant-numeric: lining-nums; }
+.ab-topo .bt.ab-pular { min-height: 44px; padding: 0 4px; background: none; border: 0; color: var(--tinta); font: 700 max(16px, calc(var(--w) * .046))/1 var(--letra-titulo); text-decoration: underline 2px; text-underline-offset: 5px; }
+.ab-trilha { flex: 1 1 100%; display: flex; }
+.ab-trilha .avanco { color: inherit; }
+.abertura .ab-toque.bt { min-height: 0; gap: 14px; color: var(--tinta); }
+.abertura .ab-toque .ab-q { border-radius: 2px; }
+.abertura .ab-toque .bloco { width: 100%; padding: 0; border: 0; border-image: none; background: none; font: 700 clamp(20px, calc(var(--w) * .062), 28px)/1.3 var(--letra-titulo); text-wrap: balance; }
+.abertura > footer:has(.ui-placa) { justify-content: center; padding: 0 0 max(14px, env(safe-area-inset-bottom, 0px)); }
 .abertura > footer .ui-placa { --q: 4.6px; flex: none; width: min(100%, 250px); }
 .abertura > footer .ui-placa .ui-t1 { font-size: 22px; }
-@media (min-aspect-ratio: 1/1) {
-  .abertura .corpo { padding-top: 48px; }
-  .abertura .ab-folha { width: min(100%, 720px, calc((100dvh - 330px) * 1.2)); }
-  .abertura .ab-toque .bloco { font-size: 24px; }
-  .abertura > footer:has(.ui-placa) { flex-direction: row; justify-content: center; gap: 24px; }
-}
-/* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .abertura > footer .bt.ab-pular { font-size: 18px; }
+  .abertura .ab-toque.bt { grid-template-columns: 57% minmax(0, 1fr); gap: calc(var(--w) * .035); }
+  .abertura .ab-toque .ab-q { width: 100%; }
+  .abertura .ab-toque .bloco { align-self: center; padding-top: 90px; font-size: max(22px, calc(var(--w) * .03)); text-align: left; }
+  .ab-topo { position: absolute; z-index: 1; top: calc(var(--w) * .045); right: calc(var(--w) * .052); width: calc(var(--w) * .345); margin: 0; }
+  .ab-topo b { font-size: calc(var(--w) * .03); }
+  .ab-topo .bt.ab-pular { font-size: max(18px, calc(var(--w) * .019)); }
 }

@@ -329,6 +329,14 @@ test('menu sem partida mostra o JOGAR com a fase; Regras em abas com teclado', a
   await page.goto('/');
   await expect(a(page, 'cont')).toHaveCount(0);
   await expect(a(page, 'baralhos')).toContainText('FASE 1/8');
+  const antes = await a(page, 'baralhos').boundingBox();
+  await page.evaluate(() => localStorage.setItem('velhaco.tutdone', '0'));
+  await page.reload();
+  const tut = await a(page, 'tut').boundingBox(), etq = await page.locator('.feira-f .ui-t2').boundingBox();
+  expect(await a(page, 'baralhos').boundingBox()).toEqual(antes); // o TUTORIAL não empurra o JOGAR
+  expect(etq.y + etq.height).toBeLessThanOrEqual(tut.y + tut.height / 2 - 6); // nem fica embaixo da etiqueta da fase
+  await page.evaluate(() => localStorage.setItem('velhaco.tutdone', '1'));
+  await page.reload();
   await a(page, 'ajuda').click();
   await expect(page.getByRole('tab', { selected: true })).toHaveText('COMO JOGAR');
   await expect(page.getByRole('tabpanel')).toContainText('Cada carta tem');

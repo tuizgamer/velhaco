@@ -12,13 +12,11 @@
 .prende { position: absolute; left: 0; top: var(--corda); }
 .prende + .prende { left: 100%; scale: -1 1; }
 .prende::before { left: calc(var(--pin) * .02); top: calc(var(--pin) * -.62); rotate: -34deg; } /* inclinado: a ponta morde a beira do papel e a mola fica no barbante */
-.feira-f .ui-placa { flex: none; margin: 0; }
-.feira-f .ui-placa:last-child { margin-bottom: calc(var(--alt) * .09); }
-.feira-f .ui-placa .ui-tx { gap: 0; padding: 0; }
-.feira-f .ui-placa .ui-t1 { font-size: max(16px, calc(5.4 * var(--q))); }
-.feira-f .ui-placa .ui-t2 { position: static; translate: none; padding: 0; border: 0; background: none; color: #F3E3C3; font-size: max(12px, calc(3.4 * var(--q))); line-height: 1.1; }
-.feira-f .ui-placa .ui-t2::after { content: none; }
-.menu .bt.texto { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--tinta); font-size: max(14px, calc(3.6 * var(--q))); font-weight: 800; line-height: 1.1; text-decoration: underline #b9762a .14em; text-underline-offset: .25em; }
+/* a placa e o botão de texto têm lugar fixo: um não empurra o outro. --pe = o pé do botão; a placa fica acima dele e da etiqueta da fase (2,2q) */
+.feira-f { --pe: -5px; }
+.feira-f .ui-placa { position: absolute; bottom: max(13%, 37px + var(--pe) + 2.2 * var(--q)); margin: 0; }
+.feira-f .bt.texto { position: absolute; bottom: var(--pe); }
+.menu .bt.texto { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--tinta); font: 700 max(15px, calc(4 * var(--q)))/1.1 var(--letra-menu); text-decoration: underline #b9762a .14em; text-underline-offset: .25em; }
 .menu .bt.pend { position: absolute; top: 9%; padding: 2px 14px; background: var(--miolo); border: 2px solid #b9762a; border-radius: 99px; color: var(--tinta); font-size: max(14px, calc(3.2 * var(--q))); font-weight: 800; }
 .menu .bt:is(.texto, .pend):hover { background: #f0d3a0; }
 .menu .bt:is(.texto, .pend):focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
@@ -76,7 +74,7 @@
   .util .ui-tampa { --tam: inherit; }
   .menu .saldo { left: auto; right: calc(50% - 47 * var(--p)); translate: 0 -50%; --y: 4.85; --sal: calc(3 * var(--p)); }
   .cena .pitaco { --x: 83.3; --y: 18.4; display: block; width: calc(21.4 * var(--p)); aspect-ratio: 571 / 486; background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; pointer-events: none; }
-  .feira-f { --x: 50; --y: 37.5; --larg: calc(22.4 * var(--p)); --alt: calc(31 * var(--p)); --q: calc(.4 * var(--p)); padding-bottom: calc(1.2 * var(--p)); gap: calc(.5 * var(--p)); --corda: calc(5.1 * var(--p)); }
+  .feira-f { --x: 50; --y: 37.5; --larg: calc(22.4 * var(--p)); --alt: calc(31 * var(--p)); --q: calc(.4 * var(--p)); padding-bottom: calc(1.2 * var(--p)); gap: calc(.5 * var(--p)); --corda: calc(5.1 * var(--p)); --pe: 4px; }
   .cena .prende { display: block; }
   .ui-folheto { --larg: calc(14.8 * var(--p)); --alt: calc(20.7 * var(--p)); }
   .ui-folheto:active { translate: -50% calc(-50% + 2px); }

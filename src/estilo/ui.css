@@ -106,26 +106,12 @@
 .ui-bq .ui-ic { width: 56%; height: 50%; filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
 .ui-bq .ui-q { font: normal 700 1em/1 var(--letra-titulo); text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
 
-/* pergaminho com pinos de latão: a confirmação e a Abertura (dialog ou bloco). O miolo (.papel) rola por dentro.
-   A folha é a pintura de folha.webp em 9 fatias; os 4 pinos ficam nos cantos. --q é a unidade das peças de dentro (a placa de couro). */
-.ui-folha:not(dialog) { position: relative; }
-.ui-folha { --q: clamp(3.6px, 1.12vw, 4.4px); box-sizing: border-box; width: min(calc(100vw - 16px), 420px); max-width: none; max-height: none; margin: auto; padding: 0; overflow: visible; background: var(--forro-folha); color: var(--tinta); font-family: var(--letra-texto); line-height: 1.25; border: solid transparent; border-width: 26px 26px 28px; border-image: url(../arte/mesa/folha.webp) 84 fill / 26px 26px 28px stretch; }
-.ui-folha::before, .ui-folha::after { content: ""; position: absolute; left: -15px; right: -15px; height: 16px; background: url(../arte/ui/pino-latao.webp) left center / 16px no-repeat, url(../arte/ui/pino-latao.webp) right center / 16px no-repeat; pointer-events: none; }
-.ui-folha::before { top: -15px; }
-.ui-folha::after { bottom: -16px; }
-dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
-.ui-folha .papel { display: grid; justify-items: center; gap: 0; max-height: calc(100dvh - 16px - 54px - 12px - max(44px, 14 * var(--q))); overflow-y: auto; scrollbar-width: none; padding: 0 2px; }
-.ui-folha .papel::-webkit-scrollbar { display: none; }
-.ui-folha .papel > * { min-width: 0; max-width: 100%; }
-.ui-folha p, .ui-folha h2, .ui-folha h3 { margin: 0; }
-/* enfeites de tinta (peças de arte): arabesco em cima do título, divisória com flores embaixo dele e fio fino entre as seções. Sempre centrados, com a proporção da arte */
+/* enfeites de tinta (peças de arte): divisória com flores e fio fino entre as seções. Sempre centrados, com a proporção da arte */
 .arabesco { display: block; width: 100%; margin: 8px 0; background: center / contain no-repeat; }
-.arabesco:first-child { width: min(100%, 300px); aspect-ratio: 662 / 80; margin: 0 0 2px; background-image: url(../arte/ui/arabesco.webp); }
 .arabesco.fino { aspect-ratio: 1200 / 77; margin: 4px 0; background-image: url(../arte/ui/divisoria.webp); }
 .arabesco.trac { aspect-ratio: 1200 / 7; margin: 8px 0; background-image: url(../arte/ui/divisoria-fina.webp); }
+
 .ui-titulo { font: 700 clamp(20px, 6.2vw, 27px)/1.1 var(--letra-titulo); color: #3b2615; text-align: center; text-transform: uppercase; text-wrap: balance; letter-spacing: .01em; }
-.ui-folha > .ui-placa { display: grid; width: min(100%, calc(70 * var(--q))); margin: 10px auto 0; } /* o botão fica fora do miolo que rola: sempre à vista */
-.ui-folha > .ui-placa .ui-t1 { font-size: max(14px, calc(4.2 * var(--q))); }
 
 /* botão secundário de pergaminho (aros de latão), com ícone */
 .ui-perg { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-width: 0; min-height: 50px; height: auto; padding: 0 4px; border: solid transparent; border-width: 8px 12px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 100 fill / 18px stretch; background: linear-gradient(#faedd1 0 0) center / calc(100% - 12px) calc(100% - 6px) no-repeat border-box, linear-gradient(#faedd1 0 0) center / calc(100% - 6px) calc(100% - 12px) no-repeat border-box; color: #3b2615; font: 700 15px/1.1 var(--letra-texto); text-align: center; cursor: pointer; transition: filter .12s, transform .12s; }
@@ -134,16 +120,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 .ui-perg:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
 .ui-perg .ui-ic { flex: none; width: 26px; height: 26px; }
 
-.galeria .ui-folha.estatica { width: min(92vw, 420px); margin: 12px 0; }
 .galeria .fasefim { display: block; width: min(92vw, 420px); height: auto; padding: 0; }
-
-@media (max-height: 700px) {
-  .ui-folha { border-width: 22px 22px 24px; border-image-width: 22px 22px 24px; }
-  .ui-folha .papel { max-height: calc(100dvh - 16px - 46px - 12px - max(44px, 14 * var(--q))); }
-  .arabesco:first-child { width: min(100%, 230px); }
-  .arabesco.trac { margin: 5px 0; }
-  .ui-folha > .ui-placa { margin-top: 6px; }
-}
 
 /* balão de pergaminho da Trapaça (partida): abre logo abaixo da tampinha tocada. --bl, --bt e --bs (esquerda, topo e ponta) vêm da tela, medidos na tampinha */
 .balao { position: absolute; z-index: 6; top: var(--bt, 60px); left: var(--bl, 8px); box-sizing: border-box; width: min(300px, calc(100vw - 16px)); padding: 0 2px; border: solid transparent; border-width: 12px 14px; border-image: url(../arte/ui/cartao.webp) 78 fill / 14px stretch; background: var(--forro-cartao); color: #3b2615; font-family: var(--letra-texto); text-align: left; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
@@ -161,11 +138,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 
 /* confirmação (src/pecas/quadros.js, quadroConfirma): a folha no centro, com a tela escurecida atrás */
 .conf-fundo { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 8px; background: rgba(10, 6, 3, .62); }
-.ui-folha.confirma { margin: 0; }
-.conf-d { margin: 8px 0 4px; font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; text-wrap: balance; }
-.confirma .papel .ui-perg { margin-top: 10px; }
 .galeria .conf-fundo { position: static; display: block; padding: 0; background: none; }
-.galeria .conf-fundo .ui-folha { width: min(92vw, 420px); margin: 12px 0; }
 /* plaqueta de madeira e latão com o nome (src/pecas/ui.js, plaqueta); cada tela a encaixa no seu lugar */
 .ui-placa[aria-disabled="true"] { filter: saturate(.4) brightness(.75); }
 
@@ -185,7 +158,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 :is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .regras > header h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q, .ui-cartao .ui-t1, .ui-selo .ui-t1) { font-family: var(--letra-menu) !important; }
 
 /* Bola e Xis (src/pecas/simbolos.js), do tamanho da letra. Escuros no papel; o chão de pedra e a lousa trocam --bola/--xis (herdados), e o papel dentro deles volta */
-:root, .balao, .fala, .folha-rua, .ui-folha { --bola: url(../arte/ui/bola.webp); --xis: url(../arte/ui/xis.webp); }
+:root, .balao, .fala, .folha-rua { --bola: url(../arte/ui/bola.webp); --xis: url(../arte/ui/xis.webp); }
 .partida, .lousa, .ms-quadro { --bola: url(../arte/ui/bola-clara.webp); --xis: url(../arte/ui/xis-clara.webp); }
 .simb { display: inline-block; width: 1.15em; height: 1.15em; margin-right: .18em; vertical-align: -.22em; background: var(--bola) center / contain no-repeat; }
 .simb.xis { background-image: var(--xis); }

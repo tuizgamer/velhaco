@@ -8,8 +8,8 @@ import { banco, colecao, guardarColecao, novaPartida, partidaSalva, velhas } fro
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { leque, bandeja } from '../pecas/amostra.js';
-import { quadro, botao } from '../pecas/quadro.js';
-import { placa, seta, botaoPerg } from '../pecas/ui.js';
+import { quadro } from '../pecas/quadro.js';
+import { placa, seta, linhaAcao, troca } from '../pecas/ui.js';
 import { quadroConfirma } from '../pecas/quadros.js';
 import { snd } from '../som/efeitos.js';
 import { ligar, ondeVai } from './base.js';
@@ -41,17 +41,17 @@ export function montar(el, params, ir) {
       ? `<div class="bloco"><b>${esc(t('lad.title'))}</b><div class="degraus">${Array.from({ length: max + 1 }, (_, n) => `<button class="bt" type="button" data-lad="${n}" data-k="l${n}" aria-pressed="${n === lad}" aria-label="${esc(t('lad.btn.aria', { n }))}">${n}</button>`).join('')}</div>${lad ? `<ul>${ladRules(lad).map(i => `<li>${esc(t('lad.r.' + i, { p: DEGREES[i - 1].tgt }))}</li>`).join('')}</ul>` : `<p>${esc(t('lad.0'))}</p>`}</div>` : '';
     const b = desafio && bossById(desafio);
     return quadro({
-      cls: 'balcao baralhos', titulo: t(modo === 'infinita' ? 'dk.title.inf' : 'dk.title'), saldo: banco(), bq: true,
+      cls: 'balcao baralhos', titulo: t('dk.title'), saldo: banco(), bq: true,
       topo: `<div class="montes">${montes}</div>${regua}${pedestal}`,
-      corpo: `<div class="lado"><div class="previa-b">${leque(visto)}</div>${desafio || !ladOpen(col) ? '' : botao(modo === 'infinita' ? t('bk.normal') : t('m.inf'), { a: 'modo' })}</div><h2>${esc(nome(visto))}</h2><p>${esc(descr(visto))}</p>`
+      corpo: `<div class="lado"><div class="previa-b">${leque(visto)}</div>${desafio || !ladOpen(col) ? '' : troca({ icone: '', nome: t('m.inf'), on: modo === 'infinita', a: 'modo' })}</div><h2>${esc(nome(visto))}</h2><p>${esc(descr(visto))}</p>`
         + (fora
-          ? `<div class="bloco linha trava"><b>${esc(fora)}</b>${ECO.DECK_PRICE[visto] ? botaoPerg(t('m.arm'), 'ic-saco', { a: 'armazem' }) : visto === 'caos' ? botaoPerg(t('m.boss'), 'ic-velha', { a: 'desafios' }) : ''}</div>`
-          : `<div class="bloco linha"><div>${esc(t('dk.slots', { n: col.decks[visto].slots.length, max: ECO.SLOTS }))}</div>${botaoPerg(t('dk.build'), 'ic-trocar', { a: 'mesa' })}</div>`)
+          ? `<div class="bloco linha trava"><b>${esc(fora)}</b>${ECO.DECK_PRICE[visto] ? linhaAcao(t('m.arm'), 'ic-saco', { a: 'armazem' }) : visto === 'caos' ? linhaAcao(t('m.boss'), 'ic-velha', { a: 'desafios' }) : ''}</div>`
+          : `<div class="bloco linha"><div>${esc(t('dk.slots', { n: col.decks[visto].slots.length, max: ECO.SLOTS }))}</div>${linhaAcao(t('dk.build'), 'tinta-trocar', { a: 'mesa' })}</div>`)
         + '<i class="arabesco trac" aria-hidden="true"></i>'
         + (b ? `<p class="bloco"><b>${esc(b.icon + ' ' + b.name)}</b>: ${esc(b.rule)}</p>` : '')
         + degraus + (modo === 'infinita' ? `<p class="bloco">${esc(t('dk.inf'))}</p>` : '')
         + (desafio || ladOpen(col) ? '' : `<p class="bloco suave trancada"><b>${esc(t('m.inf'))}</b>: ${esc(t('inf.lock'))}</p>`)
-        + (salva ? `<p class="bloco aviso">⚠ ${esc(t('dk.aviso'))}</p>` : ''),
+        + (salva ? `<p class="bloco aviso">${esc(t('dk.aviso'))}</p>` : ''),
       pe: placa(t(salva ? 'dk.novo' : 'dk.play'), '', { a: 'jogar' }, !!fora),
     }) + (confirma ? quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: antiga.blind + 1 }), sim: t('m.new'), nao: t('back') }) : '');
   }

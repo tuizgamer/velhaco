@@ -10,8 +10,9 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 .folha-rua.estatica, .folha-rua.extrato { position: relative; }
 .folha-rua::backdrop { background: rgba(8, 10, 16, .55); }
 /* o forro tapa o fio da emenda no zoom de 125%/150%; --fatia é a largura da borda, e o recuo de 10px poupa a beirada rasgada */
-.folha-rua { --fatia: calc(var(--w) * .087); }
-.folha-rua::before { content: ""; position: absolute; inset: 0; z-index: -1; border: solid transparent; border-width: var(--fatia);
+.folha-rua, .baralhos { --fatia: calc(var(--w) * .087); }
+.folha-rua::before { position: absolute; inset: 0; z-index: -1; }
+.folha-rua::before, .baralhos::before { content: ""; border: solid transparent; border-width: var(--fatia);
   background: linear-gradient(#f5eedb 0 0) center / calc(100% - 2 * var(--fatia) + 6px) calc(100% - 8px) no-repeat border-box, linear-gradient(#f5eedb 0 0) center / calc(100% - 8px) calc(100% - 2 * var(--fatia) + 6px) no-repeat border-box; border-image: url(../arte/ui/folha-rua-cel.webp) 80 fill stretch;
   -webkit-mask: url(../arte/ui/furo-rua.webp) left top / var(--furo) calc(var(--furo) * .833) round no-repeat, linear-gradient(#000 0 0) left bottom / 100% calc(100% - var(--furo) * .833 + 1px) no-repeat;
   mask: url(../arte/ui/furo-rua.webp) left top / var(--furo) calc(var(--furo) * .833) round no-repeat, linear-gradient(#000 0 0) left bottom / 100% calc(100% - var(--furo) * .833 + 1px) no-repeat; mask-origin: border-box; }
@@ -147,3 +148,8 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .versao-q > p { padding-top: calc(var(--w) * .018); font-size: max(18px, calc(var(--w) * .021)); }
 }
+
+/* confirmação (quadroConfirma): a folha estreita, com o botão seguro em contorno e o que age cheio de tinta */
+.confirma .fr-topo { display: block; }
+.confirma .fr-topo h2 { font-size: calc(var(--w) * .078); }
+.confirma .papel > p { font-size: max(17px, calc(var(--w) * .05)); }
