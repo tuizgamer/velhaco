@@ -1,4 +1,5 @@
 // Mascate: a gralha de asas abertas com as ofertas penduradas e, na frente, o cavalete. Nenhuma regra aqui: cada rodada tem 1 compra (rerrolar também trava depois dela), e `next` abre a próxima rodada ou a próxima fase.
+// Com uma Trapaça sua escolhida, tocar em outra sua troca as duas de lugar.
 // O 1º toque (tampinha da asa, sua, ou o rerrolar) só escolhe e a lousa explica; a etiqueta grande do rodapé confirma a compra, a venda ou o rerrolar.
 import { apply, sellValue } from '../engine/index.js';
 import { modById, RARITY } from '../content/mods.js';
@@ -16,9 +17,9 @@ import { falar, snd } from '../som/efeitos.js';
 
 // run: a partida em curso, na fase 'shop'
 export function montar(el, { run }, ir) {
-  let sel = null, dita = ''; // sel: data-k do que está escolhido ('o2' = oferta 2, 'm0' = Trapaça sua, 'rer' = rerrolar)
+  let sel = null, dita = '', trocou = ''; // sel: data-k do que está escolhido ('o2' = oferta 2, 'm0' = Trapaça sua, 'rer' = rerrolar); trocou: aviso da última troca de lugar, até o próximo toque
   const comprou = () => { const o = run.offer.find(q => q.ok); return o?.molde ? t('ms.comprou.molde', { name: nomeOferta(o), lv: run.lv[o.molde] }) : t('ms.comprou'); }; // Molde sobe nível e não entra na bandeja: o texto diz isso
-  const dica = () => (run.bought ? comprou() : t('ms.toque'));
+  const dica = () => trocou || (run.bought ? comprou() : t('ms.toque'));
   const custoRer = () => REROLL_BASE + run.rerolls;
   // o que a lousa mostra do escolhido, e a ação da etiqueta (motivo = por que está apagada)
   function escolhida() {
@@ -35,10 +36,10 @@ export function montar(el, { run }, ir) {
     }
     const m = sel && run.mods[+sel.slice(1)];
     if (!m) return null;
-    const d = modById(m.id), fixa = m.id === 'big'; // o 4×4 não se vende
-    return { nome: d.name, tipo: RARITY[d.rarity].name, desc: d.desc, fin: acabamento(m.fin), a: 'vender', acao: fixa ? t('ms.fixa') : t('shop.sell', { p: sellValue(run, m) }), motivo: fixa };
+    const d = modById(m.id), fixa = m.id === 'big', fin = acabamento(m.fin); // o 4×4 não se vende
+    return { nome: d.name, tipo: RARITY[d.rarity].name, desc: d.desc, fin, ordem: run.mods.length > 1 ? t(fin ? 'ms.ordem.c' : 'ms.ordem') : '', a: 'vender', acao: fixa ? t('ms.fixa') : t('shop.sell', { p: sellValue(run, m) }), motivo: fixa };
   }
-  const fala = () => { const e = escolhida(); return e ? [e.nome, e.tipo, e.desc, e.fin].filter(Boolean).join('. ') : dica(); };
+  const fala = () => { const e = escolhida(); return e ? [e.nome, e.tipo, e.desc, e.fin, e.ordem].filter(Boolean).join('. ') : dica(); };
   el.innerHTML = '<div class="raiz"><div class="raiz"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="folha-rua" aria-labelledby="t-regras"></dialog></div>'; // a tela se refaz sozinha; os quadros ficam de fora dela
   const [host, dlg, dlgR] = el.firstChild.children;
   const P = criarPausa({
@@ -51,7 +52,7 @@ export function montar(el, { run }, ir) {
   function quadro() {
     const e = escolhida();
     if (!e) return `<p class="ms-dica">${esc(dica())}</p>`;
-    return `<b class="ms-nome" data-cabe>${esc(e.nome)}</b>${e.tipo ? `<span class="ms-tipo">${esc(e.tipo)}</span>` : ''}`
+    return `<b class="ms-nome" data-cabe>${esc(e.nome)}</b>${e.ordem ? `<span class="ms-tipo ms-ordem">${esc(e.ordem)}</span>` : e.tipo ? `<span class="ms-tipo">${esc(e.tipo)}</span>` : ''}`
       + `<p class="ms-desc">${comSimbolos(esc(e.desc))}${e.fin ? `<span class="ms-fin">${comSimbolos(esc(e.fin))}</span>` : ''}</p>`;
   }
   function desenhar(tocado) { // tocado: botão que acabou de ser tocado (no celular o toque nem sempre dá foco)
@@ -90,12 +91,21 @@ export function montar(el, { run }, ir) {
     }
     if (d.a === 'pausa') { snd('sel'); return P.abrir(); }
     if (d.o != null || d.m != null || d.a === 'rer') { // escolher (tocar de novo solta): sem som
-      sel = sel === d.k ? null : d.k;
+      trocou = '';
+      if (d.m != null && sel?.[0] === 'm' && sel !== d.k) { // outra sua: trocam de lugar
+        const a = +sel.slice(1), b = +d.m;
+        apply(run, { t: 'order', a, b });
+        guardarPartida(run);
+        const [x, y] = [Math.min(a, b), Math.max(a, b)].map(i => modById(run.mods[i].id).name);
+        trocou = t('ms.trocou', { a: x, b: y });
+        sel = null;
+      } else sel = sel === d.k ? null : d.k;
       return refazer(d.k);
     }
     if (!ACOES[d.a]?.()) return snd('bad'); // o motivo está escrito na etiqueta
     snd(d.a === 'comprar' ? 'buy' : d.a === 'vender' ? 'coin' : 'sel');
     sel = null;
+    trocou = '';
     guardarPartida(run);
     if (run.phase !== 'shop') return ir(ondeVai(run), { run });
     refazer(d.a === 'rerrolar' ? 'rer' : d.k, d.a !== 'rerrolar'); // depois de rerrolar o foco não pode cair no seguir: um Enter repetido sairia da loja

@@ -64,7 +64,8 @@ export const CAPITULOS = [
     { lousa: 1, x: 1, cartas: [K('R', 'a', 5, 'ouro'), K('Y', 'b', 3, 'vidro'), { a: 'pedra' }] },
   ],
   [ // 7 Mascate, Tostões e os outros termos
-    { lousa: 1, x: 1, tampas: 1 },
+    { lousa: 1, x: 1, tampas: ['chao', 'torre', 'centro', 'molde'] },
+    { lousa: 1, x: 1, tampas: ['diag', 'centro'] }, // a ordem: (11 + 30) × 2 = 82
     { lousa: 1, x: 1 },
     { lousa: 1, x: 1 },
     { lousa: 1, x: 1 },

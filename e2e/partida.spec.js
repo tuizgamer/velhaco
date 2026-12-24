@@ -136,6 +136,37 @@ test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fas
   expect(erros).toEqual([]);
 });
 
+test('Mascate: com uma Trapaça sua escolhida, tocar em outra troca as duas de lugar', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  const suas = page.locator('.mascate .tamp[data-m]'), ids = () => suas.evaluateAll(ts => ts.map(x => x.dataset.t)), ordem = page.locator('.ms-ordem');
+  for (let k = 0; k < 2; k++) { // uma compra em cada rodada
+    if (k) await page.locator('.seguir').click();
+    await page.locator('.oferta:not(.molde)').first().click();
+    await page.locator('.ms-acao').click();
+    await expect(suas).toHaveCount(k + 1);
+    if (!k) { await suas.first().click(); await expect(ordem).toHaveCount(0); await suas.first().click(); } // com uma só não há o que trocar
+  }
+  const antes = await ids(), saldo = await page.locator('.mascate header b').textContent();
+  await suas.first().click();
+  await expect(ordem).toContainText('trocar de lugar');
+  await expect(page.locator('.ms-acao')).toHaveText(/^VENDER/);
+  await shot(page, 'mascate-ordem', info);
+  await suas.nth(1).click();
+  expect(await ids()).toEqual(antes.toReversed());
+  await expect(suas.nth(1)).toBeFocused();
+  await expect(page.locator('.ms-dica')).toContainText('Trocaram de lugar');
+  await expect(page.locator('.ms-acao')).toHaveCount(0); // nada escolhido depois da troca
+  await expect(page.locator('.mascate header b')).toHaveText(saldo); // e é de graça
+  await shot(page, 'mascate-trocou', info);
+  await page.locator('.seguir').click(); // e vale na fase seguinte
+  await expect(page.locator('.casa').first()).toBeVisible();
+  expect(await page.locator('.partida .tamp[data-m]').evaluateAll(ts => ts.map(x => x.dataset.t))).toEqual(antes.toReversed());
+  expect(erros).toEqual([]);
+});
+
 test('Mascate: comprar o Molde gasta T$ mas não ocupa a bandeja, e o quadro explica onde foi', async ({ page }, info) => {
   await abrir(page);
   await pontuar(page);

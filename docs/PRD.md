@@ -39,12 +39,13 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 14 | **Partida no celular em pé (20/12/2026):** o botão principal de todo quadro (Continuar, Continuar partida, Entendi, Ir ao Mascate) é a placa de couro do menu: couro = seguir em frente. As Dicas na mesa (sinais e pontos nas casas vazias ao escolher uma carta) começam desligadas e se ligam no quadro de pausa. Música: o Forró da Feira nos menus, no mapa e nos eventos; o Repente da Velha nas fases contra Velha; o tema calmo no Mascate, na montagem e na recompensa |
 | 15 | **Celular só em pé (21/12/2026):** no celular o jogo fica sempre em pé; não existe layout de celular deitado. Deitado (aparelho de toque, paisagem, menos de 600 px de altura) mostra por cima um quadro "Vire o celular para jogar em pé", e o jogo segue por baixo, sem perder estado. O manifesto trava em `portrait` e a tela cheia tenta travar a orientação. O computador segue deitado. Substitui o parágrafo "Celular deitado" da §15.2 |
 | 16 | **O campo é o chão da rua (22/12/2026, VEL-119):** a partida sai da mesa de madeira e vai para as pedras da rua da Feira, com tudo escrito a giz e sem placa em volta de cada informação. Imagem aprovada: `referencias-design/campo-ideias/01b-chao-da-rua-novo.jpeg`; chão vazio: `01c-chao-vazio-novo.jpeg`. Regra para todas as telas: **madeira fora da partida** (Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa), **pedra dentro dela** (partida, mapa, Mascate, eventos, vitória e derrota). Tabuleiro e cartas sempre retos, vistos de cima. Vale para o celular em pé e para o computador, cada um com a imagem dele. A luta contra Dona Risca terá o campo dela (§9.3), e outros campos serão vendidos por Tostões (§20.4) **Cada item fica na posição que tem na imagem aprovada, com erro de até 5% da tela: a 01b no celular em pé e, no computador, a `01f-rua-computador-novo.jpeg` (22/12/2026, §15.3; substitui a 01d).** As pedras de baixo são só pintura do fundo: Descartar e Baralho são texto escrito nelas, e a pedra do Descartar inteira é a área de toque. Sem mãos da Velha na partida, no celular e no computador. A letra a giz é a Scapholene (decisão 13). **Tela aprovada em 22/12/2026.** A faixa acima da mão fica vazia: a frase "Escolha uma carta e depois uma casa." aparece até a 1ª carta da partida e some; escolher uma carta não escreve a explicação dela (fica no Caderno e no Armazém), a não ser em carta de ação ou especial que o jogador **ainda não jogou** neste aparelho: aí sai uma linha curta (`uso.<id>`), até ele jogar a primeira. Só a conta dos pontos e os avisos de jogada impossível usam a faixa |
-| 17 | **A explicação do tutorial é uma lousa na rua (23/12/2026):** o Pitaco aponta para um cavalete de giz largo, no lugar da folha de papel. Vale para o celular e o computador. Imagens: `campo-ideias/tl-a-celular-novo.jpeg`, `tl-a-computador-novo.jpeg` e, com texto comprido, `tl-3-computador-novo.jpeg`. Título e texto alinhados à esquerda; no desenho, as cartas ficam dentro das casas. Ainda não está no código |
+| 17 | **A explicação do tutorial é uma lousa na rua (23/12/2026):** o Pitaco aponta para um cavalete de giz largo, no lugar da folha de papel. Vale para o celular e o computador. Imagens: `campo-ideias/tl-a-celular-novo.jpeg`, `tl-a-computador-novo.jpeg` e, com texto comprido, `tl-3-computador-novo.jpeg`. Título e texto alinhados à esquerda; no desenho, as cartas ficam dentro das casas. Botões e progresso: decisão 22 |
 | 18 | **Sistema de design (23/12/2026):** as regras que as telas aprovadas já seguem estão reunidas na §16.3. Tela nova parte dela |
 | 19 | **Papel, moeda, giz e letras na rua (23/12/2026):** (a) Pausa, Regras e Extrato da fase continuam em **papel**, porque o jogador tira uma folha para anotar durante a partida, mas sem couro, com o botão principal em tinta dentro da própria folha e com o tamanho próprio de cada tela; (b) título a giz no que é pedra ou lousa, Fraunces no que é letreiro (MASCATE e o toldo); (c) **uma moeda só**, um objeto físico de latão, que na partida fica pousada no chão; (d) um tom de giz só, com três forças por transparência; (e) texto de pelo menos 18 px no computador. Regras na §16.3. **Muda a decisão 14:** nos quadros da partida, a placa de couro sai |
 | 20 | **Botões do Mascate (23/12/2026, VEL-134):** o jogador perdia a compra porque comprar, rerrolar e seguir eram três tábuas iguais. Agora cada ação é um objeto da cena: comprar e vender = etiqueta grande de papel, embaixo à direita, que só existe com algo escolhido; seguir = giz na pedra, embaixo à esquerda, e diz SEGUIR SEM COMPRAR enquanto não houve compra; rerrolar = etiqueta pequena na caixinha do Pitaco. **Rerrolar também pede confirmação:** o 1º toque explica na lousa o que muda e quanto custa a próxima vez; o 2º, na etiqueta grande, vale. O Mascate continua com 3 Trapaças + 1 Molde. Imagem aprovada: `referencias-design/campo-ideias/ms-botoes-a-computador-novo` |
-| 21 | **Logo, Título e menu novos (23/12/2026, VEL-135):** (a) logo a giz (`lg-final-novo`), sozinho no menu; (b) Título com o logo 7C, o Pitaco dentro do O, e a feira longe, escura, com luzes fracas. **O 7B nunca é usado**; (c) no toque, o Pitaco pisca e grita, a tela escurece e vem o menu; (d) menu de folhetos de cordel presos a um barbante (`mn-3`), no computador e no celular; (e) CONTINUAR, JOGAR e Nova partida aproximam a câmera da gravura da feira, a tela escurece e vem a tela seguinte. O escurecer dura 1,5 segundo nas duas passagens. Animações rápidas: escurece bem mais depressa. Aparelho com movimento reduzido: a câmera não anda, mas a tela escurece e o Pitaco pisca. Todo tempo de animação fica numa tabela só (`src/telas/tempos.js`) e muda pelo menu DEV Imagens: `referencias-design/logo-e-menu/`. Substitui o Caderno aberto (item 14 da §16.9) e o baú (item 31) |
-| 22 | **Escolher antes de confirmar (23/12/2026):** no Caminho da Feira e no Evento nada vem marcado, e a placa de confirmar fica apagada e escura até o jogador tocar numa opção (com uma opção só, ela já vem marcada). O mouse em cima mostra o contorno de giz. A **ajuda de campo** (onde a carta cabe, sinais e pontos) nasce desligada e se liga na Pausa; no tutorial ela aparece sempre |
+| 21 | **Logo, Título e menu novos (23/12/2026, VEL-135):** (a) logo a giz (`lg-final-novo`), sozinho no menu; (b) Título com o logo 7C, o Pitaco dentro do O, e a feira longe, escura, com luzes fracas. **O 7B nunca é usado**; (c) no toque, o Pitaco pisca e grita, a tela escurece e vem o menu; (d) menu de folhetos de cordel presos a um barbante (`mn-3`), no computador e no celular; (e) CONTINUAR, JOGAR e Nova partida aproximam a câmera da gravura da feira, a tela escurece e vem a tela seguinte. O escurecer dura 1,5 segundo nas duas passagens. Animações rápidas: escurece bem mais depressa. Aparelho com movimento reduzido: a câmera não anda, mas a tela escurece e o Pitaco pisca. Todo tempo de animação fica numa tabela só (`src/telas/tempos.js`) e muda pelo menu DEV. Imagens: `referencias-design/logo-e-menu/`. Substitui o Caderno aberto (item 14 da §16.9) e o baú (item 31) |
+| 22 | **Botões e progresso do tutorial (23/12/2026, VEL-136):** as tábuas saem do chão. (a) Na lousa, as ações são a giz e ficam dentro dela: SEGUIR = faixa cheia de giz com letra escura, no pé à direita; Voltar = texto a giz, no pé à esquerda; Pular capítulo = texto no alto à direita, longe do polegar. (b) O progresso conta passos, não só capítulos: ✓ no capítulo feito, uma barra que enche a cada passo no atual e um anel em cada um que falta, na lousa e no bilhete (no bilhete, com metade da largura). Ao rever um capítulo só, aparece apenas a barra dele. (c) Voltar leva à **lousa anterior** e zera os pontos do treino. (d) No campo, o Pitaco fica grande: no computador, de pé no bilhete, na pedra do Extrato, que some durante o treino; no celular, com a cabeça para fora do papel. (e) A faixa da conta sai do treino, porque a fala já diz a conta. Aprovado na prévia, sem imagem nova |
+| 24 | **Escolher antes de confirmar (23/12/2026):** no Caminho da Feira e no Evento nada vem marcado, e a placa de confirmar fica apagada e escura até o jogador tocar numa opção (com uma opção só, ela já vem marcada). O mouse em cima mostra o contorno de giz. A **ajuda de campo** (onde a carta cabe, sinais e pontos) nasce desligada e se liga na Pausa; no tutorial ela aparece sempre |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -289,7 +290,7 @@ Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito
 1. *(Dona Risca olha a linha fechada)* "Faz tempo que ninguém chega'qui."
 2. *(Sete faíscas de giz pousam nas páginas em branco)* "Uotro'nome se perdeu no empate. Esse você ganhou."
 3. *(O Pitaco olha o papel da caixinha)* "O Pitaco não passa mais em branco."
-4. *(Dona Risca oferece o giz)* "O giz agora ta na sua mão."
+4. *(Dona Risca oferece o giz)* "O giz agora tá na sua mão."
 
 A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página da letra O (frases aprovadas em 20/12/2026):
 - **Apagar o risco:** "Apaguei o risco. A madeira ficou limpa, e a rua continuou acesa."
@@ -484,7 +485,7 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 | **Banco da praça** | 25 | +1 descarte na próxima fase **ou** +1 nível no Molde que você escolher |
 | **Tesouro** | 10 | Sorteio: 1 nível de Molde **ou** 1 carta do baralho vira Dourada ou Vidro (nunca passa de 54 cartas) |
 
-Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca de 5 vezes por partida. Em 11% das partidas, aparece 3 vezes ou menos. 🔧 Recomendo garantir o Mascate no 1º intervalo: hoje a loja que ensina pode simplesmente não vir.
+**O 1º intervalo sempre tem o Mascate** entre as 2 paradas ✅ (23/12/2026, VEL-73): é a loja que ensina. Medido em 3.000 mapas: ele aparece em 75% dos intervalos, cerca de 5 vezes por partida (antes, 71%). Em 6% das partidas, aparece 3 vezes ou menos (antes, 11%).
 
 ### 7.3 Dinheiro: Tostões (T$) ✅
 
@@ -503,6 +504,7 @@ Medido em cerca de 2.900 mapas: o Mascate aparece em 71% dos intervalos, cerca d
 - **Rerrolar:** T$1 na 1ª vez, +T$1 a cada nova vez na mesma rodada. Não dá depois de comprar. Pede confirmação (decisão 20).
 - **Vender Trapaça:** devolve metade do que foi pago, arredondado para baixo.
 - **5 espaços** de Trapaça. Com tudo cheio, é preciso vender uma. O Molde não ocupa espaço.
+- **Ordem das Trapaças** ✅ (23/12/2026, VEL-100): elas agem da esquerda para a direita. Com uma sua escolhida, tocar em outra sua troca as duas de lugar, de graça e sem confirmação, porque dá para desfazer. As Bolas contam sempre antes dos Xis; a ordem só pesa dentro de cada parte: quem soma rende mais antes de quem multiplica. O capítulo 8 do tutorial explica (lousa "A ordem").
 - Na loja da fase 1, sempre há uma Trapaça comum de **Posição ou Cascata**, para ensinar.
 - **Preço** = base × (1 + 0,2 × (fase − 1)), arredondado, mais o custo do acabamento.
 
@@ -629,7 +631,7 @@ O Contraste não tem Molde.
 | do Eclipse | `eclipse` | A ligação de Tipo não multiplica. Ainda serve para fechar a forma |
 | Apressada | `pressa` | Metade das jogadas (6 em vez de 12) |
 | Ladra | `ladra` | Cada descarte tira T$1 (nunca abaixo de zero) |
-| Desbotada | `desbotada` | A cada fase, uma Família sorteada não liga nem forma por Família |
+| Desbotada | `desbotada` | A cada fase, uma Família sorteada, entre as que o baralho tem, não liga nem forma por Família |
 
 ### 9.2 Onde elas aparecem ✅
 
@@ -804,11 +806,11 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 |---|---|---|---|
 | 1 | **A cascata quase não existe.** É um dos pilares do jogo, e 3 Trapaças, 3 conquistas e 2 marcos dependem dela | 0,3% das jogadas têm uma 2ª rodada. Em 1.000 partidas, nenhuma chegou à Cascata 3 | Ver §13.1 |
 | 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Resolvido de outro jeito** (regras 1.12.0). Cada carta é uma jogada e pontua na hora. A casa mostra os pontos antes de jogar |
-| 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo |
+| 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo ✅ (23/12/2026) |
 | 4 | **Os baralhos pagos são bem mais fáceis** que o Inicial, e o Caos é bem mais difícil | Vitórias do bot: Numerólogo 67%, Monocromo 58%, Inicial 24,5%, Caos 9,5% | Ajustar as metas por baralho, para ficarem diferentes, e não melhores. Ver §14 |
 | 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
 | 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" |
-| 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo |
+| 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo ✅ (23/12/2026) |
 | 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer **Substituído em 22/12/2026, ver §15.5** |
 | 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
 
@@ -965,7 +967,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 | **Menu** | Folhetos de cordel presos a um barbante, na parede de tábuas (decisão 21) | Folheto do meio: a gravura da feira, Continuar ou Jogar com a fase, Nova partida. Os outros: Desafios, Armazém, Caderno, Regras. Nos cantos: Opções, som, tela cheia e saldo |
 | **Escolha do baralho** | 4 baralhos sobre a mesa | Baralho, regra em 1 linha, 6 espaços, degrau da Ladeira |
 | **Partida** | O chão da rua | §15.1 |
-| **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisão 17 da §0) | Capítulo e progresso (9 traços), título, desenho, texto; PULAR CAPÍTULO e SEGUIR. São 22 explicações, 10 delas só com texto |
+| **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisões 17 e 22 da §0) | Capítulo e progresso (✓, barra por passo e anel), título, desenho, texto; Pular capítulo no alto, Voltar e SEGUIR no pé da lousa. São 22 explicações, 10 delas só com texto |
 | **Fase completa** | A folha do Extrato, carimbada (§16.3) | Ganhos linha a linha, ir ao mapa |
 | **Mapa** | O mapa de papel aberto no chão da rua (§7.2) | Onde estou, 2 paradas, próxima fase, meta e prêmio |
 | **Mascate** | Pitaco de asas abertas na rua, com as tampinhas penduradas, e um cavalete de giz (22/12/2026, VEL-122). Imagens: `campo-ideias/ms4-celular-novo.jpeg` e `ms4-computador-novo.jpeg` | 4 ofertas com preço; no cavalete, nome, tipo, efeito, COMPRAR ou VENDER e minhas Trapaças; embaixo, rerrolar e seguir. O nível do Molde aparece na linha dele |
@@ -987,7 +989,7 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 
 **Títulos do menu (decidido em 22/12/2026):** fonte Charman Serif Black (nome interno: Kalheuh Display), com Fraunces de reserva. Nos títulos de tela, botões e topo, letra creme com contorno grosso de tinta e um degrau curto embaixo. O usuário confirmou que tem a licença.
 
-**Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 9 capítulos com a gralha: Fundamentos, Bolas e Xis, Cores, Símbolos, Números, Formas, Cartas de ação, Mascate/Tostões/termos e A Feira. Na 1ª vez rodam todos (pedido do usuário em 22/12/2026), sempre com "pular capítulo"; depois cada um se revê na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. O visual da lousa muda pela decisão 17 da §0. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. Roteiro em `src/content/tutorial.js`, lousa em `src/pecas/lousa.js` (VEL-117).
+**Tutorial (decidido em 22/12/2026, substitui o item 8 do §13; VEL-116):** 9 capítulos com a gralha: Fundamentos, Bolas e Xis, Cores, Símbolos, Números, Formas, Cartas de ação, Mascate/Tostões/termos e A Feira. Na 1ª vez rodam todos (pedido do usuário em 22/12/2026), sempre com "pular capítulo"; depois cada um se revê na lista "Aprender" das Regras. Mascate e termos são lousas estáticas com as peças reais. O visual da lousa muda pelas decisões 17 e 22 da §0. Depois de toda jogada guiada vem uma explicação, com o campo pausado até SEGUIR. Começa sozinho depois da abertura, na primeira vez. Roteiro em `src/content/tutorial.js`, lousa em `src/pecas/lousa.js` (VEL-117).
 
 ### 15.6 Regras de usabilidade
 
@@ -1105,7 +1107,7 @@ Bolas e Xis têm símbolo próprio desenhado (para não se lerem como o número 
 | Telas | Título, menu, Caderno, Opções, Regras, escolha do baralho, Armazém, montagem, Desafios, recompensa | Partida, mapa, Mascate, eventos, tutorial, vitória, derrota |
 | Chão | Madeira | Pedra da rua da Feira, à noite |
 | Onde se lê | Papel, com tinta | Pedra ou lousa, com giz. Papel só na folha que o jogador tira (Pausa, Regras, Extrato) e na do fim da partida |
-| Botão principal | Placa de **couro** com selo | **Tábua acesa**. Na folha de papel, faixa de tinta |
+| Botão principal | Placa de **couro** com selo | **Tábua acesa**. Na folha de papel, faixa de tinta; na lousa do tutorial, faixa de giz |
 | Sensação | Em casa, com calma | Na rua, jogando |
 
 A pedra tem dois pontos de vista: **de cima** quando se joga ou se escolhe no chão (partida, mapa, vitória e derrota) e **de frente** quando alguém fala com você (Mascate, eventos, tutorial). Tabuleiro, cartas e lousas ficam sempre retos, sem perspectiva.
@@ -1116,7 +1118,7 @@ A pedra tem dois pontos de vista: **de cima** quando se joga ou se escolhe no ch
 |---|---|---|---|
 | **Giz na pedra** | O estado do jogo agora | Placar, fase, jogadas, conta, tabuleiro | Explicação comprida |
 | **Lousa** com moldura de madeira | Alguém explica ou oferece algo | Mascate, eventos, tutorial | Placar |
-| **Tábua** | Ação dentro da partida | Comprar, confirmar, seguir | Título ou informação |
+| **Tábua** | Ação dentro da partida, presa a um objeto da cena | As ações da barraca dos eventos | Título ou informação; botão solto no chão |
 | **Couro com selo** | Seguir em frente, fora da partida | Jogar, Salvar e voltar | Ação secundária |
 | **Papel** | Fora da partida, a folha de leitura. Na rua, uma **fala**, um **objeto** ou a **folha que você tira para anotar** | Folhas e livro; balão do Pitaco, mapa, etiqueta de preço; Pausa, Regras, Extrato e o fim da partida (vitória e derrota) | A aula do Pitaco e as ofertas: isso é lousa |
 | **Moeda de latão**, com T$ | Tostões | Ao lado de todo saldo. Na partida, pousada na pedra | Enfeite ou botão |
@@ -2676,7 +2678,7 @@ Duas regras evitam outro `main.js` gigante:
 |---|---|---|
 | `place` | `h` carta da mão, `i` casa, `wc` Família do Coringa | Casa vazia. No Limpar, casa ocupada. Cada `place` é uma jogada; só Pular é de graça |
 | `discard` | `h` | Tem descarte |
-| `buy`, `reroll`, `sell`, `next` | `o` oferta, `m` Trapaça | No Mascate |
+| `buy`, `reroll`, `sell`, `order`, `next` | `o` oferta, `m` Trapaça, `a` e `b` as duas que trocam de lugar | No Mascate |
 | `go` | `no` | No mapa: parada, depois fase |
 | `ev` | `o`, ou −1 para seguir | No evento ou Banco |
 

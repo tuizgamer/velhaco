@@ -185,7 +185,7 @@ dialog.ui-folha::backdrop { background: rgba(10, 6, 3, .62); }
 :is(.armazem > header h1, .caderno > header h1, .velhas > header > h1, .baralhos > header > h1, :is(.evento, .recompensa) > header > h1, :is(.mesa-montagem, .opcoes) > header h1, .regras > header h1, .opcoes .bloco > .bt, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q, .ui-cartao .ui-t1, .ui-selo .ui-t1) { font-family: var(--letra-menu) !important; }
 
 /* Bola e Xis (src/pecas/simbolos.js), do tamanho da letra. Escuros no papel; o chão de pedra e a lousa trocam --bola/--xis (herdados), e o papel dentro deles volta */
-:root, .balao, .fala, .folha-rua, .ui-folha, .partida.tut.pausa > .previa { --bola: url(../arte/ui/bola.webp); --xis: url(../arte/ui/xis.webp); }
+:root, .balao, .fala, .folha-rua, .ui-folha { --bola: url(../arte/ui/bola.webp); --xis: url(../arte/ui/xis.webp); }
 .partida, .lousa, .ms-quadro { --bola: url(../arte/ui/bola-clara.webp); --xis: url(../arte/ui/xis-clara.webp); }
 .simb { display: inline-block; width: 1.15em; height: 1.15em; margin-right: .18em; vertical-align: -.22em; background: var(--bola) center / contain no-repeat; }
 .simb.xis { background-image: var(--xis); }

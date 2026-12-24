@@ -1,5 +1,5 @@
 // Trapaças do Mascate. O efeito de cada id está em engine/score.js e engine/run.js.
-// Os efeitos valem na ORDEM em que o jogador comprou as Trapaças (reordenar fica para depois).
+// Os efeitos valem na ORDEM da bandeja: a da compra, ou a que o jogador fizer no Mascate (ação order).
 import { RARITY_BASE, PRICE_STEP } from './rules.js';
 import { t } from '../i18n.js';
 // name/desc são getters: o texto vem do dicionário (content/lang) e segue o idioma ativo. Chave interna = id.
