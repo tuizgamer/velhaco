@@ -38,9 +38,9 @@
 .seta.ant { scale: -1 1; }
 .seta[aria-disabled="true"] { opacity: .35; }
 .seta:focus-visible { outline: 3px solid #fff; }
-.pontos { display: flex; align-items: center; gap: min(1.8vw, 10px); }
-.pontos i { width: 9px; height: 9px; border: 2px solid #F0E0BE; border-radius: 50%; box-shadow: 0 1px 2px #000; }
-.pontos i.on { background: #F0E0BE; }
+.baralhos .pontos { display: flex; align-items: center; gap: min(1.8vw, 10px); }
+.baralhos .pontos i { width: 9px; height: 9px; border: 2px solid #F0E0BE; border-radius: 50%; box-shadow: 0 1px 2px #000; }
+.baralhos .pontos i.on { background: #F0E0BE; }
 .baralhos .pt-pc { display: none; }
 /* a folha das opções */
 .baralhos .folha-b { position: absolute; z-index: 2; left: 50%; top: var(--ft); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); width: min(92vw, max(76vw, 340px)); translate: -50% 0; display: flex; flex-direction: column; font-family: var(--letra-titulo); font-weight: 500; font-size: clamp(15px, 4vw, 19px); line-height: 1.2; }
@@ -73,10 +73,10 @@
 .baralhos .ui-linha .ui-ic { display: none; }
 .baralhos .ui-linha .fr-nome { font: inherit; }
 .baralhos .ui-troca { --trilho: 56px; }
-.degraus { display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 0 -8px 0 auto; max-width: calc(100% + 8px); }
-.degraus button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; cursor: pointer; }
-.degraus b { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--tinta); border-radius: 5px 4px 6px 4px; }
-.degraus [aria-pressed="true"] b { background: var(--tinta); color: #F0E0BE; }
+.baralhos .degraus { display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 0 -8px 0 auto; max-width: calc(100% + 8px); }
+.baralhos .degraus button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; cursor: pointer; }
+.baralhos .degraus b { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--tinta); border-radius: 5px 4px 6px 4px; }
+.baralhos .degraus [aria-pressed="true"] b { background: var(--tinta); color: #F0E0BE; }
 .baralhos .corpo :is(ul, .peq, .velha) { font-size: max(14px, .82em); }
 .baralhos .corpo ul { margin: 0; padding-left: 20px; }
 .baralhos .corpo .velha { padding: 4px 0; }
@@ -88,6 +88,10 @@
 .baralhos .folha-b button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
 .baralhos .montes { display: none; }
 
+/* celular em pé de altura média (432 x 768, 360 x 740): folhetos menores, para as três linhas da folha caberem sem rolar */
+@media (max-aspect-ratio: 4/5) and (max-height: 800px) {
+  .tela.baralhos { --fw: 15.5dvh; --topo: max(17dvh, 112px); --ft: calc(var(--topo) + var(--fw) * 1.3333 + 42px); }
+}
 /* celular em pé baixo (360 x 640): o título e os folhetos encolhem */
 @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
   .tela.baralhos { --fw: 14dvh; --topo: max(16.5dvh, 104px); --ft: calc(var(--topo) + var(--fw) * 1.3333 + 42px); }
@@ -143,8 +147,8 @@
   .baralhos .monte:nth-child(6) { --y: 36.3; rotate: -1.8deg; }
   .baralhos .nav { left: calc(var(--x0) + 35.4 * var(--p)); top: calc(52.8 * var(--p) - 22px); bottom: auto; width: max(200px, calc(15 * var(--p))); }
   .seta { background-size: max(28px, calc(2.3 * var(--p))) auto; }
-  .pontos { gap: calc(.7 * var(--p)); }
-  .pontos i { width: max(10px, calc(.9 * var(--p))); height: max(10px, calc(.9 * var(--p))); }
+  .baralhos .pontos { gap: calc(.7 * var(--p)); }
+  .baralhos .pontos i { width: max(10px, calc(.9 * var(--p))); height: max(10px, calc(.9 * var(--p))); }
   .baralhos .folha-b { left: calc(var(--x0) + 60.4 * var(--p)); right: auto; top: calc(15.3 * var(--p)); bottom: auto; translate: none; width: calc(35.9 * var(--p)); height: min(max(39.6 * var(--p), 480px), 100dvh - 15.3 * var(--p) - 8px); font-size: max(18px, calc(1.65 * var(--p))); }
   .baralhos .folha-b > .prende:first-child { left: 7%; }
   .baralhos .folha-b > .prende:nth-child(2) { left: 93%; }
@@ -152,8 +156,8 @@
   .baralhos .cima h2 { font-size: calc(3 * var(--p)); }
   .baralhos .descr, .lin small, .baralhos .corpo :is(ul, .peq, .velha) { font-size: max(18px, calc(1.3 * var(--p))); }
   .baralhos .lin { column-gap: 4px; }
-  .degraus button { width: max(44px, calc(3.4 * var(--p))); }
-  .degraus b { width: max(28px, calc(2.1 * var(--p))); height: max(28px, calc(2.1 * var(--p))); }
+  .baralhos .degraus button { width: max(44px, calc(3.4 * var(--p))); }
+  .baralhos .degraus b { width: max(28px, calc(2.1 * var(--p))); height: max(28px, calc(2.1 * var(--p))); }
   .lin .vai { width: calc(2.8 * var(--p)); height: calc(1.7 * var(--p)); }
   .baralhos .ui-troca { --trilho: max(56px, calc(4.1 * var(--p))); }
   .baralhos .folha-b .pe .ui-tinta { width: 76%; min-height: max(52px, calc(4.3 * var(--p))); font-size: max(22px, calc(2.5 * var(--p))); }
