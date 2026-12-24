@@ -55,7 +55,16 @@ export function comecar(opts) { // também serve para tentar de novo com as mesm
 }
 export function guardarPartida(run) {
   if (run.tutorial || run.dev) return;
-  gravar(PARTIDA, isOver(run) ? null : JSON.stringify({ v: ENGINE_VERSION, seed: run.seed, opts: optsDe(run), actions: run.actions, ms: tempo() }));
+  gravar(PARTIDA, isOver(run) ? null : JSON.stringify({ v: ENGINE_VERSION, seed: run.seed, opts: optsDe(run), actions: run.actions, ms: tempo(), coins: COL.banks(run) ? run.coins : 0 }));
+}
+// partida salva em outra versão das regras: não dá para refazer. Ela sai do aparelho e os Tostões que tinha vão para o Banco. Devolve { coins } para o aviso, ou null se não há
+export function fecharPartidaAntiga() {
+  const p = json(PARTIDA);
+  if (!p || typeof p.v !== 'string' || p.v === ENGINE_VERSION) return null;
+  const coins = Number.isSafeInteger(p.coins) && p.coins > 0 ? p.coins : 0; // salvas até a 1.16.0 não guardavam o saldo
+  gravar(PARTIDA, null);
+  if (coins) { guardarBanco(saldo + coins); guardarNumeros(NUM.coin(num, 'run', coins)); }
+  return { coins };
 }
 // refaz a partida pelas ações: um arquivo mexido ou de outra versão das regras não vale
 export function partidaSalva() {

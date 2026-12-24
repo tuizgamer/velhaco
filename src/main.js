@@ -32,9 +32,10 @@ import './estilo/barraca.css';
 import './estilo/barraca-pc.css';
 import './estilo/girar.css';
 import { aplicarIdioma, escolherIdioma } from './i18n.js';
+import { quadroVersao } from './pecas/quadros.js';
 import './estilo/abertura.css';
-import { ler } from './meta/perfil.js';
-import { acordar } from './som/efeitos.js';
+import { fecharPartidaAntiga, ler } from './meta/perfil.js';
+import { acordar, snd } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
 import { guardarInstalacao, sincronizarTela } from './telas/base.js';
 import { aplicarTempos } from './telas/tempos.js';
@@ -71,9 +72,21 @@ for (const ev of ['click', 'keydown']) {
 }
 document.addEventListener('visibilitychange', tocar);
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, sincronizarTela);
+// partida salva de outra versão das regras: antes de o menu ler o Banco, os Tostões dela entram e uma folha avisa
+function avisarVersao() {
+  const p = fecharPartidaAntiga();
+  if (!p) return;
+  const d = Object.assign(document.createElement('dialog'), { className: 'folha-rua', innerHTML: quadroVersao(p.coins) });
+  d.setAttribute('aria-labelledby', 't-versao');
+  d.addEventListener('click', e => { if (e.target.closest('button')) { snd('sel'); d.close(); } });
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  d.querySelector('button').focus();
+}
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); guardarInstalacao(e); });
 addEventListener('appinstalled', () => guardarInstalacao(null));
-const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura, titulo, final: (el, p, ir) => abertura(el, { ...p, final: true }, ir) }, document.getElementById('tela'), nome => { tela = nome; tocar(); });
+const ir = criarRota({ partida, mascate, fim, menu, baralhos, desafios, opcoes, mapa, evento, armazem, mesa, recompensa, caderno, ajuda, abertura, titulo, final: (el, p, ir) => abertura(el, { ...p, final: true }, ir) }, document.getElementById('tela'), nome => { tela = nome; tocar(); if (nome === 'menu') avisarVersao(); });
 const q = Object.fromEntries(new URLSearchParams(location.search));
 if (q.semente || q.velha || q.baralho) ir('partida', q); // partida de teste, que não conta no progresso
 else {

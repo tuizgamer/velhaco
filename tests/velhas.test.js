@@ -62,7 +62,7 @@ describe('Velhas', () => {
       for (const mp of [m, e]) expect(mp.phases.flat().every(n => n.boss !== 'risca')).toBe(true);
     }
   });
-  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.16.0'));
+  it('versão do engine', () => expect(ENGINE_VERSION).toBe('1.17.0'));
   it('gelo: 2 blocos em cada fase, o anterior some, determinístico', () => {
     const run = createRun('G1', { boss: 'gelo' });
     const ice = r => r.board.flatMap((c, i) => (c && c.x ? [i] : []));

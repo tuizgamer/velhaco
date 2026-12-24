@@ -26,6 +26,10 @@ html.rola { background: var(--fundo); }
 .tamp.sel { outline: 3px solid #fff; border: 0; }
 /* tampinhas pintadas: uma folha (tampas.webp, 6 x 5) e uma posição por id. O ícone de texto fica só para leitor de tela. */
 .tamp[data-t] { background: url(../arte/mesa/tampas.webp) 0 0 / 600% 500% no-repeat; }
+/* acabamentos: a mesma grade em outra folha (ferramentas/recortar-acabamentos.py) */
+.tamp[data-f="brilho"] { background-image: url(../arte/mesa/tampas-brilho.webp); }
+.tamp[data-f="holo"] { background-image: url(../arte/mesa/tampas-holo.webp); }
+.tamp[data-f="prisma"] { background-image: url(../arte/mesa/tampas-prisma.webp); }
 .tamp[data-t] > span { visibility: hidden; }
 .tamp[data-t="plus"] { background-position: 0% 0%; }
 .tamp[data-t="arco"] { background-position: 20% 0%; }

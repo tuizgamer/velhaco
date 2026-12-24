@@ -93,6 +93,7 @@ const blocos = () => [
     ['seguir', `<button class="ms-giz seguir" type="button"><span>${esc(t('ms.sem'))}</span></button>`],
   ].map(([l, h]) => item(`<div class="g-ms">${h}</div>`, l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Tampinhas com acabamento', ['brilho', 'holo', 'prisma'].map(fin => `<div class="tamps-g">${MODS.map((m, i) => tampinha({ id: m.id, fin }, i)).join('')}</div>`).join('')),
   bloco('Tampinhas no campo', [['agiu ×', ['agiu'], '×2'], ['agiu +', ['agiu'], '+6'], ['agiu T$', ['agiu'], 'T$1'], ['vai valer', ['vai']], ['apagada', ['apagada']], ['fixa', ['fixa']]]
     .map(([l, est, val], i) => item(`<div class="tamps">${tampinha({ id: est[0] === 'fixa' ? 'mv' : MODS[i].id }, i, false, undefined, est, val)}</div>`, l)).join('')),
   bloco('Bola e Xis (claros na pedra e na lousa, escuros no papel)', item(`<p class="simbn">${bola()}11 ${xis()}3</p>`, 'claros') + item(`<div class="folha-rua estatica"><p>${comSimbolos(esc(t('tut.1.2')))}</p></div>`, 'no texto, escuros')),

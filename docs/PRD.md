@@ -380,7 +380,7 @@ Para ser forma, **todas as cartas precisam ter o mesmo valor em pelo menos um at
 |---|---|---|
 | **Linha de 3** | 3 em fila, em qualquer direção | nenhum |
 | **Linha de 4** | 4 em fila (só no 4×4) | +20 Bolas |
-| **T** | Linha horizontal de exatamente 3, mais 1 carta acima do meio com o mesmo atributo | A de cima multiplica pelo Valor dela |
+| **T** | Linha de exatamente 3, deitada ou em pé, mais 1 carta encostada no meio, de qualquer lado, com algo em comum com as 3 (regras 1.17.0). Com os dois lados valendo, conta a de maior Valor | A encostada multiplica pelo Valor dela |
 | **Quadrado** | 2×2 | +20 Bolas, +1 Xis |
 | **Z** | 4 em zigue-zague, deitado ou em pé, para os 2 lados | +25 Bolas, +1 Xis |
 | **Contraste** | 3 cartas numeradas em fila com Família, Tipo **e** Valor todos diferentes | Conta própria: ver §6.7 |
@@ -402,15 +402,15 @@ Formas pontuam, somem, as cartas caem e o jogo procura de novo. Cada rodada depo
 **Bolas, nesta ordem:**
 1. Começa com o Valor da 1ª carta.
 2. Da 2ª à última, compara com a anterior: mesma Família soma o Valor; depois, mesmo Tipo multiplica pelo Valor (0 vale ×1); depois, mesmo Valor soma 10.
-3. Trapaças de posição e Gêmeos, **na ordem em que foram compradas**.
-4. No T, multiplica pelo Valor da carta de cima (mínimo 1).
+3. Trapaças de posição e Gêmeos, **na ordem da bandeja**, que o jogador troca no Mascate.
+4. No T, multiplica pelo Valor da carta encostada no meio (mínimo 1).
 5. Bônus da forma.
 6. Molde: Bolas por nível.
 7. Acabamento Brilho: +30 para cada.
 
 **Xis, nesta ordem:**
 1. Base pelas Famílias na forma (tabela abaixo) + nível da cascata + bônus da forma + Molde.
-2. Trapaças de Xis e os acabamentos Holo e Prisma, **na ordem de compra**.
+2. Trapaças de Xis e os acabamentos Holo e Prisma, **na ordem da bandeja**.
 3. ×2 para cada carta de Vidro que não quebrou.
 
 | Famílias na forma | Nome | Xis |
@@ -491,6 +491,8 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 
 **Ganho ao vencer uma fase** = T$4 + T$1 a cada 2 jogadas que sobraram + juros + T$5 se a fase era difícil.
 
+**A Velha da fase 8 nunca é pulada** (decidido em 23/12/2026, regras 1.17.0): nas partidas com mapa, o pulo abaixo para na fase 7. Quem chega com pontos de sobra encontra uma meta mais alta: os pontos da chegada + metade do degrau da fase 8.
+
 **Passou várias fases de uma vez** (decidido em 19/12/2026): se os pontos já batem a meta das fases seguintes, todas passam na hora. Cada fase pulada paga o prêmio dela (T$4) **+ T$5**, e o Mascate seguinte tem **1 rodada de seleção por fase vencida**: compra 1, vê ofertas novas, compra mais 1. No mapa, o Mascate é garantido nesse caso.
 
 **Juros:** T$1 para cada T$5 guardados *antes* do prêmio, até T$3.
@@ -543,7 +545,7 @@ A coluna **Objeto** é 🆕: é o que a arte desenha na tampinha. Cada Trapaça 
 | Dobro de × (`sym`) | Tipo | Comum | Cada × multiplica por 1 a mais | Tesoura aberta |
 | Zero à esquerda (`zero`) | Tipo | Incomum | O Valor 0 multiplica por 2, em vez de 1 | Rosquinha de feira |
 | Bis (`eco`) 🔒 | Tipo | Rara | O 1º × de cada forma vale duas vezes | Sino |
-| Cartas marcadas (`igual`) | Valor | Comum | Cada = soma +15 em vez de +10 | Carta de canto dobrado |
+| Cartas marcadas (`igual`) | Valor | Comum | Cada = soma +5 a mais | Carta de canto dobrado |
 | T turbo (`tee`) | Valor | Incomum | O T multiplica por 2 a mais | Martelo |
 | Gêmeos (`trio`) 🔒 | Valor | Rara | Todos os Valores iguais: Bolas ×3 | Par de cerejas |
 | Prumo (`vert`) | Posição | Comum | Formas verticais: Bolas ×2 | Fio de prumo |
@@ -563,7 +565,7 @@ A coluna **Objeto** é 🆕: é o que a arte desenha na tampinha. Cada Trapaça 
 | Mapa 4×4 (`big`) 🔒 | Regra | Rara | Tabuleiro 4×4 a partir da próxima fase. Não se vende | Toalha de mesa dobrada |
 | Impulso (`mult`) | Geral | Incomum | +1 Xis em toda forma | Estilingue |
 
-Os efeitos valem **na ordem em que as Trapaças foram compradas**. Ver o caso de ouro 9.
+Os efeitos valem **na ordem da bandeja**: a da compra, ou a que o jogador fizer no Mascate. Ver o caso de ouro 9. O que cada uma combina e a força medida estão em `docs/MECANICAS.md`.
 
 **🔒 Trapaças que começam fechadas.** 16 já nascem liberadas. As outras 9 abrem por um marco, ao fim de uma partida terminada:
 
@@ -581,14 +583,16 @@ Os efeitos valem **na ordem em que as Trapaças foram compradas**. Ver o caso de
 
 ### 8.2 Acabamentos ✅
 
-Uma Trapaça pode vir com acabamento. O efeito vale 1 vez por forma que pontua.
+Uma Trapaça pode vir com acabamento. **Visual** (decidido em 23/12/2026, VEL-118): a tampinha inteira muda. Brilho = ouro polido com raios largos; Holo = prata com anéis; Prisma = cristal lapidado. O padrão se reconhece sem a cor, e o desenho da Trapaça é o mesmo. Folhas em `src/arte/mesa/tampas-*.webp`, feitas por `ferramentas/recortar-acabamentos.py`. **Só nas tampinhas por enquanto** (decidido em 23/12/2026): as cartas numeradas seguem com Dourada e Vidro.
+
+O efeito vale 1 vez por forma que pontua. **Mudou em 23/12/2026** (regras 1.17.0): o Prisma é o mais raro, o mais caro e o mais forte; antes o Holo rendia quase o dobro dele.
 
 | Acabamento | Chance | Efeito | Custo extra |
 |---|---|---|---|
-| Base | 82% | – | – |
+| Base | 84% | – | – |
 | **Brilho** | 10% | +30 Bolas | T$2 |
-| **Holo** | 6% | +5 Xis | T$3 |
-| **Prisma** | 2% | Xis ×1,5 | T$5 |
+| **Holo** | 5% | +3 Xis | T$3 |
+| **Prisma** | 1% | Xis ×3 | T$8 |
 
 ### 8.3 Moldes ✅
 
@@ -808,8 +812,8 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 | 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Resolvido de outro jeito** (regras 1.12.0). Cada carta é uma jogada e pontua na hora. A casa mostra os pontos antes de jogar |
 | 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo ✅ (23/12/2026) |
 | 4 | **Os baralhos pagos são bem mais fáceis** que o Inicial, e o Caos é bem mais difícil | Vitórias do bot: Numerólogo 67%, Monocromo 58%, Inicial 24,5%, Caos 9,5% | Ajustar as metas por baralho, para ficarem diferentes, e não melhores. Ver §14 |
-| 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
-| 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" |
+| 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé ✅ (23/12/2026, regras 1.17.0: 1 a cada 10 partidas do robô, sem mudar a dificuldade) |
+| 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" ✅ (23/12/2026, regras 1.17.0) |
 | 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo ✅ (23/12/2026) |
 | 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer **Substituído em 22/12/2026, ver §15.5** |
 | 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
@@ -2691,7 +2695,7 @@ Duas regras evitam outro `main.js` gigante:
 
 - ✅ A partida salva é a semente, as opções e as ações (`src/meta/perfil.js`), refeita ao continuar. Um arquivo mexido ou de outra versão das regras não vale.
 - Guardar no aparelho: partida, coleção, Banco, Velhas vencidas, estatísticas e preferências. Cada um com versão própria e função que valida.
-- 🔧 Hoje, quando as regras mudam de versão, **a partida salva é apagada sem aviso**. Na versão nova: avisar e creditar no Banco os Tostões que o jogador tinha nela.
+- ✅ Quando as regras mudam de versão, a partida salva não pode continuar. **Uma folha de papel avisa ao chegar no menu, e os Tostões dela vão para o Banco** (23/12/2026, VEL-74). Partidas salvas até a 1.16.0 não guardavam o saldo: só avisam. A Feira sem fim não credita, porque não paga o Banco.
 - Trazer o progresso do site antigo é simples se o endereço for o mesmo: as chaves `velhaco.*` continuam lá.
 
 ### 17.5 Limites

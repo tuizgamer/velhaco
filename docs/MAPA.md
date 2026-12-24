@@ -209,6 +209,8 @@ Pontos conferidos:
 | Arte da Pausa (folha, ícones e botão a tinta, interruptor) e a moeda (`ui/moeda.webp`, uma só em todas as telas; também dentro de `ui/saldo.webp`) | `ferramentas/recortar-folha-rua.py [pasta das imagens]`, rodado depois do `recortar-ui.py` |
 | Símbolos de Bola e Xis (nos textos e na conta) | `src/pecas/simbolos.js` (`bola`, `xis`, `comSimbolos`); claro ou escuro pelas variáveis `--bola`/`--xis` em `src/estilo/ui.css`; arte `ui/bola*`, `ui/xis*`, seção no fim de `ferramentas/recortar-folha-rua.py` |
 | Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |
+| **Buff, nerf ou baralho novo** | leia `docs/MECANICAS.md` (ordem da conta, o que cruza com o quê, listas de conferência); meça com `ferramentas/medir.js` |
+| Aviso de partida salva em outra versão | `fecharPartidaAntiga` em `src/meta/perfil.js`; `avisarVersao` em `src/main.js`; `quadroVersao` em `src/pecas/quadros.js` |
 | Número de equilíbrio (meta, preço, custo) | `src/content/rules.js` (partida), `economy.js` (coleção e Armazém), `ladeira.js` (degraus e Feira sem fim) |
 | Efeito de uma Velha (chefe) | dados `src/content/bosses.js`; efeito em `src/engine/run.js`, `board.js`, `score.js` |
 | Qual Trapaça agiu (tampinha maior, etiqueta, anel) | `ag` de `scoreShape` e dos quadros (`junta` em `src/engine/score.js`), `run.gains.bolso`/`agio`; estado `ag` em `src/telas/partida.js`; `src/pecas/tampinha.js`; estilo no fim de `src/estilo/pecas.css` (`.val`, `.raios`), posição em `campo-pc.css` e `campo-pe.css` |

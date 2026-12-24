@@ -33,6 +33,9 @@ export const quadroExtrato = o => `<div class="fasefim"><section class="folha-ru
   + `${o.parcelas.length ? `<ul class="ex-par">${o.parcelas.map(([n, v]) => `<li><span>${esc(n)}</span><i></i><b>+T$${esc(v)}</b></li>`).join('')}</ul>` : ''}`
   + `<p class="ex-tot"><span>${esc(t('ex.total'))}</span><b><i class="ex-moeda" aria-hidden="true"></i>+<span class="ex-ts">T$</span>${esc(o.total)}</b></p></div>${botaoTinta(o.cta, { a: 'prox' })}</section></div>`;
 
+// a partida salva é de outra versão das regras (main.js mostra ao chegar no menu). coins = T$ que foram para o Banco (0 = nenhum)
+export const quadroVersao = coins => `<div class="papel versao-q"><header class="fr-topo"><h2 id="t-versao">${esc(t('av.t'))}</h2></header><p>${esc(t('av.d'))}</p>${coins ? `<p><b>${esc(t('av.ts', { n: coins }))}</b></p>` : ''}</div>${botaoTinta(t('deck.ok'), { a: 'fechar' })}`;
+
 // confirmação de uma ação sem volta (ex.: apagar a partida salva): o fundo escurece a tela e a folha pergunta. `nao` é o botão seguro (data-a="nao"), `sim` a placa de couro (data-a="sim")
 export const quadroConfirma = ({ titulo, texto, sim, nao }) => `<div class="conf-fundo"><section class="ui-folha confirma" role="alertdialog" aria-modal="true" aria-labelledby="t-conf" aria-describedby="d-conf"><div class="papel">${arabesco()}<h2 class="ui-titulo" id="t-conf">${esc(titulo)}</h2>${arabesco('fino')}`
   + `<p class="conf-d" id="d-conf">${esc(texto)}</p>${botaoPerg(nao, 'ic-voltar', { a: 'nao' })}</div>${placa(sim, '', { a: 'sim' })}</section></div>`;

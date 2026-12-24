@@ -110,6 +110,21 @@ test('joga, volta ao menu e continua a mesma partida depois de recarregar', asyn
   expect(await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join())).toBe(mao);
 });
 
+test('partida salva de outra versão das regras: a folha avisa, os Tostões vão para o Banco', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { 'velhaco.bank': '30', 'velhaco.partida': JSON.stringify({ v: '1.0.0', seed: 'A', opts: {}, actions: [], ms: 1, coins: 12 }) });
+  await page.goto('/');
+  const folha = page.getByRole('dialog', { name: 'As regras mudaram' });
+  await expect(folha).toContainText('Os T$12');
+  await expect(folha.getByRole('button')).toBeFocused();
+  await shot(page, 'versao', info);
+  await folha.getByRole('button').click();
+  await expect(folha).toHaveCount(0);
+  expect(await page.evaluate(() => [localStorage.getItem('velhaco.bank'), localStorage.getItem('velhaco.partida')])).toEqual(['42', null]);
+  await expect(a(page, 'baralhos')).toBeVisible(); // sem CONTINUAR
+  expect(erros).toEqual([]);
+});
+
 test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo', async ({ page }) => {
   const erros = vigiar(page);
   await page.addInitScript(() => {
