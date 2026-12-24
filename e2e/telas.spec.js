@@ -380,6 +380,7 @@ test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o par�
   await a(page, 'giz').click();
   await expect(page.locator('.pagina', { hasText: 'Fiquei com o giz' })).toBeInViewport();
   expect(await page.evaluate(() => localStorage.getItem('velhaco.final'))).toBe('giz');
+  await expect(a(page, 'final')).toBeInViewport({ ratio: 1 }); // com o texto do final, o botão não vai sozinho para outra página
   await a(page, 'final').click(); // rever: não pede a escolha de novo
   for (let k = 1; k < 4; k++) await page.locator('.ab-toque').click();
   await expect(a(page, 'giz')).toHaveCount(0);
