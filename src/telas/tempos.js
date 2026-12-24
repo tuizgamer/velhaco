@@ -13,7 +13,8 @@ export const TEMPOS = {
   virar: ['Caderno', 'Página vira', 260],
   folha: ['Todas', 'Folha de papel entra (pausa, regras)', 160],
   girar: ['Todas', 'Aviso de virar o celular', 2600],
-  pontos: ['Partida', 'Cada forma pontuando', 600],
+  pontos: ['Partida', 'Cada forma pontuando: sinais, conta e placar', 900],
+  fecha: ['Partida', 'O giz corta a forma que fechou a fase', 1100],
   queda: ['Partida', 'Espera das cartas que caem', 300],
   cair: ['Partida', 'Carta caindo', 250],
   gelo: ['Partida', 'Gelo rachando', 350],
@@ -23,6 +24,7 @@ export const TEMPOS = {
   chaleira: ['Partida', 'Chaleira da Velha do Gelo treme e solta vapor', 1200],
   leque: ['Armazém', 'Cartas se abrem atrás do escolhido', 220],
   balanca: ['Menu', 'Recompensa balança no bico do Pitaco', 1400],
+  lacre: ['Recompensa', 'O lacre bate no cartaz da Velha vencida', 900],
   objeto: ['Partida', 'Objeto da Velha (ou o milho) reage ao toque', 1000],
   dica: ['Tutorial', 'Carta e casa da dica pulsam', 1000],
 };

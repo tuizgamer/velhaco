@@ -1,0 +1,34 @@
+/* A conta da jogada e o risco do fim da fase (src/telas/corte.js). .contando: o quadro em que as formas pontuam. --vz: 1, ou 0,5 com animação rápida.
+   Ordem dentro de --t-pontos: sinais (0 a 45%), conta (30 a 60%), +pontos na casa (60%) e o placar subindo (60 a 100%, em partida.js) */
+.contando .lig[class*=" o"] .gz { animation: sinal calc(var(--t-pontos) * .16 * var(--vz, 1)) calc(var(--t-pontos) * (.1 * var(--o) - .1) * var(--vz, 1)) ease-out both; }
+.contando .lig[class*=" o"] .gz:nth-child(2) { animation-delay: calc(var(--t-pontos) * (.1 * var(--o) - .06) * var(--vz, 1)); }
+.contando .lig[class*=" o"] .gz:nth-child(3) { animation-delay: calc(var(--t-pontos) * (.1 * var(--o) - .02) * var(--vz, 1)); }
+.o1 { --o: 1; } .o2 { --o: 2; } .o3 { --o: 3; } .o4 { --o: 4; }
+@keyframes sinal { from { clip-path: inset(0 100% 0 0); scale: 1.9; } 60% { clip-path: inset(0); scale: 1.9; } to { clip-path: inset(0); scale: 1; } }
+.contando .ct > [aria-hidden] > * { animation: surge calc(var(--t-pontos) * .12 * var(--vz, 1)) calc(var(--t-pontos) * .3 * var(--vz, 1)) both; }
+.contando .ct .simbn + .simbn { animation-delay: calc(var(--t-pontos) * .42 * var(--vz, 1)); }
+.contando .ct .ct-r { animation-delay: calc(var(--t-pontos) * .54 * var(--vz, 1)); }
+@keyframes surge { from { opacity: 0; } }
+.contando .pop { transform-origin: 0 50%; animation: bate-pts calc(var(--t-pontos) * .16 * var(--vz, 1)) calc(var(--t-pontos) * .6 * var(--vz, 1)) ease-in both; }
+@keyframes bate-pts { from { opacity: 0; scale: 1.8; } }
+
+.tabuleiro:has(.corte) { position: relative; }
+/* as cartas da forma escurecem, para o giz claro aparecer sobre elas */
+.tabuleiro:has(.corte) .casa.clr { animation: apaga calc(var(--t-fecha) * .25 * var(--vz, 1)) calc(var(--t-pontos) * var(--vz, 1)) both; }
+.tabuleiro:has(.corte) .casa.clr .carta { animation: escurece calc(var(--t-fecha) * .25 * var(--vz, 1)) calc(var(--t-pontos) * var(--vz, 1)) both; }
+@keyframes apaga { to { background: rgba(26, 17, 20, .55); } }
+@keyframes escurece { to { filter: brightness(.5); } }
+.corte, .po { position: absolute; left: var(--x); top: var(--y); pointer-events: none; }
+.corte { z-index: 3; width: var(--c); height: calc(var(--e) * 1.9); translate: 0 -50%; rotate: var(--g); transform-origin: 0 50%; background: url(../arte/mesa/risco-h.webp) center / 100% 100%; filter: drop-shadow(0 0 2px rgba(26, 17, 20, .9)) drop-shadow(0 2px 2px rgba(26, 17, 20, .7));
+  animation: corta calc(var(--t-fecha) * .3 * var(--vz, 1)) calc((var(--t-pontos) + var(--t-fecha) * .16 * var(--i)) * var(--vz, 1)) cubic-bezier(.5, 0, .3, 1) both; }
+@keyframes corta { from { clip-path: inset(-60% 100% -60% 0); } to { clip-path: inset(-60% 0); } }
+.po { z-index: 3; width: 34%; aspect-ratio: 1; translate: -50% -50%; opacity: 0;
+  background: radial-gradient(circle at 38% 42%, rgba(247, 241, 227, .9) 0 2%, transparent 3.5%), radial-gradient(circle at 62% 30%, rgba(247, 241, 227, .85) 0 1.6%, transparent 3%), radial-gradient(circle at 55% 66%, rgba(247, 241, 227, .9) 0 2.2%, transparent 3.6%), radial-gradient(circle at 28% 64%, rgba(247, 241, 227, .8) 0 1.4%, transparent 2.8%), radial-gradient(circle at 74% 56%, rgba(247, 241, 227, .8) 0 1.8%, transparent 3.2%), radial-gradient(closest-side, rgba(247, 241, 227, .7), transparent);
+  animation: poeira calc(var(--t-fecha) * .6 * var(--vz, 1)) calc((var(--t-pontos) + var(--t-fecha) * (.16 * var(--i) + .1)) * var(--vz, 1)) ease-out both; }
+@keyframes poeira { from { opacity: 0; scale: .4; } 25% { opacity: 1; } to { opacity: 0; scale: 1.5; translate: -50% -120%; } }
+
+/* a Velha vencida: o lacre bate no cartaz dela quando a Recompensa abre */
+.recompensa.entra .ds-selo { animation: lacra var(--t-lacre) cubic-bezier(.6, 0, .9, .6) both; }
+.recompensa.entra .ds-fig { animation: baque var(--t-lacre) both; }
+@keyframes lacra { 0%, 35% { opacity: 0; scale: 3; rotate: -14deg; } 45% { opacity: 1; } 70% { scale: .92; rotate: 0deg; animation-timing-function: ease-out; } 82% { scale: 1.05; } }
+@keyframes baque { 0%, 70% { translate: 0; } 76% { translate: 0 4%; } }

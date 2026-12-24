@@ -214,6 +214,7 @@ Pontos conferidos:
 | A mesma barraca no computador (palco 16:9 que estica até 10%; ☰ no lugar da seta; ferramentas na parede só na Ourives) | `src/estilo/barraca-pc.css`; arte `mesa/barraca-pc.webp`, `ui/ev-tabua*`, `ui/ev-ferr-*`, `ui/ms-menu`, `ui/moeda` |
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
 | Layout da partida no computador | `src/estilo/campo-pc.css` |
+| A conta da jogada em ordem, o giz que corta a forma no fim da fase e o lacre da Velha vencida | `src/estilo/corte.css`; `src/telas/corte.js` (o risco); `contar` e `tocar` em `src/telas/partida.js`; `entra` em `src/telas/recompensa.js`; tempos `pontos`, `fecha` e `lacre` |
 | Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
 | Descartes na pedra do saco (número à esquerda, riscos à direita) | `.cont.desc` em `campo-giz.css`; lugar em `campo-pe.css`, `campo-pc.css` e `campo-risca.css`; `.qt` só dá o número ao nome do botão |
 | Largura e coluna da partida | `src/estilo/partida.css` |

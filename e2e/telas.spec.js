@@ -662,6 +662,17 @@ test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async (
   expect(erros).toEqual([]);
 });
 
+test('recompensa: com animação, o lacre bate ao abrir e não repete ao escolher a carta', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await voltar(page, RICO);
+  await page.goto('/');
+  await a(page, 'recompensa').click();
+  await expect(page.locator('.recompensa.entra .ds-selo')).toBeVisible();
+  await page.locator('.rw-c').first().click();
+  await expect(page.locator('.recompensa')).toBeVisible();
+  await expect(page.locator('.recompensa.entra')).toHaveCount(0);
+});
+
 test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da partida', async ({ page }, info) => {
   const erros = vigiar(page), col = JSON.parse(RICO['velhaco.col']);
   await voltar(page, { ...RICO, 'velhaco.bosses': SETE, 'velhaco.col': JSON.stringify({ ...col, pend: { boss: 'risca', seed: 'S1' }, pq: [] }) });
