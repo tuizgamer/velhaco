@@ -111,11 +111,11 @@ flowchart LR
 | Tela (`src/telas/`) | CSS (`src/estilo/`) | Textos (prefixo em `pt.json`) | Arte (`src/arte/`) |
 |---|---|---|---|
 | `titulo.js` | `titulo.css` | `tt.` | `mesa/titulo-pc`, `titulo-celular` |
-| `abertura.js` (História, 4 quadros) | `mesa.css` (`.ab-1` a `.ab-4`), `caderno.css` | `ab.`, `fin.`, `m.` | `mesa/abertura-1..4` |
-| `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `prendedor` (`ferramentas/recortar-titulo-menu.py`) |
+| `abertura.js` (História, 4 quadros) | `abertura.css`, `parede.css` | `ab.`, `fin.` | `ui/gr-1..4` (gravuras), `livro-aberto`, `fo-feira-cel`; `mesa/final-1..4` (`ferramentas/recortar-parede.py`) |
+| `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `feira-cel`, `prendedor`, `tinta-botao*` (`ferramentas/recortar-titulo-menu.py` e, para a capa sem gravura, `recortar-parede.py`) |
 | `opcoes.js` | `folhas.css`, `ui.css` (`.ui-barra`) | `op.`, `cfg.`, `m.`, `tc.` | `ui/tampa-som`, `tampa-mudo`, `ic-tela-*`, `barra-vazia`, `barra-cheia` |
 | `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
-| `baralhos.js` (Escolha do baralho) | `escolha.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (balcão) | `dk.`, `lad.`, `inf.`, `m.` | `mesa/bandeja`, `cadeado`, `letreiro-*`, `tabua-*`; `ui/pedestal*`, `regua*`, `seta*`; `cartas/*` |
+| `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque) | `dk.`, `lad.`, `inf.`, `m.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
 | `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css`, `ui.css` (`.etq`) | `mt.`, `arm.`, `dk.`, `hint.` | `ui/slot-vazio`, `etiqueta`, `placa-couro` |
 | `armazem.js` | `armazem.css` | `arm.` | `mesa/tabuleta`, `lamparina`, `vende-deck`, `folha`; `cartas/verso-*` |
 | `desafios.js` (Desafios da Velha) | `desafios.css` | `ds.`, `boss.` | `mesa/moldura-*`, `velha-*` |
@@ -176,7 +176,8 @@ Pontos conferidos:
 | Texto de botão ou título | `src/content/lang/pt.json`, `en.json`, `es.json` (mesma chave nos 3). A tela chama `t('chave')` em `src/telas/<tela>.js` |
 | Acrescentar idioma | `src/content/lang/` + uma linha em `src/content/lang/index.js`; guia em `docs/TRADUCAO.md` |
 | Barra à tinta (volume das Opções, progresso do Caderno) | `src/pecas/ui.js` função `barra` (e o `.ui-barra vol` do volume); `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
-| Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` |
+| Botão de couro (sai do jogo tela a tela: decisão 25; no papel, use `botaoTinta`) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`) |
+| Tela na parede do menu: tábuas com lampião, barbante e folha pendurada | `src/estilo/parede.css` (`.tela.parede`, `.corda`, `.folha-pend`); prendedor `.prende` em `ui.css`; peças de `ferramentas/recortar-parede.py` |
 | Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
 | Folheto de cordel do menu | `src/pecas/ui.js` função `folheto` (o som `folha` ao passar por cima fica em `menu.js`); `ui.css` (`.ui-folheto`; canto que levanta: `.fo-folha`); posição em `menu.css` |
 | Menu DEV (só no site de teste): "ir para" cada tela com partida pronta, os tempos de cada animação (tabela `src/telas/tempos.js`: animação nova entra lá), "Animações sempre" (ignora o movimento reduzido do aparelho, `semMovimento` em `base.js`), apagar tudo | `src/dev.js` (`TELAS`, `OPCOES`) |
@@ -185,7 +186,7 @@ Pontos conferidos:
 | Botão quadrado com ícone (☰ e ? da partida) | `src/pecas/ui.js` função `botaoQ`; `ui.css` (`.ui-bq`) |
 | Botão comum de bloco cinza | `src/pecas/quadro.js` função `botao`; `src/estilo/base.css` (`.bt`) |
 | Moldura, cabeçalho e rodapé da tela | `src/pecas/quadro.js` função `quadro`; `src/estilo/tela.css` |
-| Setas e pedestais do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css` (`.ped-seta`); arte `src/arte/ui/pedestal*`, `seta*` |
+| Setas e folhetos do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css`; arte `src/arte/ui/capa-*`, `seta-creme` |
 | Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), título a giz na pedra e o resto numa folha de papel (botão de tinta e links); só o miolo (subtítulo, dica, linhas) rola; o total é `p.guardou + p.coins` | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
@@ -206,7 +207,7 @@ Pontos conferidos:
 | Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
 | Descartes no computador (número ao lado do saco, sem o contador DESCARTES) | `.qt` em `src/telas/partida.js`; `campo-pc.css` |
 | Largura e coluna da partida | `src/estilo/partida.css` |
-| Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo: `src/estilo/folha-rua.css` (folha de papel, furos por máscara; Pausa, Regras e Extrato da fase; peças `troca`, `linhaAcao`, `etiquetaLig`, `botaoTinta` em `ui.js`). A confirmação segue no pergaminho (`ui.css`, `.ui-folha`) |
+| Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo: `src/estilo/folha-rua.css` (folha de papel, furos por máscara; Pausa, Regras e Extrato da fase; peças `troca`, `linhaAcao`, `etiquetaLig`, `botaoTinta` em `ui.js`). Os avisos ("Abandonar a partida?" e "As regras mudaram") usam a mesma folha, com o fundo mais escuro (`.aviso`) |
 | Arte da Pausa (folha, ícones e botão a tinta, interruptor) e a moeda (`ui/moeda.webp`, uma só em todas as telas; também dentro de `ui/saldo.webp`) | `ferramentas/recortar-folha-rua.py [pasta das imagens]`, rodado depois do `recortar-ui.py` |
 | Símbolos de Bola e Xis (nos textos e na conta) | `src/pecas/simbolos.js` (`bola`, `xis`, `comSimbolos`); claro ou escuro pelas variáveis `--bola`/`--xis` em `src/estilo/ui.css`; arte `ui/bola*`, `ui/xis*`, seção no fim de `ferramentas/recortar-folha-rua.py` |
 | Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |
@@ -233,7 +234,7 @@ Pontos conferidos:
 | O que é salvo e como | `src/meta/perfil.js` (único lugar que grava) |
 | Sorteio ou embaralhar | `src/engine/rng.js`, `run.js`; mudou sorteio ou pontuação: suba `ENGINE_VERSION` em `src/engine/run.js` |
 | Nova tela | `src/telas/<nome>.js` com `montar(el, params, ir)`; registro no objeto de `criarRota` em `src/main.js`; `ir('<nome>')` na tela que leva a ela |
-| Título e Abertura | `src/telas/titulo.js`, `abertura.js`; `src/estilo/titulo.css`, `mesa.css` (`.ab-*`); arte `src/arte/mesa/abertura-*`, `titulo-*`, `logo-sem-o`, `pitaco-o*` |
+| Título e Abertura | `src/telas/titulo.js`, `abertura.js`; `src/estilo/titulo.css`, `abertura.css`; arte `src/arte/ui/gr-*`, `src/arte/mesa/titulo-*`, `logo-sem-o`, `pitaco-o*` |
 | Botão de tela cheia | `src/telas/base.js` funções `botaoTela`, `agirTela` |
 | Mãos da Velha (desenho) | arte `src/arte/mesa/maos-*` e medidas em `src/estilo/maos.css` (as duas mãos no layout de madeira); no computador, uma mão só na borda de cima (`.maos` em `campo-pc.css`, `--f` e `--tit` por Velha e idioma); no celular em pé, nenhuma |
 | Cor e hachura das cartas (famílias R, Y, G, B) | `src/pecas/carta.js`; `src/estilo/pecas.css` |

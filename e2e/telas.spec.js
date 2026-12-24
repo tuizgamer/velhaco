@@ -103,7 +103,8 @@ test('joga, volta ao menu e continua a mesma partida depois de recarregar', asyn
   await expect(page.locator('.cont.desc b')).toHaveText('2');
   const mao = await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join());
   await page.reload();
-  await expect(a(page, 'cont')).toContainText('FASE 1/8'); // com partida salva: CONTINUAR com a fase, e JOGAR vira NOVA PARTIDA
+  await expect(page.locator('.feira-f .fase')).toHaveText('FASE 1/8'); // com partida salva: a fase no papel, CONTINUAR, e JOGAR vira NOVA PARTIDA
+  await expect(a(page, 'cont')).toHaveText('CONTINUAR');
   await expect(a(page, 'baralhos')).toHaveText('NOVA PARTIDA');
   await a(page, 'cont').click();
   await expect(page.locator('.cont.desc b')).toHaveText('2');
@@ -300,11 +301,10 @@ test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o par�
 });
 
 test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o escolhido', async ({ page }, info) => {
-  const erros = vigiar(page), monte = id => page.locator(`:is(.monte, .ped-a, .ped-p)[data-id="${id}"]:visible`); // no celular em pé o seletor é o pedestal, não a fileira
+  const erros = vigiar(page), monte = id => page.locator(`:is(.monte, .ped-a, .ped-p)[data-id="${id}"]:visible`); // no celular em pé o seletor são os vizinhos do folheto do centro, não a fileira
   await voltar(page, RICO);
   await page.goto('/');
   await a(page, 'baralhos').click();
-  await expect(page.locator('.saldo')).toBeVisible({ visible: info.project.name === 'phone' }); // no computador esta tela não mostra saldo
   await monte('mono').click();
   await expect(page.locator('.previa-b .d-mono .carta')).toHaveCount(6);
   await page.waitForLoadState('networkidle');
@@ -324,11 +324,12 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(erros).toEqual([]);
 });
 
-test('menu sem partida mostra o JOGAR com a fase; Regras em abas com teclado', async ({ page }, info) => {
+test('menu sem partida mostra só o JOGAR, sem fase; Regras em abas com teclado', async ({ page }, info) => {
   await voltar(page);
   await page.goto('/');
   await expect(a(page, 'cont')).toHaveCount(0);
-  await expect(a(page, 'baralhos')).toContainText('FASE 1/8');
+  await expect(a(page, 'baralhos')).toHaveText('JOGAR');
+  await expect(page.locator('.feira-f .fase')).toHaveCount(0);
   await a(page, 'ajuda').click();
   await expect(page.getByRole('tab', { selected: true })).toHaveText('COMO JOGAR');
   await expect(page.getByRole('tabpanel')).toContainText('Cada carta tem');

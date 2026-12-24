@@ -18,8 +18,6 @@ export const botaoQ = ({ icone = '', texto = '', aria, cls = '', ...d }) => `<bu
 export const aba = (id, nome, on) => `<button class="aba" type="button" data-aba="${esc(id)}" data-k="aba-${esc(id)}" aria-pressed="${!!on}"><i class="aba-ic" aria-hidden="true"></i><span data-cabe>${esc(nome)}</span></button>`;
 // aba de papel das Regras: `on` é a aberta (couro claro com alfinete); `k` é o id (vira data-aba e o id do botão)
 export const abaPapel = (k, nome, on) => `<button class="aba-p" type="button" role="tab" id="rg-${esc(k)}" aria-selected="${!!on}" aria-controls="rg-painel" tabindex="${on ? 0 : -1}" data-aba="${esc(k)}" data-k="aba-${esc(k)}" data-cabe>${esc(nome)}</button>`;
-// seta de latão do pedestal: lado 'ant' ou 'prox'; vaz = sem baralho naquele lado (some, mas guarda o lugar)
-export const seta = (lado, aria, vaz = false) => `<button class="ped-seta ${lado === 'ant' ? 's-esq' : 's-dir'}${vaz ? ' vaz' : ''}" type="button" data-a="${lado}" data-k="${lado}" aria-label="${esc(aria)}"></button>`;
 // linha de ajuste da Pausa: ícone, nome e interruptor de tinta. O desenho (cheio com ✓ ou só o contorno) e o aria-checked dizem o estado, sem palavra
 export const troca = ({ icone, nome, on, ...d }) => `<div class="ui-linha"><i class="ui-ic ${esc(icone)}" aria-hidden="true"></i><span class="fr-nome">${esc(nome)}</span><button class="ui-troca" type="button" role="switch" aria-checked="${!!on}" aria-label="${esc(nome)}" ${atr(d)}></button></div>`;
 // linha de ação da folha: ícone e texto sublinhado a tinta
