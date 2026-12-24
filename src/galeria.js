@@ -19,6 +19,8 @@ import './estilo/evento.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
 import './estilo/opcoes.css';
+import './estilo/ver-baralho.css';
+import { cartasDaPartida, createRun } from './engine/index.js';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
@@ -43,7 +45,7 @@ import { mini } from './pecas/formas.js';
 import { FORMAS, cartaForma } from './pecas/formas.js';
 import { capaBaralho } from './pecas/amostra.js';
 import { bola, xis, comSimbolos } from './pecas/simbolos.js';
-import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao } from './pecas/quadros.js';
+import { balaoTampa, quadroBaralho, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 import { letra } from './pecas/caderno.js';
 
@@ -78,7 +80,7 @@ const blocos = () => [
     ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['coringa na mesa', { c: { c: 'G', a: 'wild' } }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
   bloco('Lousa do tutorial', item(`<div class="lousa-amostra">${lousa({ topo: lousaTopo(t('tut.cap.2'), { cap: 2, total: 9, passo: 2, de: 5, aria: t('tut.prog', { c: 3, cs: 9, n: 2, de: 5 }) }, `<button class="lousa-link">${esc(t('tut.pular'))}</button>`), titulo: t('tut.2.1.t'), visual: `<div class="lousa-cartas">${NUM.slice(0, 3).map(c => carta(c)).join(`<span class="lousa-sinal">${giz('+')}</span>`)}</div>`, fala: t('tut.2.1'), botoes: `<button class="lousa-link volta">${esc(t('tut.voltar'))}</button><button class="lousa-seguir">${esc(t('shop.next'))}</button>` })}</div>`, 'com 3 cartas')),
-  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
+  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(caixote(54, 'inicial', true), 'caixote que se toca') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Bilhete do tutorial (no campo)', item(gralha(t('tut.0.5'), 'asas', `<button class="bl-link">${esc(t('tut.voltar'))}</button><button class="bl-link">${esc(t('tut.pular'))}</button>${botaoTinta(t('shop.next'), { a: 'licao' })}`), 'com SEGUIR')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
   bloco('Faixa de abertura da fase', item(faixaFase({ fase: 'FASE 3/8', meta: 450 }), 'sem Velha') + item(faixaFase({ fase: 'FASE 8/8', meta: 2400, velha: bossById('eclipse').name }), 'com Velha')),
@@ -120,6 +122,7 @@ const blocos = () => [
     + item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('shop.title'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: true })}</div>`, 'pausa no treino')
     + item(`<div class="folha-rua estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
+  bloco('Ver o baralho (folha que abre no monte)', item(`<div class="folha-rua estatica">${quadroBaralho(cartasDaPartida(createRun('GALERIA', {})))}</div>`, 'todas as cartas')),
   bloco('Escolha do baralho: folhetos e avisos', [['inicial'], ['mono'], ['num', true], ['caos', true], ['fauna', true], ['espaco', true]].map(([id, fora]) => item(`<div class="baralhos"><div class="monte">${capaBaralho(id, fora)}</div></div>`, id + (fora ? ' (trancado)' : ''))).join('')
     + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('dk.conf.sim'), nao: t('dk.conf.nao') }), 'confirmação de nova partida')
     + item(`<div class="folha-rua estatica extrato aviso">${quadroVersao(12)}</div>`, 'as regras mudaram')),

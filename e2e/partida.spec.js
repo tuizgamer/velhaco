@@ -43,6 +43,29 @@ test('cada carta é uma jogada: gasta 1, a mão volta a 5 e não há desfazer', 
   await expect(page.locator('[data-a="undo"], button.carimbo')).toHaveCount(0);
 });
 
+test('tocar no monte mostra o baralho: todas as cartas e, na outra aba, as que já saíram apagadas', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await numerada(page);
+  await page.locator('.casa.alvo').first().click();
+  await expect(page.locator('.partida.anim')).toHaveCount(0);
+  const monte = page.locator('button.baralho'), folha = page.locator('.vb'), n = Number(await monte.locator('b').textContent());
+  await monte.click();
+  await expect(folha.getByRole('tab', { selected: true })).toHaveText('Todas as cartas');
+  const max = await folha.locator('.vb-leque > i').count();
+  await expect(folha.locator('p.vb-tudo')).toHaveText(`${max} cartas`);
+  await shot(page, 'partida-baralho-tudo', info);
+  await page.keyboard.press('ArrowRight');
+  await expect(folha.getByRole('tab', { selected: true })).toHaveText('Ainda no monte');
+  await expect(folha.locator('p.vb-monte')).toContainText(`Faltam ${n} de ${max}`);
+  await expect(folha.locator('.vb-leque > i.fora')).toHaveCount(max - n);
+  await shot(page, 'partida-baralho-monte', info);
+  await page.keyboard.press('Escape');
+  await expect(folha).toBeHidden();
+  await expect(monte).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
 // joga até uma carta fechar uma forma; na semente TESTE1, isso dá 432 pontos e passa as fases 1 e 2
 async function pontuar(page) {
   for (let k = 0; k < 12; k++) {

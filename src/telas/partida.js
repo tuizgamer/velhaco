@@ -1,5 +1,5 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
-import { createRun, apply, findShapes, scoreShape, junta, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, SPECIALS } from '../engine/index.js';
+import { createRun, apply, findShapes, scoreShape, junta, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, cartasDaPartida, SPECIALS } from '../engine/index.js';
 import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
@@ -12,7 +12,7 @@ import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
 import { carimbo, caixote, gralha } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
-import { balaoTampa, quadroExtrato } from '../pecas/quadros.js';
+import { balaoTampa, quadroBaralho, quadroExtrato } from '../pecas/quadros.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { botaoQ, botaoTinta } from '../pecas/ui.js';
 import { giz } from '../pecas/giz.js';
@@ -200,8 +200,8 @@ export function montar(el, params, ir) {
   let dicas = lerDicas();
   const say = s => { document.getElementById('aviso').textContent = s; };
 
-  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="folha-rua" aria-labelledby="t-regras"></dialog></div>';
-  const raiz = el.firstChild, [tela, dlg, dlgR] = raiz.children;
+  el.innerHTML = '<div class="raiz"><div class="partida"></div><dialog class="folha-rua" aria-labelledby="t-pausa"></dialog><dialog class="folha-rua" aria-labelledby="t-regras"></dialog><dialog class="folha-rua" aria-labelledby="t-baralho"></dialog></div>';
+  const raiz = el.firstChild, [tela, dlg, dlgR, dlgB] = raiz.children;
   let aberto = 'pausa'; // o botão do topo que abriu o quadro (o foco volta a ele)
   const P = criarPausa({
     dlg, dlgR, run, ir,
@@ -209,6 +209,32 @@ export function montar(el, params, ir) {
     mudou: () => { dicas = lerDicas(); veloz = leVeloz(); reduz = semMovimento(); desenhar(); },
     aoFechar: () => tela.querySelector(`[data-k="${aberto}"]`)?.focus(),
   });
+
+  // Ver o baralho: só mostra, nada da partida muda. Grupo maior que a linha quebra em linhas iguais; no celular as ações vão de 8 em 8, para o desenho aparecer
+  function verBaralho() {
+    dlgB.innerHTML = quadroBaralho(cartasDaPartida(run));
+    const larga = matchMedia('(min-width: 900px)').matches;
+    for (const l of dlgB.querySelectorAll('.vb-leque')) {
+      const max = larga ? 24 : l.dataset.acoes == null ? 16 : 8;
+      l.style.setProperty('--t', Math.max(2, Math.ceil(l.dataset.n / Math.ceil(l.dataset.n / max))));
+    }
+    dlgB.showModal();
+    dlgB.querySelector('[role="tab"]').focus();
+  }
+  function abaBaralho(k) {
+    dlgB.querySelector('.vb').dataset.aba = k;
+    dlgB.querySelector('.vb-painel').setAttribute('aria-labelledby', 'vb-' + k);
+    for (const b of dlgB.querySelectorAll('[role="tab"]')) {
+      b.setAttribute('aria-selected', b.dataset.aba === k);
+      b.tabIndex = b.dataset.aba === k ? 0 : -1;
+      if (b.dataset.aba === k) b.focus();
+    }
+  }
+  dlgB.addEventListener('keydown', e => {
+    const aba = e.target.dataset.aba, k = { ArrowLeft: 'tudo', ArrowRight: 'monte', Home: 'tudo', End: 'monte' }[e.key];
+    if (aba && k) { e.preventDefault(); abaBaralho(k); }
+  });
+  dlgB.addEventListener('close', () => tela.querySelector('[data-k="baralho"]')?.focus());
 
   const semUso = c => run.phase !== 'play' || (c.a === 'clear' ? !run.board.some(Boolean) : isFull(run.board));
   const cheio = () => run.phase === 'play' && isFull(run.board) && !run.hand.some(c => c.a === 'clear'); // só resta descartar
@@ -278,7 +304,7 @@ export function montar(el, params, ir) {
       : '';
     // zona do polegar: contadores, Descartar (com o nº de descartes) e o baralho, sobre a ardósia
     const dock = `<div class="dock"><div class="conts" data-cabe>${contador({ tipo: 'jog', label: t('hud.mv'), left: run.moves, max: maxJ })}${contador({ tipo: 'desc', label: t('hud.dc'), left: run.disc, max: maxD })}</div>`
-      + `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}"><span class="rot">${esc(t('aria.disc'))}<span class="qt" data-n="${esc(run.disc)}">${esc(` (${run.disc})`)}</span></span></button>${caixote(run.deck.length, eq)}${carimbo(!!anim?.f.clr?.length)}</div></div>`;
+      + `<div class="acoes"><button class="bt desc" data-cabe data-a="desc" data-k="desc" aria-disabled="${!dc}"><span class="rot">${esc(t('aria.disc'))}<span class="qt" data-n="${esc(run.disc)}">${esc(` (${run.disc})`)}</span></span></button>${caixote(run.deck.length, eq, !treino)}${carimbo(!!anim?.f.clr?.length)}</div></div>`;
     tela.classList.toggle('tut', treino);
     const L0 = licao();
     tela.classList.toggle('lousa-on', !!L0?.lousa);
@@ -446,6 +472,9 @@ export function montar(el, params, ir) {
     else if (d.w) { wc = d.w; desenhar(); }
     else if (d.m != null) tampa(+d.m);
     else if (d.a === 'desc') descartar();
+    else if (d.a === 'baralho') verBaralho();
+    else if (d.a === 'vb-aba') abaBaralho(d.aba);
+    else if (d.a === 'fechar-b') dlgB.close();
     else if (d.a === 'prox') ir(ondeVai(run), { run });
     else if (d.a === 'menu') ir('menu', {});
     else if (d.a === 'mapa') ir('mapa', { run, ver: true });
@@ -456,7 +485,7 @@ export function montar(el, params, ir) {
   });
 
   const tecla = e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || P.aberto() || pausa || licao()?.lousa) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || P.aberto() || dlgB.open || pausa || licao()?.lousa) return;
     if (e.key === 'Escape' && balao != null) { e.preventDefault(); return fechaBalao()?.focus(); }
     const k = e.key.toLowerCase(), seta = SETA[e.key];
     const acao = /^[1-8]$/.test(k) ? () => escolher(+k - 1) : { d: descartar, escape: () => { sel = null; previa = ''; desenhar(); } }[k];

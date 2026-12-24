@@ -5,8 +5,12 @@ import { verso } from './amostra.js';
 import { comSimbolos } from './simbolos.js';
 
 export const carimbo = bate => `<div class="carimbo${bate ? ' bate' : ''}" data-cabe aria-hidden="true"><span>${esc(t('pt.carimbo'))}</span></div>`;
-// eq: verso à mostra, por cima da carta pintada no monte
-export const caixote = (n, eq = 'inicial') => `<div class="baralho" data-cabe role="img" aria-label="${esc(t('pt.baralho.aria', { n }))}">${verso(esc(eq))}<span class="chapa"><span>${esc(t('pt.baralho'))}</span><b>${esc(n)}</b></span></div>`;
+// eq: verso à mostra, por cima da carta pintada no monte. abre: botão que mostra o baralho (no treino é só imagem)
+export const caixote = (n, eq = 'inicial', abre = false) => {
+  const tag = abre ? 'button' : 'div';
+  const attrs = abre ? `type="button" data-a="baralho" data-k="baralho" aria-label="${esc(t('vb.abrir', { n }))}"` : `role="img" aria-label="${esc(t('pt.baralho.aria', { n }))}"`;
+  return `<${tag} class="baralho" data-cabe ${attrs}>${verso(esc(eq))}<span class="chapa"><span>${esc(t('pt.baralho'))}</span><b>${esc(n)}</b></span></${tag}>`;
+};
 // pose: '', 'dica', 'asas', 'aponta', 'velha', 'triste' (arte em src/arte/mesa)
 // pe (treino, no campo): HTML pronto dos botões; com ele, a gralha, a fala e os botões vão num bilhete de papel só (tutorial.css)
 export const gralha = (fala, pose = '', pe) => {
