@@ -55,10 +55,10 @@ describe('raridade e espaços', () => {
 
 describe('efeitos das Trapaças novas', () => {
   const lin = (a, b, c) => row(C('R', 'a', a), C('R', 'b', b), C('R', 'c', c)); // mesma Família (+)
-  it('arco (Arlequim): +2 de Xis por Família diferente', () => {
+  it('arco (Arlequim): +1 de Xis por Família diferente', () => {
     const B = row(C('R', 'a', 3), C('R', 'a', 4), C('G', 'a', 5)); // 2 Famílias, mesmo Tipo
     expect(score(B, []).mult).toBe(2); // Complementar
-    expect(score(B, ['arco']).mult).toBe(6);
+    expect(score(B, ['arco']).mult).toBe(4);
   });
   it('mono (Clã fechado): Xis ×2 só em forma de uma Família', () => {
     expect(score(lin(1, 2, 3), []).mult).toBe(3);

@@ -17,11 +17,9 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 | 3 | Trapaças de posição, **na ordem da bandeja** | `×`: Prumo, Rei do meio, Gêmeos, Pé no chão. `+`: Esquadro. T$: Quatro cantos |
 | 4 | T: multiplica pela carta encostada no meio | T turbo |
 | 5 | Bônus da forma | Quadrado +20, Z +25, Linha de 4 +20 |
-| 6 | Molde (Bolas) | Moldes |
-| 7 | Brilho: +30 cada | Acabamento |
+| 6 | **3 peças não fazem quase nada:** Efeito dominó, Cofrinho e Reprise (falta cascata) | 0% | Dependem da VEL-33 | ⏳ |
+| 7 | **Bis** está muito acima das outras | +295% | Fica como está por enquanto (decidido em 23/12/2026): é Rara e trancada | Aceito |
 | 8 | **Xis:** Famílias da forma + cascata + forma + Molde | Bônus de Mono do baralho |
-| 9 | Trapaças de Xis e acabamentos, **na ordem da bandeja** | `+`: Impulso, Efeito dominó, Arlequim, Torre, Holo. `×`: Clã fechado, Prisma |
-| 10 | Vidro: ×2 por carta que não quebrou | Vidro, Vidro+ |
 | 11 | Reprise: pontos ×2 | Da 3ª rodada da cascata em diante |
 
 **Consequências**
@@ -44,12 +42,12 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 
 ## 3. As 25 Trapaças
 
-**Força** = quanto a média de pontos do robô sobe com a Trapaça desde o começo, sozinha, sem loja: 300 partidas no Inicial, média 2.101 sem nada. Abaixo de uns 10% é ruído. **–** = o robô não mede (é dinheiro ou troca de carta).
+**Força** = quanto a média de pontos do robô sobe com a Trapaça desde o começo, sozinha, sem loja: 300 partidas no Inicial, média 2.101 sem nada (Arlequim e Pé no chão: medidos na 1.18.0, média 2.227 sem nada). Abaixo de uns 10% é ruído. **–** = o robô não mede (é dinheiro ou troca de carta).
 
 | Trapaça | id | Raridade | Força | Combina com | Não faz nada, ou perde força |
 |---|---|---|---|---|---|
 | Bis | `eco` | Rara | **+295%** | Dobro de ×, Zero | Eclipse; 1º × feito com 0 ou 1 |
-| Arlequim | `arco` | Incomum | **+160%** | Contraste (+6), Arco-íris (+8), Clã depois | Monocromo: no máximo +4 |
+| Arlequim | `arco` | Incomum | **+79%** (era +160% com +2) | Contraste (+3), Arco-íris (+4), Clã depois | Monocromo: no máximo +2 |
 | Torre de vigia | `torre` | Rara | **+95%** | Qualquer forma no alto, T, Contraste | – |
 | Rei do meio | `centro` | Incomum | +53% | Mapa 4×4: o meio vira 4 casas | Contraste |
 | Fôlego | `mv` | Comum | +52% | Bolso fundo | Apressada: rende +2, não +4 |
@@ -63,7 +61,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 | Zero à esquerda | `zero` | Incomum | +4% | Dobro de × (o 0 vale ×3) | Eclipse |
 | Cartas marcadas | `igual` | Comum | +3% | Numerólogo (+20 por `=`), Gêmeos | – |
 | T turbo | `tee` | Incomum | +2% | Molde do T | Só age no T (1 a cada 10 partidas) |
-| Pé no chão | `chao` | Incomum | 0% | Linha deitada embaixo | **T, Quadrado, Z e tudo em pé:** nunca cabem numa fileira só |
+| Pé no chão | `chao` | Incomum | +29% | Qualquer forma que encoste embaixo, em pé ou deitada | Contraste |
 | Efeito dominó | `casc` | Comum | 0% | – | A cascata quase não acontece |
 | Cofrinho | `cofre` | Incomum | 0% | – | Idem |
 | Reprise | `repete` | Rara | 0% | – | Idem: pede 3 rodadas |
@@ -129,14 +127,16 @@ Estado: ⏳ espera decisão do usuário.
 
 | # | O que acontece | Prova | Recomendação | Estado |
 |---|---|---|---|---|
-| 6 | **4 peças não fazem quase nada:** Efeito dominó, Cofrinho, Reprise (falta cascata) e Pé no chão | 0% | As 3 primeiras dependem da VEL-33. Pé no chão: valer para forma que **toca** a fileira de baixo | ⏳ |
-| 7 | **Bis e Arlequim** estão muito acima das outras | +295% e +160% | Medir Arlequim com +1 por Família antes de mexer. Bis é Rara e fechada: menos urgente | ⏳ |
-| 8 | Carta melhorada no Ourives ou ganha no Tesouro **some** quando o monte acaba e o baralho volta inteiro | Código (`draw`) | Resolver junto com a VEL-30 | ⏳ |
-| 9 | Mão só de Limpar, mesa vazia e sem trocas: não há jogada, e a partida trava. Raríssimo, só possível no Caos | Código (`stuck`) | Contar como derrota, ou dar 1 troca | ⏳ |
-| 10 | A folha de Regras mostra o Contraste também no Monocromo, onde ele é impossível | Tela | Esconder a linha nesse baralho | ⏳ |
+| 6 | **3 peças não fazem quase nada:** Efeito dominó, Cofrinho e Reprise (falta cascata) | 0% | Dependem da VEL-33 | ⏳ |
+| 7 | **Bis** está muito acima das outras | +295% | Fica como está por enquanto (decidido em 23/12/2026): é Rara e trancada | Aceito |
+| 8 | Carta melhorada no Ourives ou ganha no Tesouro **some** quando o monte acaba e o baralho volta inteiro | Código (`draw`) | Resolver junto com a VEL-30 | Vai com a VEL-30 (decidido em 23/12/2026) |
 
 ## 6. Já resolvido
 
+- Pé no chão valia só para forma inteira na fileira de baixo e não fazia nada. Agora basta **tocar** (1.18.0; item 6).
+- Arlequim caiu de +2 para +1 por Família: passava da Torre, que é Rara (1.18.0; item 7). Vitórias do robô com loja, 300 partidas, antes → depois: Inicial 17,7 → 16,7%; Monocromo 28,7 → 31,3%; Numerólogo 45,7 → 43,3%; Caos 7,3 → 5,3%. Tudo dentro da margem.
+- Mão só de Limpar, mesa vazia e sem trocas travava a partida. Agora ganha 1 troca, e um aviso diz o que fazer (1.18.0; item 9).
+- A folha de Regras não mostra mais o Contraste no Monocromo (item 10). Vale para todo baralho com menos de 3 Famílias.
 - O Tesouro só dá carta de Família que o baralho tem (1.17.0; era o item 1).
 - Gêmeos exige cartas numeradas: ações e Coringa não contam como "iguais" (1.17.0; item 2).
 - **A Velha da fase 8 nunca é pulada** nas partidas com mapa (1.17.0; item 3). A meta dela é a maior entre a normal e *pontos da chegada + metade do degrau da fase 8* (`VELHA_FINAL` em `rules.js`). Sem mapa (1ª partida e Desafios) e na Feira sem fim, nada mudou. Medido com 200 partidas (Inicial / Monocromo / Numerólogo): sem subir a meta 25,5 / 33 / 58%; **com metade 19,5 / 28,5 / 51,5%**; com o degrau inteiro 15,5 / 20 / 36%.

@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape, junta } from './score.js';
 
-export const ENGINE_VERSION = '1.17.0';
+export const ENGINE_VERSION = '1.18.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -207,6 +207,9 @@ function resolve(run) {
 }
 
 const stuck = run => isFull(run.board) && !run.hand.some(h => h.a === 'clear') && !run.disc;
+// mesa vazia e mão só de Limpar: não há o que jogar. Sem trocas, ganha 1 (só acontece de verdade no Caos)
+const soLimpar = run => run.hand.every(h => h.a === 'clear') && run.board.every(c => !c);
+const destravar = run => { if (!run.tutorial && run.phase === 'play' && !run.disc && soLimpar(run)) run.disc = 1; };
 
 // Fecha a jogada: completa a mão, pontua e vê se a fase acabou. free = não gasta jogada (Pular). Exportada só para os testes.
 export function endTurn(run, free) {
@@ -218,6 +221,7 @@ export function endTurn(run, free) {
   if (run.tutorial) return res;
   if (run.score >= run.target) win(run);
   else if (run.moves <= 0 || stuck(run)) run.phase = 'lost';
+  destravar(run);
   return res;
 }
 
@@ -332,6 +336,7 @@ const HANDLERS = {
     run.st.disc++;
     if (bossOf(run) === 'ladra') run.coins = Math.max(0, run.coins - 1);
     if (!run.tutorial && stuck(run)) run.phase = 'lost';
+    destravar(run);
     return { frames: [], log: [] };
   },
   buy(run, { o }) {
