@@ -1,4 +1,4 @@
-/* .balcao é o que as telas de folha têm em comum (mesa da escolha, Caderno, Regras, feira). --u é 1% da largura da imagem 16:9 que cabe na tela. A folha é o ::before, atrás da lista e da confirmação.
+/* .balcao é o que as telas de folha têm em comum (a feira: Mapa e evento). --u é 1% da largura da imagem 16:9 que cabe na tela. A folha é o ::before, atrás da lista e da confirmação.
    Aqui ficam também as peças soltas de carta: a miniatura (.uma), os versos e o leque. O Armazém é o loja.css. */
 .balcao { position: relative; max-width: none; padding: 0 max(8px, 3vw) calc(10px + env(safe-area-inset-bottom, 0px)); grid-template-rows: max(84px, 13dvh) auto minmax(0, 1fr) auto; color: #efe6d6; }
 .balcao::before, .balcao::after { content: ""; pointer-events: none; }

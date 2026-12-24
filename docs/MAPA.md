@@ -115,7 +115,7 @@ flowchart LR
 |---|---|---|---|
 | `titulo.js` | `titulo.css` | `tt.` | `mesa/titulo-pc`, `titulo-celular` |
 | `abertura.js` (História, 4 quadros) | `abertura.css`, `parede.css` | `ab.`, `fin.` | `ui/gr-1..4` (gravuras), `livro-aberto`, `fo-feira-cel`; `mesa/final-1..4` (`ferramentas/recortar-parede.py`) |
-| `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `feira-cel`, `prendedor`, `tinta-botao*` (`ferramentas/recortar-titulo-menu.py` e, para a capa sem gravura, `recortar-parede.py`) |
+| `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `feira-cel`, `prendedor`, `tinta-botao*` (`ferramentas/recortar-titulo-menu.py` e, para a capa sem gravura, `recortar-parede.py`; para o Pitaco, `recortar-pitaco.py`) |
 | `opcoes.js` (Som, Jogo, Mais) | `opcoes.css`, `parede.css` | `op.`, `cfg.`, `m.opt`, `tc.`, `pa.dicas` | `ui/pino-som`, `risco-duplo`, `seta-fina`, `tinta-botao`, `troca-*`, `tampa-voltar` |
 | `progresso.js` (copiar, trazer e apagar; `meta/copia.js`) | `opcoes.css` | `pr.`, `op.prog`, `dk.conf.` | `ui/tinta-botao*` |
 | `sobre.js` (Abertura, instalar, créditos, versão) | `opcoes.css` | `sb.`, `op.` | `ui/seta-fina` |
@@ -124,7 +124,7 @@ flowchart LR
 | `mesa.js` (Mesa de montagem) | `loja.css`, `parede.css`; peças `pecas/loja.js` | `mt.`, `arm.`, `dk.`, `hint.`, `falta.` | `ui/slot-vazio`, `fo-feira`, `moeda`, `risco-duplo`, `tinta-botao` |
 | `armazem.js` | `loja.css`, `parede.css`; peças `pecas/loja.js`; `armazem.css` (só `.balcao` das outras telas, versos e leque) | `arm.`, `falta.` | `ui/aba2-ic-*`, `fo-feira`, `capa-*`, `tinta-botao`; `mesa/campo-mini`, `mesa/cadeado`; `cartas/verso-*` |
 | `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-*` (símbolo gravado: `ferramentas/gravar-selos.py`, a partir de `selo-cera`), `livro-aberto` (`ferramentas/recortar-parede.py`) |
-| `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
+| `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css`, `opcoes.css` (topo e barbante), `desafios.css` (lacre) | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.`, `arm.pg.` | `ui/cad-*` (`ferramentas/recortar-caderno.py`), `mesa/velha-*`, `ui/gv-*` |
 | `recompensa.js` | `recompensa.css`, `opcoes.css` | `rw.` | `cartas/*` (as 3 opções), `gv-*` e `selo-*` da Velha |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*` |
@@ -180,7 +180,6 @@ Pontos conferidos:
 |---|---|
 | Texto de botão ou título | `src/content/lang/pt.json`, `en.json`, `es.json` (mesma chave nos 3). A tela chama `t('chave')` em `src/telas/<tela>.js` |
 | Acrescentar idioma | `src/content/lang/` + uma linha em `src/content/lang/index.js`; guia em `docs/TRADUCAO.md` |
-| Barra à tinta (progresso do Caderno) | `src/pecas/ui.js` função `barra`; `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
 | Volume das Opções (pincelada com bolinha) | `src/pecas/ui.js` função `barraSom`; `.va` em `src/estilo/opcoes.css` |
 | Folha das Opções, Meu progresso e Sobre (moldura e letra que encolhe até caber) | `folhaParede`, `ligarParede` em `src/telas/base.js`; `src/estilo/opcoes.css` |
 | Vibração, tela acesa e animação escolhida nas Opções | `vibrar` em `src/som/efeitos.js`; `manterAcesa` e `aplicarMov` em `src/telas/base.js` |

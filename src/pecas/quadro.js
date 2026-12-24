@@ -9,5 +9,3 @@ export const saldoT = (n, aria) => `<b class="saldo" data-n="${esc(n)}" aria-lab
 // topo (fixo, acima do que rola), corpo e pe já são HTML pronto (com todo valor escapado); titulo e saldo são texto
 // bq: o voltar é o botão quadrado de madeira com a seta de latão (as telas novas)
 export const quadro = ({ cls = '', titulo, saldo = null, topo = '', corpo, pe = '', voltar = true, bq = false }) => `<section class="tela ${cls}"><header>${voltar ? (bq ? botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }) : botao('←', { a: 'voltar', aria: t('back') })) : ''}<h1 data-cabe>${esc(titulo)}</h1>${saldo === null ? '' : saldoT(saldo, t('arm.bank', { n: saldo }))}</header>${topo}<div class="corpo">${corpo}</div>${pe ? `<footer>${pe}</footer>` : ''}</section>`;
-// abas: [[id, nome]]; o botão traz data-aba
-export const abas = (lista, atual, nome, cls = '') => `<nav class="abas ${cls}" aria-label="${esc(nome)}">${lista.map(([id, n]) => `<button class="bt" type="button" data-cabe data-aba="${esc(id)}" data-k="aba-${esc(id)}" aria-pressed="${id === atual}">${esc(n)}</button>`).join('')}</nav>`;

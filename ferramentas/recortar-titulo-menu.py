@@ -1,4 +1,4 @@
-"""Título e menu de folhetos (VEL-135): logo, fundos, folhetos, prendedor e o Pitaco do barbante.
+"""Título e menu de folhetos (VEL-135): logo, fundos, folhetos e prendedor (o Pitaco sai de recortar-pitaco.py).
 Lê referencias-design/logo-e-menu/*-novo.jpeg e grava em src/arte/. Uso: python ferramentas/recortar-titulo-menu.py"""
 from pathlib import Path
 import cv2
@@ -130,15 +130,6 @@ for nome, cx, giro in (('desafios', (283, 1570, 705, 2010), 1.3), ('armazem', (7
 # ---- a gravura em alta, para a câmera entrar: preto e papel nas cores do jogo
 g = np.clip(np.asarray(abrir('mn-3-feira').convert('L').crop((44, 44, 2004, 2004))) / 235, 0, 1)[..., None]
 salvar(Image.fromarray((np.array([15, 12, 16]) * (1 - g) + np.array([243, 227, 195]) * g).round().astype('uint8')), 'ui/feira', 1600, 70)
-
-# ---- o Pitaco: o que a tela com ele tem e a sem ele não tem
-com, sem = (corta(x, (1840, 225, 2450, 720)) for x in (abrir('mn-3-computador'), ST['computador']))
-m = nd.binary_opening(np.abs(np.asarray(com).astype(int) - np.asarray(sem)).max(2) > 26)
-m = maior(nd.binary_closing(m, iterations=3))
-alto = m.copy()
-alto[round(len(m) * .62):] = False
-m = nd.binary_fill_holes(m | nd.binary_closing(alto, iterations=45))  # a asa marrom some na madeira; as pernas ficam de fora
-salvar(justo(recorte(com, m, .8)), 'mesa/gralha-fio', 640, 84)
 
 # ---- prendedor do ARMAZÉM, contornado à mão (a madeira dele e o barbante têm a mesma cor)
 p = corta(ST['computador'], (740, 598, 815, 778))

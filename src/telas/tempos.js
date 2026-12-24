@@ -10,6 +10,7 @@ export const TEMPOS = {
   camera: ['Menu', 'Câmera entra na feira', 1900],
   canto: ['Menu', 'Canto do folheto levanta', 260],
   clarear: ['Todas', 'A tela nova clareia', 500],
+  virar: ['Caderno', 'Página vira', 260],
   folha: ['Todas', 'Folha de papel entra (pausa, regras)', 160],
   girar: ['Todas', 'Aviso de virar o celular', 2600],
   pontos: ['Partida', 'Cada forma pontuando', 600],
