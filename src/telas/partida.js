@@ -255,6 +255,11 @@ export function montar(el, params, ir) {
     return run.actions.some(a => a.t === 'place') ? '' : t('msg.start');
   }
 
+  // chão da rua: o placar é a lousinha pendurada (classe .quadro). Na mesa da Dona Risca em pé, não: a mesa preta já é o quadro
+  const emPe = matchMedia('(max-aspect-ratio: 4/5)');
+  const quadro = () => tela.classList.toggle('quadro', !(emPe.matches && tela.classList.contains('risca')));
+  emPe.onchange = quadro;
+
   function html() {
     const ativa = !anim && run.phase === 'play', n = run.size, rules = rulesOf(run), B = anim ? anim.f.board : run.board;
     const c = ativa && sel != null ? run.hand[sel] : null;
@@ -316,12 +321,13 @@ export function montar(el, params, ir) {
     if (chao) tela.dataset.chao = chao; else delete tela.dataset.chao;
     tela.classList.toggle('risca', chao === 'risca' || chao === 'premio');
     tela.classList.toggle('anim', !!anim);
+    quadro();
     if (L0?.lousa) return lousaHtml(L0);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
     return (b && !treino ? `<i class="obj" aria-hidden="true"></i><i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
-      + `<header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
+      + `<div class="lousinha"><header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
-      + (b ? `<div class="velha-l${run.dull ? ' cor' : ''}" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '')
+      + (b ? `<div class="velha-l${run.dull ? ' cor' : ''}" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '') + '</div>'
       + `<div class="tamps">${tamps}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}">${pv}</div>`
@@ -459,6 +465,7 @@ export function montar(el, params, ir) {
   raiz.addEventListener('click', e => {
     if (balao != null && !e.target.closest('.balao, [data-m]')) fechaBalao(); // um toque fora fecha o balão
     if (anim && !pausa) return pular(); // qualquer toque na tela pula a animação
+    if (e.target.matches('.obj')) { e.target.onanimationend = () => e.target.classList.remove('mexe'); return e.target.classList.add('mexe'); } // só a chaleira do gelo recebe toque: enfeite
     const b = e.target.closest('button[data-a],button[data-h],button[data-i],button[data-w],button[data-m]');
     if (!b) return;
     const d = b.dataset;

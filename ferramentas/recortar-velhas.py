@@ -132,7 +132,8 @@ limpo = ler('01e-rua-computador-vazia-novo')
 for v in ['risca', *VELHAS]:
     img = ler('dr3-4-vazia-novo' if v == 'risca' else f'vl-{v}-computador-novo')
     obj, area = recortar(img, *PC[v])
-    peca(img, obj, f'obj-{v}-pc.webp')
+    if v != 'gelo':  # a chaleira dela é recortar-chaleira.py
+        peca(img, obj, f'obj-{v}-pc.webp')
     fundo = clonar(img, area, limpo)
     if v == 'desbotada':  # o prendedor pintado embaixo do "?"
         pino = np.zeros_like(area)
@@ -154,7 +155,8 @@ vazio = vazio * (1 - caixote) + espelho * caixote
 for v in VELHAS:
     img = ler(f'vl-{v}-celular-novo')
     obj, area = recortar(img, *CEL[v], folga=45)
-    peca(img, obj, f'obj-{v}-cel.webp')
+    if v != 'gelo':
+        peca(img, obj, f'obj-{v}-cel.webp')
     salvar(clonar(img, area, vazio), f'chao-{v}-cel.webp', 82, 200)
 
 # a cova das tampinhas (ui/furo.webp, da rua) só como luz e sombra: talha o chão de qualquer Velha sem trazer a cor da rua

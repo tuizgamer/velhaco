@@ -11,34 +11,16 @@
   .raiz .partida:not(.tut) > .gralha { display: contents; }
   .raiz .partida:not(.tut) .fala { display: none; }
 
-  /* ☰ e ?: o desenho no lugar, a área de toque (44px ou mais) em volta */
-  .raiz .partida :is(.mn, .aj) { top: 8.07%; width: max(44px, 4.6 * var(--u)); height: max(44px, 6.4 * var(--u)); }
-  .raiz .partida .mn { left: 4.74%; }
-  .raiz .partida .aj { left: 9.88%; }
-  .raiz .partida .mn .ui-ic { width: calc(3.24 * var(--u)); height: calc(2.8 * var(--u)); }
-  .raiz .partida .aj .ui-q { font: 600 calc(4.9 * var(--u))/1 var(--letra-giz); }
-
-  /* FASE n/8 numa pedra; a moeda e o saldo, centrados juntos, na outra */
-  .raiz .partida .barra span { left: 10.05%; top: 23.15%; width: max-content; font: 600 calc(3.85 * var(--u))/1 var(--letra-giz); text-transform: uppercase; white-space: nowrap; }
-  .raiz .partida.tut .barra span { max-width: 17vw; font-size: calc(1.9 * var(--u)); line-height: 1.1; text-align: center; white-space: normal; }
-  .raiz .partida .barra b { left: 25.05%; top: 23%; gap: calc(.35 * var(--u)); }
-  .raiz .partida .barra b::before { width: max(24px, 3.07 * var(--u)); height: max(24px, 3.07 * var(--u)); }
-  .raiz .partida .barra b::after { font-size: calc(2.65 * var(--u)); }
-
-  /* placar e o trilho largo embaixo dele */
-  .raiz .partida > .placa { left: 3.61%; top: 34.5%; width: 24.07%; height: 11.86%; }
-  .raiz .partida > .placa .linha { inset: 39% -1.8vw auto; }
-  .raiz .partida > .placa .num { font: 700 calc(5.7 * var(--u))/1 var(--letra-giz); }
-  .raiz .partida > .placa .num.longo { font-size: calc(2.7 * var(--u)); }
-  .raiz .partida > .placa .tag { max-width: calc(6 * var(--u)); margin-left: calc(.4 * var(--u)); padding: calc(.2 * var(--u)) calc(.3 * var(--u)); font: 700 max(18px, .85 * var(--u))/1.05 var(--letra-texto); text-align: center; }
-  .raiz .partida > .placa .prog { height: calc(.78 * var(--u)); }
-
-  /* Velha: nome e regra na 2ª pedra de cima (o ícone não entra) */
-  .raiz .partida > .velha-l { z-index: 1; left: 14.8%; top: 8%; width: 14.6%; height: auto; justify-content: center; font: 600 max(13px, min(18px, 1.32 * var(--u)), 1.22 * var(--u))/1.12 var(--letra-texto); } /* 18px a partir de 1366; abaixo, cede para caber na pedra */
-  .raiz .partida .velha-l > span:first-child, .raiz .partida .velha-l i { display: none; }
-  .raiz .partida .velha-l span + span { width: 100%; padding: 0 calc(.2 * var(--u)) .15em; -webkit-line-clamp: 6; }
-  .raiz .partida .velha-l b { display: block; margin: 0 calc(-.2 * var(--u)) .3em; font: 600 calc(1.75 * var(--u))/1 var(--letra-giz); -webkit-text-stroke: .022em; text-transform: uppercase; }
-  .raiz .partida .velha-l.cor b { font-size: calc(1.4 * var(--u)); } /* Desbotada: com a cor, o nome tem 2 linhas */
+  /* a lousinha (campo-giz.css), acima das tampinhas, à esquerda do # */
+  .raiz .partida.quadro .lousinha {
+    --f: calc(1.69 * var(--u)); --mv: calc(1.56 * var(--u)); --mh: calc(1.69 * var(--u)); --n: calc(5 * var(--f)); --d: calc(1.45 * var(--f)); --b: calc(.85 * var(--f));
+    --rn: calc(1.12 * var(--f)); --rt: max(18px, 1.19 * var(--u)); --fio: calc(.3 * var(--f));
+    left: 2.2%; top: 3%; width: 26.8%; height: 45.2%; padding: calc(.35 * var(--f)) calc(.5 * var(--f)) calc(.5 * var(--f));
+  }
+  .raiz .partida.quadro.velha .lousinha { --n: calc(3.6 * var(--f)); --d: calc(1.2 * var(--f)); row-gap: calc(.4 * var(--f)); }
+  .raiz .partida.quadro.velha .lousinha .velha-l.cor b { font-size: calc(.95 * var(--f)); } /* Desbotada: nome e cor numa linha */
+  .raiz .partida.quadro .lousinha .linha { flex-direction: column; gap: calc(.1 * var(--f)); }
+  .raiz .partida.quadro .lousinha .tag { bottom: calc(.2 * var(--f)); padding: calc(.2 * var(--u)) calc(.3 * var(--u)); font: 700 max(18px, .85 * var(--u))/1.05 var(--letra-texto); }
 
   /* a mão da Velha (uma só; a régua é a esquerda) sai da borda de cima, no vão entre o # e o título EXTRATO (--tit = meia largura dele).
      --k = tamanho de 1 ponto da arte, o mesmo para todas (a da Risca mede 12% da largura, como em campo-ideias/dr3-4), menor se não couber no vão.

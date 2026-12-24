@@ -26,13 +26,14 @@ export function montar(el, { run }, ir) {
     if (sel === 'rer') {
       const custo = custoRer(), falta = run.coins < custo;
       return {
+        sem: !run.bought && falta,
         nome: t('ms.rer.t'), tipo: '', desc: run.bought ? t('ms.rer.feita') : t('ms.rer.d', { p: custo + 1 }), a: 'rerrolar',
-        acao: run.bought ? t('shop.lock') : falta ? t('shop.need', { p: custo - run.coins }) : t('shop.reroll', { p: custo }), motivo: run.bought || falta,
+        acao: run.bought ? t('shop.lock') : falta ? t('falta.tostoes', { n: custo - run.coins }) : t('shop.reroll', { p: custo }), motivo: run.bought || falta,
       };
     }
     if (sel?.[0] === 'o') {
       const o = run.offer[+sel.slice(1)], d = dadosOferta(o, run);
-      return { ...d, a: 'comprar', acao: d.trava || t('shop.buy', { p: o.price }), motivo: d.trava };
+      return { ...d, a: 'comprar', sem: d.sem, acao: d.trava || t('shop.buy', { p: o.price }), motivo: d.trava };
     }
     const m = sel && run.mods[+sel.slice(1)];
     if (!m) return null;
@@ -58,7 +59,7 @@ export function montar(el, { run }, ir) {
   function desenhar(tocado) { // tocado: botão que acabou de ser tocado (no celular o toque nem sempre dá foco)
     const k = tocado ?? (el.contains(document.activeElement) ? document.activeElement.dataset.k : null);
     const e = escolhida(), custo = custoRer(), semRer = run.bought || run.coins < custo;
-    const motivo = run.bought ? t('ms.rer.feita') : run.coins < custo ? t('shop.need', { p: custo - run.coins }) : ''; // vai no nome do botão; na tela, a lousa diz
+    const motivo = run.bought ? t('ms.rer.feita') : run.coins < custo ? t('falta.tostoes', { n: custo - run.coins }) : ''; // vai no nome do botão; na tela, a lousa diz
     const seguir = run.bought ? t(run.rounds > 1 ? 'ms.proxima' : 'shop.next') : t('ms.sem');
     if (!run.dev) ver('mod', run.offer.flatMap(o => o.id || []));
     host.innerHTML = `<section class="tela mascate"><span class="ms-fundo" aria-hidden="true"></span><span class="ms-chao" aria-hidden="true"></span><span class="ms-cav" aria-hidden="true"></span>`
@@ -69,7 +70,7 @@ export function montar(el, { run }, ir) {
       + `<div class="ms-quadro">${quadro()}</div><span class="ms-fio" aria-hidden="true"></span>`
       + `<h2>${esc(t('shop.owned', { n: run.mods.length, max: MAX_MODS }))}</h2>`
       + `<div class="tamps">${Array.from({ length: MAX_MODS }, (_, i) => tampinha(run.mods[i], i, sel === 'm' + i)).join('')}</div></div>`
-      + `<footer>${e ? `<button class="ms-etq ms-acao" type="button" data-a="${e.a}" data-k="acao" aria-disabled="${!!e.motivo}"><span data-cabe>${esc(e.acao)}</span></button>` : ''}`
+      + `<footer>${e ? `<button class="ms-etq ms-acao${e.sem ? ' sem' : ''}" type="button" data-a="${e.a}" data-k="acao" aria-disabled="${!!e.motivo}"><span data-cabe>${esc(e.acao)}</span></button>` : ''}`
       + `<button class="ms-giz seguir" type="button" data-a="seguir" data-k="seguir"${run.rounds > 1 ? '' : ` aria-label="${esc(`${seguir}. ${t('shop.next.aria', { n: run.blind + 2 })}`)}"`}><span>${esc(seguir)}</span></button></footer></section>`;
     if (k) (el.querySelector(`[data-k="${k}"]`) ?? el.querySelector('.seguir')).focus();
   }

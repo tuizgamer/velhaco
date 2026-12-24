@@ -1,115 +1,136 @@
-// Armazém: o balcão com as tabuletas dos quatro vendedores e a folha de preços. As regras estão em meta/armazem.js; aqui só se chama e se desenha.
+// Armazém: um folheto na parede com os quatro vendedores em abas, a grade de produtos e o folheto do escolhido (onde se compra, com pergunta).
+// As regras estão em meta/armazem.js; aqui só se chama e se desenha.
 import { ECO } from '../content/economy.js';
 import { DECK_IDS } from '../content/decks.js';
 import { EXCL } from '../content/conquistas.js';
-import { DECKS } from '../content/decks.js';
-import { carta } from '../pecas/carta.js';
 import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
-import { quadro } from '../pecas/quadro.js';
-import { placa, botaoPerg, aba as abaBt } from '../pecas/ui.js';
-import { leque, verso, especial } from '../pecas/amostra.js';
+import { saldoT } from '../pecas/quadro.js';
+import { aba as abaBt, botaoTinta } from '../pecas/ui.js';
+import { verso, especial } from '../pecas/amostra.js';
+import { moeda, faltam, motivo, par, produto, painel } from '../pecas/loja.js';
 import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros, velhas } from '../meta/perfil.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
 import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack, equipField } from '../meta/armazem.js';
 import { ownsDeck, freeCount, inUse } from '../meta/colecao.js';
-import { dizer, ligar } from './base.js';
+import { dizer, folhaParede, ligarParede } from './base.js';
 import { snd } from '../som/efeitos.js';
 
 const ABAS = ['deck', 'gold', 'type', 'thrift'];
-const limpa = s => s.replace(/<[^>]+>/g, ''); // o dicionário traz <b> confiável; aqui vira texto
-// o dicionário repete o nome no começo da regra ("<b>Inicial</b>: 4 Famílias…"); na lista o nome já está em cima
+// o dicionário repete o nome no começo da regra ("<b>Inicial</b>: 4 Famílias…"); o nome já está em cima
 const semNome = s => { const r = s.replace(/^<b>[^<]*<\/b>:?\s*/, ''); return r.charAt(0).toUpperCase() + r.slice(1); };
-const falta = n => t('arm.why.coins', { n });
+const efeito = id => rico(semNome(t('hint.' + id)));
+const campoArte = '<span class="mini-campo" aria-hidden="true"></span>';
+const nomeDe = (de, id) => t((de === 'deck' ? 'dk.name.' : de === 'card' ? 'card.' : 'arm.t.') + id);
+const seu = () => `✓ ${esc(t('arm.own'))}`;
 
 // `modo` e `lad` só chegam de quem veio da Escolha do baralho: é para lá que o voltar leva
 export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
   if (!ABAS.includes(aba)) aba = 'deck';
-  let cf = null; // ficha aberta sobre a lista: { de, id, a, texto, k }. `de` = deck, card ou back; com `a`, pede confirmação
+  const sel = {}; // produto escolhido em cada aba
+  let cf = null; // pergunta aberta no folheto: { a, id, texto }
   const gasta = n => { guardarBanco(banco() - n); guardarNumeros(NUM.coin(numeros(), 'armOut', n)); };
   const ganha = n => { guardarBanco(banco() + n); guardarNumeros(NUM.coin(numeros(), 'armIn', n)); };
   const feito = (som = 'buy') => { snd(som); dizer(t('arm.done', { n: banco() })); };
-  // miniatura: toque abre a ficha, mesmo do que ainda não dá para comprar
-  const MINI = { deck: id => `<span class="uma d-${id}" aria-hidden="true">${carta(DECKS[id].sample)}</span>`, card: especial, back: verso, field: () => '<span class="mini-campo" aria-hidden="true"></span>' };
-  const nomeDe = (de, id) => (de === 'field' ? t('arm.field.name') : t((de === 'deck' ? 'dk.name.' : de === 'card' ? 'card.' : 'arm.t.') + id));
-  // linha da folha: miniatura, nome, descrição (números em negrito) e, à direita, a coluna de ação. `extra` é o aviso embaixo da descrição
-  const linha = (de, id, nome, desc, acao, k = id, extra = '') => `<div class="bloco linha"><button class="ver" type="button" data-a="ver" data-de="${de}" data-id="${esc(id)}" data-k="ver-${esc(k)}" aria-label="${esc(t('arm.ver', { name: nomeDe(de, id) }))}">${MINI[de](id)}</button><div class="txt"><b class="nm">${esc(nome)}</b>${desc ? `<span class="ds">${desc}</span>` : ''}${extra}</div><div class="acao">${acao}</div></div>`;
-  // placa de couro pequena; o rótulo falado vai em aria-label e o "falta" fica escrito logo abaixo
-  // `moeda`: o que falta é dinheiro. A placa segue colorida (e o texto diz "Falta T$ n" em vermelho); por outro motivo ela apaga
-  const preco = (n, dados, chave = 'arm.buy', sinal = '', off = false, aviso = '', moeda = false) => placa(`${sinal}T$${n}`, '', dados, off).replace('<button ', `<button${off && moeda ? ' data-moeda' : ''} aria-label="${esc(t(chave, { n }))}" `) + (aviso ? `<small class="falta">${esc(aviso)}</small>` : '');
-  const equipado = (dados, aria) => `<button class="eq" type="button" data-a="${esc(dados.a)}" data-id="${esc(dados.id)}" data-k="${esc(dados.a + '-' + dados.id)}" aria-pressed="true" aria-label="${esc(aria)}"><i class="rosa" aria-hidden="true"></i><b>${esc(t('arm.equipped'))}</b></button>`;
-  const motivo = (why, n) => (why === 'coins' ? falta(n) : t('arm.why.' + why));
+  const comprar = (a, id, n) => (banco() < n ? faltam(n - banco(), n) : botaoTinta(t('arm.buy', { n }), { a, id }));
+  const equipar = (a, id, on) => botaoTinta(t(on ? 'arm.equipped' : 'arm.equip'), { a, id }, on).replace('<button ', `<button aria-pressed="${on}" `);
+
+  // cada aba devolve { lista, itens }: item = produto da grade + o que o folheto mostra dele
+  const grade = (itens, escolhido) => `<div class="gr">${itens.map(p => produto({ ...p, sel: p.k === escolhido.k })).join('')}</div>`;
+  const escolha = itens => itens.find(p => p.k === sel[aba]) ?? itens.find(p => p.util) ?? itens[0];
+  const intro = k => `<p class="descr">${esc(t(k, { pct: Math.round(ECO.BRECHO_PCT * 100) }))}</p>`;
+  const atalho = () => `<button class="atalho" type="button" data-a="mesa" data-k="mesa">${esc(t('arm.mesa'))}</button>`;
 
   function baralheiro() {
     const col = colecao();
-    return DECK_IDS.map(id => {
-      const why = canBuyDeck(col, id, banco(), velhas().length), n = ECO.DECK_PRICE[id], nome = t('dk.name.' + id), desc = rico(semNome(t(`deck.${id}.rule`)));
-      if (ownsDeck(col, id)) return linha('deck', id, nome, desc, col.sel === id ? `<span class="eq on"><i class="rosa" aria-hidden="true"></i><b>${esc(t('arm.equipped'))}</b></span>` : `<span class="seu">&#10003; ${esc(t('arm.own'))}</span>`);
-      if (why === 'nosale') {
-        const have = velhas().length, texto = t('dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have }).replace(/\s*\(\d+\/\d+\)\s*$/, '');
-        return linha('deck', id, nome, desc, `<i class="cadeado" aria-hidden="true"></i>${id === 'caos' ? `<span class="pilula">${have}/${ECO.CAOS_UNLOCK_BOSSES}</span>` : ''}<small>${esc(texto)}</small>`);
-      }
-      return linha('deck', id, nome, desc, preco(n, { a: 'deck', id }, 'arm.buy', '', !!why, why ? motivo(why, n - banco()) : '', why === 'coins'));
-    }).join('');
+    const itens = DECK_IDS.map(id => {
+      const why = canBuyDeck(col, id, banco(), velhas().length), n = ECO.DECK_PRICE[id], dono = ownsDeck(col, id), fora = !dono && why !== '' && why !== 'coins';
+      const p = { k: 'p-' + id, id, nome: nomeDe('deck', id), arte: par(id), fora, util: !dono && !fora, txt: rico(semNome(t(`deck.${id}.rule`))) };
+      if (dono) { const e = col.sel === id ? esc(t('arm.using')) : seu(); return { ...p, estado: e, acao: `<p class="motivo">${e}</p>` }; }
+      if (!fora) return { ...p, estado: moeda(n), acao: comprar('deck', id, n) };
+      const have = velhas().length, trava = t('dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have }).replace(/\s*\(\d+\/\d+\)\s*$/, '');
+      const conta = id === 'caos' ? ` <span class="pilula">${have}/${ECO.CAOS_UNLOCK_BOSSES}</span>` : '';
+      return { ...p, estado: esc(trava) + conta, acao: motivo(trava) };
+    });
+    return { itens, lista: s => intro('arm.d.intro') + grade(itens, s) + atalho() };
   }
   function ourives() {
-    const col = colecao(), dia = utcDay(), hoje = boughtToday(col, dia), fim = hoje >= ECO.OURIVES_DAILY;
+    const col = colecao(), dia = utcDay(), hoje = boughtToday(col, dia);
     const ofertas = stock(dia).map((id, i) => {
-      const why = canBuyCard(col, id, banco(), dia), p = price(col, id);
-      return linha('card', id, t('card.' + id), rico(semNome(t('hint.' + id))), preco(p, { a: 'carta', id, i }, 'arm.buy', '', !!why, why ? motivo(why, p - banco()) : '', why === 'coins'), id + i);
-    }).join('');
-    const fusoes = [...Object.keys(ECO.FUSE), 'pedra'].map(id => {
-      const desc = esc(id === 'pedra' ? t('arm.fuse.no') : t('arm.fuse.have', { have: freeCount(col, id), n: ECO.FUSE_N }));
-      return linha('card', ECO.FUSE[id] ?? id, t('card.' + id), desc, id === 'pedra' ? '' : placa(t('arm.fuse'), '', { a: 'fundir', id }, !!canFuse(col, id)), 'f' + id);
-    }).join('');
-    return `<div class="bloco">${esc(t('arm.g.intro'))}<small>${esc(t('arm.g.today', { n: hoje, max: ECO.OURIVES_DAILY }) + (fim ? '. ' + t('arm.g.sold') : ''))}</small></div>${ofertas}<h2>${esc(t('arm.fuse.h', { n: ECO.FUSE_N }))}</h2>${fusoes}`;
+      const why = canBuyCard(col, id, banco(), dia), n = price(col, id);
+      return {
+        k: 'o-' + id + i, id, nome: t('card.' + id), arte: especial(id), util: true, estado: moeda(n), txt: `${efeito(id)} ${esc(t('arm.g.sobe'))}`,
+        acao: why === 'limit' ? motivo(t('arm.g.sold')) : comprar('carta', id, n),
+      };
+    });
+    const fusoes = Object.entries(ECO.FUSE).map(([id, to]) => {
+      const tem = freeCount(col, id);
+      return {
+        k: 'f-' + id, id: to, nome: t('card.' + to), arte: especial(to), estado: esc(t('arm.fuse.have', { have: tem, n: ECO.FUSE_N })),
+        txt: `${esc(t('arm.fuse.ds', { n: ECO.FUSE_N, name: t('card.' + id), to: t('card.' + to) }))} ${efeito(to)}`,
+        acao: canFuse(col, id) ? motivo(t('arm.fuse.falta', { n: ECO.FUSE_N - tem, name: t('card.' + id) })) : botaoTinta(t('arm.fuse'), { a: 'fundir', id }),
+      };
+    });
+    const itens = [...ofertas, ...fusoes];
+    return {
+      itens,
+      lista: s => `<h3 class="sec">${esc(t('arm.g.h'))} <small>${esc(t('arm.g.today', { n: hoje, max: ECO.OURIVES_DAILY }))}</small></h3>${grade(ofertas, s)}`
+        + `<h3 class="sec">${esc(t('arm.fuse.h', { n: ECO.FUSE_N }))}</h3>${grade(fusoes, s)}${atalho()}`,
+    };
   }
   function tipografo() {
     const col = colecao(), own = col.backs.own, eq = col.backs.eq;
-    const ids = [...Object.keys(ECO.BACK_PRICE), ...own.filter(b => Object.hasOwn(EXCL, b))];
-    const linhas = ids.map(id => {
-      const nome = t('arm.t.' + id), desc = EXCL[id] ? esc(t('arm.t.excl')) : '';
-      if (own.includes(id)) return linha('back', id, nome, desc, eq === id ? equipado({ a: 'verso', id }, nome + ': ' + t('arm.equipped')) : botaoPerg(t('arm.equip'), 'ic-play', { a: 'verso', id }));
-      const p = ECO.BACK_PRICE[id], sem = banco() < p;
-      return linha('back', id, nome, desc, preco(p, { a: 'verso-compra', id }, 'arm.buy', '', sem, sem ? falta(p - banco()) : '', true));
-    }).join('');
-    // o campo de prêmio da Dona Risca: uma linha a mais, com o mesmo botão dos versos
-    const nome = t('arm.field.name'), campo = !col.ach.includes('risca') ? `<i class="cadeado" aria-hidden="true"></i><small>${esc(t('arm.field.lock'))}</small>`
-      : col.campo ? equipado({ a: 'campo', id: 'risca' }, nome + ': ' + t('arm.equipped')) : botaoPerg(t('arm.equip'), 'ic-play', { a: 'campo', id: 'risca' });
-    return `<div class="bloco">${esc(t('arm.t.intro'))}${eq ? `<small>${esc(t('arm.t.noequip'))}</small>` : ''}</div>${linhas}${linha('field', 'risca', nome, esc(t('arm.field.ds')), campo)}`;
+    const itens = [...Object.keys(ECO.BACK_PRICE), ...own.filter(b => Object.hasOwn(EXCL, b))].map(id => {
+      const dono = own.includes(id), n = ECO.BACK_PRICE[id];
+      return {
+        k: 'b-' + id, id, nome: nomeDe('back', id), arte: verso(id), util: eq !== id,
+        estado: eq === id ? esc(t('arm.using')) : dono ? seu() : moeda(n),
+        txt: esc(t(EXCL[id] ? 'arm.t.excl' : 'arm.t.ds')) + (eq === id ? ` ${esc(t('arm.t.noequip'))}` : ''),
+        acao: dono ? equipar('verso', id, eq === id) : comprar('verso-compra', id, n),
+      };
+    });
+    // o campo de prêmio da Dona Risca: um produto a mais, com o mesmo botão dos versos
+    const tranca = !col.ach.includes('risca');
+    itens.push({
+      k: 'campo', id: 'risca', nome: t('arm.field.name'), arte: campoArte, fora: tranca, txt: esc(t('arm.field.ds')),
+      estado: tranca ? esc(t('arm.field.lock')) : col.campo ? esc(t('arm.using')) : seu(),
+      acao: tranca ? motivo(t('arm.field.lock')) : equipar('campo', 'risca', !!col.campo),
+    });
+    return { itens, lista: s => intro('arm.t.intro') + grade(itens, s) };
   }
   function brecho() {
-    const col = colecao(), ids = Object.keys(col.cards).filter(id => col.cards[id] > 0);
-    return `<div class="bloco">${esc(t('arm.b.intro', { pct: Math.round(ECO.BRECHO_PCT * 100) }))}</div>`
-      + (ids.map(id => {
-        const livres = freeCount(col, id), uso = inUse(col, id);
-        return linha('card', id, t('card.' + id), esc(t('arm.b.free', { free: livres, n: col.cards[id] })), preco(sellPrice(id), { a: 'vender', id }, 'arm.sell', '+', !livres), id, uso ? `<small>${esc(uso + ' ' + t('arm.inuse'))}</small>` : '');
-      }).join('') || `<div class="bloco">${esc(t('arm.b.none'))}</div>`);
+    const col = colecao();
+    const itens = Object.keys(col.cards).filter(id => col.cards[id] > 0).map(id => {
+      const livres = freeCount(col, id), uso = inUse(col, id);
+      return {
+        k: 'v-' + id, id, nome: t('card.' + id), arte: especial(id), util: livres > 0, estado: esc(t('arm.b.free', { free: livres, n: col.cards[id] })),
+        txt: efeito(id) + (uso ? ` <em>${esc(uso + ' ' + t('arm.inuse'))}</em>` : ''),
+        acao: livres ? botaoTinta(t('arm.sell', { n: sellPrice(id) }), { a: 'vender', id }) : motivo(t('arm.why.free')),
+      };
+    });
+    return { itens, lista: s => intro('arm.b.intro') + (itens.length ? grade(itens, s) : `<p class="descr">${esc(t('arm.b.none'))}</p>`) + atalho() };
   }
   const corpo = { deck: baralheiro, gold: ourives, type: tipografo, thrift: brecho };
 
-  const html = () => quadro({
-    cls: 'balcao armazem', titulo: t('arm.title'), saldo: banco(),
-    bq: true,
-    topo: `<nav class="abas" aria-label="${esc(t('arm.tabs'))}">${ABAS.map(a => abaBt(a, t('arm.tab.' + a), a === aba)).join('')}</nav>`, corpo: corpo[aba](),
-    pe: cf ? ficha() : aba === 'deck' ? botaoPerg(t('arm.mesa'), 'ic-play', { a: 'mesa' }) : '', // o botão fica no pé da folha, fora da lista que rola
-  });
-  // a ficha cobre a lista: o produto grande, o que ele faz e, na compra, a pergunta
-  function ficha() {
-    const { de, id, a, texto } = cf, nome = nomeDe(de, id);
-    const faz = de === 'field' ? t('arm.field.ds') : de === 'deck' ? limpa(semNome(t(`deck.${id}.rule`))) : de === 'card' ? limpa(semNome(t('hint.' + id))) : t('arm.t.intro');
-    const arte = de === 'field' ? MINI.field() : de === 'deck' ? leque(id) : de === 'card' ? especial(id) : verso(id);
-    return `<div class="ficha" role="dialog" aria-modal="true" aria-label="${esc(nome)}"><div class="palco p-${de}">${arte}</div><h2>${esc(nome)}</h2><p>${esc(faz)}</p>${a ? `<p><b>${esc(texto)}</b></p>` : ''}<div class="duas">${a ? placa(t('cf.yes'), '', { a: 'sim' }) : ''}${botaoPerg(t(a ? 'cf.no' : 'back'), 'ic-voltar', { a: 'nao' })}</div></div>`;
-  }
-  // depois de redesenhar, o foco entra na ficha (no botão que não compra) ou volta ao que a abriu
-  const focar = sel => queueMicrotask(() => el.querySelector(sel)?.focus({ preventScroll: true }));
-  const abrir = c => { cf = c; focar('[data-a="nao"]'); };
-  const fechar = () => { const k = cf.k; cf = null; focar(`[data-k="${CSS.escape(k)}"]`); };
+  // a pergunta toma o lugar do botão, dentro do folheto
+  const pergunta = () => `<div class="cf" role="alertdialog" aria-label="${esc(cf.texto)}"><p>${esc(cf.texto)}</p><div>${botaoTinta(t('cf.yes'), { a: 'sim' })}${botaoTinta(t('cf.no'), { a: 'nao' }, true)}</div></div>`;
+  const html = () => {
+    const { itens, lista } = corpo[aba](), s = escolha(itens) ?? {};
+    sel[aba] = s.k;
+    const folheto = s.k ? painel({ arte: s.arte, nome: s.nome, txt: s.txt, acao: cf ? pergunta() : s.acao }) : painel({ nome: t('arm.b.none') });
+    return folhaParede(t('arm.title'), ` mz loja armazem${t('arm.title').length > 8 ? ' longo' : ''}`,
+      `<nav class="abas4" aria-label="${esc(t('arm.tabs'))}">${ABAS.map(a => abaBt(a, t('arm.tab.' + a), a === aba)).join('')}</nav>`
+      + `<div class="lista" data-rola><h2 class="aba-tit">${esc(t('arm.tab.' + aba))}</h2>${lista(s)}</div>${folheto}`, saldoT(banco(), t('arm.bank', { n: banco() })));
+  };
 
-  const pede = (d, de, texto, mostra = d.id) => abrir({ de, id: mostra, a: d.a, alvo: d.id, texto, k: d.k });
-  const falhou = (why, n) => { snd('bad'); dizer(motivo(why, n)); };
-  function executa({ a, alvo: id }) {
+  // depois de redesenhar, o foco vai para o botão que não compra, ou volta ao que abriu a pergunta (ou ao produto, se o botão sumiu)
+  const focar = (...ks) => queueMicrotask(() => ks.map(k => el.querySelector(`[data-k="${CSS.escape(k)}"]`)).find(Boolean)?.focus({ preventScroll: true }));
+  const pede = (d, texto) => { cf = { a: d.a, id: d.id, texto }; focar('nao'); };
+  const fechar = () => { const { a, id } = cf; cf = null; focar(`${a}-${id}`, sel[aba]); };
+
+  const falhou = (why, n) => { snd('bad'); dizer(why === 'coins' ? t('falta.tostoes', { n }) : t('arm.why.' + why)); };
+  function executa({ a, id }) {
     const col = colecao();
     if (a === 'deck') {
       const r = buyDeck(col, id, banco(), velhas().length);
@@ -137,22 +158,29 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
     feito(a === 'vender' ? 'coin' : 'buy');
   }
 
-  return ligar(el, html, d => {
+  let vista = aba; // aba do desenho anterior: ao trocar, a lista volta ao começo
+  const L = ligarParede(el, html, d => {
     if (d.aba) { aba = d.aba; cf = null; return; }
     switch (d.a) {
       case 'voltar': return modo ? ir('baralhos', { modo, lad }) : ir('menu');
       case 'mesa': return ir('mesa', { deck: colecao().sel, volta: 'armazem', modo, lad });
-      case 'ver': return abrir({ de: d.de, id: d.id, k: d.k });
-      case 'deck': return pede(d, 'deck', t('arm.cf.deck', { name: nomeDe('deck', d.id), n: ECO.DECK_PRICE[d.id] }));
-      case 'carta': return pede(d, 'card', t('arm.cf.card', { name: nomeDe('card', d.id), n: price(colecao(), d.id) }));
-      case 'fundir': return pede(d, 'card', t('arm.cf.fuse', { n: ECO.FUSE_N, name: nomeDe('card', d.id), to: nomeDe('card', ECO.FUSE[d.id]) }), ECO.FUSE[d.id]);
-      case 'vender': return pede(d, 'card', t('arm.cf.sell', { name: nomeDe('card', d.id), n: sellPrice(d.id) }));
-      case 'verso-compra': return pede(d, 'back', t('arm.cf.back', { name: nomeDe('back', d.id), n: ECO.BACK_PRICE[d.id] }));
+      case 'ver': sel[aba] = d.k; cf = null; return;
+      case 'deck': return pede(d, t('arm.cf.deck', { name: nomeDe('deck', d.id), n: ECO.DECK_PRICE[d.id] }));
+      case 'carta': return pede(d, t('arm.cf.card', { name: nomeDe('card', d.id), n: price(colecao(), d.id) }));
+      case 'fundir': return pede(d, t('arm.cf.fuse', { n: ECO.FUSE_N, name: nomeDe('card', d.id), to: nomeDe('card', ECO.FUSE[d.id]) }));
+      case 'vender': return pede(d, t('arm.cf.sell', { name: nomeDe('card', d.id), n: sellPrice(d.id) }));
+      case 'verso-compra': return pede(d, t('arm.cf.back', { name: nomeDe('back', d.id), n: ECO.BACK_PRICE[d.id] }));
       case 'sim': { const c = cf; fechar(); return executa(c); }
       case 'nao': return fechar();
       case 'verso': guardarColecao(equipBack(colecao(), d.id)); return;
       case 'campo': guardarColecao(equipField(colecao())); return;
     }
     return false;
-  }).soltar;
+  }, x => {
+    if (vista !== aba) x.querySelector('.lista').scrollTop = 0;
+    vista = aba;
+  });
+  const tecla = e => { if (e.key === 'Escape' && cf) { fechar(); L.desenhar(); } };
+  addEventListener('keydown', tecla);
+  return () => { removeEventListener('keydown', tecla); L.soltar(); };
 }

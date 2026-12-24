@@ -14,7 +14,7 @@ export const folheto = (texto, nome, dados) => `<button class="ui-folheto fo-${e
 export const tampa = (tipo, dados, aria) => `<button class="ui-tampa ${esc(tipo)}" type="button" ${atr(dados)} aria-label="${esc(aria)}"></button>`;
 // botão quadrado de madeira (topo da partida): `icone` é o nome do desenho (ic-menu) ou `texto` (o "?"), sempre com `aria`
 export const botaoQ = ({ icone = '', texto = '', aria, cls = '', ...d }) => `<button class="ui-bq ${esc(cls)}" type="button" ${atr(d)} aria-label="${esc(aria)}">${icone ? `<i class="ui-ic ${esc(icone)}" aria-hidden="true"></i>` : `<i class="ui-q" aria-hidden="true">${esc(texto)}</i>`}</button>`;
-// aba do Armazém: tábua de madeira com o ícone solto e o nome; `id` (deck, gold, type, thrift) escolhe o ícone, `on` é a selecionada (com o selo de cera)
+// aba do Armazém: o símbolo à tinta e o nome (no celular em pé, só o símbolo); `id` (deck, gold, type, thrift) escolhe o símbolo, `on` é a selecionada
 export const aba = (id, nome, on) => `<button class="aba" type="button" data-aba="${esc(id)}" data-k="aba-${esc(id)}" aria-pressed="${!!on}"><i class="aba-ic" aria-hidden="true"></i><span data-cabe>${esc(nome)}</span></button>`;
 // aba de papel das Regras: `on` é a aberta (couro claro com alfinete); `k` é o id (vira data-aba e o id do botão)
 export const abaPapel = (k, nome, on) => `<button class="aba-p" type="button" role="tab" id="rg-${esc(k)}" aria-selected="${!!on}" aria-controls="rg-painel" tabindex="${on ? 0 : -1}" data-aba="${esc(k)}" data-k="aba-${esc(k)}" data-cabe>${esc(nome)}</button>`;

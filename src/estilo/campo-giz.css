@@ -1,5 +1,7 @@
 /* Partida no chão da rua, o que o celular em pé e o computador têm igual: letra de giz, ícones, trilho e riscos.
    Posição e tamanho ficam em campo-pe.css e campo-pc.css. Depois de campo.css e ui.css; antes daqueles dois. */
+.lousinha { display: contents; }
+
 @media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .raiz > .partida {
     --sombra-giz: 0 1px 2px rgba(8, 10, 16, .9), 0 0 5px rgba(8, 10, 16, .5);
@@ -27,18 +29,18 @@
   .raiz .partida :is(.barra span, .placa .num, .ui-q, .previa .msg, .cont .tit, .cont b, .rot, .chapa > span, .chapa b), .raiz .partida .barra b::after { -webkit-text-stroke: .022em; }
 
   /* placar e o trilho da meta: fio fino, parte cheia grossa e hachurada */
-  .raiz .partida > .placa { display: block; translate: none; padding: 0; border: 0; background: none; }
-  .raiz .partida > .placa .linha { position: absolute; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; translate: 0 -50%; }
-  .raiz .partida > .placa .num { grid-column: 2; word-spacing: -.2em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-  .raiz .partida > .placa .tag { grid-column: 3; justify-self: start; rotate: -3deg; border: 2px solid var(--giz-rua); border-radius: 4px; text-transform: uppercase; }
-  .raiz .partida > .placa .prog { position: absolute; left: 0; bottom: 0; width: 100%; margin: 0; border: 0; background: linear-gradient(var(--giz-rua), var(--giz-rua)) center / 100% 1.5px no-repeat; }
-  .partida > .placa .prog::-webkit-progress-bar { background: none; }
-  .partida > .placa .prog::-webkit-progress-value { border-radius: 9px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .35) 3px 4px), var(--giz-rua); }
-  .partida > .placa .prog::-moz-progress-bar { border-radius: 9px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .35) 3px 4px), var(--giz-rua); }
-  .partida > .placa:is(.perto, .batida) { filter: drop-shadow(0 0 7px rgba(255, 205, 110, .85)); }
+  .raiz .partida .placa { display: block; translate: none; padding: 0; border: 0; background: none; }
+  .raiz .partida .placa .linha { position: absolute; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; translate: 0 -50%; }
+  .raiz .partida .placa .num { grid-column: 2; word-spacing: -.2em; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .raiz .partida .placa .tag { grid-column: 3; justify-self: start; rotate: -3deg; border: 2px solid var(--giz-rua); border-radius: 4px; text-transform: uppercase; }
+  .raiz .partida .placa .prog { position: absolute; left: 0; bottom: 0; width: 100%; margin: 0; border: 0; background: linear-gradient(var(--giz-rua), var(--giz-rua)) center / 100% 1.5px no-repeat; }
+  .partida .placa .prog::-webkit-progress-bar { background: none; }
+  .partida .placa .prog::-webkit-progress-value { border-radius: 9px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .35) 3px 4px), var(--giz-rua); }
+  .partida .placa .prog::-moz-progress-bar { border-radius: 9px; background: repeating-linear-gradient(115deg, transparent 0 3px, rgba(36, 44, 58, .35) 3px 4px), var(--giz-rua); }
+  .partida .placa:is(.perto, .batida) { filter: drop-shadow(0 0 7px rgba(255, 205, 110, .85)); }
 
   /* Velha: a regra a giz, sem moldura */
-  .raiz .partida > .velha-l { position: absolute; translate: 0 -50%; justify-content: center; gap: 4px; padding: 0; border: 0; background: none; text-align: center; }
+  .raiz .partida .velha-l { position: absolute; translate: 0 -50%; justify-content: center; gap: 4px; padding: 0; border: 0; background: none; text-align: center; }
 
   .raiz .partida .tamps .tamp.vazia { background-color: transparent; opacity: 1; }
   .raiz .partida .tamps .tamp.sel { border-radius: 50%; }
@@ -87,6 +89,43 @@
   .raiz .partida .carimbo, .raiz .partida .carimbo.bate { border: 0; border-image: none; }
   .raiz .partida .carimbo::before { inset: 0; width: auto; height: auto; }
   .raiz .partida .carimbo span { margin: 0; padding: 0 2px; font-size: 11px; }
+
+  /* a lousinha: ☰ ? | Fase | saldo, os pontos, o trilho e, na Velha, o nome e a regra. Lugar e medidas (--f, --mv...) em campo-pe.css e campo-pc.css.
+     Trocar --giz-rua, --letra-giz e --sombra-giz aqui já veste as regras de cima. */
+  .raiz .partida.quadro .lousinha {
+    --giz-rua: #F3EAD6; --letra-giz: var(--letra-titulo); --sombra-giz: none; --grao: url(../arte/ui/giz-grao.webp) 0 0 / 180px;
+    position: absolute; z-index: 3; box-sizing: border-box; display: flex; flex-direction: column; color: var(--giz-rua); text-shadow: none;
+    font: 700 var(--f)/1 var(--letra-titulo); font-variant-numeric: lining-nums;
+    border: solid transparent; border-width: var(--mv) var(--mh); border-image: url(../arte/ui/lousinha.webp) 56 60 fill / var(--mv) var(--mh) stretch;
+    filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .65));
+  }
+  .raiz .partida.quadro .lousinha :is(.mn, .aj, .barra span, .barra b, .placa, .velha-l, .prog, .ui-ic, .ui-q) { position: static; inset: auto; translate: none; margin: 0; }
+  .raiz .partida.quadro .lousinha :is(.barra span, .ui-q, .num, small, .prog, .velha-l b, .velha-l::before), .raiz .partida.quadro .lousinha .barra b::after { -webkit-mask: var(--grao); mask: var(--grao); -webkit-text-stroke: 0; }
+  /* 44px de alvo sem engordar a linha de cima; a coluna da direita repete os dois botões, para "Fase" ficar no meio */
+  .raiz .partida.quadro .lousinha .barra { display: grid; grid-template-columns: 44px 44px minmax(min-content, 1fr) minmax(max-content, min(88px, 23%)); gap: 0; align-items: center; height: auto; margin-inline: calc(-.4 * var(--mh)); padding: 0; }
+  .raiz .partida.quadro .lousinha .barra :is(.mn, .aj) { display: grid; place-items: center; width: 44px; min-width: 0; height: 44px; margin: calc((1.1 * var(--f) - 44px) / 2) 0; }
+  .raiz .partida.quadro .lousinha .ui-ic { width: calc(1.35 * var(--f)); height: calc(1.15 * var(--f)); }
+  .raiz .partida.quadro .lousinha .ui-q { font: 700 calc(1.5 * var(--f))/1 var(--letra-giz); }
+  .raiz .partida.quadro .lousinha .barra span { justify-self: center; width: auto; max-width: none; font: 700 var(--f)/1.05 var(--letra-giz); text-transform: none; text-align: center; text-wrap: balance; white-space: normal; }
+  .raiz .partida.quadro.tut .lousinha .barra span { font-size: max(12px, .85 * var(--f)); white-space: normal; }
+  .raiz .partida.quadro .lousinha .barra b { justify-self: end; font-weight: 700; gap: calc(.25 * var(--f)); padding-left: calc(.25 * var(--f)); }
+  .raiz .partida.quadro .lousinha .barra b::before { flex: none; width: calc(1.5 * var(--f)); height: calc(1.5 * var(--f)); }
+  .raiz .partida.quadro .lousinha .barra b::after { font-size: var(--f); }
+  .raiz .partida.quadro .lousinha .placa { display: flex; flex: 1; flex-direction: column; width: auto; height: auto; }
+  .raiz .partida.quadro .lousinha .linha { position: relative; inset: auto; translate: none; display: flex; flex: 1; justify-content: center; align-items: center; }
+  .raiz .partida.quadro .lousinha .num { font: 700 var(--n)/.95 var(--letra-giz); word-spacing: normal; }
+  .raiz .partida.quadro .lousinha .num.longo { font-size: calc(.68 * var(--n)); }
+  .raiz .partida.quadro .lousinha .ant { display: none; }
+  .raiz .partida.quadro .lousinha small { display: block; font-size: var(--d); white-space: nowrap; }
+  .raiz .partida.quadro .lousinha .tag { position: absolute; z-index: 1; right: 0; background: rgba(20, 24, 32, .9); max-width: 5.5em; margin: 0; line-height: 1.05; white-space: normal; text-align: center; }
+  .raiz .partida.quadro .lousinha .prog { box-sizing: border-box; width: 100%; height: var(--b); padding: 2px; border: max(2px, .09 * var(--f)) solid var(--giz-rua); border-radius: 4px 7px 3px 8px; background: none; }
+  .partida.quadro .lousinha .placa .prog::-webkit-progress-value { border-radius: 2px 4px 2px 4px; background: repeating-linear-gradient(115deg, transparent 0 5px, rgba(20, 24, 32, .55) 5px 7px), var(--giz-rua); }
+  .partida.quadro .lousinha .placa .prog::-moz-progress-bar { border-radius: 2px 4px 2px 4px; background: repeating-linear-gradient(115deg, transparent 0 5px, rgba(20, 24, 32, .55) 5px 7px), var(--giz-rua); }
+  .raiz .partida.quadro .lousinha .velha-l { display: block; width: auto; height: auto; overflow: visible; text-align: center; }
+  .raiz .partida.quadro .lousinha .velha-l::before { content: ""; display: block; height: max(1px, .13 * var(--f)); margin: 0 12% var(--fio); background: var(--giz-rua); opacity: .55; }
+  .raiz .partida.quadro .lousinha :is(.velha-l > span:first-child, .velha-l i) { display: none; }
+  .raiz .partida.quadro .lousinha .velha-l span + span { display: block; overflow: visible; font: 600 var(--rt)/1.2 var(--letra-texto); text-wrap: balance; }
+  .raiz .partida.quadro .lousinha .velha-l b { display: block; font: 700 var(--rn)/1.1 var(--letra-giz); }
 
   /* menu DEV: pequeno e apagado */
   html:has(.partida) .dev { opacity: .55; }

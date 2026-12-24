@@ -31,8 +31,8 @@ export function montar(el, { run }, ir) {
     cls: `balcao feira evento${t(`ev.${run.ev}.name`).length > 17 ? ' longo' : ''}`, titulo: t(`ev.${run.ev}.name`), saldo: run.coins, bq: true,
     topo: `<div class="ev-ret"><span class="pessoa" data-p="${esc(run.ev)}" aria-hidden="true"></span><p class="ev-fita">${esc(t(`ev.${run.ev}.text`))}</p></div>`,
     corpo: `<p class="ev-texto">${esc(t(`ev.${run.ev}.text`))}</p><div class="ev-lista" role="radiogroup" aria-label="${esc(t('ev.opcoes'))}">${opcoes().map(([icone, texto, custo], i) => {
-      const off = !evOk(run, i);
-      return opcaoEv({ icone, texto, i, sel: sel === i, off, motivo: t(run.coins < custo ? 'ev.falta' : 'ev.indisp') });
+      const off = !evOk(run, i), curto = run.coins < custo;
+      return opcaoEv({ icone, texto, i, sel: sel === i, off, sem: curto, motivo: curto ? t('falta.tostoes', { n: custo - run.coins }) : t('ev.indisp') });
     }).join('')}</div>`,
     pe: botao(t('ev.skip'), { cls: 'tabuleta', o: -1 }) + placa(t('ev.ok'), '', { a: 'ok' }, sel === null),
   });

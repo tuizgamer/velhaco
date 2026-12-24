@@ -42,7 +42,7 @@
 }
 /* treino no celular: o bilhete vem antes do tabuleiro */
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .partida.tut > .barra, .partida.tut > .placa, .partida.tut > .gralha { order: -1; }
+  .partida.tut :is(.barra, .placa, .gralha) { order: -1; }
 }
 /* celular alto: sobra lugar para a lamparina e para a gralha, pousada na plaquinha */
 @media (max-width: 899px) and (min-height: 800px) {

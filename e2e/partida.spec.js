@@ -345,8 +345,8 @@ for (const [w, h] of [[360, 640], [390, 844]])
 test('celular em pé: cada peça no lugar dela na imagem do chão da rua', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await abrir(page);
-  // centro x e y, em % da tela, medidos em campo-ideias/01b
-  const REF = { '.mn .ui-ic': [8.8, 4.4], '.barra span': [50, 4.5], '.placa .num': [50, 12.5], '.tamps': [50, 23.1], '.tabuleiro': [50, 45.9], '.mao .carta:first-child': [12, 74.9], '.bt.desc': [27.1, 92.6], '.baralho': [73.6, 92.6] };
+  // centro x e y, em % da tela, medidos em campo-ideias/01b; o topo é a lousinha (referencias-design/placar-do-campo)
+  const REF = { '.mn .ui-ic': [11.3, 4.2], '.barra span': [51.9, 4.2], '.lousinha': [50, 8.8], '.tamps': [50, 23.1], '.tabuleiro': [50, 45.9], '.mao .carta:first-child': [12, 74.9], '.bt.desc': [27.1, 92.6], '.baralho': [73.6, 92.6] };
   for (const [s, [x, y]] of Object.entries(REF)) {
     const b = await page.locator(s).boundingBox();
     expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - x), `${s} x`).toBeLessThan(2);
@@ -368,6 +368,24 @@ test('celular em pé: a mesa da Dona Risca tem as peças no lugar e a regra entr
   expect(regra.y).toBeGreaterThanOrEqual(trilho.y + trilho.height - 1);
   expect(regra.y + regra.height).toBeLessThanOrEqual(tamps.y + 7); // o alvo de 44px da tampinha tem folga em volta do desenho
   await expect(page.locator('.maos').first()).toBeHidden();
+});
+
+test('a lousinha: nome e regra de cada Velha cabem na moldura, no celular pequeno e no computador', async ({ page }) => {
+  for (const [w, h] of [[360, 640], [1280, 720]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const lang of Object.keys(LANGS)) for (const v of ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']) {
+      if (v === 'risca' && w < h) continue; // a mesa preta já é o quadro
+      await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+      await abrir(page, `?semente=TESTE1&velha=${v}`);
+      const quadro = await page.locator('.lousinha').boundingBox();
+      for (const s of ['.velha-l b', '.velha-l span + span']) {
+        const b = await page.locator(s).boundingBox(), onde = `${w} ${lang} ${v} ${s}`;
+        expect.soft(b.x, onde).toBeGreaterThanOrEqual(quadro.x + 8); // 8 = a madeira da moldura
+        expect.soft(b.x + b.width, onde).toBeLessThanOrEqual(quadro.x + quadro.width - 8);
+        expect.soft(b.y + b.height, onde).toBeLessThanOrEqual(quadro.y + quadro.height - 8);
+      }
+    }
+  }
 });
 
 test('computador: uma mão da Velha, sem cruzar o tabuleiro, a regra nem o título do Extrato', async ({ page }) => {
@@ -393,6 +411,20 @@ test('o chão é o da Velha da fase, no computador e no celular em pé', async (
       await expect(page.locator('html')).toHaveCSS('background-image', new RegExp(`chao-${v}-${sufixo}`));
       await expect(page.locator('.partida > .obj'), v).toBeVisible();
     }
+  }
+});
+
+test('tocar na chaleira da Velha do Gelo solta o vapor e não mexe na partida', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const [w, h] of [[1366, 650], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await abrir(page, '?semente=TESTE1&velha=gelo');
+    const o = page.locator('.partida > .obj'), b = await o.boundingBox();
+    await expect(page.locator('.faixa-fase')).toHaveCount(0);
+    await o.click({ position: { x: b.width * .4, y: b.height * .7 } });
+    await expect(o).toHaveClass('obj mexe');
+    await expect(o).toHaveClass('obj'); // acabou sozinha
+    await expect(page.locator('.casa.vazia')).toHaveCount(7);
   }
 });
 
@@ -427,7 +459,7 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
           rolou: scrollY, rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
           tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
           batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
-          lugar: Object.fromEntries(['.placa .num', '.tamps', '.tabuleiro', '.bt.desc', '.baralho', '.registro .tit', '.cont.jog', '.bt.desc .qt'].map(s => [s, perc(s)])),
+          lugar: Object.fromEntries(['.lousinha', '.tamps', '.tabuleiro', '.bt.desc', '.baralho', '.registro .tit', '.cont.jog', '.bt.desc .qt'].map(s => [s, perc(s)])),
           cortados: [...document.querySelectorAll('.velha-l span + span, .previa')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
@@ -440,8 +472,8 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
         expect(m.carta).toBeCloseTo(161, -1);
-        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01f (o placar e as jogadas mudam de largura com o número: só o centro)
-        const REF = { '.placa .num': [15.7, 39.1], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22], '.registro .tit': [84.5, 15.8, 10.6], '.cont.jog': [86.4, 58.3], '.bt.desc .qt': [18.1, 88.6, 1.8] };
+        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01f (as jogadas mudam de largura com o número: só o centro)
+        const REF = { '.lousinha': [15.6, 25.6, 26.8], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22], '.registro .tit': [84.5, 15.8, 10.6], '.cont.jog': [86.4, 58.3], '.bt.desc .qt': [18.1, 88.6, 1.8] };
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });

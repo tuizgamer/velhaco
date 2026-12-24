@@ -11,7 +11,7 @@
 .saldo > span { font-size: 0; }
 .saldo::after { content: attr(data-n); content: attr(data-n) / ""; font-size: max(18px, calc(.18 * var(--t))); }
 .corpo { display: grid; align-content: start; gap: 8px; overflow-y: auto; scrollbar-width: none; padding: 4px 2px 12px; }
-.corpo::-webkit-scrollbar, .ficha::-webkit-scrollbar { display: none; }
+.corpo::-webkit-scrollbar { display: none; }
 .corpo p { margin: 0; }
 .tela > footer { display: flex; gap: 8px; padding: 8px 0; }
 .tela > footer .bt { flex: 1; min-height: 52px; }
