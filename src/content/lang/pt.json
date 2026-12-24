@@ -661,6 +661,7 @@
   "pt.semuso": "Esta carta não tem onde ser jogada agora.",
   "pt.perto": "QUASE",
   "pt.batida": "META BATIDA",
+  "pt.de": "de {n, number}",
   "pt.pontos.aria": "{score, number} de {target, number} pontos",
   "pt.fez": "+{pts, plural, =0 {# pontos} one {# ponto} other {# pontos}} · {formas}",
   "pt.conta": "{k}: {chips} Bolas × {mult} Xis = {pts}",

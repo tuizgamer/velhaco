@@ -156,3 +156,10 @@ for v in VELHAS:
     obj, area = recortar(img, *CEL[v], folga=45)
     peca(img, obj, f'obj-{v}-cel.webp')
     salvar(clonar(img, area, vazio), f'chao-{v}-cel.webp', 82, 200)
+
+# a cova das tampinhas (ui/furo.webp, da rua) só como luz e sombra: talha o chão de qualquer Velha sem trazer a cor da rua
+cova = np.asarray(Image.open(ARTE.parent / 'ui/furo.webp').convert('RGBA')).astype('float32')
+luz = cova[..., :3].mean(2) / 98  # 98 = a pedra lisa em volta da cova
+forca = np.clip(np.abs(1 - luz) * np.where(luz < 1, 1.25, 1.2), 0, .85) * cova[..., 3]
+cor = np.where(luz[..., None] < 1, [10, 12, 18], [255, 240, 214])
+Image.fromarray(np.dstack([cor, forca]).round().astype('uint8')).save(ARTE.parent / 'ui/furo-relevo.webp', quality=88, method=6)

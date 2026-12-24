@@ -661,6 +661,7 @@
   "pt.semuso": "This card has nowhere to go right now.",
   "pt.perto": "ALMOST",
   "pt.batida": "GOAL REACHED",
+  "pt.de": "of {n, number}",
   "pt.pontos.aria": "{score, number} of {target, number} points",
   "pt.fez": "+{pts, plural, one {# point} other {# points}} · {formas}",
   "pt.conta": "{k}: {chips} Os × {mult} Xs = {pts}",
