@@ -123,7 +123,7 @@ flowchart LR
 | `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque) | `dk.`, `lad.`, `inf.`, `m.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
 | `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css`, `ui.css` (`.etq`) | `mt.`, `arm.`, `dk.`, `hint.` | `ui/slot-vazio`, `etiqueta`, `placa-couro` |
 | `armazem.js` | `armazem.css` | `arm.` | `mesa/tabuleta`, `lamparina`, `vende-deck`, `folha`; `cartas/verso-*` |
-| `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-cera`, `livro-aberto` (`ferramentas/recortar-parede.py`) |
+| `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-*` (símbolo gravado: `ferramentas/gravar-selos.py`, a partir de `selo-cera`), `livro-aberto` (`ferramentas/recortar-parede.py`) |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
