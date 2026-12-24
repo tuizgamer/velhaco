@@ -1,0 +1,16 @@
+/* Telas na parede do menu (decisão 26, VEL-140): tábuas com o lampião, barbante e folha de papel pendurada. Peças recortadas das telas aprovadas (ferramentas/recortar-parede.py).
+   --p é 1% da largura da arte (como no menu), --u é 1% da menor medida que cabe; o prendedor (.prende) é o de ui.css, com --pin de altura. */
+.tela.parede { --p: max(1vw, .5625dvh); --u: min(1vw, .5625dvh); --pin: calc(9 * var(--u)); position: relative; max-width: none; padding: 0; overflow: hidden; color: var(--tinta); background: #241c18 url(../arte/mesa/parede-lisa-cel.webp) left top / calc(100 * var(--p)) 100% no-repeat; }
+.corda { position: absolute; left: 0; top: 0; width: 100%; height: calc(4.9 * var(--u)); background: url(../arte/ui/corda-cel.webp) center / 100% 100% no-repeat; pointer-events: none; }
+.prende { position: absolute; pointer-events: none; }
+/* folha pendurada: as beiradas inteiras em 9 fatias, o miolo estica; o forro tapa o fio da emenda no zoom quebrado */
+.folha-pend { border: 24px solid transparent; border-image: url(../arte/ui/folha-parede.webp) 50 fill stretch; background: linear-gradient(#f4e2c2 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box; filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
+@media (min-aspect-ratio: 4/5) {
+  .tela.parede { --p: max(1vw, 1.7778dvh); --u: min(1vw, 1.7778dvh); --pin: calc(5 * var(--u)); background: #241c18 url(../arte/mesa/parede-lisa-pc.webp) center top / calc(134.97 * var(--p)) auto no-repeat; }
+  .corda { left: calc(50% - 42.04 * var(--p)); width: calc(109.52 * var(--p)); height: auto; aspect-ratio: 2944 / 137; background-image: url(../arte/ui/corda-pc.webp); }
+}
+/* computador: a arte 16:9 inteira, no meio; a parede continua para os lados e para baixo, como no menu */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .tela.parede { --p: min(1vw, 1.7778dvh); --u: var(--p); --pin: calc(6.3 * var(--p)); }
+}
+html:has(.tela.parede) .dev { top: auto; right: 0; bottom: 0; left: auto; } /* no site de teste, o menu DEV não cobre o título nem o Pular */

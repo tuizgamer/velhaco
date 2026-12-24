@@ -1,14 +1,12 @@
-// Quadros da partida: pausa (☰), regras (?) e extrato da fase em folha de papel (folha-rua.css); a confirmação segue no pergaminho (ui.css, .ui-folha). Só devolvem HTML.
+// Quadros da partida: pausa (☰), regras (?), extrato da fase e avisos em folha de papel (folha-rua.css). Só devolvem HTML.
 import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
 import { FORMAS, ALINHAMENTO, mini } from './formas.js';
 import { comSimbolos } from './simbolos.js';
-import { botaoPerg, botaoTinta, etiquetaLig, linhaAcao, placa, troca } from './ui.js';
+import { botaoTinta, etiquetaLig, linhaAcao, troca } from './ui.js';
 
-// enfeite de tinta: '' = arabesco (acima do título), 'fino' = divisória com flores, 'trac' = fio fino (a arte está em ui.css, .arabesco)
-const arabesco = (cls = '') => `<i class="arabesco ${cls}" aria-hidden="true"></i>`;
 // "Limpar: tira uma carta" → nome em negrito e o resto
 const nomeEfeito = s => { const [n, ...r] = s.split(': '); return r.length ? `<b>${esc(n)}:</b> ${esc(r.join(': '))}` : esc(s); };
 
@@ -34,11 +32,11 @@ export const quadroExtrato = o => `<div class="fasefim"><section class="folha-ru
   + `<p class="ex-tot"><span>${esc(t('ex.total'))}</span><b><i class="ex-moeda" aria-hidden="true"></i>+<span class="ex-ts">T$</span>${esc(o.total)}</b></p></div>${botaoTinta(o.cta, { a: 'prox' })}</section></div>`;
 
 // a partida salva é de outra versão das regras (main.js mostra ao chegar no menu). coins = T$ que foram para o Banco (0 = nenhum)
-export const quadroVersao = coins => `<div class="papel versao-q"><header class="fr-topo"><h2 id="t-versao">${esc(t('av.t'))}</h2></header><p>${esc(t('av.d'))}</p>${coins ? `<p><b>${esc(t('av.ts', { n: coins }))}</b></p>` : ''}</div>${botaoTinta(t('deck.ok'), { a: 'fechar' })}`;
+export const quadroVersao = coins => `<div class="papel aviso-q"><header class="fr-topo"><h2 id="t-versao">${esc(t('av.t'))}</h2></header><p>${esc(t('av.d'))}</p>${coins ? `<p><b>${esc(t('av.ts', { n: coins }))}</b></p>` : ''}</div>${botaoTinta(t('deck.ok'), { a: 'fechar' })}`;
 
-// confirmação de uma ação sem volta (ex.: apagar a partida salva): o fundo escurece a tela e a folha pergunta. `nao` é o botão seguro (data-a="nao"), `sim` a placa de couro (data-a="sim")
-export const quadroConfirma = ({ titulo, texto, sim, nao }) => `<div class="conf-fundo"><section class="ui-folha confirma" role="alertdialog" aria-modal="true" aria-labelledby="t-conf" aria-describedby="d-conf"><div class="papel">${arabesco()}<h2 class="ui-titulo" id="t-conf">${esc(titulo)}</h2>${arabesco('fino')}`
-  + `<p class="conf-d" id="d-conf">${esc(texto)}</p>${botaoPerg(nao, 'ic-voltar', { a: 'nao' })}</div>${placa(sim, '', { a: 'sim' })}</section></div>`;
+// confirmação de uma ação sem volta (ex.: apagar a partida salva): o fundo escurece a tela e a folha pergunta. `nao` é o botão seguro (data-a="nao", contorno), `sim` age (data-a="sim", cheio)
+export const quadroConfirma = ({ titulo, texto, sim, nao }) => `<div class="conf-fundo"><section class="folha-rua extrato aviso" role="alertdialog" aria-modal="true" aria-labelledby="t-conf" aria-describedby="d-conf"><div class="papel aviso-q"><header class="fr-topo"><h2 id="t-conf">${esc(titulo)}</h2></header>`
+  + `<p id="d-conf">${esc(texto)}</p></div><div class="aviso-pe">${botaoTinta(nao, { a: 'nao' }, true)}${botaoTinta(sim, { a: 'sim' })}</div></section></div>`;
 
 // balão de pergaminho da Trapaça equipada (abre logo abaixo da tampinha na partida): m = { id, fin } de run.mods
 export const balaoTampa = m => {

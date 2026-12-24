@@ -18,6 +18,7 @@ import './estilo/mapa-rua.css';
 import './estilo/cavalete.css';
 import './estilo/folhas.css';
 import './estilo/folha-rua.css'; // depois de ui.css e folhas.css
+import './estilo/parede.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
 import './estilo/titulo.css';
@@ -76,7 +77,7 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
 function avisarVersao() {
   const p = fecharPartidaAntiga();
   if (!p) return;
-  const d = Object.assign(document.createElement('dialog'), { className: 'folha-rua', innerHTML: quadroVersao(p.coins) });
+  const d = Object.assign(document.createElement('dialog'), { className: 'folha-rua extrato aviso', innerHTML: quadroVersao(p.coins) });
   d.setAttribute('aria-labelledby', 't-versao');
   d.addEventListener('click', e => { if (e.target.closest('button')) { snd('sel'); d.close(); } });
   d.addEventListener('close', () => d.remove());

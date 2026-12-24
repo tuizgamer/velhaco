@@ -14,13 +14,6 @@
 .q.on { background: var(--tinta); color: #fff3dc; }
 /* sem símbolo, a casa cheia é hachura de tinta (o Contraste, com símbolos, segue em tinta chapada) */
 .q.on:empty { background: repeating-linear-gradient(135deg, #2b211d 0 2px, #54443b 2px 3.5px); }
-/* abertura: o quadro todo é o botão */
-.abertura { max-width: 1120px; }
-.ab-toque.bt { display: grid; align-content: center; gap: 10px; width: 100%; min-height: 60dvh; padding: 0; background: none; border: 0; font-weight: 400; }
-.ab-toque .bloco { justify-self: center; width: min(100%, 560px); padding: 4px 8px; background: var(--forro-folha); border: 26px solid transparent; border-image: url(../arte/mesa/folha.webp) 84 fill / 26px stretch; border-radius: 0; color: var(--tinta); font-size: 18px; font-weight: 600; line-height: 1.35; text-align: center; }
-@media (min-width: 900px) and (min-height: 900px) { .ab-toque .bloco { width: min(100%, 720px); font-size: 24px; } }
-.abertura > footer { justify-content: center; }
-.abertura > footer .bt { background: rgba(24, 18, 22, .6); border-color: #efe6d6; color: #efe6d6; }
 @media (min-width: 900px) {
   .formas { grid-template-columns: repeat(2, 1fr); }
 }

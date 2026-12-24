@@ -14,6 +14,7 @@ import './estilo/caderno.css';
 import './estilo/ui.css';
 import './estilo/folhas.css';
 import './estilo/folha-rua.css';
+import './estilo/parede.css';
 import './estilo/evento.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
@@ -34,14 +35,14 @@ import { oferta } from './pecas/oferta.js';
 import { faixaFase } from './pecas/faixa.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, seta, barra, aba, abaPapel } from './pecas/ui.js';
+import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, barra, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
 import { opcaoEv, opcaoRw } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
 import { FORMAS, cartaForma } from './pecas/formas.js';
-import { bandeja } from './pecas/amostra.js';
+import { capaBaralho } from './pecas/amostra.js';
 import { bola, xis, comSimbolos } from './pecas/simbolos.js';
-import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma } from './pecas/quadros.js';
+import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 import { letra } from './pecas/caderno.js';
 
@@ -101,10 +102,9 @@ const blocos = () => [
     .map(([l, est, val], i) => item(`<div class="tamps">${tampinha({ id: est[0] === 'fixa' ? 'mv' : MODS[i].id }, i, false, undefined, est, val)}</div>`, l)).join('')),
   bloco('Bola e Xis (claros na pedra e na lousa, escuros no papel)', item(`<p class="simbn">${bola()}11 ${xis()}3</p>`, 'claros') + item(`<div class="folha-rua estatica"><p>${comSimbolos(esc(t('tut.1.2')))}</p></div>`, 'no texto, escuros')),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
-  bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
-    + [['m.des', 'desafios'], ['m.arm', 'armazem'], ['m.nb', 'caderno'], ['aria.rules', 'regras']].map(([k, n]) => item(folheto(t(k), n, { a: k }), `folheto ${n}`)).join('')
+  bloco('Menu: peças', [['m.des', 'desafios'], ['m.arm', 'armazem'], ['m.nb', 'caderno'], ['aria.rules', 'regras']].map(([k, n]) => item(folheto(t(k), n, { a: k }), `folheto ${n}`)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
-    + item(placa(t('m.play'), t('in.phase', { n: 1, max: 8 }), { a: 'baralhos' }), 'placa JOGAR com a fase') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+    + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
   bloco('Regras: abas de papel (a aberta é de couro claro, com alfinete) e cartões de forma', item(`<div class="regras"><nav class="abas" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')
     + FORMAS.map(fm => item(`<div class="regras"><div class="formas">${cartaForma(fm)}</div></div>`, fm[0])).join('')),
   bloco('Armazém: abas dos vendedores (tábua, ícone solto, selo na selecionada)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
@@ -112,19 +112,16 @@ const blocos = () => [
     + item(`<div class="folha-rua estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), on: true, a: 'dicas' })}${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor ligado e desligado')
     + item(`<div class="folha-rua estatica">${botaoTinta(t('pa.cont'), { a: 'fechar' })}${botaoTinta(t('pa.cont'), { a: 'fechar' }, true)}</div>`, 'botão de tinta: escuro e claro')
     + item(`<div class="folha-rua estatica"><div class="fr-icones">${['ic-dicas', 'ic-musica', 'ic-som', 'ic-rapido', 'ic-livro', 'ic-porta', 'ic-pergaminho', 'tinta-tela-abrir', 'tinta-tela-sair', 'tinta-pular', 'tinta-trocar', 'tinta-limpar', 'tinta-voltar'].map(i => `<i class="ui-ic ${i}" aria-hidden="true"></i>`).join('')}</div></div>`, 'ícones de tinta')
-    + item(`<div class="ui-folha estatica">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('arm.mesa'), 'ic-play', { a: 'mesa' })}</div>`, 'botões de pergaminho')
+    + item(`<div class="galeria-ui">${botaoPerg(t('pa.regras'), 'ic-livro', { a: 'regras' })}${botaoPerg(t('arm.mesa'), 'ic-play', { a: 'mesa' })}</div>`, 'botões de pergaminho')
     + item(`<div class="folha-rua estatica"><div class="papel regras-q">${etiquetaLig('+', t('rg.fam'), t('rg.fam.d'))}${etiquetaLig('×', t('rg.tipo'), t('rg.tipo.d'))}${etiquetaLig('=', t('rg.val'), t('rg.val.d', { n: 10 }))}</div></div>`, 'etiquetas de ligação')
     + item(placa(t('pa.cont'), '', { a: 'fechar' }), 'botão de couro') + item(placa(t('mp.ok.stop'), '', { a: 'ok' }, false, 'seg'), 'placa com seta: confirmar parada, próximo')),
   bloco('Partida: folhas de papel (pausa, regras e extrato)', item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('in.phase', { n: 1, max: 8 }), dicas: true, mus: true, sfx: false, rapido: false, tela: '', mapa: true, treino: false })}</div>`, 'pausa')
     + item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('shop.title'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: true })}</div>`, 'pausa no treino')
     + item(`<div class="folha-rua estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
-  bloco('Escolha do baralho (celular em pé): pedestal, setas, régua e confirmação', item(`<div class="monte">${bandeja('mono', '', { nome: t('dk.name.mono') })}</div>`, 'pedestal')
-    + item(`<div class="monte">${bandeja('inicial', '', { sel: true, nome: t('dk.name.inicial') })}</div>`, 'escolhido (borda acesa, cartas bagunçadas)') + item(`<div class="monte">${bandeja('num', '', { fora: true, nome: t('dk.name.num') })}</div>`, 'trancado')
-    + item(seta('ant', t('dk.ant')) + seta('prox', t('dk.prox')), 'setas de latão (esquerda e direita)')
-    + item('<div class="regua"><i></i><i class="on"></i></div>', 'régua (trilho, ponto e pino)')
-    + item(botaoQ({ icone: 'ic-voltar', aria: t('back'), a: 'voltar' }), 'voltar') + item(placa(t('dk.play'), '', { a: 'jogar' }), 'placa JOGAR') + item(placa(t('dk.play'), '', { a: 'jogar' }, true), 'placa apagada (baralho trancado)')
-    + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('m.new'), nao: t('back') }), 'confirmação de nova partida')),
+  bloco('Escolha do baralho: folhetos e avisos', [['inicial'], ['mono'], ['num', true], ['caos', true], ['fauna', true], ['espaco', true]].map(([id, fora]) => item(`<div class="baralhos"><div class="monte">${capaBaralho(id, fora)}</div></div>`, id + (fora ? ' (trancado)' : ''))).join('')
+    + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('dk.conf.sim'), nao: t('dk.conf.nao') }), 'confirmação de nova partida')
+    + item(`<div class="folha-rua estatica extrato aviso">${quadroVersao(12)}</div>`, 'as regras mudaram')),
   bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + [0, 5, 13].map(n => item(barra(n, 13, n + '/13'), `barra de progresso à tinta: ${n}/13`)).join('')),
   bloco('Mesa de montagem (celular em pé): espaços e volume', item(`<div class="mesa-montagem"><div class="corpo"><div class="cartas"><button class="bt slot" type="button">${especial('ouro')}<b>${esc(t('card.ouro'))}</b><span class="etq">${esc(t('mt.swap', { fee: 1 }))}</span></button><button class="bt slot" type="button">${especial('vidro')}<b>${esc(t('card.vidro'))}</b><span class="etq sem">${esc(t('mt.nocoin'))}</span></button><span class="slot vazio"><span class="oco"><i aria-hidden="true">+</i><b>${esc(t('mt.vazio'))}</b></span><span class="etq tr">${esc(t('mt.fromcol'))}</span></span></div></div></div>`, 'carta com etiqueta de troca, etiqueta apagada (sem T$) e espaço vazio')
     + item(`<div class="opcoes"><div class="corpo"><div><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>0%</output><span class="ui-barra vol q0"><input type="range" min="0" max="10" value="0"></span></label><label class="volume"><span class="vn">${esc(t('cfg.mus'))}</span><output>50%</output><span class="ui-barra vol q10"><input type="range" min="0" max="10" value="5"></span></label><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>100%</output><span class="ui-barra vol q20"><input type="range" min="0" max="10" value="10"></span></label></div></div></div>`, 'volume: 0%, 50% e 100% (trilho, hachura e pino)')),

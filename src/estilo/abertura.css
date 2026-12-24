@@ -1,28 +1,86 @@
-/* Abertura e final (abertura-novo.jpg): a folha de pergaminho com tachinhas no centro da mesa, a plaquinha "1 de 4" com as bolinhas de latão a cavalo na borda de cima,
-   o quadro pintado e o texto dentro, PULAR sublinhado e a placa de couro PRÓXIMO embaixo. A folha e os pinos são os de .ui-folha (ui.css). Depois de caderno.css e mesa.css. */
-.abertura { position: relative; grid-template-rows: 0 minmax(0, 1fr) auto; }
-.abertura > header { min-height: 0; height: 0; overflow: hidden; } /* o título fica só para quem ouve: a plaquinha o mostra */
-.abertura::after { content: ""; position: absolute; left: -8px; top: 0; width: 84px; height: 70px; background: url(../arte/mesa/lamparina.webp) left top / contain no-repeat; pointer-events: none; }
-.abertura .corpo { align-content: center; padding: 44px 14px 22px; }
-.abertura .ab-folha { width: min(100%, 440px); margin: 0 auto; }
-.abertura .ab-toque.bt { min-height: 0; gap: 12px; }
-.abertura .ab-toque .bloco { width: 100%; padding: 0 4px; border: 0; border-image: none; background: none; font: 600 20px/1.35 var(--letra-texto); text-wrap: balance; }
-.ab-placa { position: absolute; left: 50%; top: -38px; z-index: 2; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 7px 20px 6px; border: solid transparent; border-width: 5px 6px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 11px 10px stretch; background: var(--forro-etiqueta); color: #3a2615; white-space: nowrap; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
-.ab-placa b { font: 700 20px/1 var(--letra-titulo); font-variant-numeric: lining-nums; }
-.ab-bol { display: flex; gap: 7px; }
-.ab-bol i { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #7a6850, #3a2d20); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .75), 0 1px 0 rgba(255, 255, 255, .4); }
-.ab-bol i.on { background: url(../arte/ui/pino-latao.webp) center / contain no-repeat; box-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
-.abertura > footer:has(.ui-placa) { flex-direction: column; align-items: center; gap: 4px; padding: 0 0 max(14px, env(safe-area-inset-bottom, 0px)); }
-.abertura > footer .bt.ab-pular { flex: none; min-height: 44px; padding: 4px 14px; background: none; border: 0; border-radius: 0; color: #e9d9b4; font: 500 16px/1 var(--letra-texto); letter-spacing: .06em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; text-shadow: 0 1px 3px #000; }
-.abertura > footer .ui-placa { --q: 4.6px; flex: none; width: min(100%, 250px); }
-.abertura > footer .ui-placa .ui-t1 { font-size: 22px; }
-@media (min-aspect-ratio: 1/1) {
-  .abertura .corpo { padding-top: 48px; }
-  .abertura .ab-folha { width: min(100%, 720px, calc((100dvh - 330px) * 1.2)); }
-  .abertura .ab-toque .bloco { font-size: 24px; }
-  .abertura > footer:has(.ui-placa) { flex-direction: row; justify-content: center; gap: 24px; }
+/* Abertura e final (decisão 26): o folheto pendurado no barbante, na parede do menu (parede.css); deitado, o livreto aberto. Depois de ui.css, parede.css e folha-rua.css.
+   --w é a largura da página (em pé) e --l a do livreto (deitado). */
+.tela.abertura { --w: 76.2vw; }
+.abertura > h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } /* só para quem ouve */
+.abertura .corda { top: calc(15.7dvh - .7 * var(--u)); }
+/* o lampião fica na frente da página: a mesma parede por cima, recortada no contorno dele */
+.abertura::after { content: ""; position: absolute; z-index: 2; left: 0; top: 0; width: calc(100 * var(--p)); height: 100%; background: url(../arte/mesa/parede-lisa-cel.webp) 0 0 / 100% 100%; pointer-events: none;
+  clip-path: polygon(8.1% 5.5%, 9.6% 5.6%, 9.6% 6.8%, 12% 7.6%, 14.1% 9.6%, 14.6% 12.2%, 14.8% 12.9%, 13.9% 13%, 15.7% 20.1%, 15.4% 20.7%, 13.9% 20.9%, 13.9% 22.1%, 14.6% 22.9%, 13% 23.4%, 5.2% 23.4%, 3.4% 22.9%, 4.2% 22.1%, 4.2% 20.9%, 2.4% 20.6%, 2.1% 20.1%, 3.4% 13%, 3.1% 12.8%, 3.7% 10.2%, 5.7% 7.8%, 8% 6.9%); }
+/* as gravuras (ou as pinturas do final) carregam de uma vez: trocar de quadro não pisca */
+.abertura::before { content: ""; position: absolute; width: 0; height: 0; background: url(../arte/ui/gr-1.webp), url(../arte/ui/gr-2.webp), url(../arte/ui/gr-3.webp), url(../arte/ui/gr-4.webp); }
+.abertura.final::before { background: url(../arte/mesa/final-1.webp), url(../arte/mesa/final-2.webp), url(../arte/mesa/final-3.webp), url(../arte/mesa/final-4.webp); }
+
+.ab-folha { --pin: calc(11 * var(--u)); position: absolute; left: 12.1%; top: 19.3dvh; display: flex; flex-direction: column; width: var(--w); height: 72.9dvh; padding: calc(var(--w) * .065) 0 calc(var(--w) * .09); filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
+/* o papel: a capa vazia em 9 fatias, para os grampos e os cantos não esticarem */
+.ab-folha::before, .ab-viz::before { content: ""; position: absolute; z-index: -1; inset: 0; border: solid transparent; border-width: calc(var(--w) * .296) calc(var(--w) * .089) calc(var(--w) * .281); border-image: url(../arte/ui/fo-feira-cel.webp) 200 60 190 60 fill stretch; }
+.ab-toque { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+div.ab-toque { cursor: default; }
+.ab-toque:focus-visible { outline: 3px solid var(--tinta); outline-offset: -8px; }
+/* a gravura é preta sobre branco: multiplicada, o branco vira o papel. Em tela baixa ela encolhe antes da letra */
+.ab-g { background: top / contain no-repeat; mix-blend-mode: multiply; }
+.ab-toque .ab-q { flex: 0 1 calc(var(--w) * .95); width: 86.5%; min-height: 0; }
+.ab-g.ab-1 { background-image: url(../arte/ui/gr-1.webp); }
+.ab-g.ab-2 { background-image: url(../arte/ui/gr-2.webp); }
+.ab-g.ab-3 { background-image: url(../arte/ui/gr-3.webp); }
+.ab-g.ab-4 { background-image: url(../arte/ui/gr-4.webp); }
+.ab-frase { flex: 1 0 auto; display: grid; place-content: center; max-width: 92%; padding: 4px 0; font: 700 max(18px, calc(5.4 * var(--u)))/1.25 var(--letra-titulo); text-align: center; text-wrap: balance; }
+.ab-pe { flex: none; display: grid; justify-items: center; gap: 8px; }
+.ab-pe .ui-tinta { margin: 0; }
+.ab-pe.dois .ui-tinta { width: calc(var(--w) * .88); padding: 4px 14px; font-size: max(16px, calc(var(--w) * .056)); line-height: 1.05; text-wrap: balance; }
+.abertura .prende { left: 11.3%; top: 0; }
+.abertura .prende::before { rotate: -7deg; }
+.abertura .prende + .prende { left: 89%; }
+.abertura .prende + .prende::before { rotate: 7deg; }
+/* o próximo folheto espiando na beirada da direita e o que já passou na da esquerda (atrás do lampião), na sombra */
+.ab-viz { position: absolute; left: 92.5%; top: 19.6dvh; width: var(--w); height: 72.3dvh; filter: brightness(.82) drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); pointer-events: none; }
+.ab-viz.ant { left: calc(7.9% - var(--w)); }
+.ab-viz .ab-g { position: absolute; left: 6.5%; top: calc(var(--w) * .065); width: 86.5%; height: calc(var(--w) * .95); max-height: 65%; }
+.ab-pular { position: absolute; z-index: 3; right: 3vw; top: max(env(safe-area-inset-top, 0px), calc(4.2dvh - 22px)); min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: #F0E0BE; font: 700 max(17px, calc(5.2 * var(--u)))/1 var(--letra-titulo); text-shadow: 0 2px 4px #000; cursor: pointer; }
+.ab-pular:focus-visible { outline: 3px solid #F0E0BE; outline-offset: 2px; }
+
+/* final: as pinturas coloridas no lugar da gravura, com moldura de tinta */
+.final .ab-g { border: 3px solid var(--tinta); background-position: center; background-size: cover; mix-blend-mode: normal; }
+.ab-g.fi-1 { background-image: url(../arte/mesa/final-1.webp); }
+.ab-g.fi-2 { background-image: url(../arte/mesa/final-2.webp); }
+.ab-g.fi-3 { background-image: url(../arte/mesa/final-3.webp); }
+.ab-g.fi-4 { background-image: url(../arte/mesa/final-4.webp); }
+/* quadro 2: as 7 letras logo acima das 7 faíscas (y 50%, x 26,4% a 73,4% da pintura 4:3); --f é a largura da pintura já coberta */
+.ab-q.fi-2 { position: relative; container-type: size; }
+.fi-letras { --f: max(100cqw, 133.34cqh); position: absolute; left: 50%; bottom: calc(50% + var(--f) * .022); display: grid; grid-template-columns: repeat(7, 1fr); width: calc(var(--f) * .548); translate: -50% 0; color: var(--tinta); font: 800 calc(var(--f) * .06)/1 var(--letra-titulo); text-align: center; text-shadow: 0 0 .2em rgba(239, 230, 214, .85); pointer-events: none; }
+.fi-letras i { font-style: normal; }
+
+/* deitado: o livreto aberto, com a gravura na página da esquerda e a frase e o botão na da direita */
+@media (min-aspect-ratio: 4/5) {
+  .tela.abertura { --l: min(90vw, 140dvh); --topo: calc(50dvh - var(--l) * .29); }
+  .abertura .corda { left: 0; top: calc(var(--topo) - var(--l) * .062); width: 100%; height: calc(var(--l) * .057); aspect-ratio: auto; background-image: url(../arte/ui/corda-cel.webp); }
+  .abertura::after { left: calc(50% - 67.485 * var(--p)); width: calc(134.97 * var(--p)); height: auto; aspect-ratio: 2900 / 1720; background-image: url(../arte/mesa/parede-lisa-pc.webp);
+    clip-path: polygon(17% 6.3%, 17.4% 6.4%, 17.4% 7.5%, 18.8% 9.1%, 19.5% 11.8%, 19.5% 13.5%, 20% 15.2%, 19.9% 16%, 20.5% 24.9%, 20.3% 26.4%, 19.7% 27.3%, 19.7% 29%, 19.9% 30.3%, 18.8% 30.9%, 15.8% 30.9%, 14.6% 30.3%, 14.9% 29.1%, 14.9% 27.8%, 14.1% 26.8%, 13.9% 25.6%, 14.3% 15.8%, 14.5% 14.5%, 15% 10.1%, 16% 7.4%, 16.9% 6.7%); }
+  .ab-folha { --pin: calc(var(--l) * .089); display: block; left: calc(50% - var(--l) / 2); top: var(--topo); width: var(--l); height: auto; aspect-ratio: 1700 / 1028; padding: 0; }
+  .ab-folha::before { border: 0; border-image: none; background: url(../arte/ui/livro-aberto.webp) center / 100% 100% no-repeat; }
+  .ab-g { background-position: center; }
+  .ab-toque { position: absolute; inset: 0; display: block; width: 100%; }
+  .ab-toque .ab-q { position: absolute; left: 3.3%; top: 9.7%; width: 43.3%; height: 80.5%; }
+  .ab-frase { position: absolute; left: 51.5%; top: 48%; width: 46%; max-width: none; translate: 0 -50%; font-size: max(18px, calc(var(--l) * .0335)); }
+  .ab-pe { position: absolute; left: 56.4%; bottom: 8.8%; width: 36.5%; }
+  .ab-pe .ui-tinta, .ab-pe.dois .ui-tinta { width: 100%; min-height: max(48px, calc(var(--l) * .061)); font-size: max(20px, calc(var(--l) * .03)); }
+  .ab-pe.dois { left: 53.5%; width: 42%; }
+  .ab-pe.dois .ui-tinta { padding: 4px 8px; font-size: max(18px, calc(var(--l) * .024)); }
+  .final .ab-pe.dois { bottom: 6%; }
+  .ab-toque:has(+ .dois) .ab-frase { top: 38%; }
+  .abertura .prende { left: 5.3%; }
+  .abertura .prende + .prende { left: 94.4%; }
+  .ab-viz { --w: calc(var(--l) * .496); left: calc(50% + var(--l) * .578); top: calc(var(--topo) - var(--l) * .004); height: calc(var(--l) * .6); filter: brightness(.66) drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
+  .ab-viz.ant { left: calc(50% - var(--l) * .578 - var(--w)); }
+  .ab-viz .ab-g { left: 7%; top: 9.7%; width: 87%; height: 80.5%; max-height: none; }
+  .ab-pular { right: 2vw; top: 10px; font-size: max(18px, calc(var(--l) * .037)); }
 }
-/* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
+/* computador: o livreto no lugar da arte 16:9 */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .abertura > footer .bt.ab-pular { font-size: 18px; }
+  .tela.abertura { max-width: none; padding: 0; --l: calc(70.54 * var(--p)); --topo: calc(10.68 * var(--p)); }
+  .ab-pular { right: auto; left: calc(50% + 44.1 * var(--p)); top: calc(3.8 * var(--p)); translate: -50% -50%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ab-toque .ab-q, .ab-frase { animation: ab-entra var(--t-folha) ease-out; }
+  @keyframes ab-entra { from { opacity: 0; } }
 }

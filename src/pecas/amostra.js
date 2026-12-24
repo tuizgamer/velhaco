@@ -1,5 +1,6 @@
 // Prévia do que se vê antes de comprar ou escolher: um leque com cartas do baralho, o verso e a carta especial.
 import { DECKS } from '../content/decks.js';
+import { t } from '../i18n.js';
 import { carta } from './carta.js';
 import { esc } from './esc.js';
 
@@ -12,10 +13,8 @@ export function cartasDe(id) {
   return [...num, ...acoes];
 }
 export const leque = id => `<span class="leque d-${id}" aria-hidden="true">${cartasDe(id).map(c => carta(c)).join('')}</span>`;
-// bandeja de madeira com o monte do baralho: duas cartas viradas e a carta de amostra. sel = escolhido (cartas bagunçadas), fora = trancado
-// back = verso equipado ('' = o do próprio baralho)
-// com `nome` vira pedestal (celular em pé): o nome vai na plaquinha da frente
-export const bandeja = (id, back, { sel = false, fora = false, nome } = {}) => `<span class="bandeja${nome === undefined ? '' : ' pedestal'}${sel ? ' sel' : ''}${fora ? ' fora' : ''}" aria-hidden="true"><span class="pilha">${verso(back || id).repeat(2)}<span class="uma d-${id}">${carta(DECKS[id].sample)}</span></span>${nome === undefined ? '' : `<b class="ped-nome">${esc(nome)}</b>`}</span>`;
+// folheto do baralho no barbante (escolha.css): a capa pintada, o nome por cima, o barbante com cadeado se trancado (`fora`) e o prendedor
+export const capaBaralho = (id, fora = false) => { const nome = t('dk.name.' + id); return `<span class="capa cp-${esc(id)}" aria-hidden="true"><span class="nome${nome.length >= 9 ? ' longo' : ''}" data-cabe>${esc(nome)}</span>${fora ? '<i class="cad"></i>' : ''}</span><i class="prende" aria-hidden="true"></i>`; };
 // id de um verso do Tipógrafo ou de um baralho: cada baralho tem o seu
 export const verso = id => `<span class="verso vs-${id}" aria-hidden="true"></span>`;
 export const especial = id => `<span class="uma" aria-hidden="true">${carta(id === 'pedra' ? { a: 'pedra' } : { c: 'R', s: 'a', n: 7, e: id })}</span>`;

@@ -6,22 +6,19 @@
 .cena { position: relative; min-height: 100%; background: url(../arte/mesa/parede-pc.webp) center top / auto 860px repeat-x; }
 .cena .pitaco { display: none; }
 
-/* o folheto do meio: a gravura em alta por cima da impressa, a placa e o botão de texto na folga de baixo */
-.feira-f { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--larg); height: var(--alt); padding-bottom: calc(var(--alt) * .02); background: var(--capa) center / 100% 100% no-repeat; --capa: url(../arte/ui/fo-feira.webp); filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
-.gravura { position: absolute; left: 8.4%; right: 8.6%; top: 7.6%; height: 53.6%; background: url(../arte/ui/feira.webp) center 60% / cover no-repeat; }
-.prende { position: absolute; left: 0; top: var(--corda); }
-.prende + .prende { left: 100%; scale: -1 1; }
-.prende::before { left: calc(var(--pin) * .02); top: calc(var(--pin) * -.62); rotate: -34deg; } /* inclinado: a ponta morde a beira do papel e a mola fica no barbante */
-.feira-f .ui-placa { flex: none; margin: 0; }
-.feira-f .ui-placa:last-child { margin-bottom: calc(var(--alt) * .09); }
-.feira-f .ui-placa .ui-tx { gap: 0; padding: 0; }
-.feira-f .ui-placa .ui-t1 { font-size: max(16px, calc(5.4 * var(--q))); }
-.feira-f .ui-placa .ui-t2 { position: static; translate: none; padding: 0; border: 0; background: none; color: #F3E3C3; font-size: max(12px, calc(3.4 * var(--q))); line-height: 1.1; }
-.feira-f .ui-placa .ui-t2::after { content: none; }
-.menu .bt.texto { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--tinta); font-size: max(14px, calc(3.6 * var(--q))); font-weight: 800; line-height: 1.1; text-decoration: underline #b9762a .14em; text-underline-offset: .25em; }
-.menu .bt.pend { position: absolute; top: 9%; padding: 2px 14px; background: var(--miolo); border: 2px solid #b9762a; border-radius: 99px; color: var(--tinta); font-size: max(14px, calc(3.2 * var(--q))); font-weight: 800; }
-.menu .bt:is(.texto, .pend):hover { background: #f0d3a0; }
-.menu .bt:is(.texto, .pend):focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
+/* o folheto do meio (decisão 26): a fase impressa no papel, a gravura e os botões de tinta; o segundo é menor e em contorno. --q é 1% da largura do folheto */
+.feira-f { --q: calc(var(--larg) / 100); --w: calc(88 * var(--q)); position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; width: var(--larg); height: var(--alt); padding: calc(var(--alt) * .045) 0 calc(var(--alt) * .05); background: var(--capa) center / 100% 100% no-repeat; --capa: url(../arte/ui/fo-feira.webp); filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
+.fase { margin: 0; font: 700 max(14px, calc(6.2 * var(--q)))/1.25 var(--letra-titulo); font-variant-numeric: lining-nums; letter-spacing: .04em; }
+.gravura { flex: 1; box-sizing: border-box; min-height: 0; width: 87%; padding: calc(.7 * var(--q)); border: calc(1.1 * var(--q)) solid var(--tinta); background: url(../arte/ui/feira.webp) center 70% / cover no-repeat content-box; }
+.feira-f:not(:has(.fase)) .gravura { margin-top: calc(var(--alt) * .02); }
+.feira-f > .prende { left: 0; top: var(--corda); }
+.feira-f > .prende + .prende { left: 100%; scale: -1 1; }
+.feira-f > .prende::before { left: calc(var(--pin) * .02); top: calc(var(--pin) * -.62); rotate: -34deg; } /* inclinado: a ponta morde a beira do papel e a mola fica no barbante */
+.feira-f .ui-tinta { width: 87%; min-height: max(48px, calc(var(--alt) * .135)); margin: calc(var(--alt) * .03) 0 0; font-size: max(18px, calc(9.4 * var(--q))); }
+.feira-f .ui-tinta.claro { width: auto; min-width: 56%; min-height: 44px; margin: calc(var(--alt) * .005) 0 -4px; padding: 0 calc(5 * var(--q)); background-size: 100% clamp(32px, calc(var(--alt) * .08), 44px); white-space: nowrap; font-size: max(14px, calc(4.8 * var(--q))); } /* o desenho é menor que a área de toque */
+.menu .bt.pend { position: absolute; top: 9%; padding: 2px 14px; background: var(--miolo); border: 2px solid #b9762a; border-radius: 99px; color: var(--tinta); font-size: max(14px, calc(5 * var(--q))); font-weight: 800; }
+.menu .bt.pend:hover { background: #f0d3a0; }
+.menu .bt.pend:focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
 
 /* cantos de cima: tampinhas à esquerda; moeda e saldo à direita */
 .util { display: flex; align-items: center; gap: 6px; }
@@ -40,7 +37,7 @@
   .logo { width: 240px; }
   .cena nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 44px 16px; max-width: 640px; }
   .cena .util { order: -1; }
-  .feira-f { --larg: 250px; --alt: 344px; --q: 4.2px; }
+  .feira-f { --larg: 250px; --alt: 344px; }
   .cena .prende { display: none; }
 }
 
@@ -55,8 +52,9 @@
   .util .ui-tampa { --tam: inherit; }
   .menu .saldo { right: 4vw; top: max(1.8dvh, env(safe-area-inset-top)); height: max(44px, 8.4 * var(--u)); --sal: calc(7 * var(--u)); }
   .cena .pitaco { display: block; right: 1vw; top: calc(32.5dvh - 21.3 * var(--u)); width: calc(25 * var(--u)); aspect-ratio: 571 / 486; background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; pointer-events: none; }
-  .feira-f { --capa: url(../arte/ui/fo-feira-cel.webp); --larg: calc(64 * var(--u)); --alt: 34dvh; --q: calc(1.08 * var(--u)); --corda: 6.6dvh; left: calc(50% - var(--larg) / 2); top: 25.4dvh; }
-  .gravura { left: 8.6%; right: 8.2%; top: 7%; height: 55%; background: none; } /* a impressa na capa do celular é mais larga que a gravura em alta */
+  .feira-f { --capa: url(../arte/ui/fo-feira-cel.webp); --larg: calc(64 * var(--u)); --alt: 34dvh; --corda: 6.6dvh; left: calc(50% - var(--larg) / 2); top: 25.4dvh; }
+  .gravura { padding: 0; border: 0; background: url(../arte/ui/feira-cel.webp) center / contain no-repeat; }
+  .feira-f .ui-tinta { min-height: max(44px, calc(var(--alt) * .145)); margin-top: calc(var(--alt) * .02); }
   .ui-folheto { --larg: min(40vw, 19dvh); --alt: 16.8dvh; top: 61.9dvh; left: calc(50% - var(--larg) - 2.5vw); }
   .fo-armazem, .fo-regras { left: calc(50% + 2.5vw); }
   .fo-caderno, .fo-regras { top: 82dvh; }
@@ -76,7 +74,7 @@
   .util .ui-tampa { --tam: inherit; }
   .menu .saldo { left: auto; right: calc(50% - 47 * var(--p)); translate: 0 -50%; --y: 4.85; --sal: calc(3 * var(--p)); }
   .cena .pitaco { --x: 83.3; --y: 18.4; display: block; width: calc(21.4 * var(--p)); aspect-ratio: 571 / 486; background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; pointer-events: none; }
-  .feira-f { --x: 50; --y: 37.5; --larg: calc(22.4 * var(--p)); --alt: calc(31 * var(--p)); --q: calc(.4 * var(--p)); padding-bottom: calc(1.2 * var(--p)); gap: calc(.5 * var(--p)); --corda: calc(5.1 * var(--p)); }
+  .feira-f { --x: 50; --y: 37.5; --larg: calc(22.4 * var(--p)); --alt: calc(31 * var(--p)); --corda: calc(5.1 * var(--p)); }
   .cena .prende { display: block; }
   .ui-folheto { --larg: calc(14.8 * var(--p)); --alt: calc(20.7 * var(--p)); }
   .ui-folheto:active { translate: -50% calc(-50% + 2px); }
@@ -84,5 +82,5 @@
   .fo-armazem { --x: 29.6; --y: 38.5; --giro: 2.9deg; }
   .fo-caderno { --x: 70.6; --y: 38.3; --giro: -3.4deg; }
   .fo-regras { --x: 87.2; --y: 36.7; --giro: -5.6deg; }
-  .feira-f .ui-placa .ui-t2, .menu .bt.texto, .menu .bt.pend { font-size: max(18px, calc(3.6 * var(--q))); }
+  .feira-f .ui-tinta.claro, .fase, .menu .bt.pend { font-size: max(18px, calc(5 * var(--q))); }
 }

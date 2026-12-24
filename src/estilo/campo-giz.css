@@ -6,7 +6,7 @@
     position: relative; display: block; width: 100%; max-width: none; padding: 0; overflow: clip; color: var(--giz-rua); text-shadow: var(--sombra-giz); font-synthesis: none;
   }
   /* os quadros de papel e couro seguem sem a sombra do giz */
-  .partida :is(.ui-folha, .folha-rua, .fasefim, .balao, .fala, .lousa) { text-shadow: none; }
+  .partida :is(.folha-rua, .fasefim, .balao, .fala, .lousa) { text-shadow: none; }
   .raiz .partida :is(.barra, .dock, .conts, .acoes) { display: contents; }
   .raiz .partida::before { content: none; }
   .raiz .partida > .maos { display: none; }
