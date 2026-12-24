@@ -5,7 +5,7 @@
 .logo { margin: 0; background: url(../arte/mesa/logo.webp) center / contain no-repeat; aspect-ratio: 2.713; font-size: 0; }
 .cena { position: relative; min-height: 100%; background: url(../arte/mesa/parede-pc.webp) center top / auto 860px repeat-x; }
 .cena .pitaco { display: none; }
-i.pitaco { pointer-events: none; }
+span.pitaco { pointer-events: none; }
 
 /* o folheto do meio (decisão 26): a fase impressa no papel, a gravura e os botões de tinta; o segundo é menor e em contorno. --q é 1% da largura do folheto */
 .feira-f { --q: calc(var(--larg) / 100); --w: calc(88 * var(--q)); position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; width: var(--larg); height: var(--alt); padding: calc(var(--alt) * .045) 0 calc(var(--alt) * .05); background: var(--capa) center / 100% 100% no-repeat; --capa: url(../arte/ui/fo-feira.webp); filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
@@ -19,8 +19,10 @@ i.pitaco { pointer-events: none; }
 .feira-f .ui-tinta.claro { width: auto; min-width: 56%; min-height: 44px; margin: calc(var(--alt) * .005) 0 -4px; padding: 0 calc(5 * var(--q)); background-size: 100% clamp(32px, calc(var(--alt) * .08), 44px); white-space: nowrap; font-size: max(14px, calc(4.8 * var(--q))); } /* o desenho é menor que a área de toque */
 /* a recompensa: o Pitaco segura no bico uma carta virada, com o lacre da Velha vencida; ela balança presa no bico. --vw é a largura da carta */
 button.pitaco { padding: 0; border: 0; background: none; color: #F0E0BE; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.pitaco .no-fio { position: absolute; inset: 0; }
+/* duas camadas: atrás, o rabo e a parte de baixo do bico; na frente, a ave. A carta fica entre as duas. --fio: a faixa em que o barbante da parede aparece por cima do rabo */
+.pitaco > i { position: absolute; inset: 0; }
 .no-fio { background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; }
+.pitaco .no-tras { background: url(../arte/mesa/gralha-tras.webp) center / contain no-repeat; mask: var(--fio, none); }
 .pr-c { position: absolute; right: 89.4%; top: 32.8%; rotate: -17deg; width: var(--vw); aspect-ratio: 3 / 4; transform-origin: 100% 0; animation: balanca var(--t-balanca) ease-in-out infinite alternate; }
 .pr-c .verso { position: absolute; inset: 0; width: 100%; }
 .pr-c .ds-selo { right: 50%; bottom: 14%; width: 62%; translate: 50% 0; }
@@ -81,7 +83,7 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
   .util { --x: 9.2; --y: 4.85; --tam: max(44px, 4.2 * var(--p)); gap: calc(.6 * var(--p)); }
   .util .ui-tampa { --tam: inherit; }
   .menu .saldo { left: auto; right: calc(50% - 47 * var(--p)); translate: 0 -50%; --y: 4.85; --sal: calc(3 * var(--p)); }
-  .cena .pitaco { --x: 83.3; --y: 18.4; display: block; width: calc(21.4 * var(--p)); aspect-ratio: 571 / 486; --vw: calc(6.4 * var(--p)); }
+  .cena .pitaco { --x: 83.3; --y: 18.4; display: block; --fio: linear-gradient(171.3deg, #000 83.3%, transparent 83.5%, transparent 85.7%, #000 85.9%); width: calc(21.4 * var(--p)); aspect-ratio: 571 / 486; --vw: calc(6.4 * var(--p)); }
   .feira-f { --x: 50; --y: 37.5; --larg: calc(22.4 * var(--p)); --alt: calc(31 * var(--p)); --corda: calc(5.1 * var(--p)); }
   .cena .prende { display: block; }
   .ui-folheto { --larg: calc(14.8 * var(--p)); --alt: calc(20.7 * var(--p)); }

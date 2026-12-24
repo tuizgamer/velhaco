@@ -671,6 +671,27 @@ test('recompensa: com animação, o lacre bate ao abrir e não repete ao escolhe
   await page.locator('.rw-c').first().click();
   await expect(page.locator('.recompensa')).toBeVisible();
   await expect(page.locator('.recompensa.entra')).toHaveCount(0);
+  await a(page, 'levar').click();
+  await expect(page.locator('.rw-c.leva > .verso')).toHaveCount(1); // vira antes de sair
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).pend)).toBeNull(); // já está guardada: fechar o jogo no meio não perde a carta
+  await expect(a(page, 'baralhos')).toBeVisible();
+});
+
+test('Caderno: com animação, a letra nova é carimbada só na 1ª vez', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await voltar(page, { 'velhaco.bosses': '["gelo"]' });
+  await page.goto('/');
+  await a(page, 'caderno').click();
+  await expect(page.locator('.car.nova')).toHaveText('V');
+  await expect(page.locator('.pagina.nova[data-v="gelo"]')).toHaveCount(1);
+  await page.locator('[data-aba="num"]').click();
+  await page.locator('[data-aba="hist"]').click();
+  await expect(page.locator('.car.on')).toHaveCount(1);
+  await expect(page.locator('.nova')).toHaveCount(0);
+  await a(page, 'voltar').click();
+  await a(page, 'caderno').click();
+  await expect(page.locator('.car.on')).toHaveCount(1);
+  await expect(page.locator('.nova')).toHaveCount(0);
 });
 
 test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da partida', async ({ page }, info) => {

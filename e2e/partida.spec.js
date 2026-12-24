@@ -112,6 +112,19 @@ test('com animação: o placar sobe contando, o giz corta a forma que fechou a f
   expect(erros).toEqual([]);
 });
 
+test('Mascate: com animação, a tampinha comprada voa até o lugar e a moeda sai do saldo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('.fasefim').waitFor();
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('.oferta:not(.molde)').first().click();
+  await page.locator('.ms-acao').click();
+  await expect(page.locator('.ms-moeda')).toHaveCount(1);
+  await expect(page.locator('.ms-moeda')).toHaveCount(0);
+  await expect(page.locator('.mascate .tamps [data-m="0"]')).toBeVisible();
+});
+
 test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fase 3', async ({ page }, info) => {
   const erros = vigiar(page);
   await abrir(page);

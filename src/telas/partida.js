@@ -327,6 +327,7 @@ export function montar(el, params, ir) {
     tela.classList.toggle('risca', chao === 'risca' || chao === 'premio');
     tela.classList.toggle('anim', !!anim);
     tela.classList.toggle('contando', contando());
+    tela.classList.toggle('fechou', !!anim?.fecha);
     quadro();
     if (L0?.lousa) return lousaHtml(L0);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
@@ -351,7 +352,7 @@ export function montar(el, params, ir) {
     if (foco >= run.size ** 2) foco = 0;
     tela.style.setProperty('--vz', veloz);
     tela.innerHTML = html();
-    if (anim?.fecha) cortar(tela.querySelector('.tabuleiro'), contam[anim.f.shapes.reduce((m, s, i, l) => (s.pts > l[m].pts ? i : m), 0)], run.size); // de várias formas, a que valeu mais
+    if (contando()) contam.forEach(sh => cortar(tela.querySelector('.tabuleiro'), sh, run.size));
     const nova = [msg, previa].some((x, i) => x && x !== ditas[i] && x !== t('msg.start')); // a gralha só canta o que ainda não disse
     ditas = [msg, previa];
     if (nova) falar(previa || msg, anim ? 0.45 : 0.12); // na conta, espera os sinos
@@ -401,7 +402,7 @@ export function montar(el, params, ir) {
       desenhar();
       const dura = tempo(anim.f.shapes ? 'pontos' : anim.f.caiu ? 'queda' : 'gelo');
       if (contando()) contar(anim, dura * veloz);
-      timer = setTimeout(quadros, (dura + (anim.fecha ? tempo('fecha') : 0)) * veloz * (reduz ? 0.5 : 1));
+      timer = setTimeout(quadros, (dura + (contando() ? tempo(anim.fecha ? 'fecha' : 'corte') : 0)) * veloz * (reduz ? 0.5 : 1));
     };
     quadros();
   }

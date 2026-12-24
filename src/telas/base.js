@@ -165,6 +165,7 @@ export const instalar = () => { const e = oferta; oferta = null; e?.prompt().cat
 // Quadros de Pausa (☰) e Regras (?), dentro e fora da partida (a partida e o Mascate usam os mesmos): cada tela dá os dois <dialog> e o que muda de uma para outra (`info`).
 // escala das animações: 1 normal, 0,5 e 0 = rápidas (opção Animações rápidas)
 export const leVeloz = () => ({ 1: 1, 2: 0.5, 0: 0 })[ler('velhaco.anim')] ?? 1;
+export const comMov = () => leVeloz() === 1 && !semMovimento(); // enfeites fora da partida: só na velocidade normal
 export const lerDicas = () => ler('velhaco.dicas') === '1'; // Ajuda de campo: onde a carta cabe, sinais e pontos nas casas vazias; desligada até o jogador ligar na Pausa
 
 // interruptores de Música e Efeitos: desligar zera o volume e guarda o último, ligar volta a ele (padrões do jogo: 5 e 10)

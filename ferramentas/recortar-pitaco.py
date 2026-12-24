@@ -1,5 +1,5 @@
 """Pitaco do menu: recorta só a ave de referencias-design/telas-fora-da-partida/pitaco-segurando-carta.jpeg (fundo verde).
-A carta sai do recorte: no jogo ela é o verso de verdade, com o lacre da Velha, presa atrás do bico (menu.css, .pr-c). Rodar na raiz: python ferramentas/recortar-pitaco.py"""
+A carta sai do recorte: no jogo ela é o verso de verdade, com o lacre da Velha, presa entre as duas partes do bico (menu.css, .pr-c). Rodar na raiz: python ferramentas/recortar-pitaco.py"""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -18,9 +18,34 @@ pol([(420, 560), (412, 635), (407, 664), (407, 688), (412, 696), (420, 693), (44
 alfa *= 1 - np.asarray(m.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
 # tira o reflexo verde da borda
 rgb = a.copy(); rgb[..., 1] = np.minimum(rgb[..., 1], np.maximum(rgb[..., 0], rgb[..., 2]))
-im = Image.fromarray(np.dstack([rgb, alfa * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
-im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 128)).getbbox())
-print('proporção', im.size, round(im.width / im.height, 3))
-# reduz com o alfa multiplicado, para a borda não puxar a cor do fundo
-im = im.convert('RGBa').resize((640, round(640 * im.height / im.width)), Image.LANCZOS).convert('RGBA')
-im.save('src/arte/mesa/gralha-fio.webp', quality=88, method=6)
+ave = Image.fromarray(np.dstack([rgb, alfa * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+caixa = ave.getchannel('A').point(lambda v: 255 * (v > 128)).getbbox()
+
+# camada de trás (gralha-tras): o que fica atrás da carta (a parte de baixo do bico) e atrás do barbante (o rabo)
+def mascara(ps):
+    m = Image.new('L', (W * S, H * S)); ImageDraw.Draw(m).polygon([(x * S, y * S) for x, y in ps], 255)
+    return m.resize((W, H), Image.LANCZOS)
+nada = Image.new('RGBA', (W, H))
+# o rabo sai da ave rente às penas claras e desce ANG graus, para cruzar o barbante; um remendo preto fecha o vão embaixo da asa
+ANG, QUADRIL = 20, (1690, 1060)
+corte = mascara([(1768, 1008), (1700, 992), (1674, 1002), (1712, 1045), (1758, 1083), (1775, 1120), (1740, 1140), (1650, 1140), (1597, 1127), (1700, 1450), (2304, 1450), (2304, 1060), (1885, 1052), (1830, 1034)])
+rabo = Image.composite(ave, nada, corte).convert('RGBa').rotate(-ANG, Image.BICUBIC, center=QUADRIL).convert('RGBA')
+tras = Image.composite(Image.new('RGBA', (W, H), (8, 8, 10, 255)), nada, mascara([(1660, 985), (1762, 1002), (1790, 1090), (1770, 1190), (1660, 1180), (1640, 1135)]))
+tras.alpha_composite(rabo)
+frente = Image.composite(nada, ave, corte)
+# o bico de baixo vem do Pitaco anterior (bico fechado), na mesma pose e em escala 1,6365: a carta escondia essa parte
+ref = Image.open('referencias-design/telas-fora-da-partida/ref-pitaco-no-fio.png').convert('RGB')
+r = np.asarray(ref).astype(np.float32)
+v = r[..., 1] - np.maximum(r[..., 0], r[..., 2]); al = (1 - v / 140).clip(0, 1); al[al < .12] = 0
+r[..., 1] = np.minimum(r[..., 1], np.maximum(r[..., 0], r[..., 2]))
+bico = Image.fromarray(np.dstack([r, al * 255]).astype(np.uint8), 'RGBA').transform((W, H), Image.AFFINE, (1 / 1.63653, 0, -308.175 / 1.63653, 0, 1 / 1.63653, -.621 / 1.63653), Image.BICUBIC)
+K = lambda ps: [((40 + x / 4) * 1.63653 + 308.175, (200 + y / 4) * 1.63653 + .621) for x, y in ps]  # medido num recorte 4x do ref
+bico = Image.composite(bico, nada, mascara(K([(60, 860), (75, 910), (180, 882), (280, 842), (372, 797), (430, 760), (484, 727), (540, 744), (600, 758), (660, 795), (712, 850), (740, 910), (800, 910), (900, 600), (660, 480), (400, 600)])))
+tras.alpha_composite(bico)
+
+for nome, im in (('gralha-fio', frente), ('gralha-tras', tras)):
+    im = im.crop(caixa)
+    # reduz com o alfa multiplicado, para a borda não puxar a cor do fundo
+    im = im.convert('RGBa').resize((640, round(640 * im.height / im.width)), Image.LANCZOS).convert('RGBA')
+    im.save(f'src/arte/mesa/{nome}.webp', quality=88, method=6)
+    print(nome, im.size)

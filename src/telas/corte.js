@@ -1,4 +1,4 @@
-// O giz que corta a forma no fim da fase: um risco por trecho e a poeira que sobe. Só enfeite (aria-hidden), por cima do tabuleiro. Estilo em corte.css.
+// O giz que corta a forma depois da conta: um risco por trecho e a poeira que sobe. Só enfeite (aria-hidden), por cima do tabuleiro. Estilo em corte.css.
 
 // trechos [de, até] que o giz percorre: a linha inteira de uma vez; o Quadrado fecha a volta; o T risca também a carta encostada
 export function trechos({ k, idx, top }) {

@@ -14,6 +14,7 @@ export const TEMPOS = {
   folha: ['Todas', 'Folha de papel entra (pausa, regras)', 160],
   girar: ['Todas', 'Aviso de virar o celular', 2600],
   pontos: ['Partida', 'Cada forma pontuando: sinais, conta e placar', 900],
+  corte: ['Partida', 'O giz corta cada forma', 600],
   fecha: ['Partida', 'O giz corta a forma que fechou a fase', 1100],
   queda: ['Partida', 'Espera das cartas que caem', 300],
   cair: ['Partida', 'Carta caindo', 250],
@@ -25,6 +26,9 @@ export const TEMPOS = {
   leque: ['Armazém', 'Cartas se abrem atrás do escolhido', 220],
   balanca: ['Menu', 'Recompensa balança no bico do Pitaco', 1400],
   lacre: ['Recompensa', 'O lacre bate no cartaz da Velha vencida', 900],
+  solta: ['Recompensa', 'A carta escolhida se solta e vira', 1100],
+  letra: ['Caderno', 'Letra nova carimbada e foto colada', 1300],
+  compra: ['Mascate', 'Tampinha voa até o lugar e a moeda sai', 500],
   objeto: ['Partida', 'Objeto da Velha (ou o milho) reage ao toque', 1000],
   dica: ['Tutorial', 'Carta e casa da dica pulsam', 1000],
 };

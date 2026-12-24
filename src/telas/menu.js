@@ -22,7 +22,7 @@ export function montar(el, _, ir) {
   const salva = partidaSalva();
   const html = () => {
     // com recompensa à espera, o Pitaco traz no bico uma carta virada com o lacre da Velha vencida
-    const pend = colecao().pend, pitaco = pend ? `<button class="pitaco" type="button" data-a="recompensa" data-k="recompensa" aria-label="${esc(t('rw.pend'))}"><span class="pr-c" aria-hidden="true">${verso('inicial')}<i class="ds-selo selo-${esc(pend.boss)}"></i></span><i class="no-fio" aria-hidden="true"></i></button>` : '<i class="pitaco no-fio"></i>';
+    const pend = colecao().pend, pitaco = pend ? `<button class="pitaco" type="button" data-a="recompensa" data-k="recompensa" aria-label="${esc(t('rw.pend'))}"><i class="no-tras" aria-hidden="true"></i><span class="pr-c" aria-hidden="true">${verso('inicial')}<i class="ds-selo selo-${esc(pend.boss)}"></i></span><i class="no-fio" aria-hidden="true"></i></button>` : '<span class="pitaco" aria-hidden="true"><i class="no-tras"></i><i class="no-fio"></i></span>';
     return `<section class="menu"><div class="cena"><h1 class="logo">VELHACO</h1>`
       + `<nav aria-label="${esc(t('aria.menu'))}"><div class="feira-f"><i class="prende"></i><i class="prende"></i>${salva ? `<p class="fase">${esc(t(salva.endless ? 'in.phase.inf' : 'in.phase', { n: salva.blind + 1, max: TARGETS.length }))}</p>` : ''}<i class="gravura"></i>`
       + (salva ? botaoTinta(t('m.cont'), { a: 'cont' }) + botaoTinta(t('m.new'), { a: 'baralhos' }, true) : botaoTinta(t('m.play'), { a: 'baralhos' }))

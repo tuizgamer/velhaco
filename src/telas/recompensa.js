@@ -7,7 +7,7 @@ import { premio } from '../pecas/opcao.js';
 import { bossById } from '../content/bosses.js';
 import { colecao, guardarColecao } from '../meta/perfil.js';
 import { rewardChoices, claim } from '../meta/armazem.js';
-import { dizer, leVeloz, ligarParede, semMovimento, semNome } from './base.js';
+import { comMov, dizer, ligarParede, semNome } from './base.js';
 import { tempo } from './tempos.js';
 import { snd } from '../som/efeitos.js';
 
@@ -15,9 +15,9 @@ import { snd } from '../som/efeitos.js';
 export function montar(el, { volta } = {}, ir) {
   if (!colecao().pend) { queueMicrotask(() => ir('menu')); return; }
   let sel = null; // carta marcada, ainda sem levar
-  let entra = leVeloz() > 0 && !semMovimento(); // o lacre bate uma vez por Velha; escolher a carta redesenha sem repetir
-  let baque = 0;
-  const lacrar = () => { if (entra) baque = setTimeout(() => snd('beat'), tempo('lacre') * 0.7); entra = false; };
+  let entra = comMov(); // o lacre bate uma vez por Velha; escolher a carta redesenha sem repetir
+  let baque = 0, indo = 0; // indo: a carta levada está saindo; tocar num botão pula
+  const lacrar = () => { if (entra) baque = setTimeout(() => snd('lacre'), tempo('lacre') * 0.7); entra = false; };
   const html = () => {
     const col = colecao(), p = col.pend, v = p.boss === 'risca', nome = id => t((v ? 'arm.t.' : 'card.') + id);
     const cartas = rewardChoices(p.boss, p.seed, col.backs.own).map(id => premio({ id, arte: v ? verso(id) : especial(id), nome: nome(id), sel: sel === id })).join('');
@@ -29,16 +29,28 @@ export function montar(el, { volta } = {}, ir) {
       + `<i class="risco" aria-hidden="true"></i><div class="rw-tx" aria-live="polite">${meio}</div><i class="risco" aria-hidden="true"></i>`
       + `${botaoTinta(t(v ? 'rw.take.v' : 'rw.take'), { a: 'levar' }).replace('<button', `<button${sel === null ? ' aria-disabled="true"' : ''}`)}</div></div></section>`;
   };
-  const { soltar } = ligarParede(el, html, d => {
+  const seguir = () => { // a próxima da fila, ou sai
+    clearTimeout(indo);
+    indo = 0;
+    if (!colecao().pend) return ir(volta === 'final' ? 'final' : 'menu');
+    sel = null;
+    entra = comMov();
+    desenhar();
+  };
+  const { soltar, desenhar } = ligarParede(el, html, d => {
+    if (indo) { seguir(); return false; }
     if (d.a === 'sel') { sel = d.id; return; }
     if (d.a !== 'levar' || sel === null) return false;
     snd('buy');
     const id = sel, v = colecao().pend.boss === 'risca';
-    sel = null;
-    entra = leVeloz() > 0 && !semMovimento(); // a próxima da fila
     guardarColecao(claim(colecao(), id));
     dizer(t('rw.got', { name: t((v ? 'arm.t.' : 'card.') + id) }));
-    if (!colecao().pend) { ir(volta === 'final' ? 'final' : 'menu'); return false; }
+    if (!comMov()) { seguir(); return false; }
+    const c = el.querySelector('.rw-c[aria-checked="true"]');
+    c.insertAdjacentHTML('beforeend', verso(v ? id : colecao().backs.eq || 'inicial')); // o outro lado da carta
+    c.classList.add('leva');
+    indo = setTimeout(seguir, tempo('solta'));
+    return false;
   }, lacrar);
-  return () => { clearTimeout(baque); soltar(); };
+  return () => { clearTimeout(baque); clearTimeout(indo); soltar(); };
 }
