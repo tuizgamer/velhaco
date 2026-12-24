@@ -108,7 +108,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 .casa.pronta { outline: 4px double var(--texto); outline-offset: -4px; }
 /* queda: a carta já está na casa nova e vem de 1, 2 ou 3 linhas acima */
 .caiu1 .carta { --de: -100%; } .caiu2 .carta { --de: -200%; } .caiu3 .carta { --de: -300%; }
-[class*="caiu"] .carta { z-index: 2; animation: cair .25s ease-in; }
+[class*="caiu"] .carta { z-index: 2; animation: cair var(--t-cair) ease-in; }
 @keyframes cair { from { transform: translateY(var(--de)); } }
 .casa.clr { background: var(--texto); }
 .casa.clr .carta { opacity: .5; }
@@ -149,7 +149,7 @@ button.carta { cursor: pointer; transition: transform .1s; }
 
 /* carimbo: objeto, não botão. Só fica violeta quando bate */
 .carimbo { display: grid; place-items: center; height: 100%; border: 2px dashed var(--borda); border-radius: 8px; color: #bdbdbd; font-size: 14px; font-weight: 800; }
-.carimbo.bate { background: var(--carimbo); border: 2px solid var(--texto); color: #fff; animation: bate .18s ease-in; }
+.carimbo.bate { background: var(--carimbo); border: 2px solid var(--texto); color: #fff; animation: bate var(--t-carimbo) ease-in; }
 @keyframes bate { from { transform: translateY(-14px) scale(1.15); } }
 html.sem-carimbo .carimbo { display: none; }
 html.sem-carimbo .pop { background: var(--fundo); }

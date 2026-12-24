@@ -9,8 +9,8 @@ const vigiar = page => {
   page.on('console', m => m.type() === 'error' && erros.push(m.text()));
   return erros;
 };
-// aparelho de quem já viu a abertura e o treino; `mais` acrescenta chaves
-const voltar = (page, mais = {}) => page.addInitScript(g => { sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
+// aparelho de quem já viu a abertura e o treino, com as trocas de tela sem espera; `mais` acrescenta chaves
+const voltar = (page, mais = {}) => page.addInitScript(g => { const anima = Element.prototype.animate; Element.prototype.animate = function (q, o) { return anima.call(this, q, { ...o, delay: 0, duration: 1 }); }; sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
 const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] }, espaco: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
 const a = (page, v) => page.locator(`[data-a="${v}"]`);
 
@@ -49,6 +49,49 @@ test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', asyn
   expect(erros).toEqual([]);
 });
 
+test('com animação: o Título escurece até o menu, JOGAR aproxima a feira, e um 2º toque pula sem abrir duas telas', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => { for (const [k, v] of [['velhaco.abertura', '1'], ['velhaco.tutdone', '1'], ['velhaco.lang', 'pt']]) localStorage.setItem(k, v); });
+  await page.goto('/');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.titulo.acorda')).toBeVisible();
+  await expect(page.locator('.menu')).toBeVisible();
+  await expect(page.locator('.veu')).toHaveCount(0);
+  await a(page, 'baralhos').click();
+  await page.locator('.veu').click();
+  await expect(page.locator('.baralhos')).toBeVisible();
+  await expect(page.locator('.veu')).toHaveCount(0);
+  await a(page, 'voltar').click(); // a tela nova recebe toques
+  await expect(page.locator('.menu')).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('menu: passar por um folheto soa como folha, o seguinte corta o som e recomeça, e o clique não repete', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.addInitScript(() => {
+    for (const [k, v] of [['velhaco.abertura', '1'], ['velhaco.tutdone', '1'], ['velhaco.lang', 'pt'], ['velhaco.vol.mus', '0']]) localStorage.setItem(k, v);
+    window.folhas = [];
+    for (const m of ['start', 'stop']) {
+      const f = AudioBufferSourceNode.prototype[m];
+      AudioBufferSourceNode.prototype[m] = function (...x) { if (Math.abs(this.buffer.duration - 0.3) < 0.01) window.folhas.push(m); return f.apply(this, x); };
+    }
+  });
+  await page.goto('/');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.menu')).toBeVisible();
+  await expect(page.locator('.veu')).toHaveCount(0);
+  await page.mouse.move(1, 1);
+  await page.evaluate(() => { window.folhas.length = 0; });
+  await a(page, 'desafios').hover();
+  await a(page, 'armazem').hover();
+  expect(await page.evaluate(() => window.folhas)).toEqual(['start', 'stop', 'start']);
+  await a(page, 'armazem').click();
+  await expect(page.locator('.armazem')).toBeVisible();
+  expect(await page.evaluate(() => window.folhas.length)).toBe(3);
+  expect(erros).toEqual([]);
+});
+
 test('joga, volta ao menu e continua a mesma partida depois de recarregar', async ({ page }) => {
   await voltar(page);
   await page.goto('/');
@@ -60,7 +103,7 @@ test('joga, volta ao menu e continua a mesma partida depois de recarregar', asyn
   await expect(page.locator('.cont.desc b')).toHaveText('2');
   const mao = await page.locator('.mao').getAttribute('aria-label') + await page.locator('.mao button.carta').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join());
   await page.reload();
-  await expect(page.locator('.ui-selo')).toContainText('CAMPANHA ATUAL'); // com partida salva: selo, e JOGAR vira NOVA PARTIDA
+  await expect(a(page, 'cont')).toContainText('FASE 1/8'); // com partida salva: CONTINUAR com a fase, e JOGAR vira NOVA PARTIDA
   await expect(a(page, 'baralhos')).toHaveText('NOVA PARTIDA');
   await a(page, 'cont').click();
   await expect(page.locator('.cont.desc b')).toHaveText('2');
@@ -123,7 +166,7 @@ for (const deck of ['mono', 'fauna', 'espaco', 'num', 'caos'])
     await page.goto(`/?semente=TESTE1&baralho=${deck}`);
     for (let k = 0; k < 3; k++) {
       await page.locator('.mao button.carta.num').first().click();
-      await page.locator('.casa.alvo').nth(k * 2).click();
+      await page.locator('.casa.vazia').nth(k * 2).click();
       await expect(page.locator('.partida.anim')).toHaveCount(0);
     }
     await page.waitForLoadState('networkidle');
@@ -281,10 +324,10 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(erros).toEqual([]);
 });
 
-test('menu sem partida mostra NOVA JORNADA e o JOGAR com a fase; Regras em abas com teclado', async ({ page }, info) => {
+test('menu sem partida mostra o JOGAR com a fase; Regras em abas com teclado', async ({ page }, info) => {
   await voltar(page);
   await page.goto('/');
-  await expect(page.locator('.ui-selo')).toContainText('NOVA JORNADA');
+  await expect(a(page, 'cont')).toHaveCount(0);
   await expect(a(page, 'baralhos')).toContainText('FASE 1/8');
   await a(page, 'ajuda').click();
   await expect(page.getByRole('tab', { selected: true })).toHaveText('COMO JOGAR');
@@ -375,6 +418,8 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     await expect(page.locator('.trilha li')).toHaveCount(8);
     await shot(page, `mapa-${parada}`, info);
     if (info.project.name === 'phone') expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1); // a cena cabe sem rolar
+    await expect(page.locator('[data-no][aria-pressed="true"]')).toHaveCount(0); // nada marcado, e confirmar apagado
+    await expect(a(page, 'ok')).toHaveAttribute('aria-disabled', 'true');
     await page.locator(`[data-no="${no}"]`).click(); // tocar só marca (brilho dourado)
     await expect(page.locator(`[data-no="${no}"]`)).toHaveAttribute('aria-pressed', 'true');
     await a(page, 'ok').click();

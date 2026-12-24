@@ -38,6 +38,7 @@ import { fecharPartidaAntiga, ler } from './meta/perfil.js';
 import { acordar, snd } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
 import { guardarInstalacao, sincronizarTela } from './telas/base.js';
+import { aplicarTempos } from './telas/tempos.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
 import { montar as mascate } from './telas/mascate.js';
@@ -58,6 +59,7 @@ import { montar as titulo } from './telas/titulo.js';
 import { montarGirar } from './girar.js';
 
 montarGirar();
+aplicarTempos();
 let salvo = null;
 try { salvo = localStorage.getItem('velhaco.lang'); } catch { /* armazenamento bloqueado */ }
 aplicarIdioma(escolherIdioma(salvo, navigator.languages?.length ? navigator.languages : [navigator.language]));
@@ -92,4 +94,4 @@ else {
   try { visto = sessionStorage.getItem('velhaco.titulo') === '1'; } catch { /* armazenamento bloqueado */ }
   ir(!visto ? 'titulo' : ler('velhaco.abertura') === '1' ? 'menu' : 'abertura');
 }
-if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js');
+if (import.meta.env.DEV || import.meta.env.VITE_DEV_MENU === '1') import('./dev.js').then(d => d.atalhos(ir));

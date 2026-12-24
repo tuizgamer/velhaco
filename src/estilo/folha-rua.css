@@ -45,7 +45,7 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 .galeria .fr-icones { display: flex; flex-wrap: wrap; gap: 12px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog.folha-rua[open] { animation: folha-entra .16s ease-out; }
+  dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
   @keyframes folha-entra { from { opacity: 0; translate: 0 12px; } }
 }
 @media (max-aspect-ratio: 4/5) {
