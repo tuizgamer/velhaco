@@ -18,13 +18,15 @@
 .ret-risca { --r: url(../arte/mesa/velha-risca.webp); } .ret-pressa { --r: url(../arte/mesa/velha-pressa.webp); } .ret-ladra { --r: url(../arte/mesa/velha-ladra.webp); } .ret-desbotada { --r: url(../arte/mesa/velha-desbotada.webp); }
 
 /* ---- a caderneta (decisão 31): capa costurada no alto, papel pautado e as abas embaixo, na parede (parede.css, opcoes.css).
-   --lc é a largura dela (as 9 fatias acompanham), --L a linha da pauta: tudo no fluxo mede um número inteiro de linhas ---- */
-.caderno { --L: 24px; --vao: 32px; --risca: rgba(150, 112, 70, .34); --lc: 92vw; --aba: 58px; --fecha: 44px; }
+   --lc é a largura dela (as 9 fatias acompanham), --px um ponto do desenho aprovado na tela, --fecha a altura à vista da aba, --L a linha da pauta: tudo no fluxo mede um número inteiro de linhas ---- */
+.caderno { --L: 24px; --vao: 32px; --risca: rgba(150, 112, 70, .34); --lc: 92vw; --px: calc(var(--lc) / 1349); --fecha: 44px;
+  /* forro da cor do papel sob as 9 fatias: sem ele, a madeira aparece em risquinhos de 1px nas emendas */
+  --folha: #f0e2c7; --aba: #cdb38e; --sobra: 110; }
 @media (max-height: 699px), (max-width: 374px) { .caderno { --L: 22px; } }
-.tela.caderno .cad { position: absolute; left: 50%; translate: -50% 0; top: var(--topo); bottom: calc(6px + env(safe-area-inset-bottom, 0px) + var(--fecha)); width: var(--lc); filter: drop-shadow(0 .3em .4em rgba(0, 0, 0, .5)); }
+.tela.caderno .cad { position: absolute; left: 50%; translate: -50% 0; top: var(--topo); bottom: calc(6px + env(safe-area-inset-bottom, 0px) + var(--fecha) + 8 * var(--px)); width: var(--lc); filter: drop-shadow(0 .3em .4em rgba(0, 0, 0, .5)); }
 .cad > .prende { left: 12%; top: 2px; z-index: 1; }
 .cad > .prende:nth-child(2) { left: 88%; }
-.cad-livro { display: flex; flex-direction: column; height: 100%; border: solid transparent; border-width: calc(var(--lc) * 120 / 900) calc(var(--lc) * 45 / 900) calc(var(--lc) * 70 / 900) calc(var(--lc) * 25 / 900); border-image: url(../arte/ui/cad-cel.webp) 120 45 70 25 fill stretch; padding: 6px 0 0; }
+.cad-livro { display: flex; flex-direction: column; height: 100%; border: solid transparent; border-width: calc(var(--lc) * 120 / 900) calc(var(--lc) * 45 / 900) calc(var(--lc) * 70 / 900) calc(var(--lc) * 25 / 900); border-image: url(../arte/ui/cad-cel.webp) 120 45 70 25 fill stretch; background: linear-gradient(var(--folha), var(--folha)) center / calc(100% + 4px) calc(100% + var(--sobra) * var(--px)) no-repeat; padding: 6px 0 0; }
 .cad-alto { flex: none; padding: 0 10px 6px; }
 .cad-letras { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3%; width: min(100%, 480px); margin: 0 auto; }
 .car { display: grid; place-items: center; aspect-ratio: 1; min-width: 0; background: url(../arte/ui/cad-lapis.webp) center / 100% 100% no-repeat; color: transparent; -webkit-text-stroke: 1px rgba(38, 34, 38, .5); font: 700 min(6.4vw, 30px)/1 var(--letra-titulo); }
@@ -32,18 +34,20 @@
 
 /* a pauta é da janela; as duas riscas em pé, só na História e nos Números */
 .cad-pgs { --pauta: linear-gradient(transparent calc(var(--L) - 1px), var(--risca) 0); --pe: linear-gradient(90deg, var(--risca) 1px, transparent 1px 4px, var(--risca) 4px 5px, transparent 0);
-  flex: 1; min-height: 0; overflow: clip; overflow-clip-margin: 6px; padding: 0 10px; touch-action: pan-y pinch-zoom; font: 400 calc(var(--L) * .68)/var(--L) var(--letra-mao); font-variant-numeric: lining-nums;
+  position: relative; flex: 1; min-height: 0; overflow: clip; overflow-clip-margin: 6px; padding: 0 10px; touch-action: pan-y pinch-zoom; font: 400 calc(var(--L) * .68)/var(--L) var(--letra-mao); font-variant-numeric: lining-nums;
   background: var(--pauta) 0 calc(var(--L) * -.16) / 100% var(--L) repeat; }
 .caderno.hist .cad-pgs { background: var(--pe) right 8px top / 5px 100% no-repeat, var(--pauta) 0 calc(var(--L) * -.16) / 100% var(--L) repeat; }
 .caderno.num .cad-pgs { --cv: 5.2em; background: var(--pe) right calc(10px + var(--cv) + 2px) top / 5px 100% no-repeat, var(--pauta) 0 calc(var(--L) * -.16) / 100% var(--L) repeat; }
-.cad-fluxo { height: var(--alt, 100%); columns: 1; column-gap: var(--vao); column-fill: auto; transform: translateX(calc(var(--pg, 0) * -1 * (100% + var(--vao)) + var(--dx, 0px))); transition: transform var(--t-virar) ease; }
-.cad-pgs:active .cad-fluxo { transition: none; }
+.cad-fluxo { position: absolute; top: 0; left: 10px; right: 10px; height: var(--alt, 100%); columns: 1; column-gap: var(--vao); column-fill: balance; transform: translateX(calc((var(--ini, 0) - var(--pg, 0)) * (100% + var(--vao)) + var(--dx, 0px))); }
+.vira:not(:active) .cad-fluxo { transition: transform var(--t-virar) ease; }
+/* o subtítulo da parte fica acima da pauta e vale para a página toda; o que é dela começa embaixo */
+.caderno .cad-tit { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; min-height: calc(1.15em + 8px); margin: 0 10px 8px; padding-bottom: 8px; background: url(../arte/ui/cad-traco.webp) left bottom / 100% 7px no-repeat; color: var(--tinta); font: 700 calc(var(--L) * .92)/1.15 var(--letra-mao); font-variant-numeric: lining-nums; } /* min-height: medir() roda antes de haver texto */
+.caderno .cad-tit small { flex: none; font-size: .74em; font-weight: 400; }
 .caderno .cad-fluxo :is(h2, h3, p) { margin: 0; font-size: 1em; line-height: var(--L); }
 .caderno .cad-fluxo :is(h2, h3, b) { font-weight: 700; }
 .cad-fluxo :is(h2, h3) { break-after: avoid; }
-.cad-fluxo :is(p, .cp, .par, .afz, .cf, .ui-tinta) { break-inside: avoid; }
-.caderno .cad-fluxo :is(* + h2, .cp + h3, .par + h3) { margin-top: var(--L); }
-.caderno:not(.hist) .cad-fluxo h2 { font-size: 1.12em; background: url(../arte/ui/cad-traco.webp) left bottom / min(100%, 9em) 6px no-repeat; }
+.cad-fluxo :is(p, .grupo, .cp, .par, .afz, .cf, .ui-tinta) { break-inside: avoid; }
+.grupo + .grupo, .cad-fluxo .cf { margin-top: var(--L); }
 .caderno .cad-fluxo .ui-tinta { width: fit-content; min-width: min(100%, 13em); max-width: 100%; height: calc(2 * var(--L)); min-height: 44px; margin: var(--L) auto 0; padding: 0 1em; font-size: max(15px, .85em); }
 .cad-fluxo .ui-tinta:not([aria-disabled="true"]):focus-visible { outline: 3px solid var(--tinta); outline-offset: 1px; }
 
@@ -101,16 +105,21 @@
 .nv:only-child { grid-column: 1 / -1; }
 .caderno .nv .mini { width: 100%; height: calc(var(--L) * 2); aspect-ratio: auto; }
 .nv b, .nv small { display: block; font-size: 1em; }
+/* a primeira peça da parte encosta no alto, na mesma linha da outra coluna */
+.cad-fluxo > :is(.cp, .par, .afz):first-child { margin-top: 0; }
 /* galeria: a peça solta, num pedaço de papel */
 .caderno.amostra { width: 320px; padding: 8px; background: var(--miolo); color: var(--tinta); font: 400 16px/var(--L) var(--letra-mao); }
 .caderno.amostra p { margin: 0; }
 
 html:has(.tela.parede.caderno) .dev { top: 0; bottom: auto; } /* no site de teste, o menu DEV não cobre a aba do Compêndio */
 
-/* abas de baixo: a aberta é clara, mais alta e sobe para emendar na página */
-.cad-abas { position: absolute; z-index: 2; left: 50%; translate: -50% 0; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-start; gap: 2px; width: var(--lc); height: var(--aba); padding: 0 3% 0 1.5%; }
-.cad-abas button { flex: 1 1 auto; min-width: 44px; height: var(--fecha); margin-top: calc(var(--aba) - var(--fecha)); padding: 0 3px; border: 0; background: url(../arte/ui/cad-aba-cel.webp) center / 100% 100% no-repeat; color: var(--tinta); font: 700 clamp(13px, 3.5vw, 18px)/1.1 var(--letra-titulo); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cad-abas button[aria-pressed="true"] { height: var(--aba); margin-top: 0; background-image: url(../arte/ui/cad-aba-cel-on.webp); }
+/* abas de baixo: a fechada sai de trás das folhas (z-index -1, dentro de .cad); a aberta é a própria página, que desce por cima da beirada.
+   No desenho, a beirada da página fica 30 pontos acima do pé da caderneta */
+.cad-abas { pointer-events: none; position: absolute; left: 4%; right: 5%; top: calc(100% - 44 * var(--px)); display: flex; align-items: flex-start; gap: calc(12 * var(--px)); }
+.cad-abas button { pointer-events: auto; position: relative; z-index: -1; flex: 1 1 auto; min-width: 44px; height: calc(var(--fecha) + 14 * var(--px)); margin-top: calc(30 * var(--px)); padding: calc(14 * var(--px)) calc(6 * var(--px)) 0; border: 0; background: none; color: var(--tinta); font: 700 clamp(12px, 3.25vw, 18px)/1.1 var(--letra-titulo); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cad-abas button::before { content: ""; position: absolute; z-index: -1; inset: 0; border: solid transparent; border-width: calc(36 * var(--px)) calc(36 * var(--px)) calc(40 * var(--px)); border-image: url(../arte/ui/cad-aba-cel.webp) 36 36 40 fill stretch; background: linear-gradient(var(--aba), var(--aba)) center / calc(100% + 4px) calc(100% + 56 * var(--px)) no-repeat; }
+.cad-abas button[aria-pressed="true"] { z-index: 1; height: calc(var(--fecha) + 52 * var(--px)); margin-top: 0; padding-top: calc(44 * var(--px)); }
+.cad-abas button[aria-pressed="true"]::before { border-image-source: url(../arte/ui/cad-aba-cel-on.webp); --aba: var(--folha); }
 .cad-abas span { display: block; }
 .cad-abas button:focus-visible, .cad-subs button:focus-visible { outline: 3px solid var(--tinta); outline-offset: -5px; }
 
@@ -127,25 +136,32 @@ html:has(.tela.parede.caderno) .dev { top: 0; bottom: auto; } /* no site de test
 
 /* computador: caderneta deitada, duas colunas (a História, uma), nenhum texto abaixo de 18px */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .caderno { --L: 28px; --vao: max(48px, 2.8 * var(--p)); /* maior que o recuo da folha, ou a página vizinha aparece na beirada */ --lc: calc(76 * var(--p)); --fecha: max(44px, 3.4 * var(--p)); --aba: calc(var(--fecha) + max(14px, 1.1 * var(--p))); }
+  .caderno { --L: 28px; --vao: max(48px, 2.8 * var(--p)); /* maior que o recuo da folha, ou a página vizinha aparece na beirada */ --lc: calc(76 * var(--p)); --px: calc(var(--lc) / 1907); --fecha: max(44px, 3.4 * var(--p)); --folha: #f4e6c9; --aba: #d4bc94; --sobra: 74; }
   .tela.parede.opx.caderno .topo { left: calc(50% - 38 * var(--p)); width: var(--lc); }
   .cad-livro { border-width: calc(var(--lc) * 95 / 1600) calc(var(--lc) * 75 / 1600) calc(var(--lc) * 50 / 1600) calc(var(--lc) * 40 / 1600); border-image: url(../arte/ui/cad-pc.webp) 95 75 50 40 fill stretch; }
   .cad > .prende { left: 8%; }
   .cad > .prende:nth-child(2) { left: 92%; }
   .cad-alto, .cad-pgs { padding-inline: calc(2.4 * var(--p)); }
+  .cad-fluxo { left: calc(2.4 * var(--p)); right: calc(2.4 * var(--p)); }
+  .caderno .cad-tit { margin-inline: calc(2.4 * var(--p)); }
   .car { font-size: min(2.4 * var(--p), 4.2dvh); }
   .caderno .pontos i { width: max(10px, .7 * var(--p)); height: max(10px, .7 * var(--p)); }
   .cad-letras { width: min(100%, 60dvh); }
   .cad-fluxo { columns: 2; }
   .caderno.hist .cad-fluxo { columns: 1; }
   .caderno.hist .cad-pgs { background-position: right calc(2.4 * var(--p)) top, 0 calc(var(--L) * -.16); }
-  .caderno.num .cad-pgs { background: var(--pe) right calc(2.4 * var(--p) + var(--cv) + 2px) top / 5px 100% no-repeat, var(--pe) right calc(50% + var(--vao) / 2 + var(--cv) + 2px) top / 5px 100% no-repeat, var(--pauta) 0 calc(var(--L) * -.16) / 100% var(--L) repeat; }
+  /* duas colunas são duas folhas: a pauta para no meio, e cada lista fica inteira de um lado */
+  .caderno:not(.hist) .cad-pgs { --meia: calc((100% - var(--vao)) / 2) var(--L); --y: calc(var(--L) * -.16); background: var(--pauta) left var(--y) / var(--meia) repeat-y content-box, var(--pauta) right var(--y) / var(--meia) repeat-y content-box; }
+  .caderno.num .cad-pgs { background: var(--pe) right calc(var(--cv) + 2px) top / 5px 100% no-repeat content-box, var(--pe) right calc(50% + var(--vao) / 2 + var(--cv) + 2px) top / 5px 100% no-repeat content-box, var(--pauta) left var(--y) / var(--meia) repeat-y content-box, var(--pauta) right var(--y) / var(--meia) repeat-y content-box; }
   .pagina { display: grid; grid-template-columns: 40% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: calc(3 * var(--p)); padding-right: 24px; }
   .pagina .quadro { grid-row: 1 / 3; }
   .foto { width: min(86cqw, 100cqh - 16px); }
   .caderno .pagina h2 { padding: var(--L) 0; }
-  .cad-abas button { background-image: url(../arte/ui/cad-aba-pc.webp); font-size: max(18px, 1.5 * var(--p)); }
-  .cad-abas button[aria-pressed="true"] { background-image: url(../arte/ui/cad-aba-pc-on.webp); }
+  .cad-abas { top: calc(100% - 34 * var(--px)); }
+  .cad-abas button { margin-top: calc(20 * var(--px)); font-size: max(18px, 1.5 * var(--p)); }
+  .cad-abas button::before { border-image-source: url(../arte/ui/cad-aba-pc.webp); }
+  .cad-abas button[aria-pressed="true"] { height: calc(var(--fecha) + 40 * var(--px)); padding-top: calc(34 * var(--px)); }
+  .cad-abas button[aria-pressed="true"]::before { border-image-source: url(../arte/ui/cad-aba-pc-on.webp); }
   .caderno .cad-fluxo .ui-tinta { font-size: max(18px, .95em); }
   .cad-cont { font-size: 20px; }
 }
