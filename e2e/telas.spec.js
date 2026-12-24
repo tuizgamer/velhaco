@@ -269,6 +269,7 @@ test('desafios da Velha: uma página por Velha, setas trocam e ENFRENTAR leva à
   await a(page, 'ant').click();
   await expect(nome).toHaveText('Velha do Gelo');
   await expect(page.locator('.ds-selo.selo-gelo')).toHaveAccessibleName('derrotada');
+  await expect(a(page, 'jogar')).toHaveText('REVANCHE');
   await a(page, 'ant').click(); // a roda dá a volta: Dona Risca, ainda trancada
   await expect(nome).toHaveText('Dona Risca');
   await expect(a(page, 'jogar')).toHaveAttribute('aria-disabled', 'true');

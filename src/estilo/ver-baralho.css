@@ -11,7 +11,8 @@ button.baralho { cursor: pointer; }
 }
 
 /* a folha. --cw: carta; --txv: texto */
-.folha-rua .vb { --cw: clamp(38px, min(11vw, 5.6dvh), 52px); --txv: max(14px, calc(var(--w) * .042)); font-size: var(--txv); overflow-x: hidden; }
+.folha-rua .vb { --cw: clamp(38px, min(11vw, 5.6dvh), 52px); --txv: max(14px, calc(var(--w) * .042)); font-size: var(--txv); overflow-x: hidden; scrollbar-width: none; }
+.vb::-webkit-scrollbar { display: none; }
 .vb-abas { display: grid; grid-template-columns: 1fr 1fr; margin: 8px 0 6px; border: 2px solid var(--tinta); border-radius: 7px 5px 8px 5px; overflow: hidden; position: sticky; top: 0; z-index: 9; background: #f5eedb; }
 .vb-abas button { min-width: 0; min-height: 44px; padding: 2px 4px; border: 0; background: none; color: inherit; font: 700 var(--txv)/1.15 var(--letra-texto); cursor: pointer; }
 .vb-abas button + button { border-left: 2px solid var(--tinta); }

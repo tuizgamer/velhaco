@@ -23,8 +23,8 @@ export function montar(el, _, ir) {
       const tem = ganhas.includes(v.id), cls = [tem && 'on', v === b && 'aqui', v.id === 'risca' && 'sete'].filter(Boolean).join(' ');
       return `<i${cls ? ` class="${cls}"` : ''} aria-hidden="true">${tem ? LETRA[v.id] : v.id === 'risca' ? '?' : ''}</i>`;
     }).join('');
-    const enfrentar = botaoTinta(t('ds.enfrentar'), { a: 'jogar' })
-      .replace('<button', `<button aria-label="${esc(`${t('ds.enfrentar')}: ${b.name}`)}"${fora ? ' aria-disabled="true"' : ''}`);
+    const rot = t(ganhas.includes(b.id) ? 'ds.revanche' : 'ds.enfrentar'), enfrentar = botaoTinta(rot, { a: 'jogar' })
+      .replace('<button', `<button aria-label="${esc(`${rot}: ${b.name}`)}"${fora ? ' aria-disabled="true"' : ''}`);
     const seta = (a, aria) => `<button class="seta ${a}" type="button" data-a="${a}" data-k="${a}" aria-label="${esc(aria)}"></button>`;
     // .abertura: a mesma parede, barbante, folheto e livreto aberto (abertura.css)
     return `<section class="tela parede abertura desafios"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('m.boss'))}</h1></div><div class="corda"></div>`
