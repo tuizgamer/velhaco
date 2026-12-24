@@ -20,6 +20,7 @@ import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
 import { MODS } from './content/mods.js';
+import { bossById } from './content/bosses.js';
 import { DECKS } from './content/decks.js';
 import { esc } from './pecas/esc.js';
 import { carta } from './pecas/carta.js';
@@ -29,6 +30,7 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { lousa, lousaTopo } from './pecas/lousa.js';
 import { giz } from './pecas/giz.js';
 import { oferta } from './pecas/oferta.js';
+import { faixaFase } from './pecas/faixa.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
 import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, seta, barra, aba, abaPapel } from './pecas/ui.js';
@@ -76,6 +78,7 @@ const blocos = () => [
   bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Bilhete do tutorial (no campo)', item(gralha(t('tut.0.5'), 'asas', `<button class="bl-link">${esc(t('tut.voltar'))}</button><button class="bl-link">${esc(t('tut.pular'))}</button>${botaoTinta(t('shop.next'), { a: 'licao' })}`), 'com SEGUIR')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
+  bloco('Faixa de abertura da fase', item(faixaFase({ fase: 'FASE 3/8', meta: 450 }), 'sem Velha') + item(faixaFase({ fase: 'FASE 8/8', meta: 2400, velha: bossById('eclipse').name }), 'com Velha')),
   bloco('Contadores', [[5, 6], [10, 10], [12, 12], [16, 16]].map(j => item(par([j[0], j[1]], [1, 6]), `jogadas ${j[1]}`)).join('')
     + [1, 2, 3, 4, 5, 6].map(d => item(par([16, 16], [d, d]), `descartes ${d}`)).join('')
     + item(par([0, 12], [0, 3]), 'zero') + item(par([1, 12], [1, 3]), '1 sobrando')),

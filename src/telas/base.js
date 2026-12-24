@@ -1,12 +1,21 @@
 // O que toda tela usa: desenhar sem perder o foco nem a rolagem, ouvir os cliques, soltar tudo ao sair, tela cheia e os quadros de Pausa e Regras.
 import { DECKS } from '../content/decks.js';
-import { gravar, ler } from '../meta/perfil.js';
+import { apply } from '../engine/index.js';
+import { gravar, guardarPartida, ler } from '../meta/perfil.js';
 import { setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
 import { music, setMusicVol } from '../som/musica.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { quadroPausa, quadroRegras } from '../pecas/quadros.js';
 export const ondeVai = run => ({ play: 'partida', shop: 'mascate', map: 'mapa', event: 'evento', lost: 'fim', victory: 'fim' })[run.phase];
+// depois de uma parada: com uma só fase possível, entra nela direto; o mapa só aparece quando há o que escolher (PRD §15.7)
+export function seguirCaminho(run, ir) {
+  if (run.phase === 'map' && run.map.step === 'phase' && run.map.phases[run.blind + 1].length === 1) apply(run, { t: 'go', no: 0 });
+  guardarPartida(run);
+  ir(ondeVai(run), { run });
+}
+// o que a parada deu (run.map.res), em texto
+export const ganhou = x => (x.k === 'coins' ? t('mp.r.coins', { n: x.n }) : x.k === 'lv' ? t('mp.r.lv', { shape: t('molde.' + x.m), n: x.n }) : x.k === 'card' ? t('mp.r.card', { card: t('card.' + x.e) }) : t('mp.r.disc', { n: x.n > 0 ? '+' + x.n : x.n }));
 export const dizer = s => { document.getElementById('aviso').textContent = s; };
 
 // html() devolve a tela inteira; agir(dataset do botão) muda o estado. Devolver false evita redesenhar.

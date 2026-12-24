@@ -813,7 +813,7 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 | 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" ✅ (23/12/2026, regras 1.17.0) |
 | 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo ✅ (23/12/2026) |
 | 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer **Substituído em 22/12/2026, ver §15.5** |
-| 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
+| 9 | Toques demais entre as fases | 6 toques | ✅ Feito (§15.7) |
 
 **Ordem segura:** primeiro a interface nova com as regras atuais, depois um ajuste por vez, cada um com teste e nova versão das regras. A exceção é o item 1: decida nos blocos cinza, porque ele muda o que aparece na tela.
 
@@ -1001,11 +1001,13 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 - Jogável só com teclado: setas, Enter, `D` descarta, `Esc` solta. Leitor de tela anuncia jogada e pontos.
 - Respeitar "reduzir movimento" do sistema.
 
-### 15.7 Menos toques entre as fases 🔧
+### 15.7 Menos toques entre as fases ✅
 
-Hoje, sair de uma fase e começar a outra passando pelo Mascate custa **6 toques**: ir ao mapa, parada, comprar, seguir, fase, entrar. A proposta corta para **4**:
-- Quando só existe uma fase possível, ela já vem escolhida.
-- A tela cheia de abertura da fase vira uma faixa de 1 segundo sobre o tabuleiro, com a meta e a Velha.
+Feito em 23/12/2026 (VEL-57). Passando pelo Mascate, o caminho é: **ir ao mapa, parada, comprar, seguir**.
+- **Com uma só fase possível, o jogo entra nela direto** ao sair da parada (Mascate, evento, Banco ou Tesouro). O mapa só volta quando há escolha: a fase normal ou a difícil.
+- **A fase abre com uma faixa de 1 segundo** de giz sobre o tabuleiro: número da fase, meta e nome da Velha. Ela não segura o toque, e o que diz continua escrito na tela. Voltar do mapa ou da pausa não a repete.
+- **O que a parada deu** ("Você levou: …") aparece na linha de aviso da partida até a 1ª jogada, já que o mapa não volta para contar.
+- Comprar continua em dois toques (escolher e confirmar): na conta toque a toque, são 5 em vez de 6.
 
 ### 15.8 Sensação de jogo
 
