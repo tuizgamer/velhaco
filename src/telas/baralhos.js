@@ -46,11 +46,11 @@ export function montar(el, params, ir) {
       return `<button class="lin" type="button" data-a="mesa" data-k="mesa" aria-label="${esc(t('dk.build') + '. ' + t('dk.slots', { n, max: ECO.SLOTS }))}"><span>${esc(t('dk.build'))}</span><span class="dir">${n}/${ECO.SLOTS}<i class="vai" aria-hidden="true"></i></span></button>`;
     };
     const degraus = modo === 'normal' && max
-      ? `<div class="lin"><span>${esc(t('lad.title'))}</span><div class="degraus" role="group" aria-label="${esc(t('lad.title'))}">${Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-lad="${n}" data-k="l${n}" aria-pressed="${n === lad}" aria-label="${esc(t('lad.btn.aria', { n }))}"><b>${n}</b></button>`).join('')}</div></div>${lad ? `<ul>${ladRules(lad).map(i => `<li>${esc(t('lad.r.' + i, { p: DEGREES[i - 1].tgt }))}</li>`).join('')}</ul>` : ''}` : '';
+      ? `<div><div class="lin"><span>${esc(t('lad.title'))}</span><div class="degraus" role="group" aria-label="${esc(t('lad.title'))}">${Array.from({ length: max + 1 }, (_, n) => `<button type="button" data-lad="${n}" data-k="l${n}" aria-pressed="${n === lad}" aria-label="${esc(t('lad.btn.aria', { n }))}"><b>${n}</b></button>`).join('')}</div></div>${lad ? `<ul>${ladRules(lad).map(i => `<li>${esc(t('lad.r.' + i, { p: DEGREES[i - 1].tgt }))}</li>`).join('')}</ul>` : ''}</div>` : '';
     const velha = b ? `<p class="velha"><b>${esc(b.icon + ' ' + b.name)}</b>: ${esc(b.rule)}</p>` : '';
     const feira = desafio ? velha
       : !ladOpen(col) ? `<div class="lin trancada"><span>${esc(t('m.inf'))}</span><small>${esc(t('inf.lock'))}</small></div>`
-        : troca({ icone: '', nome: t('m.inf'), on: modo === 'infinita', a: 'modo' }) + (modo === 'infinita' ? `<p class="peq">${esc(t('dk.inf'))}</p>` : '');
+        : `<div>${troca({ icone: '', nome: t('m.inf'), on: modo === 'infinita', a: 'modo' })}${modo === 'infinita' ? `<p class="peq">${esc(t('dk.inf'))}</p>` : ''}</div>`;
     const linhas = fora
       ? `<p class="motivo"><b>${esc(fora)}</b></p>${ECO.DECK_PRICE[visto] ? botaoTinta(t('m.arm'), { a: 'armazem' }, true) : visto === 'caos' ? botaoTinta(t('m.boss'), { a: 'desafios' }, true) : ''}${velha}`
       : mesa() + degraus + feira;
@@ -62,7 +62,8 @@ export function montar(el, params, ir) {
       + `<div class="palco-b" role="group" aria-label="${esc(t('dk.title'))}">${vizinho(-1, 'ped-a')}<div class="ped-i cur">${capaBaralho(visto, !!fora)}<i class="prende" aria-hidden="true"></i></div>${vizinho(1, 'ped-p')}</div>`
       + `<div class="nav${nfil > 1 ? '' : ' uma-fil'}">${seta('ant', t('dk.ant'), fil === 0)}${pontos('pt-cel', DECK_IDS.length, ix, t('dk.nde', { n: ix + 1, max: DECK_IDS.length }))}${pontos('pt-pc', nfil, fil, t('dk.fil', { n: fil + 1, max: nfil }))}${seta('prox', t('dk.prox'), fil === nfil - 1)}</div>`
       + '<div class="folha-b folha-pend"><i class="prende" aria-hidden="true"></i><i class="prende" aria-hidden="true"></i>'
-      + `<div class="corpo"><div class="previa-b">${leque(visto)}</div><h2>${esc(nome(visto))}</h2><p class="descr">${esc(descr(visto))}</p>${risco}${linhas}</div>`
+      + `<div class="cima"><div class="previa-b">${leque(visto)}</div><h2>${esc(nome(visto))}</h2><p class="descr">${esc(descr(visto))}</p>${risco}</div>`
+      + `<div class="meio"><div class="corpo">${linhas}</div><div class="rolo" aria-hidden="true"><b></b></div></div>`
       + `<div class="pe">${risco}${fora ? jogar.replace('<button', '<button aria-disabled="true"') : jogar}</div></div></section>`
       + (confirma ? quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: antiga.blind + 1 }), nao: t('dk.conf.nao'), sim: t('dk.conf.sim') }) : '');
   }
@@ -79,6 +80,24 @@ export function montar(el, params, ir) {
     p.addEventListener('pointerup', () => { const v = dx; if (x0 === null) return; solta(); if (Math.abs(v) > 40) { snd('sel'); passo(v < 0 ? 1 : -1); L.desenhar(); } });
     p.addEventListener('pointercancel', solta);
   }
+  // a barra de rolagem de tinta: só aparece quando o meio da folha não cabe; arrastar ou tocar nela também rola
+  function rolar(meio) {
+    const [c, r] = meio.children, sobra = () => c.scrollHeight - c.clientHeight;
+    const pinta = () => r.style.setProperty('--y', c.scrollTop / (sobra() || 1));
+    const mede = () => {
+      meio.classList.remove('rola');
+      meio.classList.toggle('rola', sobra() > 1);
+      r.style.setProperty('--h', c.clientHeight / c.scrollHeight);
+      pinta();
+    };
+    const puxa = e => { const q = r.getBoundingClientRect(), h = r.firstChild.offsetHeight; c.scrollTop = (e.clientY - q.top - h / 2) / (q.height - h) * sobra(); };
+    r.addEventListener('pointerdown', e => { r.setPointerCapture(e.pointerId); puxa(e); });
+    r.addEventListener('pointermove', e => { if (r.hasPointerCapture(e.pointerId)) puxa(e); });
+    c.addEventListener('scroll', pinta, { passive: true });
+    mede();
+    olho.disconnect(); olho = new ResizeObserver(mede); olho.observe(meio); // girar o aparelho ou mudar a janela
+  }
+  let olho = { disconnect() {} };
   const L = ligar(el, html, d => {
     if (d.id) escolher(d.id);
     else if (d.a === 'ant' || d.a === 'prox') passo(d.a === 'ant' ? -1 : 1);
@@ -97,10 +116,9 @@ export function montar(el, params, ir) {
     else if (voltaFoco) { voltaFoco = false; el.querySelector('[data-a="jogar"]')?.focus(); }
     deslizar(el.querySelector('.palco-b'));
     if (DECK_IDS.length > FILEIRA) deslizar(el.querySelector('.montes'));
-    const c = el.querySelector('.corpo');
-    c.classList.toggle('rola', c.scrollHeight > c.clientHeight + 1); // o pé esfumado só quando há o que rolar
+    rolar(el.querySelector('.meio'));
   });
   const tecla = e => { if (e.key === 'Escape' && confirma) { confirma = false; voltaFoco = true; L.desenhar(); } };
   el.addEventListener('keydown', tecla);
-  return () => { el.removeEventListener('keydown', tecla); L.soltar(); };
+  return () => { el.removeEventListener('keydown', tecla); olho.disconnect(); L.soltar(); };
 }

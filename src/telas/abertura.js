@@ -12,6 +12,7 @@ const MAX = 4, NOME = 'VELHACO';
 export function montar(el, params, ir) {
   const final = params?.final === true, revisto = final && ['apagar', 'giz'].includes(ler('velhaco.final')), P = final ? 'fin' : 'ab', Q = final ? 'fi' : 'ab';
   let n = 1;
+  const vizinho = (k, lado = '') => `<div class="ab-viz${lado}" aria-hidden="true"><i class="ab-g ${Q}-${k}"></i></div>`; // o quadro que já passou espia na esquerda; o próximo, na direita
   const html = () => {
     const ultimo = final && n === MAX, tag = ultimo ? 'div' : 'button';
     const pe = !ultimo ? botaoTinta(t(!final && n === MAX ? 'ab.go' : 'ab.next'), { a: 'avancar' })
@@ -19,7 +20,7 @@ export function montar(el, params, ir) {
     const letras = final && n === 2 ? `<span class="fi-letras" role="img" aria-label="${NOME}">${[...NOME].map(l => `<i aria-hidden="true">${l}</i>`).join('')}</span>` : '';
     return `<section class="tela parede abertura${final ? ' final' : ''}"><h1>${esc(t('ab.n', { n, max: MAX }))}</h1><div class="corda"></div>
 <div class="ab-folha"><${tag}${ultimo ? '' : ' type="button" data-a="prox" data-k="prox"'} class="ab-toque"><div class="ab-q ab-g ${Q}-${n}">${letras}</div><span class="ab-frase">${esc(t(`${P}.${n}`))}</span></${tag}><div class="ab-pe${ultimo && !revisto ? ' dois' : ''}">${pe}</div><i class="prende"></i><i class="prende"></i></div>
-${n < MAX ? `<div class="ab-prox" aria-hidden="true"><i class="ab-g ${Q}-${n + 1}"></i></div>` : ''}${ultimo ? '' : `<button class="ab-pular" type="button" data-a="pular" data-k="pular">${esc(t('ab.pular'))}</button>`}</section>`;
+${n > 1 ? vizinho(n - 1, ' ant') : ''}${n < MAX ? vizinho(n + 1) : ''}${ultimo ? '' : `<button class="ab-pular" type="button" data-a="pular" data-k="pular">${esc(t('ab.pular'))}</button>`}</section>`;
   };
   const fim = () => { gravar('velhaco.abertura', '1'); ir(...(ler('velhaco.tutdone') !== '1' ? ['partida', { tutorial: true }] : ['menu'])); };
   const { soltar } = ligar(el, html, d => {

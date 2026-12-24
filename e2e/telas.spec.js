@@ -300,6 +300,21 @@ test('Dona Risca vencida: Caderno, Ver o final, os 4 quadros, a escolha e o par�
   expect(erros).toEqual([]);
 });
 
+test('escolha do baralho: com muita coisa no meio da folha, só ele rola, e a barra de tinta arrasta', async ({ page }) => {
+  await voltar(page, { ...RICO, 'velhaco.col': JSON.stringify({ ...JSON.parse(RICO['velhaco.col']), pend: null, lad: { inicial: 8 } }) });
+  await page.goto('/');
+  await a(page, 'baralhos').click();
+  await page.locator('[data-lad="8"]').click();
+  const barra = page.locator('.rolo'), corpo = page.locator('.baralhos .corpo');
+  await expect(barra).toBeVisible();
+  const r = await barra.boundingBox();
+  await page.mouse.move(r.x + r.width / 2, r.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width / 2, r.y + r.height + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => corpo.evaluate(c => c.scrollHeight - c.clientHeight - c.scrollTop)).toBeLessThan(2);
+  await expect(a(page, 'jogar')).toBeInViewport({ ratio: 1 });
+});
 test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o escolhido', async ({ page }, info) => {
   const erros = vigiar(page), monte = id => page.locator(`:is(.monte, .ped-a, .ped-p)[data-id="${id}"]:visible`); // no celular em pé o seletor são os vizinhos do folheto do centro, não a fileira
   await voltar(page, RICO);
@@ -310,7 +325,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   await page.waitForLoadState('networkidle');
   await shot(page, 'baralho-escolhido', info);
   await monte('num').click();
-  await expect(page.locator('.corpo h2')).toHaveText('Numerólogo');
+  await expect(page.locator('.folha-b h2')).toHaveText('Numerólogo');
   await expect(a(page, 'jogar')).toHaveAttribute('aria-disabled', 'true');
   await page.waitForLoadState('networkidle');
   await shot(page, 'baralho-trancado', info);
@@ -318,7 +333,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   await a(page, 'armazem').click();
   await expect(page.locator('.armazem')).toBeVisible();
   await a(page, 'voltar').click(); // volta para cá, não para o menu
-  await expect(page.locator('.corpo h2')).toHaveText('Monocromo'); // o escolhido continua o mesmo
+  await expect(page.locator('.folha-b h2')).toHaveText('Monocromo'); // o escolhido continua o mesmo
   await a(page, 'jogar').click();
   await expect(page.locator('html')).toHaveClass(/d-mono/);
   expect(erros).toEqual([]);
