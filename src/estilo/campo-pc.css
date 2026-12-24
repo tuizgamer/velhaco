@@ -88,7 +88,7 @@
   .raiz .partida:not(.tut) .ave { position: absolute; left: 94.55%; top: 48.4%; width: calc(10.1 * var(--u)); height: calc(7 * var(--u)); translate: -50% -50%; transform: none; background: url(../arte/ui/gralha-pe.webp) center / 100% 100% no-repeat; }
 
   /* Extrato, na pedra grande do alto à direita: o título, o sublinhado e a forma e os pontos das 3 últimas jogadas */
-  .raiz .partida > .registro { display: block; position: absolute; left: 73.1%; top: 13.5%; width: 23%; height: 28.6%; }
+  .raiz .partida > .registro { display: block; pointer-events: none; position: absolute; left: 73.1%; top: 13.5%; width: 23%; height: 28.6%; }
   .partida .registro > * { position: absolute; margin: 0; padding: 0; list-style: none; }
   .partida .registro > ol { inset: 0; }
   .partida .registro .tit { left: 49.6%; top: 7.95%; width: max-content; translate: -50% -50%; font: 600 calc(2.84 * var(--u))/1 var(--letra-giz); text-transform: uppercase; }

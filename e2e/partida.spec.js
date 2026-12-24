@@ -444,17 +444,20 @@ test('o chão é o da Velha da fase, no computador e no celular em pé', async (
   }
 });
 
-test('tocar na chaleira da Velha do Gelo solta o vapor e não mexe na partida', async ({ page }) => {
+// '' é a fase sem Velha: a pipoca pula do caixote de milho
+for (const v of ['', 'gelo', 'eclipse', 'pressa', 'desbotada', 'risca', 'reta', 'ladra']) test(`tocar no objeto do campo (${v || 'milho'}) solta o efeito e não mexe na partida`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   for (const [w, h] of [[1366, 650], [390, 844]]) {
     await page.setViewportSize({ width: w, height: h });
-    await abrir(page, '?semente=TESTE1&velha=gelo');
-    const o = page.locator('.partida > .obj'), b = await o.boundingBox();
+    await abrir(page, '?semente=TESTE1' + (v && `&velha=${v}`));
+    const o = page.locator('.partida > .obj'), b = await o.boundingBox(), vazias = await page.locator('.casa.vazia').count();
+    if (v === 'risca' && w < 500) { await expect(o).toBeHidden(); continue; }
     await expect(page.locator('.faixa-fase')).toHaveCount(0);
     await o.click({ position: { x: b.width * .4, y: b.height * .7 } });
     await expect(o).toHaveClass('obj mexe');
-    await expect(o).toHaveClass('obj'); // acabou sozinha
-    await expect(page.locator('.casa.vazia')).toHaveCount(7);
+    if (v !== 'gelo') expect(await o.evaluate(e => getComputedStyle(e, '::after').backgroundImage)).toContain(`fx-${v || 'milho'}`);
+    await expect(o).toHaveClass('obj'); // acabou sozinho
+    await expect(page.locator('.casa.vazia')).toHaveCount(vazias);
   }
 });
 

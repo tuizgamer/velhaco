@@ -270,6 +270,25 @@ test('Tipógrafo: a seta troca as imagens sem mexer no folheto, e há uma aba pa
   expect(erros).toEqual([]);
 });
 
+test('Armazém: nomes vizinhos não se encostam, nos 3 idiomas e em qualquer página', async ({ page }, info) => {
+  await voltar(page, RICO);
+  const folga = () => page.locator('.lista .nm').evaluateAll(l => {
+    const c = l.map(e => { const r = document.createRange(); r.selectNodeContents(e); return { t: Math.round(e.closest('.sl').getBoundingClientRect().top), ...r.getBoundingClientRect().toJSON() }; });
+    return Math.min(999, ...c.flatMap(x => c.filter(y => y.t === x.t && y.left > x.left).map(y => y.left - x.right)));
+  });
+  for (const lang of Object.keys(LANGS)) for (const [width, height] of info.project.name === 'phone' ? [[360, 640], [390, 844]] : [[1024, 768], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.evaluate(l => localStorage.setItem('velhaco.lang', l), lang);
+    await page.reload();
+    await a(page, 'armazem').click();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await folga(), `baralhos ${lang} ${width}`).toBeGreaterThanOrEqual(6);
+    await page.locator('[data-aba="type"]').click();
+    for (let i = await page.locator('.pontos i').count(); i > 0; i--) { expect(await folga(), `versos ${lang} ${width}`).toBeGreaterThanOrEqual(6); await a(page, 'prox').click(); }
+  }
+});
+
 test('Mesa de montagem: pôr e tirar cobram a taxa, o foco não se perde e voltar leva ao Armazém', async ({ page }, info) => {
   const erros = vigiar(page), saldo = page.locator('.saldo'), slots = () => page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).decks.inicial.slots);
   await voltar(page, RICO);

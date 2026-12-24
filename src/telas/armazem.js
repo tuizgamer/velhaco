@@ -20,9 +20,9 @@ import { snd } from '../som/efeitos.js';
 import { deslizar, pontos } from './deslizar.js';
 
 const ABAS = ['deck', 'gold', 'type', 'thrift'];
-// o mesmo corte do computador em loja.css: lá a página de versos tem 4 colunas; nos outros formatos, 3 (sempre 2 fileiras)
-const pc = matchMedia('(min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4)');
-const porPagina = () => (pc.matches ? 8 : 6);
+// o mesmo corte de --col: 4 em loja.css: com espaço para os nomes, 4 colunas; nos outros formatos, 3 (sempre 2 fileiras)
+const larga = matchMedia('(min-width: 1240px) and (min-height: 690px) and (min-aspect-ratio: 5/4)');
+const porPagina = () => (larga.matches ? 8 : 6);
 // o dicionário repete o nome no começo da regra ("<b>Inicial</b>: 4 Famílias…"); o nome já está em cima
 const semNome = s => { const r = s.replace(/^<b>[^<]*<\/b>:?\s*/, ''); return r.charAt(0).toUpperCase() + r.slice(1); };
 const efeito = id => rico(semNome(t('hint.' + id)));
@@ -207,6 +207,6 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
   });
   const tecla = e => { if (e.key === 'Escape' && cf) { fechar(); L.desenhar(); } };
   addEventListener('keydown', tecla);
-  pc.addEventListener('change', L.desenhar); // a página muda de tamanho
-  return () => { removeEventListener('keydown', tecla); pc.removeEventListener('change', L.desenhar); L.soltar(); };
+  larga.addEventListener('change', L.desenhar); // a página muda de tamanho
+  return () => { removeEventListener('keydown', tecla); larga.removeEventListener('change', L.desenhar); L.soltar(); };
 }

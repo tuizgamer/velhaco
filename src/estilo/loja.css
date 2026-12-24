@@ -16,8 +16,10 @@
 .mz .sl { display: grid; justify-items: center; align-content: start; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: 700 max(var(--min), .88em)/1.15 var(--letra-titulo); font-variant-numeric: lining-nums; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mz span.sl { cursor: default; }
 .mz .sl .arte { position: relative; display: block; width: 100%; max-width: var(--lc); }
-.mz .sl .nm { max-width: 100%; margin-top: .3em; padding: .2em .5em .25em; }
-.mz .sl.sel .nm { background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; color: #F0E0BE; }
+.mz .sl .nm { position: relative; box-sizing: border-box; max-width: 100%; margin-top: .3em; padding: .2em .5em .25em; overflow-wrap: break-word; }
+.mz .sl .nm.longo { font-size: max(var(--min), .86em); }
+.mz .sl.sel .nm { z-index: 0; color: #F0E0BE; }
+.mz .sl.sel .nm::before { content: ""; position: absolute; z-index: -1; inset: -.05em -.45em; background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; } /* passa do nome dos dois lados, sem mexer em nada */
 .mz .sl > small { margin-top: .12em; font: 600 max(var(--min), .92em)/1.2 var(--letra-texto); color: #6B3F1D; }
 .mz .sl > small .tm { color: var(--tinta); font-weight: 700; }
 .mz :is(.arte, .gde) :is(.uma, .verso, .mini-campo) { display: block; width: 100%; max-width: none; }
@@ -197,17 +199,19 @@
   .loja .descr { margin-bottom: .6em; }
   .mz .cad { width: calc(3 * var(--p)); height: calc(3.4 * var(--p)); }
   .mz.loja .fopx .rola { grid-template-columns: minmax(0, 1fr) max(calc(24 * var(--p)), 276px); grid-template-areas: "abas abas" "lista lado"; grid-template-rows: auto minmax(0, 1fr); column-gap: calc(2.4 * var(--p)); }
-  .loja .gr { --col: 4; }
   .mz .lista { padding-top: 8px; }
   .mz h3.sec { margin: .3em 0 .4em; }
   .mz h3.sec:first-of-type { margin-top: 0; }
   .abas4 .aba { display: flex; justify-content: center; align-items: center; gap: .6em; min-height: 56px; font-size: max(18px, 1.05em); }
   .abas4 .aba-ic { flex: none; width: calc(3.4 * var(--p)); height: calc(2.8 * var(--p)); }
   .mesa3 .fopx .rola { grid-template-columns: minmax(0, 1fr) calc(25.4 * var(--p)) minmax(0, 1fr); column-gap: calc(1.1 * var(--p)); align-items: start; padding-top: .6em; }
-  .mesa3 .c1 .gr { display: grid; }
+  .mesa3 .c1 .gr { display: grid; --lc: calc(5.6 * var(--p)); } /* menor que a coluna: o leque e a pincelada não encostam no vizinho */
+  .mesa3 .sl .nm { padding-inline: 0; }
   .mesa3 .painel .ui-tinta { padding-inline: 0; font-size: 18px; }
   .mesa3 .pe { grid-column: 1 / -1; font-size: max(18px, 1em); }
 }
+/* 4 colunas só onde os nomes não se encostam (o mesmo corte de `larga` em armazem.js) */
+@media (min-width: 1240px) and (min-height: 690px) and (min-aspect-ratio: 5/4) { .loja .gr { --col: 4; } }
 /* computador baixo (1280×720): cartas um pouco menores */
 @media (min-width: 900px) and (min-height: 600px) and (max-height: 760px) and (min-aspect-ratio: 5/4) {
   .tela.parede.opx.mz { --lc: calc(6.5 * var(--p)); }

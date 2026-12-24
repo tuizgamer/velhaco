@@ -324,7 +324,7 @@ export function montar(el, params, ir) {
     quadro();
     if (L0?.lousa) return lousaHtml(L0);
     // as mãos da Velha vêm primeiro no HTML: ficam atrás de todas as peças (maos.css)
-    return (b && !treino ? `<i class="obj" aria-hidden="true"></i><i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
+    return (!treino && chao !== 'premio' ? '<i class="obj" aria-hidden="true"></i>' : '') + (b && !treino ? `<i class="maos e" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i><i class="maos d" data-v="${dona ? 'risca' : esc(b.id)}" aria-hidden="true"></i>` : '')
       + `<div class="lousinha"><header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: anim ? anim.f.score : run.score, target: run.target })
       + (b ? `<div class="velha-l${run.dull ? ' cor' : ''}" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '') + '</div>'
@@ -465,7 +465,7 @@ export function montar(el, params, ir) {
   raiz.addEventListener('click', e => {
     if (balao != null && !e.target.closest('.balao, [data-m]')) fechaBalao(); // um toque fora fecha o balão
     if (anim && !pausa) return pular(); // qualquer toque na tela pula a animação
-    if (e.target.matches('.obj')) { e.target.onanimationend = () => e.target.classList.remove('mexe'); return e.target.classList.add('mexe'); } // só a chaleira do gelo recebe toque: enfeite
+    if (e.target.matches('.obj')) { e.target.onanimationend = () => e.target.classList.remove('mexe'); return e.target.classList.add('mexe'); } // o objeto do campo reage: enfeite
     const b = e.target.closest('button[data-a],button[data-h],button[data-i],button[data-w],button[data-m]');
     if (!b) return;
     const d = b.dataset;

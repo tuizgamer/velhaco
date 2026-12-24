@@ -127,12 +127,14 @@ def clonar(img, area, doador):
     return r[m:-m, m:-m].astype('float32')
 
 
+SOLTAS = ('reta', 'ladra')  # os outros objetos vêm inteiros das folhas de quadros (recortar-chaleira.py e recortar-objetos.py)
+
 # computador
 limpo = ler('01e-rua-computador-vazia-novo')
 for v in ['risca', *VELHAS]:
     img = ler('dr3-4-vazia-novo' if v == 'risca' else f'vl-{v}-computador-novo')
     obj, area = recortar(img, *PC[v])
-    if v != 'gelo':  # a chaleira dela é recortar-chaleira.py
+    if v in SOLTAS:
         peca(img, obj, f'obj-{v}-pc.webp')
     fundo = clonar(img, area, limpo)
     if v == 'desbotada':  # o prendedor pintado embaixo do "?"
@@ -155,7 +157,7 @@ vazio = vazio * (1 - caixote) + espelho * caixote
 for v in VELHAS:
     img = ler(f'vl-{v}-celular-novo')
     obj, area = recortar(img, *CEL[v], folga=45)
-    if v != 'gelo':
+    if v in SOLTAS:
         peca(img, obj, f'obj-{v}-cel.webp')
     salvar(clonar(img, area, vazio), f'chao-{v}-cel.webp', 82, 200)
 
