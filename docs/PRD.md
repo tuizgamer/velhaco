@@ -45,6 +45,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 20 | **Botões do Mascate (23/12/2026, VEL-134):** o jogador perdia a compra porque comprar, rerrolar e seguir eram três tábuas iguais. Agora cada ação é um objeto da cena: comprar e vender = etiqueta grande de papel, embaixo à direita, que só existe com algo escolhido; seguir = giz na pedra, embaixo à esquerda, e diz SEGUIR SEM COMPRAR enquanto não houve compra; rerrolar = etiqueta pequena na caixinha do Pitaco. **Rerrolar também pede confirmação:** o 1º toque explica na lousa o que muda e quanto custa a próxima vez; o 2º, na etiqueta grande, vale. O Mascate continua com 3 Trapaças + 1 Molde. Imagem aprovada: `referencias-design/campo-ideias/ms-botoes-a-computador-novo` |
 | 21 | **Logo, Título e menu novos (23/12/2026, VEL-135):** (a) logo a giz (`lg-final-novo`), sozinho no menu; (b) Título com o logo 7C, o Pitaco dentro do O, e a feira longe, escura, com luzes fracas. **O 7B nunca é usado**; (c) no toque, o Pitaco pisca e grita, a tela escurece e vem o menu; (d) menu de folhetos de cordel presos a um barbante (`mn-3`), no computador e no celular; (e) CONTINUAR, JOGAR e Nova partida aproximam a câmera da gravura da feira, a tela escurece e vem a tela seguinte. O escurecer dura 1,5 segundo nas duas passagens. Animações rápidas: escurece bem mais depressa. Aparelho com movimento reduzido: a câmera não anda, mas a tela escurece e o Pitaco pisca. Todo tempo de animação fica numa tabela só (`src/telas/tempos.js`) e muda pelo menu DEV. Imagens: `referencias-design/logo-e-menu/`. Substitui o Caderno aberto (item 14 da §16.9) e o baú (item 31) |
 | 22 | **Botões e progresso do tutorial (23/12/2026, VEL-136):** as tábuas saem do chão. (a) Na lousa, as ações são a giz e ficam dentro dela: SEGUIR = faixa cheia de giz com letra escura, no pé à direita; Voltar = texto a giz, no pé à esquerda; Pular capítulo = texto no alto à direita, longe do polegar. (b) O progresso conta passos, não só capítulos: ✓ no capítulo feito, uma barra que enche a cada passo no atual e um anel em cada um que falta, na lousa e no bilhete (no bilhete, com metade da largura). Ao rever um capítulo só, aparece apenas a barra dele. (c) Voltar leva à **lousa anterior** e zera os pontos do treino. (d) No campo, o Pitaco fica grande: no computador, de pé no bilhete, na pedra do Extrato, que some durante o treino; no celular, com a cabeça para fora do papel. (e) A faixa da conta sai do treino, porque a fala já diz a conta. Aprovado na prévia, sem imagem nova |
+| 23 | **Versos das cartas (23/12/2026, VEL-137):** cada baralho tem o próprio verso, e o do Inicial é o Clássico. Um verso equipado no Tipógrafo vale para todos. O losango pintado no monte do campo vira verso extra. Extras novos, vendidos no Tipógrafo: Losango, Pitaco, Carranca, Chita, Bandeirinhas, Calçadão, Sanfona, Cata-vento, Pião, Carrossel, Lampião, Caju, Fuxico, Boi-bumbá e Tampinhas (T$40 a T$150, §11.5). Na **primeira vitória** sobre Dona Risca, o jogador também escolhe **de graça 1 entre 3 versos sorteados** entre os que estão à venda e ele ainda não tem, além do Risco. Os 8 atuais são refeitos em 3:4. São 28 versos ao todo, no jogo desde 23/12/2026 (`referencias-design/versos/`) |
 | 24 | **Escolher antes de confirmar (23/12/2026):** no Caminho da Feira e no Evento nada vem marcado, e a placa de confirmar fica apagada e escura até o jogador tocar numa opção (com uma opção só, ela já vem marcada). O mouse em cima mostra o contorno de giz. A **ajuda de campo** (onde a carta cabe, sinais e pontos) nasce desligada e se liga na Pausa; no tutorial ela aparece sempre |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
@@ -646,12 +647,12 @@ O Contraste não tem Molde.
 
 ### 9.3 Dona Risca, a Velha final
 
-**Feito em 20/12/2026 (VEL-63).** Fica nos Desafios, na folha, e o retrato toma o lugar das seis molduras. O verso vem pela conquista "Dona Risca" (difícil, T$20), como os outros exclusivos. Não dá carta especial.
+**Feito em 20/12/2026 (VEL-63).** Fica nos Desafios, na folha, e o retrato toma o lugar das seis molduras. O verso vem pela conquista "Dona Risca" (difícil, T$20), como os outros exclusivos. Não dá carta especial: dá a escolha de 1 verso entre 3 (decisão 23).
 
 - Abre com as 6 letras.
 - 8 fases, sem mapa. **Cada fase usa a regra de uma das seis Velhas**, em ordem sorteada. As fases 7 e 8 repetem duas regras sorteadas.
 - Ao começar cada fase, a Velha daquela regra aparece por trás de Dona Risca.
-- Prêmio: a letra **O**, o final da história e um verso exclusivo (**Risco**).
+- Prêmio: a letra **O**, o final da história, um verso exclusivo (**Risco**) e a escolha de 1 entre 3 versos sorteados, de graça (decisão 23).
 - Não cria regra nova: só combina as que existem.
 - **Campo próprio** ⏳ (decidido em 22 e 23/12/2026, VEL-63 e VEL-120). **Celular:** a mesa dela, de toalha preta, com as mãos cruzadas e o lampião (`campo-ideias/dr1-celular-novo`). **Computador:** o chão dos empates, as pedras da rua cobertas de jogos da velha empatados e quase apagados, com uma mão dela ao lado do tabuleiro (`dr3-4 o chão dos empates`). Até a arte do computador ficar pronta, a luta usa o chão da rua.
 - **Prêmio de campo** ⏳ (decidido em 23/12/2026): quem vence libera um campo para usar sempre: no celular, a mesa de toalha preta; no computador, a sombra dela (`dr3-5 a sombra`). Não é vendido.
@@ -761,7 +762,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 |---|---|---|
 | **Baralheiro** | Vende baralhos e abre a mesa de montagem | Monocromo e Numerólogo, T$60. Trocar 1 espaço custa T$1 |
 | **Ourives** | Vende e funde cartas especiais | 3 ofertas por dia, iguais para todos (dia UTC). Dourada e Vidro T$15, +25% por cópia já comprada. Até 3 compras por dia. 3 iguais e livres viram 1 versão + |
-| **Tipógrafo** | Vende versos, só enfeite | Noite T$40, Cordel T$80, Azulejo T$150 |
+| **Tipógrafo** | Vende versos, só enfeite | **T$40:** Noite, Bandeirinhas, Cata-vento, Fuxico, Calçadão · **T$60:** Chita, Caju, Pião, Losango · **T$80:** Cordel, Tampinhas, Sanfona, Lampião · **T$100:** Carrossel, Boi-bumbá, Carranca · **T$150:** Azulejo, Pitaco |
 | **Brechó** | Compra cartas livres | Paga 20% da base: Dourada e Vidro T$3, versões + T$9 |
 
 ### 11.6 Caderno ✅
@@ -1266,7 +1267,7 @@ MÃO (3:4)                 TABULEIRO (quadrada)
 
 As 2 cópias de Coringa, Limpar e Pedra usam **o mesmo desenho**.
 
-**Versos, todos aprovados:** Clássico (padrão), Noite, Cordel, Azulejo, Roda-gigante e Cume. Faltam desenhar Luto e Risco.
+**Versos:** 28, em 3:4 (decisão 23). Um por baralho (o do Inicial é o Clássico), 18 à venda no Tipógrafo e 4 de conquista (Roda-gigante, Cume, Luto e Risco). A mesma imagem plana serve para o monte da partida, a escolha do baralho e o Armazém.
 
 **Guardado para o futuro:** o Vidro B, um vitral (§20.3).
 

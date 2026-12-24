@@ -91,7 +91,7 @@ export function encerrar(run) {
   let caos = false;
   if (venceu && run.boss && !velhas().includes(run.boss)) {
     gravar(VELHAS, JSON.stringify([...velhas(), run.boss]));
-    if (run.boss !== 'risca') guardarColecao(ARM.setPending(col, run.boss, run.seed)); // a Risca não dá carta especial
+    guardarColecao(ARM.setPending(col, run.boss, run.seed)); // carta especial; da Dona Risca, um verso
     const u = COL.unlockDecks(col, velhas().length);
     caos = u !== col;
     guardarColecao(u);

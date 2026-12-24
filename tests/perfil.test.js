@@ -71,13 +71,13 @@ describe('perfil: fim da partida', () => {
     expect(P.banco()).toBe(saldo);
     expect(P.partidaSalva()).toBeNull();
   });
-  it('vence Dona Risca: grava a Velha, mas não deixa carta pendente', () => {
+  it('vence Dona Risca: grava a Velha e deixa o verso grátis para escolher', () => {
     guarda.set('velhaco.bosses', JSON.stringify(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']));
     const r = vencer(P.novaPartida('risca'));
     expect(r.boss).toBe('risca');
     P.encerrar(r);
     expect(P.velhas()).toEqual(['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']);
-    expect(P.colecao().pend).toBeNull();
+    expect(P.colecao().pend.boss).toBe('risca');
     expect(P.colecao().ach).toEqual(expect.arrayContaining(['velhas6', 'risca']));
     expect(P.partidaSalva()).toBeNull();
   });

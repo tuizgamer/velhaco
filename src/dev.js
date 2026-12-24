@@ -4,6 +4,7 @@ import { DECK_IDS } from './content/decks.js';
 import { BOSSES, VELHAS } from './content/bosses.js';
 import { SPECIALS, createRun, endTurn } from './engine/index.js';
 import { grantCard, grantDeck } from './meta/colecao.js';
+import { setPending } from './meta/armazem.js';
 import { acordar, falar, VOZES } from './som/efeitos.js';
 import { TEMPOS, ajustarTempo, tempo } from './telas/tempos.js';
 import { colecao, guardarColecao, guardarBanco, gravar, ler, velhas } from './meta/perfil.js';
@@ -71,7 +72,7 @@ d.querySelector('[data-dev="tudo"]').addEventListener('click', () => { // baralh
 d.querySelector('[data-dev="risca"]').addEventListener('click', () => { // as 7 Velhas, as conquistas e os versos delas
   gravar('velhaco.bosses', JSON.stringify(VELHAS.map(b => b.id)));
   const c = colecao(), ach = [...new Set([...c.ach, 'velhas6', 'risca'])], own = [...new Set([...c.backs.own, 'luto', 'risco'])];
-  guardarColecao({ ...c, ach, backs: { ...c.backs, own } });
+  guardarColecao(setPending({ ...c, ach, backs: { ...c.backs, own }, pend: null }, 'risca', Date.now())); // e a escolha do verso grátis
   location.reload();
 });
 d.querySelector('[data-dev="zero"]').addEventListener('click', () => { // as escolhas deste menu ficam

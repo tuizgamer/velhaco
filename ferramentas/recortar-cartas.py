@@ -305,17 +305,6 @@ a = np.asarray(alfa, float)[..., None] / 255
 cor = (PRETO * (1 - luz) + BRANCO * luz) * a + BRANCO * (1 - a)
 salvar(Image.fromarray(np.dstack([cor, fora]).clip(0, 255).round().astype('uint8'), 'RGBA'), 'mono-wild', 340, 86)
 
-# ---- Versos (folha 2, linha do meio). Luto e Risco vêm de folha própria (v2_versos_luto_risco.jpg)
-PROPRIOS = {'luto': (257, 117, 1247, 1332), 'risco': (1329, 117, 2319, 1332)}
-for k, nome in enumerate(('classico', 'noite', 'cordel', 'azulejo', 'roda', 'cume', 'luto', 'risco')):
-    x = 204 + 368 * k
-    im = (abrir('v2_versos_luto_risco.jpg')(*PROPRIOS[nome]) if nome in PROPRIOS else folha2(x, 535, x + 328, 917)).convert('RGBA')
-    w, h = im.size
-    m = Image.new('L', (w * 4, h * 4), 0)
-    ImageDraw.Draw(m).rounded_rectangle((6, 6, w * 4 - 7, h * 4 - 7), (60 if nome in PROPRIOS else 22) * 4, fill=255)
-    im.putalpha(m.resize((w, h), Image.LANCZOS))
-    salvar(im, f'verso-{nome}', 400)
-
 # ---- Numerólogo em alta (cartas-numerologo/): régua, grade do papel e desenhos soltos
 ESTAMPA = {'Y': (163.6, 501, 665), 'G': (107, 479, 640)}  # passo e dois eixos de espelho, em px; as listras não precisam
 for nome, f in {'01-regua-vermelha': 'R', '02-regua-amarela': 'Y', '03-regua-verde': 'G', '04-regua-azul': 'B'}.items():
