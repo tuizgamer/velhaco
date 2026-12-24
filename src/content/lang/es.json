@@ -519,6 +519,7 @@
   "cp.sub.common": "Comunes",
   "cp.sub.action": "Acciones",
   "cp.sub.special": "Especiales",
+  "cp.sub.fin": "Acabados",
   "cp.count": "{n} de {max} vistos",
   "cp.unseen": "Aún no visto",
   "cp.h.card": "Aparece en la mano o en el tablero.",

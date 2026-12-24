@@ -580,7 +580,9 @@ Os efeitos valem **na ordem da bandeja**: a da compra, ou a que o jogador fizer 
 
 ### 8.2 Acabamentos ✅
 
-Uma Trapaça pode vir com acabamento. O efeito vale 1 vez por forma que pontua. **Mudou em 23/12/2026** (regras 1.17.0): o Prisma é o mais raro, o mais caro e o mais forte; antes o Holo rendia quase o dobro dele.
+Uma Trapaça pode vir com acabamento. **Visual** (decidido em 23/12/2026, VEL-118): a tampinha inteira muda. Brilho = ouro polido com raios largos; Holo = prata com anéis; Prisma = cristal lapidado. O padrão se reconhece sem a cor, e o desenho da Trapaça é o mesmo. Folhas em `src/arte/mesa/tampas-*.webp`, feitas por `ferramentas/recortar-acabamentos.py`. Levar às cartas numeradas fica para depois.
+
+O efeito vale 1 vez por forma que pontua. **Mudou em 23/12/2026** (regras 1.17.0): o Prisma é o mais raro, o mais caro e o mais forte; antes o Holo rendia quase o dobro dele.
 
 | Acabamento | Chance | Efeito | Custo extra |
 |---|---|---|---|

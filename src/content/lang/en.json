@@ -519,6 +519,7 @@
   "cp.sub.common": "Common",
   "cp.sub.action": "Actions",
   "cp.sub.special": "Special",
+  "cp.sub.fin": "Finishes",
   "cp.count": "{n} of {max} seen",
   "cp.unseen": "Not seen yet",
   "cp.h.card": "Shows up in your hand or on the board.",
