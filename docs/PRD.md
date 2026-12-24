@@ -367,7 +367,7 @@ Cartas sem Valor contam como 0 na soma. Elas ajudam a fechar formas por Família
 4. O tabuleiro procura formas, pontua na hora e derruba as cartas. Se surgirem novas formas, repete.
 
 **Outra ação**
-- **Descartar:** troca 1 carta da mão por outra. São 3 por fase. Não gasta jogada. Com o tabuleiro cheio e sem Limpar na mão, é a única saída.
+- **Descartar:** troca 1 carta da mão por outra. São 3 por fase. Não gasta jogada. Com o tabuleiro cheio e sem Limpar na mão, é a única saída. Com a mesa vazia e só Limpar na mão, sem descartes, o jogo dá 1 (regras 1.18.0).
 
 ### 6.4 Ligações
 
@@ -541,7 +541,7 @@ A coluna **Objeto** é 🆕: é o que a arte desenha na tampinha. Cada Trapaça 
 | Trapaça (id) | Grupo | Raridade | Efeito | Objeto |
 |---|---|---|---|---|
 | Soma dupla (`plus`) | Família | Comum | Cada + soma o dobro | Ábaco pequeno |
-| Arlequim (`arco`) | Família | Incomum | +2 Xis por Família diferente na forma | Retalho de losangos |
+| Arlequim (`arco`) | Família | Incomum | +1 Xis por Família diferente na forma (era +2 até a 1.17.0) | Retalho de losangos |
 | Clã fechado (`mono`) 🔒 | Família | Rara | Forma de uma Família só: Xis ×2 | Lacre de cera |
 | Dobro de × (`sym`) | Tipo | Comum | Cada × multiplica por 1 a mais | Tesoura aberta |
 | Zero à esquerda (`zero`) | Tipo | Incomum | O Valor 0 multiplica por 2, em vez de 1 | Rosquinha de feira |
@@ -553,7 +553,7 @@ A coluna **Objeto** é 🆕: é o que a arte desenha na tampinha. Cada Trapaça 
 | Esquadro (`diag`) | Posição | Comum | Linhas diagonais: +30 Bolas | Esquadro |
 | Rei do meio (`centro`) | Posição | Incomum | Forma que passa pelo centro: Bolas ×2 | Pião com coroa |
 | Quatro cantos (`canto`) | Posição | Comum | Cada carta da forma num canto: +T$1 | Cantoneira de latão |
-| Pé no chão (`chao`) 🔒 | Posição | Incomum | Forma toda na fileira de baixo: Bolas ×2 | Alpargata |
+| Pé no chão (`chao`) 🔒 | Posição | Incomum | Forma que toca a fileira de baixo: Bolas ×2 | Alpargata |
 | Torre de vigia (`torre`) 🔒 | Posição | Rara | Forma que toca a fileira de cima: +3 Xis | Luneta de papelão |
 | Efeito dominó (`casc`) | Cascata | Comum | +1 Xis a mais por nível de cascata | Dominó |
 | Cofrinho (`cofre`) 🔒 | Cascata | Incomum | Cada cascata rende T$1 | Porquinho de barro |

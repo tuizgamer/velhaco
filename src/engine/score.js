@@ -60,7 +60,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
     else if (id === 'diag' && (df === n + 1 || df === n - 1)) { acc += 30; steps.push('+30'); age(id, '+', 30); }
     else if (id === 'centro' && mid.some(i => touch.has(i))) { acc *= 2; steps.push(t('step.centro')); age(id, '×', 2); }
     else if (id === 'trio' && all.every(c => isNum(c) && c.n === all[0].n)) { acc *= 3; steps.push(t('step.trio')); age(id, '×', 3); }
-    else if (id === 'chao' && cells.every(i => i >= n * (n - 1))) { acc *= 2; steps.push(t('step.chao')); age(id, '×', 2); }
+    else if (id === 'chao' && cells.some(i => i >= n * (n - 1))) { acc *= 2; steps.push(t('step.chao')); age(id, '×', 2); }
     else if (id === 'canto') {
       const k = cells.filter(i => corners.includes(i)).length;
       if (k) { coins += k; steps.push(t('step.canto', { n: k })); age(id, 'T$', k); }
@@ -81,7 +81,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
   ms.forEach(({ id, fin }, i) => {
     if (id === 'mult') { mult += 1; age(id, '+', 1); }
     else if (id === 'casc') { mult += lvl; if (lvl > 0) age(id, '+', lvl); }
-    else if (id === 'arco') { mult += 2 * kinds; age(id, '+', 2 * kinds); }
+    else if (id === 'arco') { mult += kinds; age(id, '+', kinds); }
     else if (id === 'mono' && kinds === 1) { mult *= 2; age(id, '×', 2); }
     else if (id === 'torre' && cells.some(i => i < n)) { mult += 3; steps.push(t('step.torre')); age(id, '+', 3); }
     if (fin === 'holo') { mult += 3; steps.push(t('step.holo')); acab(i, '+', 3); }

@@ -149,8 +149,10 @@ describe('Trapaças de posição', () => {
     const mid = [E, E, E, C('R', 'a', 1), C('R', 'b', 1), C('R', 'c', 1), E, E, E];
     expect(sc(mid, ['canto']).coins).toBe(0);
   });
-  it('chão: forma toda na fileira de baixo → Bolas ×2; não vale fora dela', () => {
+  it('chão: forma que toca a fileira de baixo → Bolas ×2; não vale fora dela', () => {
     expect(sc(R3(), ['chao']).chips).toBe(22);
+    const pe = [E, E, C('R', 'a', 5), E, E, C('R', 'b', 2), E, E, C('R', 'c', 4)]; // em pé: só o pé toca
+    expect(sc(pe, ['chao']).chips).toBe(22);
     const up = top(C('R', 'a', 5), C('R', 'b', 2), C('R', 'c', 4));
     expect(sc(up, ['chao']).chips).toBe(11);
   });

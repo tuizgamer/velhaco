@@ -12,7 +12,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape, junta } from './score.js';
 
-export const ENGINE_VERSION = '1.17.0';
+export const ENGINE_VERSION = '1.18.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
@@ -66,8 +66,16 @@ function mkDeck(run) {
   return shuffle(run, d);
 }
 function draw(run) {
-  if (!run.deck.length) run.deck = mkDeck(run);
+  if (!run.deck.length) { // monte vazio: embaralha as usadas, com as melhoradas e as ganhas (sem usadas, só no treino e nos testes)
+    run.deck = run.usadas.length ? shuffle(run, run.usadas) : mkDeck(run);
+    run.usadas = [];
+  }
   return run.deck.pop();
+}
+// a carta saiu de jogo (pontuou, Limpar ou descarte): volta quando o monte acabar. Gelo não é carta; Coringa e Pedra voltam como eram
+function usar(run, c) {
+  if (isFixed(c) && !c.a) return;
+  run.usadas.push(c.a === 'wild' ? { c: 'W', a: 'wild' } : c.a === 'pedra' ? { a: 'pedra' } : c);
 }
 function fill(run) {
   while (run.hand.length < R.HAND_SIZE) run.hand.push(draw(run));
@@ -111,7 +119,7 @@ export function createRun(seed, opts = {}) {
     deckId: DECKS[opts.deck] ? opts.deck : 'inicial', specials: (opts.specials ?? ECO.GIFT.slots).filter(e => SPECIALS.includes(e)).slice(0, ECO.SLOTS), // baralho e especiais dos espaços (sem opts = presente inicial)
     size: 3, blind: 0, coins: 0, mods: [], lv: { Linha: 0, T: 0, Quadrado: 0, Z: 0 }, score: 0,
     pool: Array.isArray(opts.pool) ? [...new Set(opts.pool.filter(id => MODS.some(m => m.id === id)))].sort() : null, // Mascate só oferece estas Trapaças (null = todas); a UI passa as liberadas (E4 3/3)
-    deck: [], hand: [], board: Array(9).fill(null),
+    deck: [], usadas: [], hand: [], board: Array(9).fill(null),
     offer: [], rounds: 0, gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
     moves: 0, disc: 0, target: 0, phase: 'play', // preenchidos por startBlind
     st: mkStats(),
@@ -199,7 +207,7 @@ function resolve(run) {
     const cofre = lvl > 0 ? run.mods.findIndex(m => (m.id ?? m) === 'cofre') : -1;
     if (cofre >= 0) junta(ag, { i: cofre, op: 'T$', n: 1 });
     frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, ag, lvl, score: run.score });
-    clr.forEach(i => (run.board[i] = null));
+    clr.forEach(i => { usar(run, run.board[i]); run.board[i] = null; });
     const caiu = descer(run.board, run.size, [...clr]);
     frames.push({ board: run.board.slice(), caiu, score: run.score });
   }
@@ -207,6 +215,9 @@ function resolve(run) {
 }
 
 const stuck = run => isFull(run.board) && !run.hand.some(h => h.a === 'clear') && !run.disc;
+// mesa vazia e mão só de Limpar: não há o que jogar. Sem trocas, ganha 1 (só acontece de verdade no Caos)
+const soLimpar = run => run.hand.every(h => h.a === 'clear') && run.board.every(c => !c);
+const destravar = run => { if (!run.tutorial && run.phase === 'play' && !run.disc && soLimpar(run)) run.disc = 1; };
 
 // Fecha a jogada: completa a mão, pontua e vê se a fase acabou. free = não gasta jogada (Pular). Exportada só para os testes.
 export function endTurn(run, free) {
@@ -218,6 +229,7 @@ export function endTurn(run, free) {
   if (run.tutorial) return res;
   if (run.score >= run.target) win(run);
   else if (run.moves <= 0 || stuck(run)) run.phase = 'lost';
+  destravar(run);
   return res;
 }
 
@@ -314,6 +326,8 @@ const HANDLERS = {
     if (run.phase !== 'play' || !card || !(i >= 0 && i < run.board.length)) return null;
     if (card.a === 'clear') {
       if (!run.board[i]) return null;
+      usar(run, run.board[i]);
+      usar(run, card);
       run.board[i] = null;
     } else {
       if (run.board[i]) return null;
@@ -327,11 +341,13 @@ const HANDLERS = {
   },
   discard(run, { h }) {
     if (run.phase !== 'play' || !run.hand[h] || !run.disc) return null;
+    usar(run, run.hand[h]);
     run.hand[h] = draw(run);
     run.disc--;
     run.st.disc++;
     if (bossOf(run) === 'ladra') run.coins = Math.max(0, run.coins - 1);
     if (!run.tutorial && stuck(run)) run.phase = 'lost';
+    destravar(run);
     return { frames: [], log: [] };
   },
   buy(run, { o }) {

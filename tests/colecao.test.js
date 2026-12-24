@@ -75,7 +75,7 @@ describe('especiais nos espaços', () => {
   });
   it('quando o baralho recomeça, as mesmas especiais voltam', () => {
     const run = mk('mono', ['ouro', 'vidro+', 'pedra']);
-    run.deck.length = 0; // força a reconstrução na próxima compra
+    run.usadas = run.deck.splice(0); // monte vazio: a próxima compra embaralha as usadas
     apply(run, { t: 'discard', h: 0 });
     const d = [...run.deck, ...run.hand];
     expect(d.filter(c => c.e === 'ouro').length).toBe(1);

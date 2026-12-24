@@ -224,6 +224,7 @@ export function montar(el, params, ir) {
     const nova = sel != null && novidade(run.hand[sel]);
     if (nova) return nova;
     if (cheio()) return t('pt.cheio');
+    if (run.hand.every(h => h.a === 'clear') && run.board.every(x => !x)) return t('pt.so.limpar');
     if (levou && run.actions.at(-1).t === 'go') return levou; // até a 1ª jogada da fase
     return run.actions.some(a => a.t === 'place') ? '' : t('msg.start');
   }
