@@ -68,6 +68,7 @@
   #tela .evento .ev-lista:not(:has(> :nth-child(5))) > .ev-op[aria-disabled="true"] .ev-t { margin-right: calc(-8 * var(--k)); }
   #tela .evento .ev-op[aria-disabled="true"] > :is(.ev-t, :first-child) { opacity: .5; }
   #tela .evento .ev-falta { align-self: flex-start; margin: 0; padding: 0 5px; border: 1px dashed var(--giz); border-radius: 4px; color: var(--giz); font: italic 800 11px/1.15 var(--letra-texto); rotate: -2deg; }
+  #tela .evento .ev-falta.sem { border-color: #FF9E91; color: #FF9E91; }
 
   /* Banco: 5 opções, a primeira na linha inteira e os 4 Moldes em 2 x 2 */
   #tela .evento .ev-lista:has(> :nth-child(5)) { left: 12.19%; top: 64.4%; width: 75.62%; height: 22.13%; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); }

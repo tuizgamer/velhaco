@@ -47,6 +47,8 @@ FOLHAS = {
     'ds-icones-tinta-3-novo.jpeg': {
         'tinta-tela-sair': (140, 220, 570, 650), 'ic-pergaminho': (820, 210, 1210, 650), 'tinta-pular': (1440, 310, 1900, 550), 'tinta-trocar': (2110, 220, 2550, 650),
         'tinta-limpar': (810, 850, 1220, 1300), 'tinta-voltar': (1450, 960, 1890, 1200)},
+    '../armazem/arm-icones-tinta-novo.jpeg': {  # vendedores do Armazém
+        'aba2-ic-deck': (110, 520, 670, 990), 'aba2-ic-gold': (750, 510, 1300, 1010), 'aba2-ic-type': (1450, 510, 1910, 1010), 'aba2-ic-thrift': (2030, 520, 2570, 990)},
 }
 for folha, nomes in FOLHAS.items():
     a = alfa_tinta(ler(folha))

@@ -18,7 +18,10 @@ export const TEMPOS = {
   gelo: ['Partida', 'Gelo rachando', 350],
   carimbo: ['Partida', 'Carimbo batendo', 180],
   risca: ['Partida', 'Dona Risca chega', 1800],
-  faixa: ['Partida', 'Faixa de abertura da fase', 1000],
+  faixa: ['Partida', 'Faixa de abertura da fase', 2000],
+  chaleira: ['Partida', 'Chaleira da Velha do Gelo treme e solta vapor', 1200],
+  leque: ['Armazém', 'Cartas se abrem atrás do escolhido', 220],
+  objeto: ['Partida', 'Objeto da Velha (ou o milho) reage ao toque', 1000],
   dica: ['Tutorial', 'Carta e casa da dica pulsam', 1000],
 };
 const mudados = {};

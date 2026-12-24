@@ -3,3 +3,4 @@ export { ENGINE_VERSION, SPECIALS, targetOf, createRun, apply, replay, endTurn, 
 export { findShapes, links, isFixed, cellsOf, isFull, shapeName, isNum, allDiff, contrasteGaps } from './board.js';
 export { scoreShape, junta } from './score.js';
 export { defeatTip } from './tips.js';
+export { cartasDaPartida } from './baralho.js';

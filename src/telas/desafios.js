@@ -18,13 +18,13 @@ export function montar(el, _, ir) {
   const gravura = b => `<i class="ab-g ${tapada(b) ? 'ds-preto' : 'gv-' + b.id}" aria-hidden="true"></i>`;
   const html = () => {
     const b = VELHAS[ix], risca = b.id === 'risca', fora = tapada(b), letras = ganhas.map(id => LETRA[id]);
-    const selo = ganhas.includes(b.id) ? `<span class="ds-selo"><b>${esc(t('boss.done'))}</b></span>` : '';
+    const selo = ganhas.includes(b.id) ? `<span class="ds-selo selo-${esc(b.id)}" role="img" aria-label="${esc(t('boss.done'))}"></span>` : '';
     const nome = VELHAS.map(v => {
       const tem = ganhas.includes(v.id), cls = [tem && 'on', v === b && 'aqui', v.id === 'risca' && 'sete'].filter(Boolean).join(' ');
       return `<i${cls ? ` class="${cls}"` : ''} aria-hidden="true">${tem ? LETRA[v.id] : v.id === 'risca' ? '?' : ''}</i>`;
     }).join('');
-    const enfrentar = botaoTinta(t('ds.enfrentar'), { a: 'jogar' })
-      .replace('<button', `<button aria-label="${esc(`${t('ds.enfrentar')}: ${b.name}`)}"${fora ? ' aria-disabled="true"' : ''}`);
+    const rot = t(ganhas.includes(b.id) ? 'ds.revanche' : 'ds.enfrentar'), enfrentar = botaoTinta(rot, { a: 'jogar' })
+      .replace('<button', `<button aria-label="${esc(`${rot}: ${b.name}`)}"${fora ? ' aria-disabled="true"' : ''}`);
     const seta = (a, aria) => `<button class="seta ${a}" type="button" data-a="${a}" data-k="${a}" aria-label="${esc(aria)}"></button>`;
     // .abertura: a mesma parede, barbante, folheto e livreto aberto (abertura.css)
     return `<section class="tela parede abertura desafios"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('m.boss'))}</h1></div><div class="corda"></div>`

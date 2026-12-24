@@ -15,10 +15,13 @@ import './estilo/ui.css';
 import './estilo/folhas.css';
 import './estilo/folha-rua.css';
 import './estilo/parede.css';
+import './estilo/loja.css';
 import './estilo/evento.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
 import './estilo/opcoes.css';
+import './estilo/ver-baralho.css';
+import { cartasDaPartida, createRun } from './engine/index.js';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
@@ -33,6 +36,7 @@ import { carimbo, caixote, gralha } from './pecas/mesa.js';
 import { lousa, lousaTopo } from './pecas/lousa.js';
 import { giz } from './pecas/giz.js';
 import { oferta } from './pecas/oferta.js';
+import { moeda, faltam, motivo, par as capaPar, produto, painel } from './pecas/loja.js';
 import { faixaFase } from './pecas/faixa.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
@@ -43,7 +47,7 @@ import { mini } from './pecas/formas.js';
 import { FORMAS, cartaForma } from './pecas/formas.js';
 import { capaBaralho } from './pecas/amostra.js';
 import { bola, xis, comSimbolos } from './pecas/simbolos.js';
-import { balaoTampa, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao } from './pecas/quadros.js';
+import { balaoTampa, quadroBaralho, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 import { letra } from './pecas/caderno.js';
 
@@ -78,7 +82,7 @@ const blocos = () => [
     ['animação', { c: NUM[2], clr: true, pop: '+120' }], ['coringa na mesa', { c: { c: 'G', a: 'wild' } }], ['gelo', { c: { x: 1 } }], ['pedra', { c: { x: 1, a: 'pedra' } }],
   ].map(([l, o]) => item(unica(o), l)).join('') + item(tab(3, TAB3), 'tabuleiro 3×3 com ligações') + item(tab(4, TAB3), 'tabuleiro 4×4')),
   bloco('Lousa do tutorial', item(`<div class="lousa-amostra">${lousa({ topo: lousaTopo(t('tut.cap.2'), { cap: 2, total: 9, passo: 2, de: 5, aria: t('tut.prog', { c: 3, cs: 9, n: 2, de: 5 }) }, `<button class="lousa-link">${esc(t('tut.pular'))}</button>`), titulo: t('tut.2.1.t'), visual: `<div class="lousa-cartas">${NUM.slice(0, 3).map(c => carta(c)).join(`<span class="lousa-sinal">${giz('+')}</span>`)}</div>`, fala: t('tut.2.1'), botoes: `<button class="lousa-link volta">${esc(t('tut.voltar'))}</button><button class="lousa-seguir">${esc(t('shop.next'))}</button>` })}</div>`, 'com 3 cartas')),
-  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(gralha(t('pt.cheio')), 'gralha com fala')),
+  bloco('Carimbo, baralho e gralha', item(carimbo(false), 'parado') + item(carimbo(true), 'batendo') + item(caixote(54), 'caixote') + item(caixote(54, 'inicial', true), 'caixote que se toca') + item(gralha(t('pt.cheio')), 'gralha com fala')),
   bloco('Bilhete do tutorial (no campo)', item(gralha(t('tut.0.5'), 'asas', `<button class="bl-link">${esc(t('tut.voltar'))}</button><button class="bl-link">${esc(t('tut.pular'))}</button>${botaoTinta(t('shop.next'), { a: 'licao' })}`), 'com SEGUIR')),
   bloco('Plaquinha', [[320, 580], [540, 580], [580, 580], [6700, 6700]].map(([s, m]) => item(plaquinha({ score: s, target: m }), `${s} / ${m}`)).join('')),
   bloco('Faixa de abertura da fase', item(faixaFase({ fase: 'FASE 3/8', meta: 450 }), 'sem Velha') + item(faixaFase({ fase: 'FASE 8/8', meta: 2400, velha: bossById('eclipse').name }), 'com Velha')),
@@ -108,7 +112,7 @@ const blocos = () => [
     + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
   bloco('Regras: abas de papel (a aberta é de couro claro, com alfinete) e cartões de forma', item(`<div class="regras"><nav class="abas" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')
     + FORMAS.map(fm => item(`<div class="regras"><div class="formas">${cartaForma(fm)}</div></div>`, fm[0])).join('')),
-  bloco('Armazém: abas dos vendedores (tábua, ícone solto, selo na selecionada)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
+  bloco('Armazém: abas dos vendedores (ícone e nome; a ativa com fundo de tinta)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
   bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
     + item(`<div class="folha-rua estatica">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), on: true, a: 'dicas' })}${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: false, a: 'rapido' })}</div>`, 'interruptor ligado e desligado')
     + item(`<div class="folha-rua estatica">${botaoTinta(t('pa.cont'), { a: 'fechar' })}${botaoTinta(t('pa.cont'), { a: 'fechar' }, true)}</div>`, 'botão de tinta: escuro e claro')
@@ -120,14 +124,16 @@ const blocos = () => [
     + item(`<div class="folha-rua estatica">${quadroPausa({ fase: t('shop.title'), dicas: false, mus: true, sfx: true, rapido: false, tela: '', mapa: false, treino: true })}</div>`, 'pausa no treino')
     + item(`<div class="folha-rua estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
+  bloco('Ver o baralho (folha que abre no monte)', item(`<div class="folha-rua estatica">${quadroBaralho(cartasDaPartida(createRun('GALERIA', {})))}</div>`, 'todas as cartas')),
   bloco('Escolha do baralho: folhetos e avisos', [['inicial'], ['mono'], ['num', true], ['caos', true], ['fauna', true], ['espaco', true]].map(([id, fora]) => item(`<div class="baralhos"><div class="monte">${capaBaralho(id, fora)}</div></div>`, id + (fora ? ' (trancado)' : ''))).join('')
     + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('dk.conf.sim'), nao: t('dk.conf.nao') }), 'confirmação de nova partida')
     + item(`<div class="folha-rua estatica extrato aviso">${quadroVersao(12)}</div>`, 'as regras mudaram')),
   bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + [0, 5, 13].map(n => item(barra(n, 13, n + '/13'), `barra de progresso à tinta: ${n}/13`)).join('')),
-  bloco('Mesa de montagem (celular em pé): espaços e volume', item(`<div class="mesa-montagem"><div class="corpo"><div class="cartas"><button class="bt slot" type="button">${especial('ouro')}<b>${esc(t('card.ouro'))}</b><span class="etq">${esc(t('mt.swap', { fee: 1 }))}</span></button><button class="bt slot" type="button">${especial('vidro')}<b>${esc(t('card.vidro'))}</b><span class="etq sem">${esc(t('mt.nocoin'))}</span></button><span class="slot vazio"><span class="oco"><i aria-hidden="true">+</i><b>${esc(t('mt.vazio'))}</b></span><span class="etq tr">${esc(t('mt.fromcol'))}</span></span></div></div></div>`, 'carta com etiqueta de troca, etiqueta apagada (sem T$) e espaço vazio')
+  bloco('Armazém e Mesa: produtos (normal, escolhido, trancado) e folheto do escolhido (comprar, faltam, motivo)', item(`<div class="mz loja amostra"><div class="gr">${produto({ k: 'g1', id: 'num', arte: capaPar('num'), nome: t('dk.name.num'), estado: moeda(60) })}${produto({ k: 'g2', id: 'ouro', arte: especial('ouro'), nome: t('card.ouro'), estado: moeda(15), sel: true })}${produto({ k: 'g3', id: 'caos', arte: capaPar('caos'), nome: t('dk.name.caos'), estado: esc(t('dk.lock.fauna')), fora: true })}</div>`
+    + `${painel({ arte: especial('ouro'), nome: t('card.ouro'), acao: botaoTinta(t('arm.buy', { n: 15 }), { a: 'carta' }) })}${painel({ arte: capaPar('num'), nome: t('dk.name.num'), acao: faltam(18, 60) })}${painel({ nome: t('mt.sem'), acao: motivo(t('mt.why.full')) })}</div>`, 'peças de loja.js')
     + item(`<div class="fopx amostra">${barraSom('sfx', t('cfg.sfx'), 0)}${barraSom('mus', t('cfg.mus'), 5)}${barraSom('sfx', t('cfg.sfx'), 10)}</div>`, 'volume das Opções: 0, 5 e 10')),
   bloco('Evento e Recompensa: cartões de escolha (toque seleciona, a placa confirma)', item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: '<i class="ui-ic ic-pular" aria-hidden="true"></i>', texto: t('ev.banco.o0'), i: 0 })}${opcaoEv({ icone: mini('Quadrado', FORMAS[2][1]), texto: t('ev.banco.m', { shape: t('molde.Quadrado'), lv: 0, next: 1 }), i: 1, sel: true })}</div>`, 'normal e selecionada (borda dourada e ✓)')
-    + item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: especial('ouro'), texto: t('ev.ourives.o0'), i: 0 })}${opcaoEv({ icone: '<i class="ev-cap" aria-hidden="true">T$8</i>', texto: t('ev.ourives.o1', { n: 8 }), i: 1, off: true, motivo: t('ev.falta') })}</div>`, 'sem saldo (tracejada, selo "Falta T$")')
+    + item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: especial('ouro'), texto: t('ev.ourives.o0'), i: 0 })}${opcaoEv({ icone: '<i class="ev-cap" aria-hidden="true">T$8</i>', texto: t('ev.ourives.o1', { n: 8 }), i: 1, off: true, sem: true, motivo: t('falta.tostoes', { n: 8 }) })}</div>`, 'sem saldo (tracejada, selo vermelho "Faltam T$ n")')
     + item(`<div class="recompensa"><div class="corpo"><div class="ev-lista" role="radiogroup">${opcaoRw({ id: 'vidro+', arte: especial('vidro+'), sel: true })}${opcaoRw({ id: 'pedra', arte: especial('pedra') })}</div></div></div>`, 'recompensa: selecionada e normal')
     + item(placa(t('ev.ok'), '', { a: 'ok' }) + placa(t('rw.take'), '', { a: 'levar' }, true), 'placas de couro (ativa e apagada)')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),

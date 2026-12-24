@@ -43,6 +43,29 @@ test('cada carta é uma jogada: gasta 1, a mão volta a 5 e não há desfazer', 
   await expect(page.locator('[data-a="undo"], button.carimbo')).toHaveCount(0);
 });
 
+test('tocar no monte mostra o baralho: todas as cartas e, na outra aba, as que já saíram apagadas', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await numerada(page);
+  await page.locator('.casa.alvo').first().click();
+  await expect(page.locator('.partida.anim')).toHaveCount(0);
+  const monte = page.locator('button.baralho'), folha = page.locator('.vb'), n = Number(await monte.locator('b').textContent());
+  await monte.click();
+  await expect(folha.getByRole('tab', { selected: true })).toHaveText('Todas as cartas');
+  const max = await folha.locator('.vb-leque > i').count();
+  await expect(folha.locator('p.vb-tudo')).toHaveText(`${max} cartas`);
+  await shot(page, 'partida-baralho-tudo', info);
+  await page.keyboard.press('ArrowRight');
+  await expect(folha.getByRole('tab', { selected: true })).toHaveText('Ainda no monte');
+  await expect(folha.locator('p.vb-monte')).toContainText(`Faltam ${n} de ${max}`);
+  await expect(folha.locator('.vb-leque > i.fora')).toHaveCount(max - n);
+  await shot(page, 'partida-baralho-monte', info);
+  await page.keyboard.press('Escape');
+  await expect(folha).toBeHidden();
+  await expect(monte).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
 // joga até uma carta fechar uma forma; na semente TESTE1, isso dá 432 pontos e passa as fases 1 e 2
 async function pontuar(page) {
   for (let k = 0; k < 12; k++) {
@@ -322,8 +345,8 @@ for (const [w, h] of [[360, 640], [390, 844]])
 test('celular em pé: cada peça no lugar dela na imagem do chão da rua', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await abrir(page);
-  // centro x e y, em % da tela, medidos em campo-ideias/01b
-  const REF = { '.mn .ui-ic': [8.8, 4.4], '.barra span': [50, 4.5], '.placa .num': [50, 12.5], '.tamps': [50, 23.1], '.tabuleiro': [50, 45.9], '.mao .carta:first-child': [12, 74.9], '.bt.desc': [27.1, 92.6], '.baralho': [73.6, 92.6] };
+  // centro x e y, em % da tela, medidos em campo-ideias/01b; o topo é a lousinha (referencias-design/placar-do-campo)
+  const REF = { '.mn .ui-ic': [11.3, 4.2], '.barra span': [51.9, 4.2], '.lousinha': [50, 8.8], '.tamps': [50, 23.1], '.tabuleiro': [50, 45.9], '.mao .carta:first-child': [12, 74.9], '.cont.jog': [50, 83.5], '.bt.desc': [27.1, 92.6], '.baralho': [73.6, 92.6] };
   for (const [s, [x, y]] of Object.entries(REF)) {
     const b = await page.locator(s).boundingBox();
     expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - x), `${s} x`).toBeLessThan(2);
@@ -331,20 +354,68 @@ test('celular em pé: cada peça no lugar dela na imagem do chão da rua', async
   }
 });
 
-test('celular em pé: a mesa da Dona Risca tem as peças no lugar e a regra entre o trilho e as tampinhas', async ({ page }) => {
+test('celular em pé: a mesa da Dona Risca tem as peças no lugar e os pontos e a regra em 2 colunas, acima das tampinhas', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await abrir(page, '?semente=TESTE1&velha=risca');
   // centro x e y, em % da tela: campo-ideias/dr1, com o topo 2,4% mais alto em 9:16 para caber a regra
-  const REF = { '.placa .num': [50, 15.8], '.tamps': [50, 25.2], '.tabuleiro': [50, 45.9], '.bt.desc': [26.5, 92.4], '.baralho': [73.5, 92.4] };
+  const REF = { '.placa .num': [31, 15.4], '.tamps': [50, 25.2], '.tabuleiro': [50, 45.9], '.bt.desc': [26.5, 92.4], '.baralho': [73.5, 92.4] };
   for (const [s, [x, y]] of Object.entries(REF)) {
     const b = await page.locator(s).boundingBox();
     expect.soft(Math.abs((b.x + b.width / 2) / 3.6 - x), `${s} x`).toBeLessThan(2);
     expect.soft(Math.abs((b.y + b.height / 2) / 6.4 - y), `${s} y`).toBeLessThan(2);
   }
   const [trilho, regra, tamps] = await Promise.all(['.placa .prog', '.velha-l', '.tamps'].map(s => page.locator(s).boundingBox()));
-  expect(regra.y).toBeGreaterThanOrEqual(trilho.y + trilho.height - 1);
+  expect(regra.x).toBeGreaterThanOrEqual(trilho.x + trilho.width);
+  expect(trilho.x).toBeGreaterThanOrEqual(360 * .15); // o lampião aceso fica à esquerda
   expect(regra.y + regra.height).toBeLessThanOrEqual(tamps.y + 7); // o alvo de 44px da tampinha tem folga em volta do desenho
   await expect(page.locator('.maos').first()).toBeHidden();
+});
+
+for (const [w, h] of [[360, 640], [390, 844]])
+  test(`celular em pé ${w}x${h}: descartes em volta do saco, jogadas no meio e a Velha em 2 colunas na mesma lousinha`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    let comum;
+    for (const q of ['', '&velha=gelo', '&velha=risca']) {
+      await abrir(page, '?semente=TESTE1' + q);
+      const m = await page.evaluate(() => {
+        const r = s => document.querySelector(s).getBoundingClientRect(), bt = r('.bt.desc'), risca = document.querySelector('.partida.risca');
+        // o pior caso: 6 descartes, 16 jogadas e a etiqueta da meta
+        for (const [tipo, n] of [['desc', 6], ['jog', 16]]) document.querySelector(`.cont.${tipo} .marcas`).innerHTML = '<i class="m cheia"></i>'.repeat(n);
+        document.querySelector('.placa .linha').insertAdjacentHTML('beforeend', '<span class="tag">META BATIDA</span>');
+        const meio = bt.x + bt.width * (risca ? .515 : .492), meia = parseFloat(getComputedStyle(document.querySelector('.bt.desc'), '::before').width) / 2;
+        const jog = r('.cont.jog'), num = r('.placa .num'), prog = r('.placa .prog'), tag = r('.placa .tag'), cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+        return {
+          saco: r('.cont.desc b').right <= meio - meia + 1 && r('.cont.desc .marcas').left >= meio + meia - 1,
+          pedra: r('.cont.desc b').left >= bt.left && r('.cont.desc .marcas').right <= bt.right,
+          jog: Math.abs(jog.x + jog.width / 2 - innerWidth / 2) < 2 && jog.left >= 0 && jog.right <= innerWidth,
+          tag: !cruza(tag, num) && !cruza(tag, prog) && tag.bottom <= (risca ? r('.tamps').top + 8 : r('.lousinha').bottom),
+          trilho: prog.top - num.bottom < 12,
+          colunas: !document.querySelector('.velha-l') || r('.placa').right <= r('.velha-l').left + 1,
+          lousa: risca ? 0 : r('.lousinha').height,
+        };
+      });
+      expect.soft(m, q).toMatchObject({ saco: true, pedra: true, jog: true, tag: true, trilho: true, colunas: true });
+      if (!q) comum = m.lousa;
+      else if (m.lousa) expect(m.lousa).toBeCloseTo(comum, 0);
+    }
+  });
+
+test('a lousinha: nome e regra de cada Velha cabem na moldura, no celular pequeno e no computador', async ({ page }) => {
+  for (const [w, h] of [[360, 640], [1280, 720]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const lang of Object.keys(LANGS)) for (const v of ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca']) {
+      if (v === 'risca' && w < h) continue; // a mesa preta já é o quadro
+      await page.addInitScript(l => localStorage.setItem('velhaco.lang', l), lang);
+      await abrir(page, `?semente=TESTE1&velha=${v}`);
+      const quadro = await page.locator('.lousinha').boundingBox();
+      for (const s of ['.velha-l b', '.velha-l span + span']) {
+        const b = await page.locator(s).boundingBox(), onde = `${w} ${lang} ${v} ${s}`;
+        expect.soft(b.x, onde).toBeGreaterThanOrEqual(quadro.x + 8); // 8 = a madeira da moldura
+        expect.soft(b.x + b.width, onde).toBeLessThanOrEqual(quadro.x + quadro.width - 8);
+        expect.soft(b.y + b.height, onde).toBeLessThanOrEqual(quadro.y + quadro.height - 8);
+      }
+    }
+  }
 });
 
 test('computador: uma mão da Velha, sem cruzar o tabuleiro, a regra nem o título do Extrato', async ({ page }) => {
@@ -373,6 +444,23 @@ test('o chão é o da Velha da fase, no computador e no celular em pé', async (
   }
 });
 
+// '' é a fase sem Velha: a pipoca pula do caixote de milho
+for (const v of ['', 'gelo', 'eclipse', 'pressa', 'desbotada', 'risca', 'reta', 'ladra']) test(`tocar no objeto do campo (${v || 'milho'}) solta o efeito e não mexe na partida`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const [w, h] of [[1366, 650], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await abrir(page, '?semente=TESTE1' + (v && `&velha=${v}`));
+    const o = page.locator('.partida > .obj'), b = await o.boundingBox(), vazias = await page.locator('.casa.vazia').count();
+    if (v === 'risca' && w < 500) { await expect(o).toBeHidden(); continue; }
+    await expect(page.locator('.faixa-fase')).toHaveCount(0);
+    await o.click({ position: { x: b.width * .4, y: b.height * .7 } });
+    await expect(o).toHaveClass('obj mexe');
+    if (v !== 'gelo') expect(await o.evaluate(e => getComputedStyle(e, '::after').backgroundImage)).toContain(`fx-${v || 'milho'}`);
+    await expect(o).toHaveClass('obj'); // acabou sozinho
+    await expect(page.locator('.casa.vazia')).toHaveCount(vazias);
+  }
+});
+
 test('o campo da Dona Risca equipado vale nas fases sem Velha', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('velhaco.col', JSON.stringify({ v: 1, ach: ['risca'], campo: 'risca' })));
   for (const [w, h, fundo] of [[1366, 650, /chao-sombra-pc/], [390, 844, /risca-pano/]]) {
@@ -396,29 +484,29 @@ for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650
       await shot(page, `computador-${w}${velha ? '-velha' : ''}-${lang}`, info);
       const m = await page.evaluate(() => {
         const r = s => { const e = document.querySelector(s); return e?.getClientRects().length ? e.getBoundingClientRect() : null; }, tab = r('.tabuleiro'), mao = r('.mao');
-        const pecas = ['.placa .num', '.placa .prog', '.barra span', '.barra b', '.velha-l', '.tamps', '.ave', '.fala', '.previa .msg', '.bt.desc', '.cont.jog', '.cont.jog .marcas', '.cont.desc', '.cont.desc .marcas', '.registro', '.baralho', '.aj', '.mn', '.tabuleiro', '.mao .carta:first-child', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
-        const junto = ['.cont.jog .cont.jog .marcas', '.cont.desc .cont.desc .marcas']; // os riscos são do próprio contador
+        const pecas = ['.placa .num', '.placa .prog', '.barra span', '.barra b', '.velha-l', '.tamps', '.ave', '.fala', '.previa .msg', '.bt.desc', '.cont.jog', '.cont.jog .marcas', '.cont.desc b', '.cont.desc .marcas', '.registro', '.baralho', '.aj', '.mn', '.tabuleiro', '.mao .carta:first-child', '.mao .carta:last-child'].flatMap(s => (r(s) ? [[s, r(s)]] : []));
+        const junto = ['.cont.jog .cont.jog .marcas', '.bt.desc .cont.desc b', '.bt.desc .cont.desc .marcas']; // os riscos são do próprio contador; os descartes ficam sobre a pedra
         const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
         const perc = s => { const b = r(s); return [(b.left + b.width / 2) / innerWidth, (b.top + b.height / 2) / innerHeight, b.width / innerWidth].map(v => v * 100); };
         return {
           rolou: scrollY, rola: document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth,
           tab: tab.height / innerHeight, quadrado: Math.abs(tab.width - tab.height) < 1, casa: r('.casa').width, carta: document.querySelector('.mao .carta').offsetWidth, mao: mao.bottom <= innerHeight && mao.top >= tab.bottom,
           batem: pecas.flatMap(([s, a], i) => pecas.slice(i + 1).filter(([z, b]) => cruza(a, b) && !junto.includes(`${s} ${z}`)).map(([z]) => `${s} ${z}`)),
-          lugar: Object.fromEntries(['.placa .num', '.tamps', '.tabuleiro', '.bt.desc', '.baralho', '.registro .tit', '.cont.jog', '.bt.desc .qt'].map(s => [s, perc(s)])),
+          lugar: Object.fromEntries(['.lousinha', '.tamps', '.tabuleiro', '.bt.desc', '.baralho', '.registro .tit', '.cont.jog', '.cont.desc b', '.cont.desc .marcas'].map(s => [s, perc(s)])),
           cortados: [...document.querySelectorAll('.velha-l span + span, .previa')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => e.className || e.textContent),
           estouram: [...document.querySelectorAll('.partida [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent),
         };
       });
       expect(m).toMatchObject({ rolou: 0, rola: false, quadrado: true, mao: true, batem: [], cortados: [], estouram: [] });
       expect(m.tab).toBeCloseTo(Math.min(0.6, 0.37 * w / h), 2);
-      // no computador o contador DESCARTES some; o número fica ao lado do saco e o nome do botão continua dizendo quantos restam
-      await expect(page.locator('.cont.desc')).toBeHidden();
+      // sem o título DESCARTES: o número e os riscos ficam em volta do saco, e o nome do botão continua dizendo quantos restam
+      await expect(page.locator('.cont.desc .tit')).toBeHidden();
       await expect(page.locator('.bt.desc')).toHaveAccessibleName(/\(\d+\)/);
       if (w === 1920) {
         expect(m.casa).toBeGreaterThan(205);
         expect(m.carta).toBeCloseTo(161, -1);
-        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01f (o placar e as jogadas mudam de largura com o número: só o centro)
-        const REF = { '.placa .num': [15.7, 39.1], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22], '.registro .tit': [84.5, 15.8, 10.6], '.cont.jog': [86.4, 58.3], '.bt.desc .qt': [18.1, 88.6, 1.8] };
+        // centro x, centro y e largura, em % da tela, medidos em campo-ideias/01f (as jogadas mudam de largura com o número: só o centro)
+        const REF = { '.lousinha': [15.6, 25.6, 26.8], '.tamps': [16, 58.8, 26.1], '.tabuleiro': [50, 39.3, 33.8], '.bt.desc': [13, 85.8, 21.6], '.baralho': [87, 85.8, 22], '.registro .tit': [84.5, 15.8, 10.6], '.cont.jog': [86.4, 58.3], '.cont.desc b': [7.8, 88.4], '.cont.desc .marcas': [18.3, 88.4] };
         for (const [s, v] of Object.entries(REF)) v.forEach((x, i) => expect.soft(Math.abs(m.lugar[s][i] - x), `${s} ${i}`).toBeLessThan(0.8));
       }
     });

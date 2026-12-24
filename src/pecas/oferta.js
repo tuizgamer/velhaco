@@ -10,12 +10,14 @@ export const acabamento = fin => (fin && fin !== 'base' ? `✦ ${FINISHES[fin].n
 // o que o cavalete escreve; trava = por que não dá para comprar ('' = dá)
 export function dadosOferta(o, { coins, mods, bought, lv }) {
   const m = o.id && modById(o.id), [chips, xis] = MOLDE_BONUS[o.molde] || [];
+  const curto = !o.ok && !bought && !(m && mods.length >= MAX_MODS) && coins < o.price; // só falta dinheiro: o aviso sai em vermelho
   return {
+    sem: curto,
     nome: nomeOferta(o),
     tipo: m ? RARITY[m.rarity].name : t('molde.kind', { lv: lv[o.molde] - (o.ok ? 1 : 0), next: lv[o.molde] + (o.ok ? 0 : 1) }),
     desc: m ? m.desc : t('molde.desc', { chips, xis }),
     fin: m ? acabamento(o.fin) : '',
-    trava: o.ok ? t('shop.have') : bought ? t('shop.lock') : m && mods.length >= MAX_MODS ? t('shop.full') : coins < o.price ? t('shop.need', { p: o.price - coins }) : '',
+    trava: o.ok ? t('shop.have') : bought ? t('shop.lock') : m && mods.length >= MAX_MODS ? t('shop.full') : coins < o.price ? t('falta.tostoes', { n: o.price - coins }) : '',
   };
 }
 // a vaga na asa é a classe l1 a l4: as Trapaças em ordem, o Molde sempre na 4ª (a da etiqueta azul)

@@ -160,6 +160,7 @@ html.sem-carimbo .pop { background: var(--fundo); }
 .fala::after { content: ""; position: absolute; left: 24px; top: 100%; border: 8px solid transparent; border-top-color: var(--miolo); border-bottom: 0; }
 
 .placa { height: var(--h-placa); display: grid; align-content: center; gap: 4px; padding: 0 8px; background: var(--caixa); border: 2px solid var(--borda); }
+.placa small { display: none; } /* "de 1.080" só na lousinha (campo-giz.css) */
 .placa .linha { display: flex; justify-content: space-between; align-items: baseline; }
 .placa .num { font-size: 24px; line-height: 1.1; font-weight: 800; }
 .placa .tag { font-size: 12px; font-weight: 800; padding: 0 4px; border: 1px solid var(--texto); }

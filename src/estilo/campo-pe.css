@@ -8,6 +8,27 @@
   .raiz > .partida.lousa-on { height: 100dvh; margin: 0; }
   .raiz .partida:not(.tut) > .gralha { display: none; }
 
+  /* a lousinha (campo-giz.css) no topo. --f = a letra, pela largura ou pela altura, o que faltar primeiro */
+  .raiz .partida.quadro .lousinha {
+    --f: min(4.36vw, 2.01dvh); --mv: calc(.76 * var(--f)); --mh: calc(.82 * var(--f)); --n: calc(2.75 * var(--f)); --d: calc(1.2 * var(--f)); --b: calc(.72 * var(--f));
+    --rn: calc(1.02 * var(--f)); --rt: max(12px, .735 * var(--f)); --fio: 0px;
+    left: 2%; top: .9%; width: 96%; height: 15.8%; padding: calc(.2 * var(--f)) calc(.45 * var(--f)) calc(.35 * var(--f));
+  }
+  /* Velha: sob a linha do topo, os pontos e o trilho à esquerda, o nome e a regra à direita, com um fio de giz em pé */
+  .raiz .partida.quadro.velha .lousinha { --n: calc(2.3 * var(--f)); --b: calc(.6 * var(--f)); --rt: max(12px, .75 * var(--f)); display: grid; grid-template: auto minmax(0, 1fr) / 44% 56%; padding-top: 0; padding-bottom: 0; }
+  .raiz .partida.quadro.velha .lousinha .barra { grid-column: 1 / -1; }
+  .raiz .partida.quadro.velha .lousinha .placa { padding-right: calc(.3 * var(--f)); }
+  .raiz .partida.quadro.velha .lousinha .linha { column-gap: calc(.25 * var(--f)); row-gap: 0; }
+  .raiz .partida.quadro.velha .lousinha .velha-l { position: relative; display: flex; flex-direction: column; justify-content: center; padding-left: calc(.35 * var(--f)); }
+  .raiz .partida.quadro.velha .lousinha .velha-l::before { position: absolute; left: 0; top: 12%; bottom: 12%; width: max(1px, .11 * var(--f)); height: auto; margin: 0; }
+  .raiz .partida.quadro .lousinha .linha { flex-wrap: wrap; align-items: baseline; align-content: center; gap: calc(.3 * var(--f)); }
+  .raiz .partida.quadro .lousinha .num.longo { font-size: calc(.6 * var(--n)); }
+  .raiz .partida.quadro .lousinha .num.longo + small { font-size: calc(.85 * var(--d)); } /* na coluna da Velha cabe numa linha */
+  /* a etiqueta vai embaixo do trilho; com ela, o número sobe para lhe dar lugar */
+  .raiz .partida.quadro .lousinha .placa { min-width: 0; }
+  .raiz .partida.quadro .lousinha .placa:has(.tag) { justify-content: flex-start; padding-top: 2px; }
+  .raiz .partida.quadro .lousinha .tag { top: calc(100% + var(--b) + .2 * var(--f) + 1px); right: auto; left: 50%; translate: -50% 0; max-width: none; padding: 1px 3px; font: 700 11px/1.05 var(--letra-texto); white-space: nowrap; }
+
   /* barra: ☰ e ? com o desenho no lugar e a área de toque sem se cruzar */
   .raiz .partida :is(.mn, .aj) { top: 4.43%; height: 48px; translate: 0 -50%; }
   .raiz .partida .mn { left: 0; width: 13.2%; min-width: 44px; }
@@ -21,15 +42,15 @@
   .raiz .partida .barra b::before { width: max(24px, 64 * var(--u)); height: max(24px, 64 * var(--u)); }
 
 
-  .raiz .partida > .placa { left: 24.5%; top: 10.2%; width: 50.9%; height: 6.27%; }
-  .raiz .partida > .placa .linha { inset: 36% -38% auto; }
-  .raiz .partida > .placa .num { font: 700 calc(84 * var(--u))/1 var(--letra-giz); }
-  .raiz .partida > .placa .num.longo { font-size: calc(62 * var(--u)); }
-  .raiz .partida > .placa .tag { margin-left: 7px; padding: 3px 4px; font: 700 11px/1 var(--letra-texto); white-space: nowrap; }
-  .raiz .partida > .placa .prog { height: max(5px, 12 * var(--u)); }
+  .raiz .partida .placa { left: 24.5%; top: 10.2%; width: 50.9%; height: 6.27%; }
+  .raiz .partida .placa .linha { inset: 36% -38% auto; }
+  .raiz .partida .placa .num { font: 700 calc(84 * var(--u))/1 var(--letra-giz); }
+  .raiz .partida .placa .num.longo { font-size: calc(62 * var(--u)); }
+  .raiz .partida .placa .tag { margin-left: 7px; padding: 3px 4px; font: 700 11px/1 var(--letra-texto); white-space: nowrap; }
+  .raiz .partida .placa .prog { height: max(5px, 12 * var(--u)); }
 
   /* Velha: a regra entre o trilho e as tampinhas */
-  .raiz .partida > .velha-l { left: 11.8%; top: 18.47%; width: 82.8%; height: auto; font-size: max(11px, 24 * var(--u)); line-height: 1.05; }
+  .raiz .partida .velha-l { left: 11.8%; top: 18.47%; width: 82.8%; height: auto; font-size: max(11px, 24 * var(--u)); line-height: 1.05; }
   .raiz .partida .velha-l span + span { -webkit-line-clamp: 2; }
 
   /* tampinhas e covas: o desenho tem 80 pontos; o alvo, 44px (o resto é folga em volta) */
@@ -63,15 +84,17 @@
   .raiz .partida .mao.leque .carta { transform: translateY(calc(var(--o) * var(--o) * .25px - 6px)) rotate(calc(var(--o) * 1.3deg)); }
   .raiz .partida .mao.leque .carta.sel { transform: translateY(-12px) rotate(calc(var(--o) * 1.3deg)); }
 
-  /* contadores: "JOGADAS 9 ||||" */
+  /* contadores: "JOGADAS 9 ||||" no meio; os descartes, na pedra do saco */
   .raiz .partida .cont { --u: calc(100vw / 845); top: 83.53%; translate: 0 -50%; transform-origin: left; font-size: max(18px, 39 * var(--u)); }
-  .raiz .partida .cont.jog { left: 11.12%; }
-  .raiz .partida .cont.desc { left: 54.8%; }
+  .raiz .partida .cont.jog { left: 50%; translate: -50% -50%; }
+  .raiz .partida .cont.desc { --saco: calc(120 * var(--u)); left: 26.76%; top: 94.37%; width: 42.4%; }
+  .raiz .partida .cont.desc b { font-size: calc(60 * var(--u)); }
   .raiz .partida .cont b { margin-left: calc(21 * var(--u)); font: 600 calc(48 * var(--u))/1 var(--letra-giz); }
   .raiz .partida .cont .marcas { margin-left: calc(26 * var(--u)); }
   .raiz .partida .cont .m { width: calc(5.5 * var(--u)); height: calc(33 * var(--u)); margin-left: calc(8.5 * var(--u)); }
   .raiz .partida .cont .m:first-child { margin: 0; }
   .raiz .partida .cont.desc .m + .m { margin-left: calc(7.3 * var(--u)); }
+  .raiz .partida .cont.desc .marcas .m:nth-child(5n) { margin: 0 calc(12 * var(--u)) 0 0; }
   .raiz .partida .cont .m:nth-child(5n) { margin: 0 calc(15 * var(--u)) 0 0; }
   .raiz .partida .cont .m:nth-child(5n)::after { right: calc(-5 * var(--u)); width: calc(58 * var(--u)); height: calc(4.5 * var(--u)); }
 

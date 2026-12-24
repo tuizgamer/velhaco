@@ -1,7 +1,7 @@
 /* Escolha do baralho (es-a3 e es-a4): folhetos no barbante e a folha das opções pendurada. Base em parede.css.
    Primeiro o celular em pé; no fim, o formato deitado e o computador (medidas da arte 2576x1449: 1% da largura = --p). */
 .tela.baralhos { display: block; --fw: min(39vw, 19.5dvh); --topo: max(19.5dvh, 128px); --ft: calc(var(--topo) + var(--fw) * 1.3333 + max(48px, 5dvh)); --corda: calc(4.9 * var(--u)); }
-/* título em creme e o voltar de latão (o topo e as bolinhas também servem aos Desafios) */
+/* título em creme e o voltar de latão (o topo serve também aos Desafios; as bolinhas, a eles e ao Tipógrafo) */
 :is(.baralhos, .desafios) .topo { position: absolute; z-index: 3; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: calc(var(--topo) - var(--pin) * .9); display: grid; place-items: center; pointer-events: none; }
 :is(.baralhos, .desafios) h1 { flex: none; max-width: 7.2em; margin: 0; font: 700 min(9.7vw, 5dvh)/1.02 var(--letra-titulo); text-align: center; text-transform: uppercase; text-wrap: balance; color: #F0E0BE; text-shadow: 0 .08em 0 #1c100a, 0 .12em .2em rgba(0, 0, 0, .8); }
 :is(.baralhos, .desafios) .ui-tampa.voltar { position: absolute; left: 8px; top: 8px; --tam: max(44px, 10vw); background-image: url(../arte/ui/tampa-voltar.webp); pointer-events: auto; }
@@ -38,9 +38,9 @@
 .seta.ant { scale: -1 1; }
 .seta[aria-disabled="true"] { opacity: .35; }
 .seta:focus-visible { outline: 3px solid #fff; }
-:is(.baralhos, .desafios) .pontos { display: flex; align-items: center; gap: min(1.8vw, 10px); }
-:is(.baralhos, .desafios) .pontos i { width: 9px; height: 9px; border: 2px solid #F0E0BE; border-radius: 50%; box-shadow: 0 1px 2px #000; }
-:is(.baralhos, .desafios) .pontos i.on { background: #F0E0BE; }
+:is(.baralhos, .desafios, .loja) .pontos { display: flex; align-items: center; gap: min(1.8vw, 10px); }
+:is(.baralhos, .desafios, .loja) .pontos i { width: 9px; height: 9px; border: 2px solid #F0E0BE; border-radius: 50%; box-shadow: 0 1px 2px #000; }
+:is(.baralhos, .desafios, .loja) .pontos i.on { background: #F0E0BE; }
 .baralhos .pt-pc { display: none; }
 /* a folha das opções */
 .baralhos .folha-b { position: absolute; z-index: 2; left: 50%; top: var(--ft); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); width: min(92vw, max(76vw, 340px)); translate: -50% 0; display: flex; flex-direction: column; font-family: var(--letra-titulo); font-weight: 500; font-size: clamp(15px, 4vw, 19px); line-height: 1.2; }
@@ -148,8 +148,8 @@
   .baralhos .monte:nth-child(6) { --y: 36.3; rotate: -1.8deg; }
   .baralhos .nav { left: calc(var(--x0) + 35.4 * var(--p)); top: calc(52.8 * var(--p) - 22px); bottom: auto; width: max(200px, calc(15 * var(--p))); }
   .seta { background-size: max(28px, calc(2.3 * var(--p))) auto; }
-  :is(.baralhos, .desafios) .pontos { gap: calc(.7 * var(--p)); }
-  :is(.baralhos, .desafios) .pontos i { width: max(10px, calc(.9 * var(--p))); height: max(10px, calc(.9 * var(--p))); }
+  :is(.baralhos, .desafios, .loja) .pontos { gap: calc(.7 * var(--p)); }
+  :is(.baralhos, .desafios, .loja) .pontos i { width: max(10px, calc(.9 * var(--p))); height: max(10px, calc(.9 * var(--p))); }
   .baralhos .folha-b { left: calc(var(--x0) + 60.4 * var(--p)); right: auto; top: calc(15.3 * var(--p)); bottom: auto; translate: none; width: calc(35.9 * var(--p)); height: min(max(39.6 * var(--p), 480px), 100dvh - 15.3 * var(--p) - 8px); font-size: max(18px, calc(1.65 * var(--p))); }
   .baralhos .folha-b > .prende:first-child { left: 7%; }
   .baralhos .folha-b > .prende:nth-child(2) { left: 93%; }

@@ -98,7 +98,7 @@ flowchart LR
   amostra["pecas/amostra.js: leque, bandeja, especial"]
   carta["pecas/carta.js + casa, contador, plaquinha, faixa"]
   mesaP["pecas/mesa.js: gralha, carimbo, caixote"]
-  quadros["pecas/quadros.js: pausa, regras, extrato, confirma"]
+  quadros["pecas/quadros.js: pausa, regras, baralho, extrato, confirma"]
   oferta["pecas/oferta.js + tampinha.js"]
   base["telas/base.js: ligar, criarPausa, botaoTela"]
   abertura & menu & ajuda & baralhos & mesa & armazem & desafios & caderno & recompensa & mapa & evento & fim --> quadro
@@ -121,14 +121,14 @@ flowchart LR
 | `sobre.js` (Abertura, instalar, créditos, versão) | `opcoes.css` | `sb.`, `op.` | `ui/seta-fina` |
 | `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
 | `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque) | `dk.`, `lad.`, `inf.`, `m.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
-| `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css`, `ui.css` (`.etq`) | `mt.`, `arm.`, `dk.`, `hint.` | `ui/slot-vazio`, `etiqueta`, `placa-couro` |
-| `armazem.js` | `armazem.css` | `arm.` | `mesa/tabuleta`, `lamparina`, `vende-deck`, `folha`; `cartas/verso-*` |
-| `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-cera`, `livro-aberto` (`ferramentas/recortar-parede.py`) |
+| `mesa.js` (Mesa de montagem) | `loja.css`, `parede.css`; peças `pecas/loja.js` | `mt.`, `arm.`, `dk.`, `hint.`, `falta.` | `ui/slot-vazio`, `fo-feira`, `moeda`, `risco-duplo`, `tinta-botao` |
+| `armazem.js` | `loja.css`, `parede.css`; peças `pecas/loja.js`; `armazem.css` (só `.balcao` das outras telas, versos e leque) | `arm.`, `falta.` | `ui/aba2-ic-*`, `fo-feira`, `capa-*`, `tinta-botao`; `mesa/campo-mini`, `mesa/cadeado`; `cartas/verso-*` |
+| `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-*` (símbolo gravado: `ferramentas/gravar-selos.py`, a partir de `selo-cera`), `livro-aberto` (`ferramentas/recortar-parede.py`) |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*` |
-| `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `campo-risca.css`, `pecas.css`, `mesa.css` | `pt.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `risca-*`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
+| `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `campo-risca.css`, `pecas.css`, `mesa.css`, `ver-baralho.css` (folha do monte; `engine/baralho.js`) | `pt.`, `vb.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `risca-*`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
 | `mascate.js` (Mascate) | `cavalete.css` (celular em pé e computador) | `shop.`, `ms.`, `mod.` | `mesa/mascate-cel`, `mascate-pc`, `cavalete`, `tampas`; `ui/ms-*` |
 | `fim.js` (vitória e derrota) | `fim.css` (celular em faixas; computador no palco da barraca); a folha é `folha-rua.css` com as linhas e o total do Extrato | `end.`, `fm.`, `live.`, `rw.`, `fin.` | `mesa/fim-{derrota,vitoria}-{cel,pc}` |
 | `base.js` (quadros Pausa e Regras) | `folha-rua.css` (`.folha-rua`); `tela.css` (moldura) | `pa.`, `rg.`, `tc.` | Pausa: `ui/folha-rua-*`, `furo-rua*`, `troca-*`, `tinta-botao*`, `ic-*` a tinta |
@@ -196,7 +196,8 @@ Pontos conferidos:
 | Botão comum de bloco cinza | `src/pecas/quadro.js` função `botao`; `src/estilo/base.css` (`.bt`) |
 | Moldura, cabeçalho e rodapé da tela | `src/pecas/quadro.js` função `quadro`; `src/estilo/tela.css` |
 | Setas e folhetos do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; deslizar e bolinhas em `src/telas/deslizar.js`; `src/estilo/escolha.css`; arte `src/arte/ui/capa-*`, `seta-creme` |
-| Texto escrito na folha (Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
+| Armazém e Mesa: produto na grade, folheto do escolhido, "Faltam T$" | `src/pecas/loja.js`, `src/estilo/loja.css` |
+| Texto escrito na folha (Regras, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), título a giz na pedra e o resto numa folha de papel (botão de tinta e links); só o miolo (subtítulo, dica, linhas) rola; o total é `p.guardou + p.coins` | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
 | Giz (um tom, três forças: `--giz`, `--giz80`, `--giz50`, `--sombra-giz`) | `:root` em `src/estilo/base.css` |
@@ -204,7 +205,8 @@ Pontos conferidos:
 | Mínimo de 18px no computador | no bloco de computador do CSS de cada tela (comentário "nenhum texto abaixo de 18px") |
 | Chão da rua e topo a giz (partida, em pé) | `src/estilo/rua.css` |
 | A mesa da Dona Risca no celular em pé (classe `.partida.risca`): só o que muda do chão da rua; o topo é preso pela largura | `src/estilo/campo-risca.css`; camadas `mesa/risca-topo`, `risca-pano`, `risca-renda`, recorte `ferramentas/recortar-risca.py [pasta das imagens]` |
-| O chão de cada Velha (computador e celular em pé) e o objeto solto dela (`.obj`); a tela diz qual em `data-chao` (Velha, `risca` ou `premio`) | `src/estilo/campo-velhas.css`; arte `mesa/chao-*` e `obj-*`; recorte `ferramentas/recortar-velhas.py [pasta das imagens]` |
+| O chão de cada Velha (computador e celular em pé) e o objeto solto dela (`.obj`); a tela diz qual em `data-chao` (Velha, `risca` ou `premio`) | `src/estilo/campo-velhas.css`; arte `mesa/chao-*` e `obj-*`; recorte `ferramentas/recortar-velhas.py [pasta das imagens]`. Tampinhas talhadas: `ui/furo-relevo` (mesmo recorte). Chaleira do gelo, que se mexe ao toque: `mesa/chaleira` (9 quadros, `ferramentas/recortar-chaleira.py`) e o clique em `partida.js`. Os outros objetos: corpo parado `mesa/obj-*` e efeito `mesa/fx-*` (7 quadros, no `::after`), recorte `ferramentas/recortar-objetos.py`; tempo `objeto` em `tempos.js` |
+| Lousinha do placar (moldura, grão do giz) | `campo-giz.css` (`.quadro .lousinha`), medidas em `campo-pc.css` e `campo-pe.css`; arte `ui/lousinha` e `ui/giz-grao`, de `ferramentas/lousinha.py` |
 | Prêmio "Campo da Dona Risca" (conquista `risca`): sombra no computador, mesa preta no celular, só nas fases sem Velha | `colecao.campo` em `src/meta/colecao.js`; `equipField` em `src/meta/armazem.js`; linha do Tipógrafo em `src/telas/armazem.js` (miniatura `mesa/campo-mini`); aviso `end.field` em `src/telas/fim.js`; `tests/campo.test.js` |
 | Mascate: a gralha com as ofertas penduradas e o cavalete, cada item em fração da cena (o cavalete estica no celular alto) | `src/estilo/cavalete.css`; arte `mesa/mascate-*`, `mesa/cavalete`, `ui/ms-*`; oferta em `src/pecas/oferta.js`; lousa (nome e descrição), rerrolar, etiqueta de confirmar e seguir em `src/telas/mascate.js`; recorte `ferramentas/recortar-mascate-rua.py` |
 | Caminho da Feira: a cena pintada, com cada peça em fração dela (em pé a faixa das pedras estica no celular alto; no computador o palco é o da barraca); estados dos pratos (carimbo, gralha, próxima, Velha, lampião) | `src/estilo/mapa-rua.css`; arte `mesa/mapa-rua-cel` e `mapa-rua-pc`, `ui/mp-*` (e `ms-menu`, `moeda`); textos, classes e centro dos pratos em `src/telas/mapa.js`; recorte `ferramentas/recortar-mapa-rua.py` |
@@ -214,7 +216,7 @@ Pontos conferidos:
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
 | Layout da partida no computador | `src/estilo/campo-pc.css` |
 | Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
-| Descartes no computador (número ao lado do saco, sem o contador DESCARTES) | `.qt` em `src/telas/partida.js`; `campo-pc.css` |
+| Descartes na pedra do saco (número à esquerda, riscos à direita) | `.cont.desc` em `campo-giz.css`; lugar em `campo-pe.css`, `campo-pc.css` e `campo-risca.css`; `.qt` só dá o número ao nome do botão |
 | Largura e coluna da partida | `src/estilo/partida.css` |
 | Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo: `src/estilo/folha-rua.css` (folha de papel, furos por máscara; Pausa, Regras e Extrato da fase; peças `troca`, `linhaAcao`, `etiquetaLig`, `botaoTinta` em `ui.js`). Os avisos ("Abandonar a partida?" e "As regras mudaram") usam a mesma folha, com o fundo mais escuro (`.aviso`) |
 | Arte da Pausa (folha, ícones e botão a tinta, interruptor) e a moeda (`ui/moeda.webp`, uma só em todas as telas; também dentro de `ui/saldo.webp`) | `ferramentas/recortar-folha-rua.py [pasta das imagens]`, rodado depois do `recortar-ui.py` |

@@ -72,7 +72,8 @@ export function manterAcesa(nome = telaAtual) {
 }
 
 // Telas fora da partida na parede de folhetos (Opções, Meu progresso, Sobre o jogo)
-export const folhaParede = (titulo, cls, corpo) => `<section class="tela parede opx${esc(cls)}"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(titulo)}</h1></div><i class="corda"></i><div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola>${corpo}</div></div></section>`;
+// `extra` é HTML pronto no topo, à direita do título (o saldo do Armazém)
+export const folhaParede = (titulo, cls, corpo, extra = '') => `<section class="tela parede opx${esc(cls)}"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(titulo)}</h1>${extra}</div><i class="corda"></i><div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola>${corpo}</div></div></section>`;
 // a letra começa no tamanho do CSS e encolhe (junto com tudo, que é medido nela) até a folha caber; no piso, a folha rola
 function caber(el) {
   const f = el.querySelector('.opx .fopx'), r = f?.querySelector('.rola');

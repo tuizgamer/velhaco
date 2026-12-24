@@ -78,7 +78,8 @@ html:has(.mascate) { background: #131b30; }
 /* o texto fica no papel à direita do furo (27% a 96% da peça) */
 :is(.mascate, .g-ms) .ms-etq { --w: calc(.54 * var(--sw)); width: var(--w); height: max(44px, var(--w) * 2 / 9); padding: 0 calc(.04 * var(--w)) 0 calc(.27 * var(--w)); background: url(../arte/ui/ms-etq.webp) center / 100% 100% no-repeat; color: #4a2410; font: 700 calc(.042 * var(--sw))/1 var(--letra-titulo); white-space: nowrap; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
 :is(.mascate, .g-ms) .ms-etq:not([aria-disabled="true"]):hover { filter: brightness(1.07) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
-:is(.mascate, .g-ms) .ms-etq[aria-disabled="true"] { opacity: 1; filter: grayscale(.6) brightness(.78) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); cursor: default; }
+:is(.mascate, .g-ms) .ms-etq.sem[aria-disabled="true"] { opacity: 1; color: #8C160E; cursor: default; filter: brightness(1.06) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); } /* falta T$: a etiqueta segue clara, para o vermelho se ler */
+:is(.mascate, .g-ms) .ms-etq[aria-disabled="true"]:not(.sem) { opacity: 1; filter: grayscale(.6) brightness(.78) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); cursor: default; }
 /* a arte vai no ::before: a peça é mais estreita que os 44px de toque */
 :is(.mascate, .g-ms) .ms-rer { --pw: calc(.088 * var(--sw)); width: max(44px, var(--pw)); height: calc(var(--pw) * 489 / 260); isolation: isolate; color: #4a2410; font: 700 max(14px, calc(.038 * var(--sw)))/1 var(--letra-titulo); transform-origin: 50% 0; }
 :is(.mascate, .g-ms) .ms-rer::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: var(--pw); translate: -50% 0; background: url(../arte/ui/ms-rer.webp) center / 100% 100% no-repeat; }

@@ -3,13 +3,13 @@
 .partida > .obj { display: none; }
 .partida:has(> .obj) { isolation: isolate; }
 
-/* a cova de tampinha é o círculo de giz da mesa da Risca. --c = diâmetro */
+/* a cova de tampinha é talhada no chão da Velha (tamanho e lugar do furo do campo: campo-pc.css e campo-pe.css) */
 @media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .raiz .partida[data-chao] .tamps .tamp.vazia { background: radial-gradient(circle closest-side, transparent 90%, var(--giz-rua) 93% 98%, transparent) center / var(--c, 100%) var(--c, 100%) no-repeat content-box; opacity: .8; }
-  .raiz .partida[data-chao]:not([data-chao="premio"]) > .obj { display: block; position: absolute; z-index: -1; pointer-events: none; background-position: 0 0; background-size: 100% 100%; background-repeat: no-repeat; filter: drop-shadow(.3vmin .5vmin .4vmin rgba(0, 0, 0, .5)); }
+  .raiz .partida[data-chao] .tamps .tamp.vazia { background-image: url(../arte/ui/furo-relevo.webp); }
+  .raiz .partida > .obj { display: block; position: absolute; z-index: -1; background-position: 0 0; background-size: 100% 100%; background-repeat: no-repeat; filter: drop-shadow(.3vmin .5vmin .4vmin rgba(0, 0, 0, .5)); }
 }
 
-/* computador: a peça sai da borda de cima, à direita da regra da Velha, e acaba antes da 1ª casa.
+/* computador: a peça solta (Reta e Ladra) sai da borda de cima, à direita da lousinha, e acaba antes da 1ª casa.
    --w = largura na pintura (% dela), --r = altura / largura da arte, --f = escala */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   html:has(.partida[data-chao="premio"]) { background-image: url(../arte/mesa/chao-sombra-pc.webp); }
@@ -20,19 +20,21 @@
   html:has(.partida[data-chao="pressa"]) { background-image: url(../arte/mesa/chao-pressa-pc.webp); }
   html:has(.partida[data-chao="ladra"]) { background-image: url(../arte/mesa/chao-ladra-pc.webp); }
   html:has(.partida[data-chao="desbotada"]) { background-image: url(../arte/mesa/chao-desbotada-pc.webp); }
-  .partida[data-chao="risca"] > .obj { --w: 12.69; --r: 167/341; --f: 1; background-image: url(../arte/mesa/obj-risca-pc.webp); }
-  .partida[data-chao="gelo"] > .obj { --w: 15.62; --r: 231/420; --f: .75; background-image: url(../arte/mesa/obj-gelo-pc.webp); }
   .partida[data-chao="reta"] > .obj { --w: 17.78; --r: 150/478; --f: .75; background-image: url(../arte/mesa/obj-reta-pc.webp); }
-  .partida[data-chao="eclipse"] > .obj { --w: 12.95; --r: 264/348; --f: .6; background-image: url(../arte/mesa/obj-eclipse-pc.webp); }
-  .partida[data-chao="pressa"] > .obj { --w: 9.64; --r: 313/259; --f: .6; background-image: url(../arte/mesa/obj-pressa-pc.webp); }
   .partida[data-chao="ladra"] > .obj { --w: 24.93; --r: 232/670; --f: .6; background-image: url(../arte/mesa/obj-ladra-pc.webp); }
-  .partida[data-chao="desbotada"] > .obj { --w: 18.12; --r: 223/487; --f: .73; background-image: url(../arte/mesa/obj-desbotada-pc.webp); }
   .raiz .partida[data-chao] > .obj { left: 29.7%; top: calc(9.2dvh - var(--w) * var(--f) * var(--r) * var(--u)); width: calc(var(--w) * var(--f) * var(--u)); height: calc(var(--w) * var(--f) * var(--r) * var(--u)); }
-  .raiz .partida[data-chao] .tamps .tamp.vazia { --c: calc(3.9 * var(--u)); }
+  /* as inteiras ficam na pedra entre as tampinhas e o Descartar. --lg = largura do quadro (com a folga do efeito), --r = altura / largura */
+  .raiz .partida:is([data-chao="gelo"], [data-chao="eclipse"], [data-chao="pressa"], [data-chao="desbotada"], [data-chao="risca"]) > .obj { --lg: calc(9.4 * var(--u)); left: 21.7%; top: calc(74.6% - var(--r) * var(--lg)); }
+  .raiz .partida[data-chao="pressa"] > .obj { --lg: calc(11 * var(--u)); left: 20.6%; }
+  .partida[data-chao="reta"] > .obj::after { left: 40%; top: 12%; width: 48%; }
+  .partida[data-chao="ladra"] > .obj::after { left: 4%; top: 88%; width: 26%; }
+  /* o caixote de milho já está pintado no chão, no canto de cima */
+  .raiz .partida:not([data-chao]) > .obj { right: 0; top: 0; width: 11.6vw; height: 20.5dvh; filter: none; }
+  .partida:not([data-chao]) > .obj::after { left: .4vw; top: 1.6vw; width: 9vw; }
   .raiz .partida[data-chao="risca"] .ave { display: none; } /* na luta dela o Pitaco não pousa */
 }
 
-/* celular em pé: a peça fica na borda esquerda, no lugar do caixote de milho, até 14% da largura, e a regra se estreita no meio.
+/* celular em pé: a peça fica na borda esquerda, logo abaixo da lousinha, até 14% da largura.
    A Dona Risca e o prêmio são a mesa preta (campo-risca.css) */
 @media (max-aspect-ratio: 4/5) {
   html:has(.partida[data-chao="gelo"]) { background-image: url(../arte/mesa/chao-gelo-cel.webp); }
@@ -41,14 +43,52 @@
   html:has(.partida[data-chao="pressa"]) { background-image: url(../arte/mesa/chao-pressa-cel.webp); }
   html:has(.partida[data-chao="ladra"]) { background-image: url(../arte/mesa/chao-ladra-cel.webp); }
   html:has(.partida[data-chao="desbotada"]) { background-image: url(../arte/mesa/chao-desbotada-cel.webp); }
-  .partida[data-chao="gelo"] > .obj { --w: 24.27; --r: 258/367; --f: .6; background-image: url(../arte/mesa/obj-gelo-cel.webp); }
   .partida[data-chao="reta"] > .obj { --w: 18.12; --r: 477/274; --f: .75; background-image: url(../arte/mesa/obj-reta-cel.webp); }
-  .partida[data-chao="eclipse"] > .obj { --w: 21.49; --r: 245/325; --f: .65; background-image: url(../arte/mesa/obj-eclipse-cel.webp); }
-  .partida[data-chao="pressa"] > .obj { --w: 15.21; --r: 363/230; --f: .9; background-image: url(../arte/mesa/obj-pressa-cel.webp); }
   .partida[data-chao="ladra"] > .obj { --w: 22.16; --r: 596/335; --f: .63; background-image: url(../arte/mesa/obj-ladra-cel.webp); }
-  .partida[data-chao="desbotada"] > .obj { --w: 15.87; --r: 475/240; --f: .85; background-image: url(../arte/mesa/obj-desbotada-cel.webp); }
-  .raiz .partida[data-chao] > .obj { left: min(0px, 14vw - var(--w) * var(--f) * 1vw); top: calc(19% - var(--w) * var(--f) * var(--r) * .5vw); width: calc(var(--w) * var(--f) * 1vw); height: calc(var(--w) * var(--f) * var(--r) * 1vw); }
+  .raiz .partida[data-chao] > .obj { left: min(0px, 14vw - var(--w) * var(--f) * 1vw); top: 20.5%; width: calc(var(--w) * var(--f) * 1vw); height: calc(var(--w) * var(--f) * var(--r) * 1vw); }
+  /* as inteiras ficam ao lado das tampinhas. --cy = o meio do objeto, em larguras do quadro */
+  .raiz .partida:is([data-chao="gelo"], [data-chao="eclipse"], [data-chao="pressa"], [data-chao="desbotada"]) > .obj { --lg: 18vw; left: 1vw; top: calc(23.1% - var(--cy, .65) * var(--lg)); }
+  .raiz .partida[data-chao="gelo"] > .obj { --lg: 20vw; --cy: .3; }
+  .raiz .partida[data-chao="pressa"] > .obj { --lg: 24vw; --cy: .42; left: -2vw; }
+  .partida[data-chao="reta"] > .obj::after { left: 74%; top: -18%; width: 110%; }
+  .partida[data-chao="ladra"] > .obj::after { left: 16%; top: -24%; width: 44%; }
+  .raiz .partida:not([data-chao]) > .obj { left: 0; top: 16.5%; width: 17vw; height: 12dvh; filter: none; }
+  .partida:not([data-chao]) > .obj::after { left: 2.5vw; top: 12%; width: 19vw; scale: -1 1; }
   .raiz .partida.risca > .obj { display: none; }
-  .raiz .partida[data-chao]:not(.risca) > .velha-l { left: 15%; width: 70%; }
   .raiz .partida[data-chao] .velha-l > span:first-child { display: none; } /* o ícone cairia no objeto dela */
 }
+
+/* a chaleira da Velha do Gelo é inteira e reage ao toque (partida.js): 9 quadros lado a lado (ferramentas/recortar-chaleira.py). A tampa treme, sai o vapor.
+   --lg = largura do quadro, que tem folga em cima e à direita para o vapor */
+.raiz .partida.quadro[data-chao="gelo"] > .obj { --r: .8138; background: url(../arte/mesa/chaleira.webp) 0 0 / 900% 100% no-repeat; }
+.partida[data-chao="gelo"] > .obj.mexe { animation: chaleira var(--t-chaleira) step-end; }
+@keyframes chaleira {
+  0%, 13% { background-position-x: 12.5%; }
+  7%, 20% { background-position-x: 25%; }
+  27%, 100% { background-position-x: 0; }
+  34% { background-position-x: 37.5%; }
+  45% { background-position-x: 50%; }
+  56% { background-position-x: 62.5%; }
+  69% { background-position-x: 75%; }
+  83% { background-position-x: 87.5%; }
+}
+
+/* os outros (ferramentas/recortar-objetos.py): o objeto fica parado e o efeito, 7 quadros lado a lado, passa por cima no ::after */
+.raiz .partida:is([data-chao="gelo"], [data-chao="eclipse"], [data-chao="pressa"], [data-chao="desbotada"], [data-chao="risca"]) > .obj { width: var(--lg); height: calc(var(--r) * var(--lg)); }
+.partida[data-chao="eclipse"] > .obj { --r: 1.0433; --fx: url(../arte/mesa/fx-eclipse.webp); background-image: url(../arte/mesa/obj-eclipse.webp); }
+.partida[data-chao="pressa"] > .obj { --r: .8333; --fx: url(../arte/mesa/fx-pressa.webp); background-image: url(../arte/mesa/obj-pressa.webp); }
+.partida[data-chao="desbotada"] > .obj { --r: .99; --fx: url(../arte/mesa/fx-desbotada.webp); background-image: url(../arte/mesa/obj-desbotada.webp); }
+.partida[data-chao="risca"] > .obj { --r: .9833; --fx: url(../arte/mesa/fx-risca.webp); background-image: url(../arte/mesa/obj-risca.webp); }
+.partida[data-chao="reta"] > .obj { --rf: 387; --fx: url(../arte/mesa/fx-reta.webp); }
+.partida[data-chao="ladra"] > .obj { --rf: 314; --fx: url(../arte/mesa/fx-ladra.webp); }
+.partida:not([data-chao]) > .obj { --rf: 252; --fx: url(../arte/mesa/fx-milho.webp); }
+.partida > .obj:where(.mexe)::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 300 / var(--rf, 300); background: var(--fx) 0 0 / 700% 100% no-repeat; opacity: 0; animation: efeito var(--t-objeto) steps(7, jump-none); }
+.partida[data-chao="gelo"] > .obj::after { content: none; }
+.partida:is([data-chao="eclipse"], [data-chao="pressa"], [data-chao="desbotada"], [data-chao="risca"]) > .obj.mexe::after { height: 100%; aspect-ratio: auto; }
+.raiz .partida > .obj.mexe { z-index: 7; pointer-events: none; } /* o efeito passa na frente das covas, sem roubar o toque de ninguém */
+@keyframes efeito { from { background-position-x: 0; opacity: 1; } to { background-position-x: 100%; opacity: 1; } }
+/* o despertador treme e a moeda sobe e cai: movimento contínuo por cima dos quadros */
+.partida[data-chao="pressa"] > .obj.mexe { animation: tremer var(--t-objeto); }
+.partida[data-chao="ladra"] > .obj.mexe::after { animation: efeito var(--t-objeto) steps(7, jump-none), pulo var(--t-objeto); }
+@keyframes tremer { 10%, 26%, 42%, 58% { rotate: 3deg; } 18%, 34%, 50% { rotate: -3deg; } 66%, 100% { rotate: 0deg; } }
+@keyframes pulo { 0% { translate: 0 22%; animation-timing-function: ease-out; } 45% { translate: 0 -10%; animation-timing-function: ease-in; } 85%, 100% { translate: 0 12%; } }

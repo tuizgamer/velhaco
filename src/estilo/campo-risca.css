@@ -16,15 +16,32 @@
   .raiz > .partida.risca { --num: calc(.3244 * var(--aw) - var(--sobe) - env(safe-area-inset-top, 0px)); --tri: calc(.3769 * var(--aw) - var(--sobe) - env(safe-area-inset-top, 0px)); }
   .raiz .partida.risca .barra span { top: calc(4.53% - .4 * var(--sobe)); } /* sobre a roupa preta, acima das mãos */
 
-  .raiz .partida.risca > .placa { top: calc(var(--num) - 3dvh); height: calc(var(--tri) - var(--num) + 3dvh + max(3.5px, 7 * var(--u))); }
-  .raiz .partida.risca > .placa .linha { inset: 3dvh -38% auto; }
+  .raiz .partida.risca .placa { top: calc(var(--num) - 3dvh); height: calc(var(--tri) - var(--num) + 3dvh + max(3.5px, 7 * var(--u))); }
+  .raiz .partida.risca .placa .linha { inset: 3dvh -38% auto; }
   /* o trilho é um tubo de giz com contorno */
-  .raiz .partida.risca > .placa .prog { box-sizing: border-box; height: max(7px, 14 * var(--u)); border: 1.5px solid var(--giz-rua); border-radius: 9px; background: none; }
+  .raiz .partida.risca .placa .prog { box-sizing: border-box; height: max(7px, 14 * var(--u)); border: 1.5px solid var(--giz-rua); border-radius: 9px; background: none; }
 
-  .raiz .partida.risca > .velha-l { left: 12%; top: calc((var(--tri) + 7 * var(--u) + 25.2% - 38 * var(--u)) / 2); width: 76%; line-height: 1; }
+  /* na luta dela, 2 colunas entre as mãos e as tampinhas: pontos e trilho à direita do lampião, nome e regra ao lado */
+  .raiz .partida.risca.velha :is(.placa, .velha-l) { display: flex; flex-direction: column; justify-content: center; translate: none; top: calc(var(--num) - 2.6dvh); height: calc(25.2% - 38 * var(--u) - 2px - var(--num) + 2.6dvh); }
+  .raiz .partida.risca.velha .placa { left: 16%; width: 30%; gap: 2px; }
+  .raiz .partida.risca.velha .placa:has(.tag) { justify-content: flex-start; }
+  .raiz .partida.risca.velha .placa .linha { position: relative; inset: auto; translate: none; }
+  .raiz .partida.risca.velha .placa .num:not(.longo) { font-size: calc(70 * var(--u)); }
+  .raiz .partida.risca.velha .placa .num.longo { font-size: calc(40 * var(--u)); }
+  .raiz .partida.risca.velha .placa .prog { position: static; }
+  .raiz .partida.risca.velha .placa .tag { position: absolute; grid-column: 1 / -1; top: calc(100% + max(7px, 14 * var(--u)) + 3px); left: 50%; translate: -50% 0; margin: 0; padding: 1px 4px; } /* embaixo do trilho */
+  .raiz .partida.risca .velha-l { left: 49%; width: 49%; line-height: 1.1; }
+  .raiz .partida.risca .velha-l i { display: none; }
+  .raiz .partida.risca .velha-l b { display: block; font: 700 max(14px, 36 * var(--u))/1.05 var(--letra-giz); }
+  .raiz .partida.risca .velha-l span + span { display: block; overflow: visible; font: 600 max(11px, 24 * var(--u))/1.15 var(--letra-texto); text-wrap: balance; }
+
+  /* o saco no guardanapo (campo-giz.css) */
+  .raiz .partida.risca .cont.desc { --g: min(43.6vw, 24.3dvh); left: calc(26.5% + .015 * var(--g)); top: calc(92.4% + .061 * var(--g)); width: var(--g); }
 
   .raiz .partida.risca > .tamps { top: 25.2%; }
   .raiz .partida.risca .tamps .tamp { --d: calc(76 * var(--u)); }
+  /* é mesa, não chão: a tampinha vazia é desenhada a giz ([data-chao] passa na frente da cova talhada de campo-velhas.css) */
+  .raiz .partida.risca[data-chao] .tamps .tamp.vazia { background-image: url(../arte/ui/tampa-giz.webp); background-size: var(--d); }
 
   /* os guardanapos de renda: sempre na proporção do desenho (662 x 338), no centro da pintura */
   .raiz .partida.risca :is(.bt.desc, .baralho) { --g: min(43.6vw, 24.3dvh); top: calc(92.4% - var(--g) * .2553); width: var(--g); height: calc(var(--g) * .5106); background: url(../arte/mesa/risca-renda.webp) center / 100% 100% no-repeat; }
@@ -37,8 +54,4 @@
   .raiz .partida.risca .baralho .chapa b { left: 33.5%; top: 63.5%; }
   .raiz .partida.risca .baralho::before { left: 75%; top: 48.5%; }
   .raiz .partida.risca .baralho > .verso { left: calc(75% + 2 * var(--u)); top: calc(48.5% - 8 * var(--u)); }
-}
-/* 360x640 e 375x667 com a regra: placar um pouco menor */
-@media (max-aspect-ratio: 4/5) and (min-aspect-ratio: 13/25) {
-  .raiz .partida.risca:not([data-chao="premio"]) > .placa .num:not(.longo) { font-size: calc(74 * var(--u)); }
 }

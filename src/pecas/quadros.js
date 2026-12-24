@@ -3,6 +3,7 @@ import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
+import { carta, nomeCarta, nomeCor } from './carta.js';
 import { FORMAS, ALINHAMENTO, mini } from './formas.js';
 import { comSimbolos } from './simbolos.js';
 import { botaoTinta, etiquetaLig, linhaAcao, troca } from './ui.js';
@@ -22,6 +23,27 @@ export const quadroRegras = ({ eq, orbita, contraste = true }) => `<div class="p
   + `<section class="rg-formas"><h3>${esc(t('rg.s2'))}</h3>${(orbita ? [...FORMAS, ALINHAMENTO] : FORMAS).filter(([k]) => contraste || k !== 'Contraste').map(([k, c]) => `<div class="ui-forma">${mini(k, c)}<p><b>${esc(shapeName(k))}</b> <span>${esc(t('rg.f.' + (k.startsWith('Linha') ? 'line' : k)))}</span></p></div>`).join('')}</section>`
   + `<section class="rg-acoes"><h3>${esc(t('rg.s3'))}</h3><ul>${[['tinta-limpar', 'cp.d.clear'], ['tinta-pular', 'cp.d.skip'], ['tinta-trocar', 'rg.a.desc']].map(([ic, k]) => `<li><i class="ui-ic ${ic}" aria-hidden="true"></i><span>${nomeEfeito(t(k))}</span></li>`).join('')}</ul></section></div></div>`
   + botaoTinta(t('rg.ok'), { a: 'fechar-r' });
+
+// Ver o baralho (ver-baralho.css). cartas: cartasDaPartida(run), já ordenada. As duas abas são o mesmo HTML (mesmas posições):
+// data-aba decide o que se apaga e o que se lê. --t (cartas por linha) entra pela tela, por setProperty
+export function quadroBaralho(cartas) {
+  const max = cartas.length, n = cartas.filter(x => x.monte).length;
+  const grupos = [...new Set(cartas.filter(x => !x.c.a).map(x => x.c.c))].map(f => [nomeCor(f), cartas.filter(x => !x.c.a && x.c.c === f), f]);
+  const acoes = cartas.filter(x => x.c.a);
+  if (acoes.length) grupos.push([t('vb.acoes'), acoes]);
+  const aba = (k, on) => `<button type="button" role="tab" id="vb-${k}" aria-controls="vb-painel" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-a="vb-aba" data-aba="${k}">${esc(t('vb.' + k))}</button>`;
+  const linha = (cls, nome, l, qtd) => `<div class="vb-nome ${cls}"><h3>${esc(t('vb.linha.aria', { name: nome, n: qtd }))}</h3><p class="sr">${esc(l.map(x => nomeCarta(x.c)).join('; '))}</p></div>`;
+  return `<div class="papel vb" data-aba="tudo"><header class="fr-topo"><h2 id="t-baralho">${esc(t('vb.titulo'))}</h2></header>`
+    + `<div class="vb-abas" role="tablist" aria-labelledby="t-baralho">${aba('tudo', true)}${aba('monte', false)}</div>`
+    + `<div class="vb-painel" role="tabpanel" id="vb-painel" aria-labelledby="vb-tudo" tabindex="0"><p class="vb-tudo">${esc(t('vb.tudo.n', { n: max }))}</p>`
+    + `<p class="vb-monte">${esc(t('vb.monte.n', { n, max }))} <small>${esc(t('vb.volta'))}</small></p>`
+    + grupos.map(([nome, l, f]) => {
+      const falta = l.filter(x => x.monte);
+      return `<section class="vb-f">${f ? `<i class="fam f${esc(f)}" aria-hidden="true"></i>` : ''}${linha('vb-tudo', nome, l, l.length)}${linha('vb-monte', nome, falta, `${falta.length}/${l.length}`)}`
+        + `<div class="vb-leque" data-n="${l.length}"${f ? '' : ' data-acoes'} aria-hidden="true">${l.map(x => `<i${x.monte ? '' : ' class="fora"'}>${carta(x.c)}</i>`).join('')}</div></section>`;
+    }).join('')
+    + `</div></div>${botaoTinta(t('vb.ok'), { a: 'fechar-b' })}`;
+}
 
 // Extrato da fase: folha estreita, como nota de feira (não é dialog: a partida mostra por cima do jogo escurecido).
 // o: { pulo (texto das fases puladas ou ''), pontos, meta, forma ({ nome, pts } ou null), parcelas ([[nome, valor]]), total, cta }
