@@ -197,7 +197,7 @@ Pontos conferidos:
 | Moldura, cabeçalho e rodapé da tela | `src/pecas/quadro.js` função `quadro`; `src/estilo/tela.css` |
 | Setas e folhetos do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; deslizar e bolinhas em `src/telas/deslizar.js`; `src/estilo/escolha.css`; arte `src/arte/ui/capa-*`, `seta-creme` |
 | Armazém e Mesa: produto na grade, folheto do escolhido, "Faltam T$" | `src/pecas/loja.js`, `src/estilo/loja.css` |
-| Recompensa à espera na mesa do menu | `.premio` em `src/telas/menu.js` e `src/estilo/menu.css` |
+| Recompensa à espera no bico do Pitaco (menu) | `button.pitaco` em `src/telas/menu.js` e `src/estilo/menu.css` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), título a giz na pedra e o resto numa folha de papel (botão de tinta e links); só o miolo (subtítulo, dica, linhas) rola; o total é `p.guardou + p.coins` | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
 | Giz (um tom, três forças: `--giz`, `--giz80`, `--giz50`, `--sombra-giz`) | `:root` em `src/estilo/base.css` |

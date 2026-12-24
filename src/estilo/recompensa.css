@@ -39,6 +39,9 @@
   .recompensa .topo { height: calc(5.6 * var(--p)); }
   .rw-l { left: calc(50% - 38.5 * var(--p)); width: calc(50 * var(--p)); }
   .recompensa .fopx { left: calc(50% + 29.5 * var(--p)); width: calc(35 * var(--p)); }
+  /* o barbante sobe à direita: a folha pende junto com ele, e o prendedor da direita sobe até prender */
+  .recompensa .fopx { rotate: -1.8deg; transform-origin: 7% 0; }
+  .recompensa .fopx > .prende:nth-child(2) { margin-top: calc(-.6 * var(--p)); }
   .recompensa .fopx .rola { padding: calc(.6 * var(--p)) calc(.8 * var(--p)); }
   .recompensa .fopx p { font-size: max(18px, 1em); }
 }
