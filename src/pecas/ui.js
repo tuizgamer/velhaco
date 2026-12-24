@@ -30,6 +30,3 @@ export const botaoPerg = (texto, icone, dados) => `<button class="ui-perg" type=
 export const etiquetaLig = (sinal, nome, efeito) => `<div class="rg-l"><span class="rg-sinal" aria-hidden="true">${giz(sinal)}</span><p><b>${esc(nome)}</b> <span>${esc(efeito)}</span></p></div>`;
 // volume (Opções): pincelada com a bolinha; o range cobre a barra toda (toque e teclado). --v (0 a 1) entra por setProperty
 export const barraSom = (k, nome, v) => `<label class="l"><span data-cabe>${esc(nome)}</span><span class="va"><i class="tr"></i><i class="ch"></i><input type="range" min="0" max="10" step="0.5" value="${esc(v)}" data-vol="${esc(k)}" data-k="vol-${esc(k)}"><i class="pi"></i></span></label>`;
-// barra à tinta: trilho vazio com a hachura por cima, recortada em passos de 5% (classe q0 a q20: a CSP não deixa style no HTML).
-export const passo = (n, max) => (n > 0 && max > 0 ? Math.min(20, Math.max(1, Math.round((n / max) * 20))) : 0);
-export const barra = (n, max, nome) => `<span class="ui-barra q${passo(n, max)}" role="progressbar" aria-valuemin="0" aria-valuemax="${esc(max)}" aria-valuenow="${esc(n)}" aria-label="${esc(nome)}"></span>`;

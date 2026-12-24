@@ -29,7 +29,7 @@ import { MODS } from './content/mods.js';
 import { bossById } from './content/bosses.js';
 import { DECKS } from './content/decks.js';
 import { esc } from './pecas/esc.js';
-import { carta } from './pecas/carta.js';
+import { carta, nomeCor } from './pecas/carta.js';
 import { casa } from './pecas/casa.js';
 import { contador } from './pecas/contador.js';
 import { carimbo, caixote, gralha } from './pecas/mesa.js';
@@ -40,7 +40,7 @@ import { moeda, faltam, motivo, par as capaPar, produto, painel } from './pecas/
 import { faixaFase } from './pecas/faixa.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, barra, barraSom, aba, abaPapel } from './pecas/ui.js';
+import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, barraSom, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
 import { opcaoEv, premio } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
@@ -49,7 +49,7 @@ import { capaBaralho } from './pecas/amostra.js';
 import { bola, xis, comSimbolos } from './pecas/simbolos.js';
 import { balaoTampa, quadroBaralho, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
-import { letra } from './pecas/caderno.js';
+import { afazer, figurinha, letra, naoVista } from './pecas/caderno.js';
 
 const VALORES = [0, 9, 3, 7, 5, 1, 8, 2, 6, 4, 0, 9, 7, 3, 5, 1];
 const NUM = Array.from({ length: 16 }, (_, k) => ({ c: COLORS[k >> 2], s: SYMBOLS[k & 3], n: VALORES[k] }));
@@ -128,7 +128,9 @@ const blocos = () => [
   bloco('Escolha do baralho: folhetos e avisos', [['inicial'], ['mono'], ['num', true], ['caos', true], ['fauna', true], ['espaco', true]].map(([id, fora]) => item(`<div class="baralhos"><div class="monte">${capaBaralho(id, fora)}</div></div>`, id + (fora ? ' (trancado)' : ''))).join('')
     + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('dk.conf.sim'), nao: t('dk.conf.nao') }), 'confirmação de nova partida')
     + item(`<div class="folha-rua estatica extrato aviso">${quadroVersao(12)}</div>`, 'as regras mudaram')),
-  bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + [0, 5, 13].map(n => item(barra(n, 13, n + '/13'), `barra de progresso à tinta: ${n}/13`)).join('')),
+  bloco('Caderno: letras, figurinha e afazer', item(`<div class="caderno amostra"><p class="cad-letras">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</p></div>`, 'letra vencida (carimbo) e letra que falta (a lápis)')
+    + item(`<div class="caderno amostra">${figurinha({ peca: carta({ c: 'R', s: 'b', n: 7 }), nome: nomeCor('R'), desc: t('cp.d.fam') })}<div class="par">${naoVista('02', 'cp.h.card')}</div></div>`, 'figurinha vista e não vista')
+    + item(`<div class="caderno amostra">${[true, false].map(feita => afazer({ feita, nome: t('ach.contraste.n'), estado: `${t('ach.tier.comum')} · ${t(feita ? 'ach.done' : 'ach.todo')}`, desc: t('ach.contraste.d'), premio: t('ach.reward', { n: 10 }) })).join('')}</div>`, 'conquista feita e não feita')),
   bloco('Armazém e Mesa: produtos (normal, escolhido, trancado) e folheto do escolhido (comprar, faltam, motivo)', item(`<div class="mz loja amostra"><div class="gr">${produto({ k: 'g1', id: 'num', arte: capaPar('num'), nome: t('dk.name.num'), estado: moeda(60) })}${produto({ k: 'g2', id: 'ouro', arte: especial('ouro'), nome: t('card.ouro'), estado: moeda(15), sel: true })}${produto({ k: 'g3', id: 'caos', arte: capaPar('caos'), nome: t('dk.name.caos'), estado: esc(t('dk.lock.fauna')), fora: true })}</div>`
     + `${painel({ arte: especial('ouro'), nome: t('card.ouro'), acao: botaoTinta(t('arm.buy', { n: 15 }), { a: 'carta' }) })}${painel({ arte: capaPar('num'), nome: t('dk.name.num'), acao: faltam(18, 60) })}${painel({ nome: t('mt.sem'), acao: motivo(t('mt.why.full')) })}</div>`, 'peças de loja.js')
     + item(`<div class="fopx amostra">${barraSom('sfx', t('cfg.sfx'), 0)}${barraSom('mus', t('cfg.mus'), 5)}${barraSom('sfx', t('cfg.sfx'), 10)}</div>`, 'volume das Opções: 0, 5 e 10')),

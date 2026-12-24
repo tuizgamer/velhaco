@@ -17,19 +17,16 @@ i.pitaco { pointer-events: none; }
 .feira-f > .prende::before { left: calc(var(--pin) * .02); top: calc(var(--pin) * -.62); rotate: -34deg; } /* inclinado: a ponta morde a beira do papel e a mola fica no barbante */
 .feira-f .ui-tinta { width: 87%; min-height: max(48px, calc(var(--alt) * .135)); margin: calc(var(--alt) * .03) 0 0; font-size: max(18px, calc(9.4 * var(--q))); }
 .feira-f .ui-tinta.claro { width: auto; min-width: 56%; min-height: 44px; margin: calc(var(--alt) * .005) 0 -4px; padding: 0 calc(5 * var(--q)); background-size: 100% clamp(32px, calc(var(--alt) * .08), 44px); white-space: nowrap; font-size: max(14px, calc(4.8 * var(--q))); } /* o desenho é menor que a área de toque */
-/* a recompensa: o Pitaco segura no bico três versos em leque, com o lacre da Velha vencida; o leque balança preso no bico. --vw é a largura da carta */
+/* a recompensa: o Pitaco segura no bico uma carta virada, com o lacre da Velha vencida; ela balança presa no bico. --vw é a largura da carta */
 button.pitaco { padding: 0; border: 0; background: none; color: #F0E0BE; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pitaco .no-fio { position: absolute; inset: 0; }
 .no-fio { background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; }
-.pr-c { position: absolute; left: 3%; top: 33%; width: var(--vw); margin-left: calc(var(--vw) / -2); aspect-ratio: 3 / 4; transform-origin: 50% 0; animation: balanca var(--t-balanca) ease-in-out infinite alternate; }
-.pr-c .verso { position: absolute; inset: 0; width: 100%; transform-origin: 50% 0; }
-.pr-c .verso:first-child { rotate: 17deg; }
-.pr-c .verso:nth-child(2) { rotate: -17deg; }
+.pr-c { position: absolute; right: 93%; top: 33%; rotate: 24deg; width: var(--vw); aspect-ratio: 3 / 4; transform-origin: 100% 0; animation: balanca var(--t-balanca) ease-in-out infinite alternate; }
+.pr-c .verso { position: absolute; inset: 0; width: 100%; }
 .pr-c .ds-selo { right: 50%; bottom: 14%; width: 62%; translate: 50% 0; }
-.pr-t { position: absolute; left: 3%; top: calc(33% + var(--vw) * 1.32); translate: -50% 0; padding: .2em .8em .28em; background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; font: 700 14px/1.1 var(--letra-titulo); }
 button.pitaco:hover .pr-c { filter: brightness(1.15); }
 button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset: 2px; border-radius: 6px; }
-@keyframes balanca { from { rotate: -4deg; } to { rotate: 4deg; } }
+@keyframes balanca { from { rotate: 28deg; } to { rotate: 20deg; } }
 
 /* cantos de cima: tampinhas à esquerda; moeda e saldo à direita */
 .util { display: flex; align-items: center; gap: 6px; }
@@ -63,7 +60,6 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
   .util .ui-tampa { --tam: inherit; }
   .menu .saldo { right: 4vw; top: max(1.8dvh, env(safe-area-inset-top)); height: max(44px, 8.4 * var(--u)); --sal: calc(7 * var(--u)); }
   .cena .pitaco { display: block; right: 1vw; top: calc(32.5dvh - 21.3 * var(--u)); width: calc(25 * var(--u)); aspect-ratio: 571 / 486; --vw: calc(13 * var(--u)); }
-  .pr-c, .pr-t { left: -5%; } /* longe dos pés dele */
   .feira-f { --capa: url(../arte/ui/fo-feira-cel.webp); --larg: calc(64 * var(--u)); --alt: 34dvh; --corda: 6.6dvh; left: calc(50% - var(--larg) / 2); top: 25.4dvh; }
   .gravura { padding: 0; border: 0; background: url(../arte/ui/feira-cel.webp) center / contain no-repeat; }
   .feira-f .ui-tinta { min-height: max(44px, calc(var(--alt) * .145)); margin-top: calc(var(--alt) * .02); }
@@ -85,7 +81,6 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
   .util { --x: 9.2; --y: 4.85; --tam: max(44px, 4.2 * var(--p)); gap: calc(.6 * var(--p)); }
   .util .ui-tampa { --tam: inherit; }
   .menu .saldo { left: auto; right: calc(50% - 47 * var(--p)); translate: 0 -50%; --y: 4.85; --sal: calc(3 * var(--p)); }
-  .pr-t { font-size: 18px; }
   .cena .pitaco { --x: 83.3; --y: 18.4; display: block; width: calc(21.4 * var(--p)); aspect-ratio: 571 / 486; --vw: calc(5.6 * var(--p)); }
   .feira-f { --x: 50; --y: 37.5; --larg: calc(22.4 * var(--p)); --alt: calc(31 * var(--p)); --corda: calc(5.1 * var(--p)); }
   .cena .prende { display: block; }

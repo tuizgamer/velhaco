@@ -124,7 +124,7 @@ flowchart LR
 | `mesa.js` (Mesa de montagem) | `loja.css`, `parede.css`; peças `pecas/loja.js` | `mt.`, `arm.`, `dk.`, `hint.`, `falta.` | `ui/slot-vazio`, `fo-feira`, `moeda`, `risco-duplo`, `tinta-botao` |
 | `armazem.js` | `loja.css`, `parede.css`; peças `pecas/loja.js`; `armazem.css` (só `.balcao` das outras telas, versos e leque) | `arm.`, `falta.` | `ui/aba2-ic-*`, `fo-feira`, `capa-*`, `tinta-botao`; `mesa/campo-mini`, `mesa/cadeado`; `cartas/verso-*` |
 | `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-*` (símbolo gravado: `ferramentas/gravar-selos.py`, a partir de `selo-cera`), `livro-aberto` (`ferramentas/recortar-parede.py`) |
-| `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
+| `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css`, `opcoes.css` (topo e barbante), `desafios.css` (lacre) | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.`, `arm.pg.` | `ui/cad-*` (`ferramentas/recortar-caderno.py`), `mesa/velha-*`, `ui/gv-*` |
 | `recompensa.js` | `recompensa.css`, `opcoes.css` | `rw.` | `cartas/*` (as 3 opções), `gv-*` e `selo-*` da Velha |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*` |
@@ -180,7 +180,6 @@ Pontos conferidos:
 |---|---|
 | Texto de botão ou título | `src/content/lang/pt.json`, `en.json`, `es.json` (mesma chave nos 3). A tela chama `t('chave')` em `src/telas/<tela>.js` |
 | Acrescentar idioma | `src/content/lang/` + uma linha em `src/content/lang/index.js`; guia em `docs/TRADUCAO.md` |
-| Barra à tinta (progresso do Caderno) | `src/pecas/ui.js` função `barra`; `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
 | Volume das Opções (pincelada com bolinha) | `src/pecas/ui.js` função `barraSom`; `.va` em `src/estilo/opcoes.css` |
 | Folha das Opções, Meu progresso e Sobre (moldura e letra que encolhe até caber) | `folhaParede`, `ligarParede` em `src/telas/base.js`; `src/estilo/opcoes.css` |
 | Vibração, tela acesa e animação escolhida nas Opções | `vibrar` em `src/som/efeitos.js`; `manterAcesa` e `aplicarMov` em `src/telas/base.js` |

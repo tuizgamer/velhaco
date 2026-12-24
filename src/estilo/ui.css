@@ -106,11 +106,6 @@
 .ui-bq .ui-ic { width: 56%; height: 50%; filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
 .ui-bq .ui-q { font: normal 700 1em/1 var(--letra-titulo); text-shadow: 0 2px 0 rgba(40, 20, 8, .85); }
 
-/* enfeites de tinta (peças de arte): arabesco em cima do título, divisória com flores embaixo dele e fio fino entre as seções. Sempre centrados, com a proporção da arte */
-.arabesco { display: block; width: 100%; margin: 8px 0; background: center / contain no-repeat; }
-.arabesco:first-child { width: min(100%, 300px); aspect-ratio: 662 / 80; margin: 0 0 2px; background-image: url(../arte/ui/arabesco.webp); }
-.arabesco.fino { aspect-ratio: 1200 / 77; margin: 4px 0; background-image: url(../arte/ui/divisoria.webp); }
-.arabesco.trac { aspect-ratio: 1200 / 7; margin: 8px 0; background-image: url(../arte/ui/divisoria-fina.webp); }
 .ui-titulo { font: 700 clamp(20px, 6.2vw, 27px)/1.1 var(--letra-titulo); color: #3b2615; text-align: center; text-transform: uppercase; text-wrap: balance; letter-spacing: .01em; }
 
 /* botão secundário de pergaminho (aros de latão), com ícone */
@@ -122,10 +117,6 @@
 
 .galeria .fasefim { display: block; width: min(92vw, 420px); height: auto; padding: 0; }
 
-@media (max-height: 700px) {
-  .arabesco:first-child { width: min(100%, 230px); }
-  .arabesco.trac { margin: 5px 0; }
-}
 
 /* balão de pergaminho da Trapaça (partida): abre logo abaixo da tampinha tocada. --bl, --bt e --bs (esquerda, topo e ponta) vêm da tela, medidos na tampinha */
 .balao { position: absolute; z-index: 6; top: var(--bt, 60px); left: var(--bl, 8px); box-sizing: border-box; width: min(300px, calc(100vw - 16px)); padding: 0 2px; border: solid transparent; border-width: 12px 14px; border-image: url(../arte/ui/cartao.webp) 78 fill / 14px stretch; background: var(--forro-cartao); color: #3b2615; font-family: var(--letra-texto); text-align: left; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)); }
@@ -144,19 +135,15 @@
 /* plaqueta de madeira e latão com o nome (src/pecas/ui.js, plaqueta); cada tela a encaixa no seu lugar */
 .ui-placa[aria-disabled="true"] { filter: saturate(.4) brightness(.75); }
 
-/* barra à tinta (peça `barra`): o trilho vazio e, por cima, a hachura recortada em --p/20 da largura (classe q0 a q20). */
-.ui-barra { --p: 0; position: relative; display: block; width: 100%; aspect-ratio: 1200 / 149; background: url(../arte/ui/barra-vazia.webp) center / 100% 100% no-repeat; }
-.ui-barra::before { content: ""; position: absolute; inset: 0; background: url(../arte/ui/barra-cheia.webp) center / 100% 100% no-repeat; clip-path: inset(0 calc(100% - 100% * var(--p) / 20) 0 0); pointer-events: none; }
-.q0 { --p: 0; } .q1 { --p: 1; } .q2 { --p: 2; } .q3 { --p: 3; } .q4 { --p: 4; } .q5 { --p: 5; } .q6 { --p: 6; } .q7 { --p: 7; } .q8 { --p: 8; } .q9 { --p: 9; } .q10 { --p: 10; } .q11 { --p: 11; } .q12 { --p: 12; } .q13 { --p: 13; } .q14 { --p: 14; } .q15 { --p: 15; } .q16 { --p: 16; } .q17 { --p: 17; } .q18 { --p: 18; } .q19 { --p: 19; } .q20 { --p: 20; }
 /* etiqueta de papel de pontas recortadas, em 9 fatias (Desafios, mesa de montagem) */
 .etq { padding: 0 4px; border: solid transparent; border-width: 7px 9px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 7px 9px stretch; background: var(--forro-etiqueta); color: #3A2615; font: 600 13px/1.3 var(--letra-texto); }
 
 /* letra entalhada dos títulos (como na placa "FASE 1/8"): contorno grosso de tinta por baixo do creme e um degrau curto embaixo. Vale sobre o que cada tela define */
-:is(.caderno > header h1, .evento > header > h1, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q) {
+:is(.evento > header > h1, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q) {
   color: #f8e2a8 !important; -webkit-text-stroke: .18em #3b1d0b; paint-order: stroke fill; text-shadow: 0 .14em 0 #3b1d0b, 0 .22em .12em rgba(0, 0, 0, .4) !important;
 }
 /* a fonte dos títulos do menu: os mesmos de cima, mais os cartões e o carimbo (tinta escura, sem contorno) */
-:is(.caderno > header h1, .evento > header > h1, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q, .ui-cartao .ui-t1, .ui-selo .ui-t1) { font-family: var(--letra-menu) !important; }
+:is(.evento > header > h1, .ui-placa .ui-t1, .partida .barra span, .partida .barra b, .ui-bq .ui-q, .ui-cartao .ui-t1, .ui-selo .ui-t1) { font-family: var(--letra-menu) !important; }
 
 /* Bola e Xis (src/pecas/simbolos.js), do tamanho da letra. Escuros no papel; o chão de pedra e a lousa trocam --bola/--xis (herdados), e o papel dentro deles volta */
 :root, .balao, .fala, .folha-rua { --bola: url(../arte/ui/bola.webp); --xis: url(../arte/ui/xis.webp); }
