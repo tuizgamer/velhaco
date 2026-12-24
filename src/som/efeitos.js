@@ -47,7 +47,7 @@ function folha() {
     chiado = AC.createBuffer(1, AC.sampleRate * 0.3, AC.sampleRate);
     chiado.getChannelData(0).forEach((_, i, a) => { a[i] = Math.random() * 2 - 1; });
   }
-  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), corta = AC.createGain(), t = AC.currentTime, v = 0.35 * vol.sfx / 10;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), corta = AC.createGain(), t = AC.currentTime, v = 0.0107 * vol.sfx / 10; // 35% da música da feira, medido com os volumes de fábrica
   s.buffer = chiado;
   f.type = 'bandpass';
   f.Q.value = 0.6;
