@@ -224,3 +224,12 @@ c = corta(a, 372, 258, 2212, 1368)
 m = maior(nd.binary_opening(nd.gaussian_filter(c, (1, 1, 0)).mean(2) > 128, iterations=4))
 m = nd.binary_dilation(nd.binary_fill_holes(nd.binary_closing(np.pad(m, 30), iterations=12))[30:-30, 30:-30], iterations=4)
 salvar(justo(com_alfa(c, m)), 'ui/livro-aberto', 1700)
+
+# ---- Desafios da Velha (decisão 27): as sete gravuras no mesmo quadrado, com a mão da Apressada que sai da moldura
+for ref, nome in (('gelo', 'gelo'), ('reta', 'reta'), ('eclipse', 'eclipse'), ('apressada', 'pressa'), ('ladra', 'ladra'), ('desbotada', 'desbotada'), ('risca', 'risca')):
+    gravura(tinta(abrir(f'gv-{ref}-novo')[58:1998, 58:1998], (15, 12, 16), 50, 225), f'ui/gv-{nome}')
+
+# ---- Opções: a bolinha da barra de som é o dourado do interruptor, sem os anéis (o contorno é do CSS)
+b = np.asarray(Image.open(SAI / 'ui/troca-on.webp').convert('RGB')).astype(float)[31:105, 153:227]
+yy, xx = np.mgrid[:74, :74]
+salvar(com_alfa(b, np.hypot(yy - 36.5, xx - 36.5) < 36), 'ui/pino-som', None, 90)

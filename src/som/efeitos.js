@@ -78,8 +78,15 @@ const SFX = {
   score: [[523, 0.09, 'triangle'], [659, 0.09, 'triangle'], [784, 0.14, 'triangle']],
 };
 
+// vibração curta só nos momentos do jogo, nunca no toque comum; vale mesmo com o som desligado
+const VIBRA = { place: 10, score: 20, bad: 30, win: [40, 60, 80] };
+function vibrar(k) {
+  if (Object.hasOwn(VIBRA, k) && ler('velhaco.vibra') !== '0' && globalThis.matchMedia?.('(pointer: coarse)').matches) navigator.vibrate?.(VIBRA[k]);
+}
+
 // lvl sobe o tom (cascata ou passo da conta)
 export function snd(k, lvl = 0) {
+  vibrar(k);
   if (sound.muted || !vol.sfx || !AC) return;
   try {
     if (k === 'folha') return folha();

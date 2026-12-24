@@ -7,6 +7,7 @@ import { music, setMusicVol } from '../som/musica.js';
 import { t } from '../i18n.js';
 import { tempo } from './tempos.js';
 import { esc } from '../pecas/esc.js';
+import { tampa } from '../pecas/ui.js';
 import { quadroPausa, quadroRegras } from '../pecas/quadros.js';
 export const ondeVai = run => ({ play: 'partida', shop: 'mascate', map: 'mapa', event: 'evento', lost: 'fim', victory: 'fim' })[run.phase];
 // depois de uma parada: com uma só fase possível, entra nela direto; o mapa só aparece quando há o que escolher (PRD §15.7)
@@ -46,6 +47,48 @@ export function ligar(el, html, agir, depois) {
 // o aparelho pede menos movimento (o menu DEV pode ignorar o pedido, para testar)
 export const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('com-mov');
 
+// Animação das Opções vale mais que o pedido do aparelho; sem escolha, ninguém força (o menu DEV decide no site de teste)
+export function aplicarMov() {
+  const a = ler('velhaco.anim');
+  if (a !== null) document.documentElement.classList.toggle('com-mov', a === '1' || a === '2');
+}
+export const animRapida = () => (ler('velhaco.anim') === null ? semMovimento() : leVeloz() < 1);
+
+// Tela acesa nas telas em que se joga olhando; o navegador solta a trava sozinho quando a página se esconde (main.js chama de novo)
+const ACESAS = ['partida', 'mascate', 'mapa', 'evento'];
+let telaAtual = '', trava = null, pedindo = false;
+export const podeAcesa = () => 'wakeLock' in navigator && matchMedia('(pointer: coarse)').matches;
+const querAcesa = () => podeAcesa() && ler('velhaco.acesa') !== '0' && ACESAS.includes(telaAtual) && !document.hidden;
+const soltarTrava = t => { t?.release().catch(() => {}); };
+export function manterAcesa(nome = telaAtual) {
+  telaAtual = nome;
+  if (!querAcesa()) { soltarTrava(trava); trava = null; return; }
+  if (pedindo || (trava && !trava.released)) return;
+  pedindo = true;
+  navigator.wakeLock.request('screen').then(t => {
+    pedindo = false;
+    if (querAcesa()) trava = t; else soltarTrava(t); // saiu da partida antes de o pedido voltar
+  }, () => { pedindo = false; });
+}
+
+// Telas fora da partida na parede de folhetos (Opções, Meu progresso, Sobre o jogo)
+export const folhaParede = (titulo, cls, corpo) => `<section class="tela parede opx${esc(cls)}"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(titulo)}</h1></div><i class="corda"></i><div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola>${corpo}</div></div></section>`;
+// a letra começa no tamanho do CSS e encolhe (junto com tudo, que é medido nela) até a folha caber; no piso, a folha rola
+function caber(el) {
+  const f = el.querySelector('.opx .fopx'), r = f?.querySelector('.rola');
+  if (!r) return;
+  f.style.removeProperty('--e');
+  const css = getComputedStyle(f), min = parseFloat(css.getPropertyValue('--min'));
+  for (let e = parseFloat(css.fontSize); r.scrollHeight > r.clientHeight && e > min;) f.style.setProperty('--e', (e = Math.max(min, e - .5)) + 'px');
+}
+export function ligarParede(el, html, agir, depois) {
+  const medir = () => caber(el);
+  const L = ligar(el, html, agir, x => { depois?.(x); caber(x); });
+  addEventListener('resize', medir);
+  document.fonts.ready.then(medir);
+  return { desenhar: L.desenhar, soltar: () => { removeEventListener('resize', medir); L.soltar(); } };
+}
+
 // Troca de tela com a imagem escurecendo: espera a animação de saída, escurece, chama `trocar` e clareia. Toque ou tecla no meio pula para o fim.
 // Vale também com movimento reduzido: só muda a luz, nada anda.
 export function esmaecer(trocar, { espera = 0, dura }) {
@@ -83,8 +126,9 @@ export const botaoTela = (cls = '', rotulo = false) => {
   return `<button class="bt tela-cheia${rotulo ? ' rotulo' : ''} ${esc(cls)}" type="button" data-a="tela" data-k="tela"${rotulo ? '' : ` aria-label="${nome}"`}${m === 'api' ? ` aria-pressed="${on}"` : ''}>${rotulo ? `<span>${nome}</span>` : ''}</button>`;
 };
 // atualiza todos os botões de tela cheia da página (main.js chama a cada fullscreenchange)
-export const sincronizarTela = () => document.querySelectorAll('[data-a="tela"][aria-pressed]').forEach(b => {
+export const sincronizarTela = () => document.querySelectorAll('[data-a="tela"][aria-pressed], [data-a="tela"][role="switch"]').forEach(b => {
   const on = emTela();
+  if (b.getAttribute('role') === 'switch') return b.setAttribute('aria-checked', on); // interruptor das Opções: o nome não muda
   b.setAttribute('aria-pressed', on);
   if (b.classList.contains('rotulo')) b.firstChild.textContent = t(on ? 'tc.off' : 'tc.on');
   else b.setAttribute('aria-label', t(on ? 'tc.off' : 'tc.on'));
@@ -135,7 +179,7 @@ export function criarPausa({ dlg, dlgR, run, ir, info, mudou = () => {}, aoFecha
   let voltaPausa = false; // as regras vieram da pausa
   function pintar() { // refaz o quadro e devolve o foco ao mesmo controle
     const k = dlg.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    dlg.innerHTML = quadroPausa({ ...info(), dicas: lerDicas(), mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: leVeloz() < 1, tela: botaoTela('', true) });
+    dlg.innerHTML = quadroPausa({ ...info(), dicas: lerDicas(), mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: animRapida(), tela: botaoTela('', true) });
     if (k) dlg.querySelector(`[data-k="${k}"]`)?.focus();
   }
   const abrir = () => { pintar(); dlg.showModal(); };
@@ -152,7 +196,7 @@ export function criarPausa({ dlg, dlgR, run, ir, info, mudou = () => {}, aoFecha
     else if (a === 'regras') { voltaPausa = true; dlg.close(); regras(); }
     else if (a === 'dicas') { gravar('velhaco.dicas', lerDicas() ? '0' : '1'); pintar(); mudou('dicas'); }
     else if (a === 'mus' || a === 'sfx') { trocarSom(a); pintar(); }
-    else if (a === 'rapido') { gravar('velhaco.anim', leVeloz() < 1 ? '1' : '2'); pintar(); mudou('rapido'); }
+    else if (a === 'rapido') { gravar('velhaco.anim', animRapida() ? '1' : '2'); aplicarMov(); pintar(); mudou('rapido'); }
     else return false;
     return true;
   }

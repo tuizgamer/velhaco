@@ -18,6 +18,7 @@ import './estilo/parede.css';
 import './estilo/evento.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
+import './estilo/opcoes.css';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
 import { COLORS, SYMBOLS } from './content/rules.js';
@@ -35,7 +36,7 @@ import { oferta } from './pecas/oferta.js';
 import { faixaFase } from './pecas/faixa.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, barra, aba, abaPapel } from './pecas/ui.js';
+import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, barra, barraSom, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
 import { opcaoEv, opcaoRw } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
@@ -124,7 +125,7 @@ const blocos = () => [
     + item(`<div class="folha-rua estatica extrato aviso">${quadroVersao(12)}</div>`, 'as regras mudaram')),
   bloco('Caderno: VELHACO em quadros de carimbo', item(`<p class="caderno"><span class="folha">${letra('V', 1)}${letra('E', 0, t('hist.miss'))}${letra('L', 0, t('hist.miss'))}</span></p>`, 'letra vencida (moldura de tinta) e letra que falta (tracejada)') + [0, 5, 13].map(n => item(barra(n, 13, n + '/13'), `barra de progresso à tinta: ${n}/13`)).join('')),
   bloco('Mesa de montagem (celular em pé): espaços e volume', item(`<div class="mesa-montagem"><div class="corpo"><div class="cartas"><button class="bt slot" type="button">${especial('ouro')}<b>${esc(t('card.ouro'))}</b><span class="etq">${esc(t('mt.swap', { fee: 1 }))}</span></button><button class="bt slot" type="button">${especial('vidro')}<b>${esc(t('card.vidro'))}</b><span class="etq sem">${esc(t('mt.nocoin'))}</span></button><span class="slot vazio"><span class="oco"><i aria-hidden="true">+</i><b>${esc(t('mt.vazio'))}</b></span><span class="etq tr">${esc(t('mt.fromcol'))}</span></span></div></div></div>`, 'carta com etiqueta de troca, etiqueta apagada (sem T$) e espaço vazio')
-    + item(`<div class="opcoes"><div class="corpo"><div><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>0%</output><span class="ui-barra vol q0"><input type="range" min="0" max="10" value="0"></span></label><label class="volume"><span class="vn">${esc(t('cfg.mus'))}</span><output>50%</output><span class="ui-barra vol q10"><input type="range" min="0" max="10" value="5"></span></label><label class="volume"><span class="vn">${esc(t('cfg.sfx'))}</span><output>100%</output><span class="ui-barra vol q20"><input type="range" min="0" max="10" value="10"></span></label></div></div></div>`, 'volume: 0%, 50% e 100% (trilho, hachura e pino)')),
+    + item(`<div class="fopx amostra">${barraSom('sfx', t('cfg.sfx'), 0)}${barraSom('mus', t('cfg.mus'), 5)}${barraSom('sfx', t('cfg.sfx'), 10)}</div>`, 'volume das Opções: 0, 5 e 10')),
   bloco('Evento e Recompensa: cartões de escolha (toque seleciona, a placa confirma)', item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: '<i class="ui-ic ic-pular" aria-hidden="true"></i>', texto: t('ev.banco.o0'), i: 0 })}${opcaoEv({ icone: mini('Quadrado', FORMAS[2][1]), texto: t('ev.banco.m', { shape: t('molde.Quadrado'), lv: 0, next: 1 }), i: 1, sel: true })}</div>`, 'normal e selecionada (borda dourada e ✓)')
     + item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: especial('ouro'), texto: t('ev.ourives.o0'), i: 0 })}${opcaoEv({ icone: '<i class="ev-cap" aria-hidden="true">T$8</i>', texto: t('ev.ourives.o1', { n: 8 }), i: 1, off: true, motivo: t('ev.falta') })}</div>`, 'sem saldo (tracejada, selo "Falta T$")')
     + item(`<div class="recompensa"><div class="corpo"><div class="ev-lista" role="radiogroup">${opcaoRw({ id: 'vidro+', arte: especial('vidro+'), sel: true })}${opcaoRw({ id: 'pedra', arte: especial('pedra') })}</div></div></div>`, 'recompensa: selecionada e normal')
@@ -135,6 +136,7 @@ const blocos = () => [
 const raiz = document.getElementById('galeria');
 function render() {
   raiz.innerHTML = `<header><h1>Galeria</h1>${Object.keys(LANGS).map(l => `<button class="bt" data-lang="${l}" aria-pressed="${l === getLang()}">${l.toUpperCase()}</button>`).join('')}</header>${blocos()}`;
+  raiz.querySelectorAll('.va input').forEach(i => i.parentElement.style.setProperty('--v', i.value / 10));
 }
 raiz.addEventListener('click', e => {
   const b = e.target.closest('[data-lang]');

@@ -444,6 +444,11 @@ test('quadro de pausa: interruptores guardam a escolha, as regras abrem e voltam
   await sw('mus').click();
   await expect(sw('mus')).toHaveAttribute('aria-checked', 'true');
   expect(+(await lido('velhaco.vol.mus'))).toBeGreaterThan(0);
+  await expect(sw('rapido')).toHaveAttribute('aria-checked', 'true'); // sem escolha, segue o aparelho (os testes pedem menos movimento)
+  await sw('rapido').click();
+  await expect(sw('rapido')).toHaveAttribute('aria-checked', 'false');
+  expect(await lido('velhaco.anim')).toBe('1');
+  await expect(page.locator('html')).toHaveClass(/com-mov/); // a escolha vale mais que o aparelho
   await sw('rapido').click();
   await expect(sw('rapido')).toHaveAttribute('aria-checked', 'true');
   expect(await lido('velhaco.anim')).toBe('2');

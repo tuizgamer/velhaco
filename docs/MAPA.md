@@ -23,11 +23,14 @@ flowchart TD
   abertura -->|volta, apagar, giz| caderno
   abertura -->|tutorial pendente| partida
   abertura -->|ok| menu
-  opcoes -->|História| abertura
-  opcoes -->|Regras| ajuda
   opcoes -->|Tutorial| partida
+  opcoes -->|Meu progresso| progresso
+  opcoes -->|Sobre o jogo| sobre
   opcoes -->|voltar| menu
-  ajuda -->|volta: menu ou opcoes| menu
+  progresso -->|voltar| opcoes
+  sobre -->|Rever a Abertura| abertura
+  sobre -->|voltar| opcoes
+  ajuda -->|voltar| menu
   ajuda -->|tutorial| partida
 
   menu -->|Jogar| baralhos
@@ -86,7 +89,7 @@ Peças abaixo são as de `src/pecas/` que a tela importa.
 ```mermaid
 flowchart LR
   subgraph telas
-    titulo & abertura & menu & opcoes & ajuda
+    titulo & abertura & menu & opcoes & progresso & sobre & ajuda
     baralhos & mesa & armazem & desafios & caderno & recompensa
     mapa & evento & partida & mascate & fim
   end
@@ -98,13 +101,13 @@ flowchart LR
   quadros["pecas/quadros.js: pausa, regras, extrato, confirma"]
   oferta["pecas/oferta.js + tampinha.js"]
   base["telas/base.js: ligar, criarPausa, botaoTela"]
-  abertura & menu & opcoes & ajuda & baralhos & mesa & armazem & desafios & caderno & recompensa & mapa & evento & fim --> quadro
+  abertura & menu & ajuda & baralhos & mesa & armazem & desafios & caderno & recompensa & mapa & evento & fim --> quadro
   menu & baralhos & fim & partida & mascate --> ui
   baralhos & armazem & recompensa & caderno & partida --> amostra
   partida & caderno --> carta
   partida --> mesaP
   partida & mascate --> quadros
-  partida & mascate & menu & fim & evento & mapa & recompensa & caderno & armazem & baralhos & mesa & opcoes & ajuda & desafios --> base
+  partida & mascate & menu & fim & evento & mapa & recompensa & caderno & armazem & baralhos & mesa & opcoes & progresso & sobre & ajuda & desafios --> base
   mascate --> oferta
 ```
 
@@ -113,12 +116,14 @@ flowchart LR
 | `titulo.js` | `titulo.css` | `tt.` | `mesa/titulo-pc`, `titulo-celular` |
 | `abertura.js` (História, 4 quadros) | `abertura.css`, `parede.css` | `ab.`, `fin.` | `ui/gr-1..4` (gravuras), `livro-aberto`, `fo-feira-cel`; `mesa/final-1..4` (`ferramentas/recortar-parede.py`) |
 | `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `feira-cel`, `prendedor`, `tinta-botao*` (`ferramentas/recortar-titulo-menu.py` e, para a capa sem gravura, `recortar-parede.py`) |
-| `opcoes.js` | `folhas.css`, `ui.css` (`.ui-barra`) | `op.`, `cfg.`, `m.`, `tc.` | `ui/tampa-som`, `tampa-mudo`, `ic-tela-*`, `barra-vazia`, `barra-cheia` |
+| `opcoes.js` (Som, Jogo, Mais) | `opcoes.css`, `parede.css` | `op.`, `cfg.`, `m.opt`, `tc.`, `pa.dicas` | `ui/pino-som`, `risco-duplo`, `seta-fina`, `tinta-botao`, `troca-*`, `tampa-voltar` |
+| `progresso.js` (copiar, trazer e apagar; `meta/copia.js`) | `opcoes.css` | `pr.`, `op.prog`, `dk.conf.` | `ui/tinta-botao*` |
+| `sobre.js` (Abertura, instalar, créditos, versão) | `opcoes.css` | `sb.`, `op.` | `ui/seta-fina` |
 | `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
 | `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque) | `dk.`, `lad.`, `inf.`, `m.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
 | `mesa.js` (Mesa de montagem) | `folhas.css`, `armazem.css`, `ui.css` (`.etq`) | `mt.`, `arm.`, `dk.`, `hint.` | `ui/slot-vazio`, `etiqueta`, `placa-couro` |
 | `armazem.js` | `armazem.css` | `arm.` | `mesa/tabuleta`, `lamparina`, `vende-deck`, `folha`; `cartas/verso-*` |
-| `desafios.js` (Desafios da Velha) | `desafios.css` | `ds.`, `boss.` | `mesa/moldura-*`, `velha-*` |
+| `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-cera`, `livro-aberto` (`ferramentas/recortar-parede.py`) |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
 | `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
@@ -166,7 +171,7 @@ flowchart BT
 
 Pontos conferidos:
 - `src/content/` só importa `i18n.js` e outros arquivos de `content/` (dados). `ladeira.js` e `mods.js` importam `rules.js` e `i18n.js`.
-- `src/meta/perfil.js` é o único que grava no `localStorage` do jogo (`gravar`, `ler`). `som/efeitos.js` lê e grava volume pelo perfil.
+- `src/meta/perfil.js` é o único que grava no `localStorage` do jogo (`gravar`, `ler`); a exceção é trazer e apagar o progresso (`meta/copia.js`). `som/efeitos.js` lê e grava volume pelo perfil.
 - Música: `main.js` função `tocar` escolhe o tema pela tela (`partida` = play, `fim` = nenhum, `mascate`/`mesa`/`recompensa` = shop, demais = feira). `som/musica.js` toca.
 
 ## 4. Quero mudar X: abra Y
@@ -175,7 +180,11 @@ Pontos conferidos:
 |---|---|
 | Texto de botão ou título | `src/content/lang/pt.json`, `en.json`, `es.json` (mesma chave nos 3). A tela chama `t('chave')` em `src/telas/<tela>.js` |
 | Acrescentar idioma | `src/content/lang/` + uma linha em `src/content/lang/index.js`; guia em `docs/TRADUCAO.md` |
-| Barra à tinta (volume das Opções, progresso do Caderno) | `src/pecas/ui.js` função `barra` (e o `.ui-barra vol` do volume); `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
+| Barra à tinta (progresso do Caderno) | `src/pecas/ui.js` função `barra`; `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
+| Volume das Opções (pincelada com bolinha) | `src/pecas/ui.js` função `barraSom`; `.va` em `src/estilo/opcoes.css` |
+| Folha das Opções, Meu progresso e Sobre (moldura e letra que encolhe até caber) | `folhaParede`, `ligarParede` em `src/telas/base.js`; `src/estilo/opcoes.css` |
+| Vibração, tela acesa e animação escolhida nas Opções | `vibrar` em `src/som/efeitos.js`; `manterAcesa` e `aplicarMov` em `src/telas/base.js` |
+| Código de progresso (o que entra nele) | `src/meta/copia.js`; `tests/copia.test.js` |
 | Botão de couro (sai do jogo tela a tela: decisão 25; no papel, use `botaoTinta`) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`) |
 | Tela na parede do menu: tábuas com lampião, barbante e folha pendurada | `src/estilo/parede.css` (`.tela.parede`, `.corda`, `.folha-pend`); prendedor `.prende` em `ui.css`; peças de `ferramentas/recortar-parede.py` |
 | Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
@@ -186,8 +195,8 @@ Pontos conferidos:
 | Botão quadrado com ícone (☰ e ? da partida) | `src/pecas/ui.js` função `botaoQ`; `ui.css` (`.ui-bq`) |
 | Botão comum de bloco cinza | `src/pecas/quadro.js` função `botao`; `src/estilo/base.css` (`.bt`) |
 | Moldura, cabeçalho e rodapé da tela | `src/pecas/quadro.js` função `quadro`; `src/estilo/tela.css` |
-| Setas e folhetos do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; `src/estilo/escolha.css`; arte `src/arte/ui/capa-*`, `seta-creme` |
-| Texto escrito na folha (Opções, Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
+| Setas e folhetos do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; deslizar e bolinhas em `src/telas/deslizar.js`; `src/estilo/escolha.css`; arte `src/arte/ui/capa-*`, `seta-creme` |
+| Texto escrito na folha (Regras, Mesa, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), título a giz na pedra e o resto numa folha de papel (botão de tinta e links); só o miolo (subtítulo, dica, linhas) rola; o total é `p.guardou + p.coins` | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
 | Giz (um tom, três forças: `--giz`, `--giz80`, `--giz50`, `--sombra-giz`) | `:root` em `src/estilo/base.css` |

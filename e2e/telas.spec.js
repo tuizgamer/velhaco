@@ -142,10 +142,18 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   const antes = await page.evaluate(() => window.notas);
   await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(antes + 3);
   await page.locator('[data-vol="sfx"]').fill('3');
+  await a(page, 'voltar').click(); // o mudo geral é a tampinha do menu
   await a(page, 'som').click();
   await expect(a(page, 'som')).toHaveAttribute('aria-label', 'Som: desligado');
-  const calado = await page.evaluate(() => window.notas);
+  await a(page, 'opcoes').click(); // com mudo, as barras mostram 0; mexer numa tira o mudo
+  await expect(page.locator('[data-vol="sfx"]')).toHaveValue('0');
+  await expect(page.locator('[data-vol="mus"]')).toHaveValue('0');
+  await page.locator('[data-vol="sfx"]').fill('3');
+  await expect(page.locator('[data-vol="mus"]')).toHaveValue('5');
   await a(page, 'voltar').click();
+  await expect(a(page, 'som')).toHaveAttribute('aria-label', 'Som: ligado');
+  await a(page, 'som').click();
+  const calado = await page.evaluate(() => window.notas);
   await a(page, 'baralhos').click();
   await a(page, 'jogar').click();
   await page.locator('.mao button.carta').first().click();
@@ -251,16 +259,23 @@ test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida',
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.partida')).opts.boss)).toBe('eclipse');
 });
 
-test('desafios da Velha: tocar na moldura troca a folha e JOGAR leva à escolha do baralho', async ({ page }, info) => {
+test('desafios da Velha: uma página por Velha, setas trocam e ENFRENTAR leva à escolha do baralho', async ({ page }, info) => {
   const erros = vigiar(page);
   await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo"]' });
   await page.goto('/');
   await a(page, 'desafios').click();
-  await expect(page.locator('.velhas .moldura')).toHaveCount(6);
-  await expect(page.locator('.corpo h2')).toHaveText('Velha Reta');
-  await page.locator('.moldura[data-id="eclipse"]').click();
-  await expect(page.locator('.moldura[data-id="eclipse"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.corpo h2')).toHaveText('Velha do Eclipse');
+  const nome = page.locator('.desafios h2');
+  await expect(nome).toHaveText('Velha Reta');
+  await a(page, 'ant').click();
+  await expect(nome).toHaveText('Velha do Gelo');
+  await expect(page.locator('.ds-selo')).toHaveText('derrotada');
+  await a(page, 'ant').click(); // a roda dá a volta: Dona Risca, ainda trancada
+  await expect(nome).toHaveText('Dona Risca');
+  await expect(a(page, 'jogar')).toHaveAttribute('aria-disabled', 'true');
+  await a(page, 'prox').click();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(nome).toHaveText('Velha do Eclipse');
   await page.waitForLoadState('networkidle');
   await shot(page, 'desafios-eclipse', info);
   await a(page, 'jogar').click();
@@ -374,18 +389,19 @@ test('menu sem partida mostra só o JOGAR, sem fase; Regras em abas com teclado'
 });
 
 // toda tela, em cada idioma e tamanho: sem erro, sem rolagem lateral, alvos de 44 px e texto dentro da caixa
-const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'] };
+const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], opcoes: ['opcoes'], ajuda: ['ajuda'], recompensa: ['recompensa'], armazem: ['armazem'], caderno: ['caderno'], progresso: ['opcoes', 'progresso'], sobre: ['opcoes', 'sobre'] };
 for (const lang of Object.keys(LANGS))
   test(`todas as telas cabem (${lang})`, async ({ page }, info) => {
     test.setTimeout(120_000);
     const erros = vigiar(page);
     await voltar(page, { ...RICO, 'velhaco.lang': lang });
     const medir = async nome => {
-      const r = await page.evaluate(() => ({
+      // Opções tem linhas demais para 44 px em 360×740: lá o piso é 39 (decisão 27)
+      const r = await page.evaluate(min => ({
         lado: document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.corpo')].some(c => c.scrollWidth > c.clientWidth + 1),
-        pequenos: [...document.querySelectorAll('#tela button')].map(b => [b.textContent.slice(0, 20), b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < 43.9 || r.height < 43.9)).map(([x]) => x),
+        pequenos: [...document.querySelectorAll('#tela button')].map(b => [b.textContent.slice(0, 20), b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.width < min || r.height < min)).map(([x]) => x),
         estouram: [...document.querySelectorAll('#tela [data-cabe]')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent.slice(0, 40)),
-      }));
+      }), nome === 'opcoes' ? 39 : 43.9);
       expect.soft(r, nome).toEqual({ lado: false, pequenos: [], estouram: [] });
       if (lang === 'pt') await shot(page, `tela-${nome}`, info);
     };
@@ -410,6 +426,37 @@ for (const lang of Object.keys(LANGS))
     await medir('risca');
     expect(erros).toEqual([]);
   });
+
+test('meu progresso: copiar o código, apagar tudo e trazer de volta', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async x => { window.copiado = x; } } }));
+  await page.addInitScript(g => { if (sessionStorage.getItem('semeado')) return; sessionStorage.setItem('semeado', '1'); sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) localStorage.setItem(k, v); }, { ...RICO, 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt' });
+  const progresso = () => page.evaluate(() => ['bank', 'bosses', 'col'].map(k => localStorage.getItem('velhaco.' + k)));
+  await page.goto('/');
+  await a(page, 'opcoes').click();
+  await a(page, 'progresso').click();
+  const antes = await progresso();
+  await a(page, 'copiar').click();
+  await expect(a(page, 'copiar')).toHaveText('Código copiado', { ignoreCase: true });
+  const codigo = await page.evaluate(() => window.copiado);
+  await a(page, 'apagar').click();
+  await a(page, 'sim').click();
+  await expect(page.getByRole('button', { name: 'Toque para começar' })).toBeVisible();
+  expect((await progresso())[0]).toBeNull();
+  await page.evaluate(() => { sessionStorage.setItem('velhaco.titulo', '1'); localStorage.setItem('velhaco.abertura', '1'); localStorage.setItem('velhaco.lang', 'pt'); });
+  await page.reload();
+  await a(page, 'opcoes').click();
+  await a(page, 'progresso').click();
+  await page.locator('[data-cole]').fill('lixo');
+  await a(page, 'trazer').click();
+  await expect(page.getByRole('alert')).toContainText('não serve');
+  await expect(page.locator('[data-cole]')).toHaveValue('lixo');
+  await page.locator('[data-cole]').fill(codigo);
+  await a(page, 'trazer').click();
+  await Promise.all([page.waitForEvent('load'), a(page, 'sim').click()]);
+  expect(await progresso()).toEqual(antes);
+  expect(erros).toEqual([]);
+});
 
 // robô guloso: devolve uma partida salva que venceu a fase 1 e está no mapa, com a parada pedida
 function noMapa(parada) {

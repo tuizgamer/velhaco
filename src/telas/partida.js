@@ -104,7 +104,7 @@ export function montar(el, params, ir) {
   // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
   const faseTxt = () => t('in.phase', { n: run.blind + 1, max: TARGETS.length }).replace(run.endless ? /\/\d+$/ : '', '');
-  const reduz = semMovimento();
+  let reduz = semMovimento();
   let chega = dona && !treino && !reduz; // a Velha da regra aparece atrás de Dona Risca só no 1º desenho da fase (sem movimento, nem aparece)
   // fase que acabou de abrir: a faixa aparece por 1 s e a linha de aviso conta o que a parada deu
   const nova = !treino && (!run.actions?.length || ['go', 'next'].includes(run.actions.at(-1).t)), levou = nova && run.map?.res.length ? `${t('mp.got')} ${run.map.res.map(ganhou).join(' · ')}` : '';
@@ -206,7 +206,7 @@ export function montar(el, params, ir) {
   const P = criarPausa({
     dlg, dlgR, run, ir,
     info: () => ({ fase: faseTxt(), mapa: !!run.map, treino }),
-    mudou: () => { dicas = lerDicas(); veloz = leVeloz(); desenhar(); },
+    mudou: () => { dicas = lerDicas(); veloz = leVeloz(); reduz = semMovimento(); desenhar(); },
     aoFechar: () => tela.querySelector(`[data-k="${aberto}"]`)?.focus(),
   });
 
