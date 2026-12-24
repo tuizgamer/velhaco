@@ -71,7 +71,7 @@
 .loja .lado { grid-area: lado; display: flex; flex-direction: column; margin-top: .4em; }
 .abas4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 9px; background: url(../arte/ui/risco-duplo.webp) bottom / 100% 8px no-repeat; }
 .aba { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 4px 2px; border: 0; background: none; color: inherit; font: 600 max(var(--min, 12px), .8em)/1.1 var(--letra-titulo); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.aba[aria-pressed="true"] { background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; color: #F0E0BE; font-weight: 700; }
+.aba:is([aria-pressed="true"], [aria-selected="true"]) { background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; color: #F0E0BE; font-weight: 700; }
 .aba:focus-visible { outline: 3px solid var(--carimbo); outline-offset: -3px; }
 .aba-ic { width: 38px; height: 30px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
 [data-aba="deck"] { --ic: url(../arte/ui/aba2-ic-deck.webp); } [data-aba="gold"] { --ic: url(../arte/ui/aba2-ic-gold.webp); }
@@ -171,13 +171,12 @@
 
 /* computador: nada abaixo de 18px */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .tela.parede.opx.mz { --e: max(18px, 1.32 * var(--p)); --min: 18px; --lc: calc(7.1 * var(--p)); --pin: calc(5.2 * var(--p)); --topo: calc(15 * var(--p)); }
+  .tela.parede.opx.mz { --e: max(18px, 1.32 * var(--p)); --min: 18px; --lc: calc(7.1 * var(--p)); --pin: calc(5.2 * var(--p)); }
   .tela.opx.mz .fopx { width: calc(80 * var(--p)); }
   .tela.opx.mz .topo { left: calc(50% - 40 * var(--p)); width: calc(80 * var(--p)); }
+  .opx.mz .ui-tampa.voltar { left: calc(6 * var(--p)); } /* fora do tronco */
   .tela.opx.mz h1 { font-size: calc(4.6 * var(--p)); padding: 0; }
   .tela.opx.mz .topo .saldo { right: 0; font-size: max(20px, calc(2 * var(--p))); }
-  /* o barbante um pouco mais reto e mais baixo: passa no meio do prendedor, e a folha começa logo abaixo dele */
-  .tela.opx.mz .corda { top: calc(11.35 * var(--p)); height: calc(3.1 * var(--p)); aspect-ratio: auto; }
   .mz .fopx > .prende { top: calc(-.3 * var(--p) - var(--bd)); }
   .mz .painel { grid-template-columns: minmax(0, 1fr); justify-items: center; align-self: start; padding: .6em .5em .4em; text-align: center; }
   .mz .painel > * { grid-column: 1; justify-self: stretch; }
@@ -194,7 +193,7 @@
   .tela.parede.opx.loja { --lc: calc(5 * var(--p)); }
   .loja .lista:has([data-k="p-inicial"]) { --lc: calc(6.6 * var(--p)); }
   .mz .gr { row-gap: .7em; }
-  .loja .abas4 { margin-bottom: -.3em; }
+  .loja .abas4 { margin-bottom: .35em; }
   .loja .lista:not(:has(> .gr > :nth-child(9))) { padding-bottom: 4px; mask-image: none; }
   .loja .descr { margin-bottom: .6em; }
   .mz .cad { width: calc(3 * var(--p)); height: calc(3.4 * var(--p)); }
@@ -220,6 +219,7 @@
   .mz .sl .nm { margin-top: .15em; }
   .mz.loja .painel { padding-block: 0; }
   .mz .gr { row-gap: .3em; }
+  .loja .abas4 { margin-bottom: -.3em; }
 }
 /* galeria: as peças soltas */
 .mz.amostra { --lc: 76px; --min: 12px; display: grid; gap: 28px; width: 340px; padding: 10px; background: var(--miolo); color: var(--tinta); }

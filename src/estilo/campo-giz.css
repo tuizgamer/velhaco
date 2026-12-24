@@ -128,7 +128,6 @@
   .partida.quadro .lousinha .placa .prog::-webkit-progress-value { border-radius: 2px 4px 2px 4px; background: repeating-linear-gradient(115deg, transparent 0 5px, rgba(20, 24, 32, .55) 5px 7px), var(--giz-rua); }
   .partida.quadro .lousinha .placa .prog::-moz-progress-bar { border-radius: 2px 4px 2px 4px; background: repeating-linear-gradient(115deg, transparent 0 5px, rgba(20, 24, 32, .55) 5px 7px), var(--giz-rua); }
   .raiz .partida.quadro .lousinha .velha-l { display: block; width: auto; height: auto; overflow: visible; text-align: center; }
-  .raiz .partida.quadro .lousinha .velha-l::before { content: ""; display: block; height: max(1px, .13 * var(--f)); margin: 0 12% var(--fio); background: var(--giz-rua); opacity: .55; }
   .raiz .partida.quadro .lousinha :is(.velha-l > span:first-child, .velha-l i) { display: none; }
   .raiz .partida.quadro .lousinha .velha-l span + span { display: block; overflow: visible; font: 600 var(--rt)/1.2 var(--letra-texto); text-wrap: balance; }
   .raiz .partida.quadro .lousinha .velha-l b { display: block; font: 700 var(--rn)/1.1 var(--letra-giz); }

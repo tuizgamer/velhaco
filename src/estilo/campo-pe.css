@@ -11,7 +11,7 @@
   /* a lousinha (campo-giz.css) no topo. --f = a letra, pela largura ou pela altura, o que faltar primeiro */
   .raiz .partida.quadro .lousinha {
     --f: min(4.36vw, 2.01dvh); --mv: calc(.76 * var(--f)); --mh: calc(.82 * var(--f)); --n: calc(2.75 * var(--f)); --d: calc(1.2 * var(--f)); --b: calc(.72 * var(--f));
-    --rn: calc(1.02 * var(--f)); --rt: max(12px, .735 * var(--f)); --fio: 0px;
+    --rn: calc(1.02 * var(--f)); --rt: max(12px, .735 * var(--f));
     left: 2%; top: .9%; width: 96%; height: 15.8%; padding: calc(.2 * var(--f)) calc(.45 * var(--f)) calc(.35 * var(--f));
   }
   /* Velha: sob a linha do topo, os pontos e o trilho à esquerda, o nome e a regra à direita, com um fio de giz em pé */
@@ -20,7 +20,7 @@
   .raiz .partida.quadro.velha .lousinha .placa { padding-right: calc(.3 * var(--f)); }
   .raiz .partida.quadro.velha .lousinha .linha { column-gap: calc(.25 * var(--f)); row-gap: 0; }
   .raiz .partida.quadro.velha .lousinha .velha-l { position: relative; display: flex; flex-direction: column; justify-content: center; padding-left: calc(.35 * var(--f)); }
-  .raiz .partida.quadro.velha .lousinha .velha-l::before { position: absolute; left: 0; top: 12%; bottom: 12%; width: max(1px, .11 * var(--f)); height: auto; margin: 0; }
+  .raiz .partida.quadro.velha .lousinha .velha-l::before { content: ""; position: absolute; left: 0; top: 12%; bottom: 12%; width: max(1px, .11 * var(--f)); background: var(--giz-rua); opacity: .55; } /* entre as duas colunas */
   .raiz .partida.quadro .lousinha .linha { flex-wrap: wrap; align-items: baseline; align-content: center; gap: calc(.3 * var(--f)); }
   .raiz .partida.quadro .lousinha .num.longo { font-size: calc(.6 * var(--n)); }
   .raiz .partida.quadro .lousinha .num.longo + small { font-size: calc(.85 * var(--d)); } /* na coluna da Velha cabe numa linha */

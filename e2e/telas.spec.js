@@ -436,14 +436,14 @@ test('menu sem partida mostra só o JOGAR, sem fase; Regras em abas com teclado'
   await expect(a(page, 'baralhos')).toHaveText('JOGAR');
   await expect(page.locator('.feira-f .fase')).toHaveCount(0);
   await a(page, 'ajuda').click();
-  await expect(page.getByRole('tab', { selected: true })).toHaveText('COMO JOGAR');
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('Como jogar');
   await expect(page.getByRole('tabpanel')).toContainText('Cada carta tem');
   await page.getByRole('tab', { name: 'FORMAS' }).click();
   await expect(page.locator('.formas .forma')).toHaveCount(5);
   await page.getByRole('tab', { name: 'FORMAS' }).press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'FEIRA' })).toBeFocused();
   await expect(page.getByRole('tabpanel')).toContainText('Mascate');
-  await page.getByRole('tab', { name: 'APRENDER' }).click();
+  await page.getByRole('tab', { name: 'Aprender' }).click();
   await expect(page.locator('.ap-item')).toHaveCount(9);
   await page.locator('[data-cap="3"]').click(); // um capítulo só: lousas, jogada guiada e o campo parado
   await expect(page.locator('.lousa h1')).toHaveText('4 TIPOS', { ignoreCase: true });
@@ -457,7 +457,7 @@ test('menu sem partida mostra só o JOGAR, sem fase; Regras em abas com teclado'
   await a(page, 'licao').click(); // segue a jogada
   await expect(page.locator('.fala')).toContainText('desceu');
   await a(page, 'licao').click();
-  await expect(page.getByRole('tab', { selected: true })).toHaveText('APRENDER');
+  await expect(page.getByRole('tab', { selected: true })).toHaveText('Aprender');
   await expect(page.locator('.ap-item.visto')).toHaveCount(1);
   await a(page, 'tutorial').click();
   await expect(page.locator('.fala')).toContainText('Eu sou o Pitaco');
@@ -652,8 +652,8 @@ test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async (
   await page.goto('/');
   await a(page, 'recompensa').click();
   await expect(a(page, 'levar')).toHaveAttribute('aria-disabled', 'true');
-  await page.locator('.ev-op').nth(1).click();
-  await expect(page.locator('.ev-op').nth(1)).toHaveAttribute('aria-checked', 'true');
+  await page.locator('.rw-c').nth(1).click();
+  await expect(page.locator('.rw-c').nth(1)).toHaveAttribute('aria-checked', 'true');
   await expect(a(page, 'levar')).not.toHaveAttribute('aria-disabled', 'true');
   await shot(page, 'recompensa-escolha', info);
   await a(page, 'levar').click();
@@ -666,11 +666,11 @@ test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da p
   await voltar(page, { ...RICO, 'velhaco.bosses': SETE, 'velhaco.col': JSON.stringify({ ...col, pend: { boss: 'risca', seed: 'S1' }, pq: [] }) });
   await page.goto('/');
   await a(page, 'recompensa').click();
-  await expect(page.locator('.ev-op .verso')).toHaveCount(3);
-  await page.locator('.ev-op').first().click();
+  await expect(page.locator('.rw-c .verso')).toHaveCount(3);
+  await page.locator('.rw-c').first().click();
   await page.waitForLoadState('networkidle');
   await shot(page, 'recompensa-verso', info);
-  const id = await page.locator('.ev-op').first().getAttribute('data-id');
+  const id = await page.locator('.rw-c').first().getAttribute('data-id');
   await a(page, 'levar').click();
   await a(page, 'armazem').click();
   await page.locator('[data-aba="type"]').click();
@@ -778,7 +778,7 @@ test('tutorial: Voltar leva à lousa anterior, com a mesa limpa e sem marcar com
   await voltar(page);
   await page.goto('/');
   await a(page, 'ajuda').click();
-  await page.getByRole('tab', { name: 'APRENDER' }).click();
+  await page.getByRole('tab', { name: 'Aprender' }).click();
   await page.locator('[data-cap="0"]').click();
   await expect(a(page, 'vcap')).toHaveCount(0); // 1º passo: não há para onde voltar
   const jogarLinha = async () => {

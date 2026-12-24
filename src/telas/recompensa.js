@@ -1,14 +1,13 @@
-// Recompensa da 1ª vitória sobre uma Velha: escolhe 1 de 3 cartas, ou de 3 versos se foi Dona Risca (toque seleciona, LEVAR confirma). Pode haver uma fila de recompensas.
+// Recompensa da 1ª vitória sobre uma Velha: 1 de 3 cartas, ou de 3 versos se foi Dona Risca, penduradas no barbante. Tocar escolhe e a folha diz o que faz; LEVAR confirma. Pode haver uma fila.
 import { t } from '../i18n.js';
-import { esc } from '../pecas/esc.js';
-import { quadro } from '../pecas/quadro.js';
-import { placa } from '../pecas/ui.js';
+import { esc, rico } from '../pecas/esc.js';
+import { botaoTinta } from '../pecas/ui.js';
 import { especial, verso } from '../pecas/amostra.js';
-import { opcaoRw } from '../pecas/opcao.js';
+import { premio } from '../pecas/opcao.js';
 import { bossById } from '../content/bosses.js';
-import { banco, colecao, guardarColecao } from '../meta/perfil.js';
+import { colecao, guardarColecao } from '../meta/perfil.js';
 import { rewardChoices, claim } from '../meta/armazem.js';
-import { dizer, ligar } from './base.js';
+import { dizer, ligarParede, semNome } from './base.js';
 import { snd } from '../som/efeitos.js';
 
 // volta: 'final' quando vem da vitória sobre Dona Risca; senão, menu
@@ -16,15 +15,17 @@ export function montar(el, { volta } = {}, ir) {
   if (!colecao().pend) { queueMicrotask(() => ir('menu')); return; }
   let sel = null; // carta marcada, ainda sem levar
   const html = () => {
-    const col = colecao(), p = col.pend, v = p.boss === 'risca';
-    return quadro({
-      cls: 'balcao so-folha recompensa', titulo: t('rw.title'), saldo: banco(), voltar: false,
-      corpo: `<div class="bloco pagina"><span class="ret ret-${esc(p.boss)}" aria-hidden="true"></span><p>${esc(t(v ? 'rw.msg.v' : 'rw.msg', { name: bossById(p.boss)?.name ?? p.boss }))}</p></div>`
-        + `<div class="ev-lista" role="radiogroup" aria-label="${esc(t('rw.title'))}">${rewardChoices(p.boss, p.seed, col.backs.own).map(id => opcaoRw({ id, ...(v ? { arte: verso(id), nome: t('arm.t.' + id), faz: '' } : { arte: especial(id) }), sel: sel === id })).join('')}</div>`,
-      pe: placa(t(v ? 'rw.take.v' : 'rw.take'), '', { a: 'levar' }, sel === null),
-    });
+    const col = colecao(), p = col.pend, v = p.boss === 'risca', nome = id => t((v ? 'arm.t.' : 'card.') + id);
+    const cartas = rewardChoices(p.boss, p.seed, col.backs.own).map(id => premio({ id, arte: v ? verso(id) : especial(id), nome: nome(id), sel: sel === id })).join('');
+    const meio = sel === null ? `<p>${esc(t(v ? 'rw.toque.v' : 'rw.toque'))}</p>` : `<h2>${esc(nome(sel))}</h2>${v ? '' : `<p>${rico(semNome(t('hint.' + sel)))}</p>`}`;
+    return `<section class="tela parede opx recompensa"><div class="topo"><h1 data-cabe>${esc(t('rw.title'))}</h1></div><i class="corda"></i><i class="corda c2"></i>`
+      + `<div class="rw-l" role="radiogroup" aria-label="${esc(t('rw.title'))}">${cartas}</div>`
+      + `<div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola>`
+      + `<div class="rw-q"><span class="ds-fig" aria-hidden="true"><i class="ab-g gv-${esc(p.boss)}"></i><i class="ds-selo selo-${esc(p.boss)}"></i></span><p>${esc(t(v ? 'rw.msg.v' : 'rw.msg', { name: bossById(p.boss)?.name ?? p.boss }))}</p></div>`
+      + `<i class="risco" aria-hidden="true"></i><div class="rw-tx" aria-live="polite">${meio}</div><i class="risco" aria-hidden="true"></i>`
+      + `${botaoTinta(t(v ? 'rw.take.v' : 'rw.take'), { a: 'levar' }).replace('<button', `<button${sel === null ? ' aria-disabled="true"' : ''}`)}</div></div></section>`;
   };
-  return ligar(el, html, d => {
+  return ligarParede(el, html, d => {
     if (d.a === 'sel') { sel = d.id; return; }
     if (d.a !== 'levar' || sel === null) return false;
     snd('buy');

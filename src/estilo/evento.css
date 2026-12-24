@@ -1,5 +1,5 @@
 /* Evento, Banco e Recompensa (evento-*-novo.jpg, recompensa-novo.jpg): cartões de papel que se selecionam (borda dourada e ✓) e uma placa de couro que confirma.
-   Os cartões (.ev-op, src/pecas/opcao.js) valem em qualquer tela; o desenho em pé da Recompensa está no bloco do fim e o do evento em barraca.css e barraca-pc.css. Depois de feira.css e folhas.css. */
+   Os cartões (.ev-op, src/pecas/opcao.js) valem em qualquer tela; o desenho em pé da Recompensa está no bloco do fim e o do evento em barraca.css e barraca-pc.css. Depois de feira.css. */
 .ev-ret { display: contents; }
 .ev-fita { display: none; }
 .ev-lista { display: grid; gap: 10px; }
@@ -25,15 +25,8 @@
 .ev-ck::after { content: ""; position: absolute; left: 8px; top: 3px; width: 6px; height: 12px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(40deg); }
 [aria-checked="true"] > .ev-ck { display: block; }
 
-/* Recompensa: o ✓ é um quadrinho dourado no canto */
-.recompensa .ev-lista > .opcao { font-weight: 400; }
-.recompensa .ev-op > .ev-ck { top: 10px; margin-top: 0; width: 28px; height: 28px; border-radius: 6px; background: #c98a1f; border-color: #c98a1f; color: #fff8e6; }
-.recompensa .ev-op > .ev-ck::after { left: 9px; top: 4px; }
-.recompensa .ev-op b { font-weight: 800; }
-.recompensa .ev-op { padding-right: 44px; }
-
 /* galeria: o cartão sozinho sobre a folha */
-.galeria .item > :is(.ev-lista, .recompensa) { width: 290px; padding: 12px; background: var(--miolo); color: var(--tinta); border-radius: 6px; }
+.galeria .item > .ev-lista { width: 290px; padding: 12px; background: var(--miolo); color: var(--tinta); border-radius: 6px; }
 
 /* computador: a Recompensa (o evento é a barraca, em barraca-pc.css) */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
@@ -42,50 +35,15 @@
   .ev-op > :first-child { --cw: calc(3.4 * var(--u)); width: calc(3.6 * var(--u)); }
   .ev-op .mt { width: calc(3.2 * var(--u)); }
   .ev-op > .uma { --cw: calc(2.6 * var(--u)); width: calc(2.6 * var(--u)); }
-  .recompensa .ev-lista { margin-top: calc(.8 * var(--u)); }
   .ev-ck { width: calc(2.2 * var(--u)); height: calc(2.2 * var(--u)); margin-top: calc(-1.1 * var(--u)); right: calc(1.2 * var(--u)); }
   .ev-ck::after { left: 32%; top: 12%; width: 22%; height: 46%; }
   .ev-op.ev-op.ev-op { padding-right: calc(4.4 * var(--u)); }
-  .recompensa > footer .ui-placa .ui-t1::after { content: " \25B6"; }
-  .recompensa .corpo .ev-lista > .opcao.ev-op { min-height: calc(6.4 * var(--u)); margin-top: 0; }
-  .recompensa .ev-lista { gap: calc(.8 * var(--u)); }
-  .recompensa .ev-op .uma { width: calc(4.6 * var(--u)); }
 }
 
 /* celular em pé: os cartões e a Recompensa (o evento é a barraca, em barraca.css) */
 @media (max-aspect-ratio: 4/5) {
-  .recompensa.balcao { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
-  .recompensa::after { display: none; }
-  .recompensa.balcao > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: 8px; align-self: end; min-height: 56px; padding: env(safe-area-inset-top, 0px) 0 0; }
-  .recompensa.balcao > header > .ui-bq { grid-column: 1; grid-row: auto; justify-self: start; }
-  .recompensa.balcao > header > h1 { grid-column: 2; text-align: center; color: #f0cf7a; font: 700 clamp(19px, 5.6vw, 26px)/1.02 var(--letra-titulo); letter-spacing: .02em; text-wrap: balance; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
-  .recompensa.balcao > header > .saldo { --t: 112px; grid-column: 3; grid-row: auto; justify-self: end; }
 
   .ev-ck { right: 8px; }
   .ev-op.ev-op.ev-op { padding-right: 42px; column-gap: 10px; }
-  /* LEVAR CARTA ▶: placa de couro */
-  .recompensa > footer .ui-placa { --q: clamp(3.4px, 1vw, 4.2px); width: 100%; height: auto; min-height: 62px; margin: 0 auto; }
-  .recompensa > footer .ui-placa .ui-t1 { font-size: clamp(16px, 5vw, 21px); line-height: 1.1; text-wrap: balance; }
-  .recompensa > footer .ui-placa .ui-t1::after { content: " \25B6"; font-size: .8em; }
-  .recompensa > footer .ui-placa[aria-disabled="true"] { filter: saturate(.4) brightness(.75); opacity: 1; }
 
-  /* Recompensa: a folha vai até o fim e leva a placa dentro */
-  .recompensa::before { grid-area: 3 / 1 / 5 / 2; border-width: 20px; border-image-width: 26px; }
-  .recompensa .corpo { margin: 14px 8px 0; padding: 0 2px 8px; }
-  .recompensa > footer { grid-area: 4 / 1; z-index: 1; justify-self: stretch; width: auto; margin: 0 28px 22px; padding: 6px 0 0; }
-  .recompensa .pagina:has(> .ret) { gap: 12px; padding-top: 0; }
-  .recompensa .pagina p { font-size: 15px; line-height: 1.3; }
-  .recompensa .ev-lista { gap: 8px; margin-top: 10px; }
-  .recompensa .corpo .ev-lista > .opcao.ev-op { grid-template-columns: 60px minmax(0, 1fr); gap: 2px 12px; min-height: 0; margin-top: 0; padding-block: 8px; font-size: 13.5px; line-height: 1.25; }
-  .recompensa .ev-op .uma { width: 60px; }
-  .recompensa .ev-op b { font-size: 15.5px; }
 }
-@media (min-height: 760px) and (max-aspect-ratio: 4/5) {
-  .recompensa.balcao { grid-template-rows: 100px auto minmax(0, 1fr) auto; }
-  .recompensa::after { display: block; left: -8px; width: 70px; height: 56px; }
-}
-/* versos (prêmio de Dona Risca): os três lado a lado e grandes, porque a escolha é pela aparência */
-.recompensa .corpo .ev-lista:has(.verso) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.recompensa .corpo .ev-lista:has(.verso) > .opcao.ev-op.ev-op { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; margin: 0; padding: 10px 6px; text-align: center; }
-.recompensa .corpo .ev-lista:has(.verso) > .opcao > :is(.verso, b) { align-self: center; }
-.recompensa .corpo .ev-lista:has(.verso) .verso { width: min(100%, 20dvh); }

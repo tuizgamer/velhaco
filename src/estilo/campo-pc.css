@@ -14,7 +14,7 @@
   /* a lousinha (campo-giz.css), acima das tampinhas, à esquerda do # */
   .raiz .partida.quadro .lousinha {
     --f: calc(1.69 * var(--u)); --mv: calc(1.56 * var(--u)); --mh: calc(1.69 * var(--u)); --n: calc(5 * var(--f)); --d: calc(1.45 * var(--f)); --b: calc(.85 * var(--f));
-    --rn: calc(1.12 * var(--f)); --rt: max(18px, 1.19 * var(--u)); --fio: calc(.3 * var(--f));
+    --rn: calc(1.12 * var(--f)); --rt: max(18px, 1.19 * var(--u));
     left: 2.2%; top: 3%; width: 26.8%; height: 45.2%; padding: calc(.35 * var(--f)) calc(.5 * var(--f)) calc(.5 * var(--f));
   }
   .raiz .partida.quadro.velha .lousinha { --n: calc(3.6 * var(--f)); --d: calc(1.2 * var(--f)); row-gap: calc(.4 * var(--f)); }

@@ -15,8 +15,7 @@ import './estilo/menu.css';
 import './estilo/feira.css';
 import './estilo/mapa-rua.css';
 import './estilo/cavalete.css';
-import './estilo/folhas.css';
-import './estilo/folha-rua.css'; // depois de ui.css e folhas.css
+import './estilo/folha-rua.css'; // depois de ui.css
 import './estilo/parede.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
@@ -37,6 +36,7 @@ import './estilo/abertura.css';
 import './estilo/desafios.css'; // depois de parede.css e abertura.css
 import './estilo/loja.css'; // Armazém e Mesa de montagem: depois de parede.css, opcoes.css e escolha.css
 import './estilo/opcoes.css';
+import './estilo/recompensa.css';
 import './estilo/ver-baralho.css';
 import { fecharPartidaAntiga, ler } from './meta/perfil.js';
 import { acordar, snd } from './som/efeitos.js';

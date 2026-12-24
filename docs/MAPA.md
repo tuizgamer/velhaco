@@ -119,13 +119,13 @@ flowchart LR
 | `opcoes.js` (Som, Jogo, Mais) | `opcoes.css`, `parede.css` | `op.`, `cfg.`, `m.opt`, `tc.`, `pa.dicas` | `ui/pino-som`, `risco-duplo`, `seta-fina`, `tinta-botao`, `troca-*`, `tampa-voltar` |
 | `progresso.js` (copiar, trazer e apagar; `meta/copia.js`) | `opcoes.css` | `pr.`, `op.prog`, `dk.conf.` | `ui/tinta-botao*` |
 | `sobre.js` (Abertura, instalar, créditos, versão) | `opcoes.css` | `sb.`, `op.` | `ui/seta-fina` |
-| `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
+| `ajuda.js` (Regras na parede) | `regras.css`, `opcoes.css`, `loja.css` (abas), `tutorial.css` (Aprender), `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
 | `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque) | `dk.`, `lad.`, `inf.`, `m.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
 | `mesa.js` (Mesa de montagem) | `loja.css`, `parede.css`; peças `pecas/loja.js` | `mt.`, `arm.`, `dk.`, `hint.`, `falta.` | `ui/slot-vazio`, `fo-feira`, `moeda`, `risco-duplo`, `tinta-botao` |
 | `armazem.js` | `loja.css`, `parede.css`; peças `pecas/loja.js`; `armazem.css` (só `.balcao` das outras telas, versos e leque) | `arm.`, `falta.` | `ui/aba2-ic-*`, `fo-feira`, `capa-*`, `tinta-botao`; `mesa/campo-mini`, `mesa/cadeado`; `cartas/verso-*` |
 | `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-*` (símbolo gravado: `ferramentas/gravar-selos.py`, a partir de `selo-cera`), `livro-aberto` (`ferramentas/recortar-parede.py`) |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css` | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.` | `mesa/livro`, `caderno-*`, `selo-*`, `velha-*` |
-| `recompensa.js` | `folhas.css` | `rw.` | `cartas/*` (as 3 opções) |
+| `recompensa.js` | `recompensa.css`, `opcoes.css` | `rw.` | `cartas/*` (as 3 opções), `gv-*` e `selo-*` da Velha |
 | `mapa.js` (Caminho da Feira) | `mapa-rua.css` (celular em pé e computador), `feira.css` | `mp.`, `in.`, `aria.` | `mesa/mapa-rua-cel`, `mapa-rua-pc`, `marca-banco`, `marca-tesouro`; `ui/mp-*` |
 | `evento.js` (Banco, praça) | `feira.css`, `barraca.css` (em pé), `barraca-pc.css` (computador) | `ev.` | `mesa/pessoa-*` |
 | `partida.js` (partida em blocos) | `partida.css`, `campo.css`, `campo-giz.css` (computador e celular em pé), `campo-pc.css`, `campo-pe.css`, `campo-risca.css`, `pecas.css`, `mesa.css`, `ver-baralho.css` (folha do monte; `engine/baralho.js`) | `pt.`, `vb.`, `msg.`, `hud.`, `aria.`, `tut.` | `mesa/rua-pc`, `rua-celular`, `risca-*`, `mesa/*` (carimbo, gralha, maos-*); `ui/gralha-pe`, `saco-pc`, `monte-pc`; `cartas/*` |
@@ -197,7 +197,7 @@ Pontos conferidos:
 | Moldura, cabeçalho e rodapé da tela | `src/pecas/quadro.js` função `quadro`; `src/estilo/tela.css` |
 | Setas e folhetos do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; deslizar e bolinhas em `src/telas/deslizar.js`; `src/estilo/escolha.css`; arte `src/arte/ui/capa-*`, `seta-creme` |
 | Armazém e Mesa: produto na grade, folheto do escolhido, "Faltam T$" | `src/pecas/loja.js`, `src/estilo/loja.css` |
-| Texto escrito na folha (Regras, Recompensa) | `src/estilo/folhas.css`; a tela em `src/telas/<tela>.js` |
+| Recompensa à espera na mesa do menu | `.premio` em `src/telas/menu.js` e `src/estilo/menu.css` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), título a giz na pedra e o resto numa folha de papel (botão de tinta e links); só o miolo (subtítulo, dica, linhas) rola; o total é `p.guardou + p.coins` | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |
 | Giz (um tom, três forças: `--giz`, `--giz80`, `--giz50`, `--sombra-giz`) | `:root` em `src/estilo/base.css` |

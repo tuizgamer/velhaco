@@ -3,8 +3,9 @@ import { colecao, banco, partidaSalva } from '../meta/perfil.js';
 import { TARGETS } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
-import { botao, saldoT } from '../pecas/quadro.js';
+import { saldoT } from '../pecas/quadro.js';
 import { botaoTinta, folheto, tampa } from '../pecas/ui.js';
+import { verso } from '../pecas/amostra.js';
 import { snd, sound, toggleMute } from '../som/efeitos.js';
 import { ligar, ondeVai, botaoTela, agirTela, esmaecer, leVeloz, semMovimento } from './base.js';
 import { tempo } from './tempos.js';
@@ -20,9 +21,10 @@ function aproximar(el) {
 export function montar(el, _, ir) {
   const salva = partidaSalva();
   const html = () => {
+    // a recompensa espera na mesa da gravura: três cartas viradas com o lacre da Velha vencida
+    const pend = colecao().pend, premio = pend ? `<button class="premio" type="button" data-a="recompensa" data-k="recompensa"><span class="pr-c" aria-hidden="true">${verso('inicial').repeat(3)}<i class="ds-selo selo-${esc(pend.boss)}"></i></span><span class="pr-t">${esc(t('rw.pend'))}</span></button>` : '';
     return `<section class="menu"><div class="cena"><h1 class="logo">VELHACO</h1>`
-      + `<nav aria-label="${esc(t('aria.menu'))}"><div class="feira-f"><i class="prende"></i><i class="prende"></i>${salva ? `<p class="fase">${esc(t(salva.endless ? 'in.phase.inf' : 'in.phase', { n: salva.blind + 1, max: TARGETS.length }))}</p>` : ''}<i class="gravura"></i>`
-      + (colecao().pend ? botao(`★ ${t('rw.pend')}`, { cls: 'pend', a: 'recompensa' }) : '')
+      + `<nav aria-label="${esc(t('aria.menu'))}"><div class="feira-f"><i class="prende"></i><i class="prende"></i>${salva ? `<p class="fase">${esc(t(salva.endless ? 'in.phase.inf' : 'in.phase', { n: salva.blind + 1, max: TARGETS.length }))}</p>` : ''}<i class="gravura">${premio}</i>`
       + (salva ? botaoTinta(t('m.cont'), { a: 'cont' }) + botaoTinta(t('m.new'), { a: 'baralhos' }, true) : botaoTinta(t('m.play'), { a: 'baralhos' }))
       + `</div>${folheto(t('m.des'), 'desafios', { a: 'desafios' })}${folheto(t('m.arm'), 'armazem', { a: 'armazem' })}${folheto(t('m.nb'), 'caderno', { a: 'caderno' })}${folheto(t('aria.rules'), 'regras', { a: 'ajuda' })}</nav>`
       + `<div class="util">${tampa('opcoes', { a: 'opcoes' }, t('m.opt'))}${tampa(sound.muted ? 'mudo' : 'som', { a: 'som' }, t(sound.muted ? 'op.som.off' : 'op.som.on'))}${botaoTela()}</div>`
@@ -39,7 +41,7 @@ export function montar(el, _, ir) {
   el.addEventListener('pointerover', passou);
   const { soltar } = ligar(el, html, d => {
     if (d.a === 'cont') return entrar(ondeVai(salva), { run: salva });
-    if (d.a === 'baralhos') return entrar('baralhos');
+    if (d.a === 'baralhos' || d.a === 'recompensa') return entrar(d.a, {});
     if (d.a === 'som') { toggleMute(); snd('sel'); }
     else if (d.a === 'tela') return agirTela(el.querySelector('[data-a="tela"]'));
     else ir(d.a, {});

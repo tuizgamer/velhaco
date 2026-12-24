@@ -16,9 +16,18 @@
 .feira-f > .prende::before { left: calc(var(--pin) * .02); top: calc(var(--pin) * -.62); rotate: -34deg; } /* inclinado: a ponta morde a beira do papel e a mola fica no barbante */
 .feira-f .ui-tinta { width: 87%; min-height: max(48px, calc(var(--alt) * .135)); margin: calc(var(--alt) * .03) 0 0; font-size: max(18px, calc(9.4 * var(--q))); }
 .feira-f .ui-tinta.claro { width: auto; min-width: 56%; min-height: 44px; margin: calc(var(--alt) * .005) 0 -4px; padding: 0 calc(5 * var(--q)); background-size: 100% clamp(32px, calc(var(--alt) * .08), 44px); white-space: nowrap; font-size: max(14px, calc(4.8 * var(--q))); } /* o desenho é menor que a área de toque */
-.menu .bt.pend { position: absolute; top: 9%; padding: 2px 14px; background: var(--miolo); border: 2px solid #b9762a; border-radius: 99px; color: var(--tinta); font-size: max(14px, calc(5 * var(--q))); font-weight: 800; }
-.menu .bt.pend:hover { background: #f0d3a0; }
-.menu .bt.pend:focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
+/* a recompensa na mesa da gravura: três versos em leque, o lacre da Velha vencida e o nome numa pincelada. O leque balança de leve, para chamar */
+.gravura { position: relative; font-style: normal; }
+.premio { --vw: calc(19 * var(--q)); position: absolute; left: 50%; bottom: 3%; translate: -50% 0; display: grid; justify-items: center; min-width: 44px; padding: 0; border: 0; background: none; color: #F0E0BE; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pr-c { position: relative; display: block; width: var(--vw); margin: 0 calc(var(--vw) * .45); aspect-ratio: 3 / 4; animation: balanca var(--t-balanca) ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.pr-c .verso { position: absolute; inset: 0; width: 100%; transform-origin: 50% 110%; }
+.pr-c .verso:first-child { rotate: -19deg; }
+.pr-c .verso:nth-child(2) { rotate: 19deg; }
+.pr-c .ds-selo { right: 50%; bottom: 2%; width: 62%; translate: 50% 0; }
+.pr-t { position: relative; margin-top: calc(var(--vw) * -.1); padding: .2em .8em .28em; background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; font: 700 max(14px, calc(6 * var(--q)))/1.1 var(--letra-titulo); }
+.premio:hover .pr-c { filter: brightness(1.15); }
+.premio:focus-visible { outline: 3px solid var(--carimbo); outline-offset: 2px; border-radius: 6px; }
+@keyframes balanca { from { rotate: -3deg; } to { rotate: 3deg; } }
 
 /* cantos de cima: tampinhas à esquerda; moeda e saldo à direita */
 .util { display: flex; align-items: center; gap: 6px; }
@@ -82,5 +91,5 @@
   .fo-armazem { --x: 29.6; --y: 38.5; --giro: 2.9deg; }
   .fo-caderno { --x: 70.6; --y: 38.3; --giro: -3.4deg; }
   .fo-regras { --x: 87.2; --y: 36.7; --giro: -5.6deg; }
-  .feira-f .ui-tinta.claro, .fase, .menu .bt.pend { font-size: max(18px, calc(5 * var(--q))); }
+  .feira-f .ui-tinta.claro, .fase { font-size: max(18px, calc(5 * var(--q))); }
 }

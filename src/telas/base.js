@@ -18,6 +18,8 @@ export function seguirCaminho(run, ir) {
 }
 // o que a parada deu (run.map.res), em texto
 export const ganhou = x => (x.k === 'coins' ? t('mp.r.coins', { n: x.n }) : x.k === 'lv' ? t('mp.r.lv', { shape: t('molde.' + x.m), n: x.n }) : x.k === 'card' ? t('mp.r.card', { card: t('card.' + x.e) }) : t('mp.r.disc', { n: x.n > 0 ? '+' + x.n : x.n }));
+// o dicionário repete o nome no começo da regra ("<b>Inicial</b>: 4 Famílias…"); onde o nome já está em cima, só a regra
+export const semNome = s => { const r = s.replace(/^<b>[^<]*<\/b>:?\s*/, ''); return r.charAt(0).toUpperCase() + r.slice(1); };
 export const dizer = s => { document.getElementById('aviso').textContent = s; };
 
 // html() devolve a tela inteira; agir(dataset do botão) muda o estado. Devolver false evita redesenhar.

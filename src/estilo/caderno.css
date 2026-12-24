@@ -1,22 +1,17 @@
-/* Regras (na folha, folhas.css) e Abertura (o Caderno é a seção seguinte) */
-.regras .bloco p { margin: 2px 0 0; }
+/* Peças do Compêndio e das Regras (o Caderno é a seção seguinte) */
 .nota { font-size: 12px; color: #d8d8d8; }
 /* peça pequena da carta no Compêndio */
-.bloco.cp, .bloco.forma { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; }
+.bloco.cp { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; }
 .mini { display: block; width: 56px; }
 .mini .carta { width: 100%; }
 .mini .tamp { width: 100%; height: auto; aspect-ratio: 1; border-radius: 0; }
 .mini.vazio { display: grid; place-items: center; aspect-ratio: 3 / 4; border: 2px dashed var(--borda); border-radius: 6px; font-size: 24px; font-weight: 700; }
 /* mini tabuleiro 3×3 das regras: cheia = quadrado de tinta, vazia = só contorno */
-.formas { display: grid; gap: 8px; }
 .mt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 56px; aspect-ratio: 1; }
 .q { display: grid; place-items: center; border: 2px solid var(--tinta); border-radius: 3px; font-size: 12px; font-style: normal; font-weight: 700; color: var(--tinta); }
 .q.on { background: var(--tinta); color: #fff3dc; }
 /* sem símbolo, a casa cheia é hachura de tinta (o Contraste, com símbolos, segue em tinta chapada) */
 .q.on:empty { background: repeating-linear-gradient(135deg, #2b211d 0 2px, #54443b 2px 3.5px); }
-@media (min-width: 900px) {
-  .formas { grid-template-columns: repeat(2, 1fr); }
-}
 
 /* Caderno (v2_caderno_pc.jpg): o livro aberto no computador, a folha de papel (.balcao) no celular. Duas metades por aba (.pg.e e .pg.d): páginas do livro lado a lado, ou empilhadas.
    --w é a largura do livro; a pintura (2280 x 1067 sem a madeira) guarda as páginas em % dela. Depois de armazem.css. */
