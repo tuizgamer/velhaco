@@ -69,10 +69,16 @@
   .raiz .partida .cont .m:nth-child(5n) { position: relative; width: 0; transform: none; }
   .raiz .partida .cont .m:nth-child(5n)::after { content: ""; position: absolute; top: 46%; border-radius: 2px; background: var(--giz-rua); transform: rotate(-30deg); }
 
+  /* os descartes sobre a pedra: número | saco (--saco de vão) | riscos. Lugar em campo-pe.css, campo-pc.css e campo-risca.css */
+  .raiz .partida .cont.desc { display: grid; grid-template-columns: 1fr var(--saco) 1fr; align-items: center; translate: -50% -50%; z-index: 1; pointer-events: none; }
+  .raiz .partida .cont.desc .tit { display: none; }
+  .raiz .partida .cont.desc b { grid-area: 1 / 1; justify-self: end; margin: 0; }
+  .raiz .partida .cont.desc .marcas { grid-area: 1 / 3; justify-self: start; position: static; margin: 0; }
+
   /* Descartar: o botão é a pedra inteira, sem borda nem fundo. Desligado, igual à pintura */
   .raiz .partida .bt.desc { translate: none; display: block; min-height: 44px; padding: 0; border: 0; border-image: none; border-radius: 12px; background: none; color: var(--giz-rua); text-transform: uppercase; white-space: nowrap; opacity: 1; }
   .raiz .partida .bt.desc .rot { position: absolute; translate: -50% -50%; }
-  .raiz .partida .qt { display: none; } /* o número já está em DESCARTES */
+  .raiz .partida .qt { font-size: 0; } /* o número à vista é o do .cont.desc; este só fica no nome do botão */
   .raiz .partida .bt.desc::before { content: ""; position: absolute; inset: auto; translate: -50% -50%; }
   .raiz .partida .bt.desc[aria-disabled="false"] { color: var(--giz); text-shadow: 0 0 6px rgba(255, 248, 225, .9), var(--sombra-giz); background: radial-gradient(closest-side, rgba(255, 236, 190, .2), transparent); }
   .raiz .partida .bt.desc[aria-disabled="false"]::before { filter: brightness(1.2) drop-shadow(0 0 4px rgba(255, 240, 200, .7)); }
@@ -111,8 +117,8 @@
   .raiz .partida.quadro .lousinha .barra b { justify-self: end; font-weight: 700; gap: calc(.25 * var(--f)); padding-left: calc(.25 * var(--f)); }
   .raiz .partida.quadro .lousinha .barra b::before { flex: none; width: calc(1.5 * var(--f)); height: calc(1.5 * var(--f)); }
   .raiz .partida.quadro .lousinha .barra b::after { font-size: var(--f); }
-  .raiz .partida.quadro .lousinha .placa { display: flex; flex: 1; flex-direction: column; width: auto; height: auto; }
-  .raiz .partida.quadro .lousinha .linha { position: relative; inset: auto; translate: none; display: flex; flex: 1; justify-content: center; align-items: center; }
+  .raiz .partida.quadro .lousinha .placa { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: calc(.2 * var(--f)); width: auto; height: auto; }
+  .raiz .partida.quadro .lousinha .linha { position: relative; inset: auto; translate: none; display: flex; justify-content: center; align-items: center; }
   .raiz .partida.quadro .lousinha .num { font: 700 var(--n)/.95 var(--letra-giz); word-spacing: normal; }
   .raiz .partida.quadro .lousinha .num.longo { font-size: calc(.68 * var(--n)); }
   .raiz .partida.quadro .lousinha .ant { display: none; }

@@ -210,6 +210,7 @@ test('Armazém: tocar escolhe o produto, e toda compra pede confirmação (RN-11
   await expect(compra).toHaveText('COMPRAR · T$ 40'); // o 1º útil já vem escolhido
   await compra.click();
   await expect(painel.locator('.vs-noite')).toBeVisible();
+  await expect(pergunta).toHaveAccessibleName('Noite: Comprar por T$ 40?');
   await expect(a(page, 'nao')).toBeFocused(); // quem aperta Enter duas vezes não compra sem querer
   await expect(saldo).toHaveText('T$100');
   await page.waitForLoadState('networkidle');
@@ -226,6 +227,7 @@ test('Armazém: tocar escolhe o produto, e toda compra pede confirmação (RN-11
   await expect(produto('noite')).toBeFocused(); // o botão sumiu: o foco fica no produto
   await a(page, 'verso').click();
   await expect(a(page, 'verso')).toHaveAttribute('aria-pressed', 'true');
+  while (!(await produto('cordel').count())) await a(page, 'prox').click(); // o Cordel fica noutra página
   await produto('cordel').click();
   await expect(painel.locator('.faltam')).toBeVisible();
   await page.locator('[data-aba="gold"]').click();
@@ -241,6 +243,30 @@ test('Armazém: tocar escolhe o produto, e toda compra pede confirmação (RN-11
   await a(page, 'fundir').click();
   await a(page, 'sim').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).cards['vidro+'])).toBe(1);
+  expect(erros).toEqual([]);
+});
+
+test('Tipógrafo: a seta troca as imagens sem mexer no folheto, e há uma aba para versos e outra para campos', async ({ page }, info) => {
+  const erros = vigiar(page), nome = page.locator('.painel h3'), versos = () => page.locator('.lista .sl').evaluateAll(l => l.map(x => x.dataset.id).join());
+  await voltar(page, RICO);
+  await page.goto('/');
+  await a(page, 'armazem').click();
+  await page.locator('[data-aba="type"]').click();
+  await expect(page.locator('.lista .sl')).toHaveCount(info.project.name === 'phone' ? 6 : 8);
+  const antes = await versos();
+  await a(page, 'prox').click();
+  await expect(a(page, 'prox')).toBeFocused();
+  expect(await versos()).not.toBe(antes);
+  await expect(nome).toHaveText('Noite');
+  await a(page, 'ant').click();
+  expect(await versos()).toBe(antes);
+  await page.getByRole('button', { name: 'Campos' }).click();
+  await expect(page.locator('.lista .sl')).toHaveCount(1);
+  await expect(nome).toHaveText('Campo da Dona Risca');
+  await expect(a(page, 'prox')).toHaveCount(0);
+  await shot(page, 'armazem-campos', info);
+  await page.getByRole('button', { name: 'Versos' }).click();
+  await expect(nome).toHaveText('Noite');
   expect(erros).toEqual([]);
 });
 
@@ -443,6 +469,11 @@ for (const lang of Object.keys(LANGS))
       await medir(nome);
       const n = await page.locator('[data-aba]').count();
       for (let k = 1; k < n; k++) { await page.locator('[data-aba]').nth(k).click(); await medir(`${nome}-${k}`); }
+      if (nome === 'armazem') {
+        await page.locator('[data-aba="type"]').click();
+        await page.locator('[data-sub="campos"]').click();
+        await medir('armazem-campos');
+      }
     }
     await page.goto('/');
     await a(page, 'armazem').click();
@@ -626,6 +657,7 @@ test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da p
   await page.locator('[data-aba="type"]').click();
   await page.waitForLoadState('networkidle');
   await shot(page, 'armazem-versos', info);
+  while (!(await page.locator(`[data-k="b-${id}"]`).count())) await a(page, 'prox').click(); // exclusivos ficam na última página
   await page.locator(`[data-k="b-${id}"]`).click();
   await a(page, 'verso').click();
   await page.goto('/?semente=ABC&baralho=mono');

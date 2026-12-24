@@ -20,6 +20,7 @@ export const TEMPOS = {
   risca: ['Partida', 'Dona Risca chega', 1800],
   faixa: ['Partida', 'Faixa de abertura da fase', 2000],
   chaleira: ['Partida', 'Chaleira da Velha do Gelo treme e solta vapor', 1200],
+  leque: ['Armazém', 'Cartas se abrem atrás do escolhido', 220],
   dica: ['Tutorial', 'Carta e casa da dica pulsam', 1000],
 };
 const mudados = {};

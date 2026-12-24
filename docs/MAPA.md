@@ -216,7 +216,7 @@ Pontos conferidos:
 | Aviso "Vire o celular" (celular deitado: o jogo só existe em pé) | `#girar` em `index.html`; `src/girar.js` (inert no jogo, texto `girar.t`); `src/estilo/girar.css`; trava em `agirTela` (`src/telas/base.js`) e `orientation` em `public/manifest.webmanifest` |
 | Layout da partida no computador | `src/estilo/campo-pc.css` |
 | Extrato do computador (forma e pontos das últimas jogadas) | `REC.log` (`{ p, ks }`) e `.registro` em `src/telas/partida.js`; textos `pt.ext.*`; estilo em `campo-pc.css` |
-| Descartes no computador (número ao lado do saco, sem o contador DESCARTES) | `.qt` em `src/telas/partida.js`; `campo-pc.css` |
+| Descartes na pedra do saco (número à esquerda, riscos à direita) | `.cont.desc` em `campo-giz.css`; lugar em `campo-pe.css`, `campo-pc.css` e `campo-risca.css`; `.qt` só dá o número ao nome do botão |
 | Largura e coluna da partida | `src/estilo/partida.css` |
 | Quadros de Pausa (☰) e Regras (?) | conteúdo `src/pecas/quadros.js`; comportamento `criarPausa` em `src/telas/base.js`; estilo: `src/estilo/folha-rua.css` (folha de papel, furos por máscara; Pausa, Regras e Extrato da fase; peças `troca`, `linhaAcao`, `etiquetaLig`, `botaoTinta` em `ui.js`). Os avisos ("Abandonar a partida?" e "As regras mudaram") usam a mesma folha, com o fundo mais escuro (`.aviso`) |
 | Arte da Pausa (folha, ícones e botão a tinta, interruptor) e a moeda (`ui/moeda.webp`, uma só em todas as telas; também dentro de `ui/saldo.webp`) | `ferramentas/recortar-folha-rua.py [pasta das imagens]`, rodado depois do `recortar-ui.py` |
