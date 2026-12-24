@@ -184,6 +184,29 @@ test('Armazém: a miniatura mostra o produto, e toda compra pede confirmação (
   expect(erros).toEqual([]);
 });
 
+test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida', async ({ page }) => {
+  await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo","reta"]' });
+  await page.goto('/');
+  await a(page, 'desafios').click();
+  await a(page, 'jogar').click();
+  const folha = page.locator('.baralhos .corpo');
+  await expect(folha).toContainText('Velha do Eclipse');
+  await a(page, 'mesa').click();
+  await a(page, 'voltar').first().click();
+  await expect(folha).toContainText('Velha do Eclipse');
+  await page.locator('[data-id="num"]:visible').or(a(page, 'prox')).first().click(); // no celular, o Numerólogo fica 2 passos à direita
+  if (await a(page, 'prox').isVisible()) await a(page, 'prox').click();
+  await a(page, 'armazem').click();
+  await expect(page.locator('.pilula')).toHaveCount(1); // 2/3 só no Caos: Fauna e Espaço são "Em breve"
+  await a(page, 'mesa').click();
+  await a(page, 'voltar').first().click();
+  await a(page, 'voltar').click();
+  await expect(folha).toContainText('Velha do Eclipse');
+  await a(page, 'jogar').click();
+  await expect(page.locator('.partida')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.partida')).opts.boss)).toBe('eclipse');
+});
+
 test('desafios da Velha: tocar na moldura troca a folha e JOGAR leva à escolha do baralho', async ({ page }, info) => {
   const erros = vigiar(page);
   await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo"]' });
@@ -251,8 +274,7 @@ test('escolha do baralho: o trancado mostra a prévia, mas não joga nem vira o 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).sel)).toBe('mono');
   await a(page, 'armazem').click();
   await expect(page.locator('.armazem')).toBeVisible();
-  await a(page, 'voltar').click();
-  await a(page, 'baralhos').click();
+  await a(page, 'voltar').click(); // volta para cá, não para o menu
   await expect(page.locator('.corpo h2')).toHaveText('Monocromo'); // o escolhido continua o mesmo
   await a(page, 'jogar').click();
   await expect(page.locator('html')).toHaveClass(/d-mono/);
@@ -531,7 +553,7 @@ test('derrota: o título na pedra e a folha de papel no lugar dela', async ({ pa
   expect(erros).toEqual([]);
 });
 
-test('tutorial: Voltar refaz o capítulo do começo, sem marcar como visto', async ({ page }) => {
+test('tutorial: Voltar leva à lousa anterior, com a mesa limpa e sem marcar como visto', async ({ page }) => {
   const erros = vigiar(page);
   await voltar(page);
   await page.goto('/');
@@ -541,28 +563,35 @@ test('tutorial: Voltar refaz o capítulo do começo, sem marcar como visto', asy
   await expect(a(page, 'vcap')).toHaveCount(0); // 1º passo: não há para onde voltar
   const jogarLinha = async () => {
     await a(page, 'licao').click();
-    await a(page, 'licao').click();
     await expect(page.locator('.casa .carta')).toHaveCount(0); // mesa limpa
     await expect(page.locator('.placa')).toContainText('0 / 250');
     for (const i of [6, 7, 8]) { await page.locator('.carta.dica').click(); await page.locator(`[data-i="${i}"]`).click(); }
     await expect(page.locator('.partida.pausa')).toBeVisible();
-    await expect(page.locator('.previa .conta .sr')).toHaveText('Linha de 3: 11 Bolas × 3 Xis = 33');
+    await expect(page.locator('.bilhete .fala')).toContainText('33 pontos');
+    await expect(page.locator('.previa .conta')).toBeHidden(); // a gralha já diz a conta
   };
+  const barra = page.locator('.avanco progress');
+  await expect(barra).toHaveJSProperty('value', 1);
+  await a(page, 'licao').click();
+  await expect(barra).toHaveJSProperty('value', 2);
   await jogarLinha();
+  await expect(barra).toHaveJSProperty('value', 6);
   await a(page, 'vcap').click(); // com o campo parado
-  await expect(page.locator('.lousa h1')).toBeVisible();
-  await jogarLinha(); // o capítulo recomeça limpo e se joga de novo até o fim
+  await expect(page.locator('.lousa h1')).toHaveText('As cartas', { ignoreCase: true });
+  await jogarLinha(); // recomeça limpo e se joga de novo até o fim
   await a(page, 'licao').click();
   await page.locator('.carta.dica').first().click();
   await a(page, 'desc').click();
   await a(page, 'licao').click();
   await expect(page.locator('.ap-item.visto')).toHaveCount(1);
-  // no 1º passo de um capítulo, Voltar leva ao anterior
+  // no 1º passo de um capítulo, Voltar leva à última lousa do anterior
   await a(page, 'tutorial').click();
   await a(page, 'pcap').click();
   await expect(page.locator('.lousa-topo b')).toHaveText('Bolas e Xis');
   await a(page, 'vcap').click();
   await expect(page.locator('.lousa-topo b')).toHaveText('Fundamentos');
+  await expect(page.locator('.lousa h1')).toHaveText('As cartas', { ignoreCase: true });
+  await a(page, 'vcap').click();
   await expect(a(page, 'vcap')).toHaveCount(0);
   for (let k = 0; k < 8; k++) await a(page, 'pcap').click(); // último capítulo (A Feira), depois a despedida
   for (let k = 0; k < 3; k++) await a(page, 'licao').click();

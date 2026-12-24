@@ -48,6 +48,7 @@ flowchart TD
   desafios -->|voltar| menu
   armazem -->|Montar| mesa
   armazem -->|voltar| menu
+  armazem -->|voltar, se veio de lá: guarda modo e degrau| baralhos
   mesa -->|voltar: armazem ou baralhos| armazem
   recompensa -->|concluir| menu
 
@@ -222,8 +223,8 @@ Pontos conferidos:
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |
 | Arte do chão da rua (fundos do celular e do computador, cova, saco, monte, gralha pousada) e da barraca dos eventos (fundo, ✓, moeda de giz do preço, carta dourada, seta; no computador, fundo, tábuas e ferramentas) | `ferramentas/recortar-rua.py` |
 | Arte da mesa, gralha, madeira | `ferramentas/recortar-mesa.py` gera `src/arte/mesa/`; tira a pauta do caderno: `ferramentas/sem-pauta.py` |
-| Falas e poses da gralha | `src/pecas/mesa.js` função `gralha` (com 3º argumento vira o bilhete do treino: fala, Voltar, Pular capítulo e SEGUIR; estilo `.bilhete` em `tutorial.css`, posição em `campo-pc.css`, `campo-pe.css` e `mesa.css`); falas do tutorial `tut.<n>` |
-| Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js`; lousa `src/pecas/lousa.js` e `src/estilo/tutorial.css` (cena pintada `src/arte/mesa/lousa-cel.webp` e `lousa-pc.webp`, geradas por `ferramentas/recortar-lousa.py`; tábuas do Mascate); lista dos capítulos na aba Aprender de `ajuda.js` |
+| Falas e poses da gralha | `src/pecas/mesa.js` função `gralha` (com 3º argumento vira o bilhete do treino: progresso, fala, Voltar, Pular capítulo e SEGUIR; estilo `.bilhete` em `tutorial.css`, posição em `campo-pc.css`, `campo-pe.css` e `mesa.css`); falas do tutorial `tut.<n>` |
+| Tutorial (cartas e passos) | `src/content/tutorial.js`; condução `lecionar` em `src/telas/partida.js`; lousa `src/pecas/lousa.js` e `src/estilo/tutorial.css` (cena pintada `src/arte/mesa/lousa-cel.webp` e `lousa-pc.webp`, geradas por `ferramentas/recortar-lousa.py`); progresso `avanco` (função `trilha` da `lousa.js`, também no bilhete); lista dos capítulos na aba Aprender de `ajuda.js` |
 | Dica quando perde | `src/engine/tips.js` |
 | O que é salvo e como | `src/meta/perfil.js` (único lugar que grava) |
 | Sorteio ou embaralhar | `src/engine/rng.js`, `run.js`; mudou sorteio ou pontuação: suba `ENGINE_VERSION` em `src/engine/run.js` |
