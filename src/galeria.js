@@ -12,7 +12,6 @@ import './estilo/escolha.css';
 import './estilo/mesa.css';
 import './estilo/caderno.css';
 import './estilo/ui.css';
-import './estilo/folhas.css';
 import './estilo/folha-rua.css';
 import './estilo/parede.css';
 import './estilo/loja.css';
@@ -20,6 +19,7 @@ import './estilo/evento.css';
 import './estilo/regras.css';
 import './estilo/tutorial.css';
 import './estilo/opcoes.css';
+import './estilo/recompensa.css';
 import './estilo/ver-baralho.css';
 import { cartasDaPartida, createRun } from './engine/index.js';
 import { aplicarIdioma, getLang, t } from './i18n.js';
@@ -42,7 +42,7 @@ import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
 import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, barra, barraSom, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
-import { opcaoEv, opcaoRw } from './pecas/opcao.js';
+import { opcaoEv, premio } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
 import { FORMAS, cartaForma } from './pecas/formas.js';
 import { capaBaralho } from './pecas/amostra.js';
@@ -110,7 +110,7 @@ const blocos = () => [
   bloco('Menu: peças', [['m.des', 'desafios'], ['m.arm', 'armazem'], ['m.nb', 'caderno'], ['aria.rules', 'regras']].map(([k, n]) => item(folheto(t(k), n, { a: k }), `folheto ${n}`)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
     + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
-  bloco('Regras: abas de papel (a aberta é de couro claro, com alfinete) e cartões de forma', item(`<div class="regras"><nav class="abas" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')
+  bloco('Regras: abas (a aberta com fundo de tinta) e formas', item(`<div class="regras"><nav class="abas4" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')
     + FORMAS.map(fm => item(`<div class="regras"><div class="formas">${cartaForma(fm)}</div></div>`, fm[0])).join('')),
   bloco('Armazém: abas dos vendedores (ícone e nome; a ativa com fundo de tinta)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
   bloco('Partida (celular em pé): botões e interruptores', item(botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), a: 'pausa' }), '☰') + item(botaoQ({ texto: '?', aria: t('aria.rules'), a: 'ajuda' }), '?')
@@ -132,9 +132,9 @@ const blocos = () => [
   bloco('Armazém e Mesa: produtos (normal, escolhido, trancado) e folheto do escolhido (comprar, faltam, motivo)', item(`<div class="mz loja amostra"><div class="gr">${produto({ k: 'g1', id: 'num', arte: capaPar('num'), nome: t('dk.name.num'), estado: moeda(60) })}${produto({ k: 'g2', id: 'ouro', arte: especial('ouro'), nome: t('card.ouro'), estado: moeda(15), sel: true })}${produto({ k: 'g3', id: 'caos', arte: capaPar('caos'), nome: t('dk.name.caos'), estado: esc(t('dk.lock.fauna')), fora: true })}</div>`
     + `${painel({ arte: especial('ouro'), nome: t('card.ouro'), acao: botaoTinta(t('arm.buy', { n: 15 }), { a: 'carta' }) })}${painel({ arte: capaPar('num'), nome: t('dk.name.num'), acao: faltam(18, 60) })}${painel({ nome: t('mt.sem'), acao: motivo(t('mt.why.full')) })}</div>`, 'peças de loja.js')
     + item(`<div class="fopx amostra">${barraSom('sfx', t('cfg.sfx'), 0)}${barraSom('mus', t('cfg.mus'), 5)}${barraSom('sfx', t('cfg.sfx'), 10)}</div>`, 'volume das Opções: 0, 5 e 10')),
-  bloco('Evento e Recompensa: cartões de escolha (toque seleciona, a placa confirma)', item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: '<i class="ui-ic ic-pular" aria-hidden="true"></i>', texto: t('ev.banco.o0'), i: 0 })}${opcaoEv({ icone: mini('Quadrado', FORMAS[2][1]), texto: t('ev.banco.m', { shape: t('molde.Quadrado'), lv: 0, next: 1 }), i: 1, sel: true })}</div>`, 'normal e selecionada (borda dourada e ✓)')
+  bloco('Evento e Recompensa: escolhas (toque seleciona, um botão confirma)', item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: '<i class="ui-ic ic-pular" aria-hidden="true"></i>', texto: t('ev.banco.o0'), i: 0 })}${opcaoEv({ icone: mini('Quadrado', FORMAS[2][1]), texto: t('ev.banco.m', { shape: t('molde.Quadrado'), lv: 0, next: 1 }), i: 1, sel: true })}</div>`, 'normal e selecionada (borda dourada e ✓)')
     + item(`<div class="ev-lista" role="radiogroup">${opcaoEv({ icone: especial('ouro'), texto: t('ev.ourives.o0'), i: 0 })}${opcaoEv({ icone: '<i class="ev-cap" aria-hidden="true">T$8</i>', texto: t('ev.ourives.o1', { n: 8 }), i: 1, off: true, sem: true, motivo: t('falta.tostoes', { n: 8 }) })}</div>`, 'sem saldo (tracejada, selo vermelho "Faltam T$ n")')
-    + item(`<div class="recompensa"><div class="corpo"><div class="ev-lista" role="radiogroup">${opcaoRw({ id: 'vidro+', arte: especial('vidro+'), sel: true })}${opcaoRw({ id: 'pedra', arte: especial('pedra') })}</div></div></div>`, 'recompensa: selecionada e normal')
+    + item(`<div class="recompensa amostra"><div class="rw-l" role="radiogroup">${premio({ id: 'vidro+', arte: especial('vidro+'), nome: 'Vidro+', sel: true })}${premio({ id: 'pedra', arte: especial('pedra'), nome: 'Pedra' })}</div></div>`, 'recompensa: selecionada e normal')
     + item(placa(t('ev.ok'), '', { a: 'ok' }) + placa(t('rw.take'), '', { a: 'levar' }, true), 'placas de couro (ativa e apagada)')),
   bloco('Mão com 5, 6, 7 e 8 cartas', [5, 6, 7, 8].map(n => item(mao(n, 1), `${n} cartas`)).join('')),
 ].join('');

@@ -175,14 +175,16 @@
 .partida.tut.pausa .casa:nth-child(-n+3) .pop { bottom: 2px; }
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .partida.tut.pausa .pop { font-size: 18px; } }
 
-/* aba Aprender das Regras */
-.regras .abas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.ap-lista { display: grid; gap: 6px; }
-.ap-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 56px; padding: 4px 10px; border: solid transparent; border-width: 8px 10px; border-image: url(../arte/ui/cartao.webp) 78 fill / 14px stretch; background: var(--forro-cartao); color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+/* aba Aprender das Regras: os capítulos são linhas à tinta (o .l das Opções) */
+.regras .ap-lista { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.regras .painel .ap-item { flex-wrap: nowrap; min-height: max(44px, var(--lin)); padding: .3em 0; cursor: pointer; }
 .ap-item b, .ap-item small { display: block; }
-.ap-item small { font-size: 14px; }
-.ap-item i { flex: none; font-style: normal; font-size: 14px; }
-.ap-item:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ap-item b { font: 700 1.15em/1.2 var(--letra-titulo); }
+.ap-item small { font-size: max(var(--min, 14px), .9em); line-height: 1.25; color: #6B3F1D; }
+.ap-item i { flex: none; font-style: normal; }
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .regras .ap-lista { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 1.2em calc(3 * var(--p)); }
+}
 .galeria .lousa-amostra { position: relative; width: 390px; height: 700px; }
 @media (max-aspect-ratio: 4/5) { .galeria .lousa-amostra .lousa { --s: 693px; --sw: 390px; } }
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .galeria .lousa-amostra { width: 960px; height: 540px; } .galeria .lousa-amostra .lousa { --s: 540px; --sw: 960px; } }

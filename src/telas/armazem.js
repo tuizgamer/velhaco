@@ -15,7 +15,7 @@ import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
 import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack, equipField } from '../meta/armazem.js';
 import { ownsDeck, freeCount, inUse } from '../meta/colecao.js';
-import { dizer, folhaParede, ligarParede } from './base.js';
+import { dizer, folhaParede, ligarParede, semNome } from './base.js';
 import { snd } from '../som/efeitos.js';
 import { deslizar, pontos } from './deslizar.js';
 
@@ -23,8 +23,6 @@ const ABAS = ['deck', 'gold', 'type', 'thrift'];
 // o mesmo corte de --col: 4 em loja.css: com espaço para os nomes, 4 colunas; nos outros formatos, 3 (sempre 2 fileiras)
 const larga = matchMedia('(min-width: 1240px) and (min-height: 690px) and (min-aspect-ratio: 5/4)');
 const porPagina = () => (larga.matches ? 8 : 6);
-// o dicionário repete o nome no começo da regra ("<b>Inicial</b>: 4 Famílias…"); o nome já está em cima
-const semNome = s => { const r = s.replace(/^<b>[^<]*<\/b>:?\s*/, ''); return r.charAt(0).toUpperCase() + r.slice(1); };
 const efeito = id => rico(semNome(t('hint.' + id)));
 const campoArte = '<span class="mini-campo" aria-hidden="true"></span>';
 const nomeDe = (de, id) => t((de === 'deck' ? 'dk.name.' : de === 'card' ? 'card.' : 'arm.t.') + id);

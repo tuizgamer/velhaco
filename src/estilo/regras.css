@@ -1,46 +1,40 @@
-/* Regras (regras-novo.jpg): três abas de papel (a escolhida é de couro claro, com alfinete), a folha com a aba aberta e a placa de couro do tutorial.
-   O mini tabuleiro de cada forma é o .mt de caderno.css. Depois de folhas.css e armazem.css. */
-.regras .abas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px; padding: 0 4px; }
-.aba-p { position: relative; min-height: 46px; padding: 0; border: solid transparent; border-width: 8px 7px; border-image: url(../arte/ui/cartao.webp) 78 fill / 10px stretch; background: var(--forro-cartao); color: var(--tinta); font: 800 clamp(11px, 3.3vw, 14px)/1.05 var(--letra-texto); text-align: center; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.aba-p:hover { filter: brightness(1.06) sepia(.1); }
-.aba-p:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-/* a aberta: couro claro com pespontos e alfinete (o estado não depende só da cor: ela é maior e tem o alfinete) */
-.aba-p[aria-selected="true"] { min-height: 54px; border: 2px solid #7a4a1f; border-radius: 8px; background: linear-gradient(#e6b366, #cf9244); box-shadow: inset 0 0 0 4px #d9a35a, inset 0 0 0 5px rgba(90, 50, 15, .7), 0 2px 4px rgba(0, 0, 0, .45); color: #3a2210; }
-.aba-p[aria-selected="true"]::after { content: ""; position: absolute; right: 0; top: -16px; width: 26px; aspect-ratio: 203 / 256; background: url(../arte/ui/alfinete.webp) center / contain no-repeat; filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
-
-.regras .painel { display: grid; align-content: start; gap: 0; }
-.regras .painel > h2 { margin: 2px 0 8px; font: 800 clamp(19px, 6vw, 24px)/1.1 var(--letra-texto); text-align: center; text-transform: uppercase; }
-.regras .painel > .bloco:last-child { border-bottom: 0; }
-.regras .painel p { margin: 0; }
-.regras .nota-r { margin: 10px 0 0; padding-top: 12px; background: url(../arte/ui/divisoria-fina.webp) center top / min(100%, 300px) 7px no-repeat; font-style: italic; font-size: 14px; line-height: 1.3; text-align: center; }
-/* cartão de forma: papel com a cantoneira da arte e o mini tabuleiro à esquerda */
-.regras .formas { display: grid; gap: 8px; margin-bottom: 8px; border-bottom: 0; }
-.regras .formas .forma { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 8px 10px; border: solid transparent; border-width: 9px 11px; border-image: url(../arte/ui/cartao.webp) 78 fill / 17px stretch; background: var(--forro-cartao); color: var(--tinta); }
-.regras .forma .mt { width: 64px; gap: 2px; }
-.regras .forma b { display: block; font-size: 1.12em; }
-.regras .forma p { line-height: 1.2; }
-.regras > footer .ui-t1::after { content: " \25B6" / ""; font-size: .8em; }
-
-@media (max-aspect-ratio: 4/5) {
-  .balcao.regras { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding-inline: max(8px, 2.5vw); }
-  .regras::before { border-width: 20px; border-image-width: 26px; }
-  .regras::after { left: -8px; width: 58px; height: 52px; }
-  .regras > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 8px; align-self: end; padding: 0 0 0 46px; min-height: 56px; }
-  .regras > header h1 { text-align: center; color: #f3e3c3; font-family: var(--letra-titulo); font-size: clamp(26px, 8.4vw, 34px); letter-spacing: .02em; text-shadow: 0 .08em 0 rgba(60, 30, 5, .9), 0 0 .3em rgba(0, 0, 0, .55); }
-  .regras > header .saldo { --t: 96px; }
-  .regras .abas { grid-area: 2 / 1; position: relative; z-index: 2; margin-bottom: -2px; padding: 8px 4px 0; }
-  .regras > footer { padding-top: 8px; }
+/* Regras na parede de folhetos: quatro abas a tinta, o painel (a única parte que rola) e o tutorial no pé.
+   O resto vem de parede.css, opcoes.css (folha, h2) e loja.css (.abas4, .aba); o mini tabuleiro é o .mt de caderno.css. */
+.tela.parede.opx.regras { --min: 14px; --e: min(4.5vw, 18px); }
+.tela.opx.regras .fopx { height: calc(100dvh - var(--topo) - 6px); }
+.regras .abas4 { margin-bottom: .5em; padding-bottom: 14px; background: url(../arte/ui/risco-duplo.webp) bottom / 100% 8px no-repeat; }
+.regras .fopx .rola { flex: 1; display: flex; flex-direction: column; gap: .4em; overflow: hidden; }
+.regras .painel { flex: 1; min-height: 0; overflow: hidden auto; padding: .4em .3em 26px; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); font: 500 max(14px, .9em)/1.35 var(--letra-texto); font-variant-numeric: lining-nums; --letra: max(14px, var(--e) * .9); }
+.regras .painel:focus-visible { outline: 3px solid var(--tinta); outline-offset: -3px; }
+.regras .painel p { margin: 0 0 .5em; font-size: 1em; }
+.regras .painel :is(section + section, .col + .col) { margin-top: var(--sec); }
+.regras .rg-l { gap: .7em; min-height: 0; margin-top: .6em; }
+.regras .rg-l p { margin: 0; line-height: 1.25; }
+.regras .rg-l b { display: block; }
+.regras .formas { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9em; }
+.regras .forma { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: .9em; }
+.regras .forma .mt { width: 52px; }
+.regras .forma b { display: block; font: 700 1.15em/1.2 var(--letra-titulo); }
+.regras .forma p { margin: 0; line-height: 1.25; }
+.regras .xis { margin: 0; padding: 0; list-style: none; }
+.regras .xis li { display: flex; justify-content: space-between; align-items: baseline; gap: .8em; padding: .2em 0; }
+.regras .xis b { flex: none; font-weight: 800; }
+.regras .rola .ui-tinta { align-self: center; width: min(100%, 22em); }
+/* janela baixa e deitada: rola tudo */
+@media (max-height: 560px) {
+  .regras .fopx .rola { display: block; overflow: hidden auto; }
+  .regras .painel { overflow: visible; mask-image: none; padding-bottom: .6em; }
 }
-/* computador: as abas centradas sobre a folha, o saldo no canto, tudo na escala do Armazém */
+/* computador: folha mais larga, duas colunas, nada abaixo de 18px */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .regras .abas { grid-area: 2 / 2; position: relative; z-index: 2; justify-self: center; width: min(100%, calc(56 * var(--u))); margin-bottom: calc(-.4 * var(--u)); gap: calc(1 * var(--u)); }
-  .aba-p { min-height: calc(5 * var(--u)); border-width: calc(.9 * var(--u)) calc(1.1 * var(--u)); border-image-width: calc(1.2 * var(--u)) calc(1.4 * var(--u)); font-size: max(18px, 1.25 * var(--u)); }
-  .aba-p[aria-selected="true"] { min-height: calc(5.8 * var(--u)); }
-  .aba-p[aria-selected="true"]::after { width: calc(2.6 * var(--u)); top: calc(-1.8 * var(--u)); right: 0; }
-  .regras .painel > h2 { font-size: max(20px, 2 * var(--u)); margin-bottom: calc(.8 * var(--u)); }
-  .regras .nota-r { font-size: max(18px, 1.05 * var(--u)); }
-  .regras > header .ui-bq { width: max(44px, 3.7 * var(--u)); height: max(44px, 3.7 * var(--u)); }
-  .regras > header { gap: calc(1.6 * var(--u)); }
-  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
-  .regras .ap-item, .regras .ap-item :is(small, i) { font-size: 18px; }
+  .tela.parede.opx.regras { --min: 18px; --e: max(18px, 1.3 * var(--p)); }
+  .tela.opx.regras .fopx { width: calc(76 * var(--p)); }
+  .tela.opx.regras .topo { left: calc(50% - 38 * var(--p)); width: calc(76 * var(--p)); }
+  .regras .aba { min-height: 52px; font-size: max(18px, 1.05em); }
+  .regras .painel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; column-gap: calc(4 * var(--p)); padding-top: .6em; font-size: var(--e); --letra: var(--e); }
+  .regras .painel .col + .col { margin-top: 0; }
+  .regras .painel section + section { margin-top: .6em; }
+  .regras .rg-l { margin-top: .25em; }
+  .regras .painel h2 { margin-bottom: .1em; }
+  .regras .formas { gap: .7em; }
 }

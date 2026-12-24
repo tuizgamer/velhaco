@@ -13,5 +13,5 @@ export const mini = (k, cheias) => `<span class="mt" aria-hidden="true">${Array.
   const j = cheias.indexOf(i);
   return `<i class="q${j < 0 ? '' : ' on'}">${j < 0 ? '' : esc(GLIFO[k]?.[j] ?? '')}</i>`;
 }).join('')}</span>`;
-// cartão de papel de uma forma nas Regras: mini tabuleiro, nome em negrito e a descrição (T e Z têm nome próprio na folha)
-export const cartaForma = ([k, c]) => `<div class="bloco forma">${mini(k, c)}<div><b>${esc(k === 'T' || k === 'Z' ? t('aj.n.' + k) : shapeName(k))}</b><p>${comSimbolos(esc(t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: 3 })))}</p></div></div>`;
+// uma forma nas Regras: mini tabuleiro, nome em negrito e a descrição (T e Z têm nome próprio na folha)
+export const cartaForma = ([k, c]) => `<div class="forma">${mini(k, c)}<div><b>${esc(k === 'T' || k === 'Z' ? t('aj.n.' + k) : shapeName(k))}</b><p>${comSimbolos(esc(t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: 3 })))}</p></div></div>`;

@@ -62,11 +62,12 @@
 
 /* computador: folha larga em duas colunas, nada abaixo de 18px */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .tela.parede.opx, .tela.parede.opx.longo { --pin: calc(4.9 * var(--p)); --topo: calc(15.6 * var(--p)); --alvo: 44px; --bd: 24px; --sec: 1.1em; --min: 18px; --e: max(18px, 1.62 * var(--p)); }
+  .tela.parede.opx, .tela.parede.opx.longo { --pin: calc(4.9 * var(--p)); --topo: calc(13.5 * var(--p)); --alvo: 44px; --bd: 24px; --sec: 1.1em; --min: 18px; --e: max(18px, 1.62 * var(--p)); }
   .opx .topo { left: calc(50% - 32 * var(--p)); right: auto; width: calc(64 * var(--p)); top: calc(3.3 * var(--p)); height: calc(5.6 * var(--p)); }
   .opx h1, .opx.longo h1 { font-size: calc(5.3 * var(--p)); padding: 0; }
   .opx .ui-tampa.voltar { left: 0; top: 50%; translate: 0 -50%; --tam: max(44px, calc(5.5 * var(--p))); }
-  .opx .corda { top: calc(9.85 * var(--p)); }
+  /* o barbante grosso dos Desafios, de ponta a ponta */
+  .opx .corda { left: 0; top: calc(var(--topo) - 3.9 * var(--p)); width: 100%; height: calc(3.6 * var(--p)); aspect-ratio: auto; background-image: url(../arte/ui/corda-cel.webp); }
   .opx .fopx { width: calc(64 * var(--p)); }
   .opx .fopx .rola { padding: calc(1.4 * var(--p)) calc(2 * var(--p)) calc(.6 * var(--p)); }
   .fopx > .prende { left: 7%; }
