@@ -36,6 +36,7 @@ import { quadroVersao } from './pecas/quadros.js';
 import './estilo/abertura.css';
 import './estilo/desafios.css'; // depois de parede.css e abertura.css
 import './estilo/opcoes.css';
+import './estilo/ver-baralho.css';
 import { fecharPartidaAntiga, ler } from './meta/perfil.js';
 import { acordar, snd } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
