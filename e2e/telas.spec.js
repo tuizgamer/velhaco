@@ -442,9 +442,10 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     }
     const m = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth || [...document.querySelectorAll('.corpo')].some(c => c.scrollWidth > c.clientWidth + 1));
     expect(m).toBe(false);
-    await page.locator('[data-no="0"]').click();
-    await a(page, 'ok').click();
+    // uma só fase possível: entra direto, com a faixa de 1 s, e o aviso conta o que o Tesouro deu
     await expect(page.locator('.cont.jog b')).toBeVisible();
+    await expect(page.locator('.faixa-fase')).toHaveCount(0);
+    if (parada === 'tesouro') await expect(page.locator('.previa')).toContainText('Você levou');
     await expect(page.locator('.barra span')).not.toHaveText('FASE 1/8');
     expect(erros).toEqual([]);
   });

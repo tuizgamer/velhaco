@@ -93,7 +93,7 @@ flowchart LR
   quadro["pecas/quadro.js: quadro, botao, abas"]
   ui["pecas/ui.js: placa, folheto, tampa, botaoQ, botaoPerg, seta"]
   amostra["pecas/amostra.js: leque, bandeja, especial"]
-  carta["pecas/carta.js + casa, contador, plaquinha"]
+  carta["pecas/carta.js + casa, contador, plaquinha, faixa"]
   mesaP["pecas/mesa.js: gralha, carimbo, caixote"]
   quadros["pecas/quadros.js: pausa, regras, extrato, confirma"]
   oferta["pecas/oferta.js + tampinha.js"]

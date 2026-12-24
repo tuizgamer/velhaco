@@ -12,7 +12,7 @@ import { saldoT } from '../pecas/quadro.js';
 import { botaoQ } from '../pecas/ui.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { guardarPartida, ver } from '../meta/perfil.js';
-import { criarPausa, ondeVai } from './base.js';
+import { criarPausa, seguirCaminho } from './base.js';
 import { falar, snd } from '../som/efeitos.js';
 
 // run: a partida em curso, na fase 'shop'
@@ -106,8 +106,8 @@ export function montar(el, { run }, ir) {
     snd(d.a === 'comprar' ? 'buy' : d.a === 'vender' ? 'coin' : 'sel');
     sel = null;
     trocou = '';
+    if (run.phase !== 'shop') return seguirCaminho(run, ir);
     guardarPartida(run);
-    if (run.phase !== 'shop') return ir(ondeVai(run), { run });
     refazer(d.a === 'rerrolar' ? 'rer' : d.k, d.a !== 'rerrolar'); // depois de rerrolar o foco não pode cair no seguir: um Enter repetido sairia da loja
   };
   el.addEventListener('click', clique); // #tela continua entre as telas: precisa soltar ao sair

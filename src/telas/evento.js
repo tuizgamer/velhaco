@@ -10,7 +10,7 @@ import { placa } from '../pecas/ui.js';
 import { opcaoEv } from '../pecas/opcao.js';
 import { mini, FORMAS } from '../pecas/formas.js';
 import { especial } from '../pecas/amostra.js';
-import { ligar, ondeVai } from './base.js';
+import { ligar, seguirCaminho } from './base.js';
 import { snd } from '../som/efeitos.js';
 
 const ic = nome => `<i class="ui-ic ${nome}" aria-hidden="true"></i>`;
@@ -42,7 +42,6 @@ export function montar(el, { run }, ir) {
     const o = d.a === 'ok' ? sel : d.o != null ? -1 : null;
     if (o == null || !apply(run, { t: 'ev', o })) return false;
     if (o >= 0) snd('buy');
-    guardarPartida(run);
-    ir(ondeVai(run), { run });
+    seguirCaminho(run, ir);
   }).soltar;
 }

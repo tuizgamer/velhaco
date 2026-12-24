@@ -3,14 +3,12 @@
 import { apply, phaseTarget } from '../engine/index.js';
 import { bossById } from '../content/bosses.js';
 import { DIFICIL } from '../content/events.js';
-import { guardarPartida } from '../meta/perfil.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { quadro } from '../pecas/quadro.js';
 import { botaoQ, placa } from '../pecas/ui.js';
-import { ligar, ondeVai } from './base.js';
+import { ganhou, ligar, seguirCaminho } from './base.js';
 
-const ganhou = x => (x.k === 'coins' ? t('mp.r.coins', { n: x.n }) : x.k === 'lv' ? t('mp.r.lv', { shape: t('molde.' + x.m), n: x.n }) : x.k === 'card' ? t('mp.r.card', { card: t('card.' + x.e) }) : t('mp.r.disc', { n: x.n > 0 ? '+' + x.n : x.n }));
 // centro dos 8 pratos, em % da pintura, na ordem do caminho; no computador o 3º número é o diâmetro (o 8º prato é o grande). ferramentas/recortar-mapa-rua.py
 const PC = [[17.81, 33.46, 6.24], [33.55, 32.02, 6.17], [48.62, 35.17, 6.21], [35.34, 46.84, 6.15], [34.22, 62.78, 6.18], [52.82, 50.88, 6.17], [69.03, 40.12, 6.15], [81.18, 59.7, 11.66]];
 const CEL = [[29.52, 21.46], [65.22, 25.64], [38.06, 34.45], [35.79, 42], [58.06, 43.23], [66.1, 49.27], [40.73, 57.08], [67.76, 62.34]];
@@ -24,9 +22,8 @@ export function montar(el, { run, ver }, ir) {
   // a opção marcada: nenhuma até o jogador tocar, e a placa CONFIRMAR fica apagada. Com uma opção só não há o que escolher: já vem marcada
   const inicial = () => (M.step === 'stop' ? M.stops[run.blind] : M.phases[run.blind + 1] ?? []).length === 1 ? 0 : null;
   let sel = inicial();
-  const opcao = (i, tipo, nome, texto, pe = '', desc = '') => `<button class="parada pp" type="button" data-no="${i}" data-k="no${i}" aria-pressed="${i === sel}"${desc ? ` aria-describedby="${esc(desc)}"` : ''}><span class="p-i" data-m="${esc(tipo)}" aria-hidden="true"></span><span class="p-t"><b>${esc(nome)}</b><span>${esc(texto)}</span></span>${pe}</button>`;
-  const regra = x => { const v = bossById(x.boss); return `<b>${esc(v.name)}</b> ${esc(v.rule)}`; };
-  // o texto da pedra: "FASE n", a meta, o prêmio e, se couber dizer aqui, a Velha
+  const opcao = (i, tipo, nome, texto, pe = '') => `<button class="parada pp" type="button" data-no="${i}" data-k="no${i}" aria-pressed="${i === sel}"><span class="p-i" data-m="${esc(tipo)}" aria-hidden="true"></span><span class="p-t"><b>${esc(nome)}</b><span>${esc(texto)}</span></span>${pe}</button>`;
+  // o texto da pedra: "FASE n", a meta, o prêmio e a Velha
   function pedra(x, b, comRegra) {
     const hard = x.k === 'dificil', meta = t('mp.meta', { goal: phaseTarget(run, b, hard) }), v = comRegra && x.boss ? bossById(x.boss) : null;
     const extra = [hard && `+T$${DIFICIL.reward}`, v?.name].filter(Boolean).join(' · ');
@@ -35,13 +32,11 @@ export function montar(el, { run, ver }, ir) {
   }
   function html() {
     const prox = run.blind + 1, parada = M.step === 'stop', fala = !ver && M.res.length > 0;
-    const unica = !ver && !parada && M.phases[prox].length === 1 ? M.phases[prox][0] : null; // uma opção só: a regra dela vai na pedra da direita
     const escolha = ver ? `<div class="pd-nota e">${pedra(M.phases[run.blind][M.pick[run.blind] ?? 0], run.blind)}</div><p class="mp-fala mp-ro">${esc(t('mp.ro', { n: run.blind + 1 }))}</p>`
       : (fala ? `<p class="mp-fala" role="status"><b>${esc(t('mp.got'))}</b> ${esc(M.res.map(ganhou).join(' · '))}</p>` : '')
         + `<h2>${esc(t(parada ? 'mp.pick.stop' : 'mp.pick.phase'))}</h2><div class="duas">${parada
           ? M.stops[run.blind].map((s, i) => opcao(i, s, t('mp.s.' + s), t(`mp.s.${s}.d`))).join('')
-          : M.phases[prox].map((x, i) => opcao(i, x.k, t('m.go', { n: t('in.phase.inf', { n: prox + 1 }) }) + (x.k === 'normal' ? '' : ' · ' + t(x.k === 'velha' ? 'mp.tag.velha' : 'mp.tag.hard')), no(x, prox), pedra(x, prox, !unica), unica?.boss ? 'mp-velha' : '')).join('')}</div>`
-        + (unica?.boss ? `<p class="pd-nota d" id="mp-velha">${regra(unica)}</p>` : '');
+          : M.phases[prox].map((x, i) => opcao(i, x.k, t('m.go', { n: t('in.phase.inf', { n: prox + 1 }) }) + (x.k === 'normal' ? '' : ' · ' + t(x.k === 'velha' ? 'mp.tag.velha' : 'mp.tag.hard')), no(x, prox), pedra(x, prox, true))).join('')}</div>`;
     // a pintura tem 8 pratos: a Feira sem fim mostra uma página de 8 fases por vez, a que tem o foco (a fase atual, ou a próxima na escolha da fase)
     const foco = ver || parada ? run.blind : Math.min(run.blind + 1, n - 1), de = Math.floor(foco / 8) * 8;
     const trilha = M.phases.slice(de, de + 8).map((f, p) => {
@@ -53,7 +48,7 @@ export function montar(el, { run, ver }, ir) {
     const rua = `<div class="rua" role="group" aria-label="${esc(t('mp.rua'))}"><ol class="trilha">${trilha}</ol></div>`;
     const topo = `<span class="mp-fundo" aria-hidden="true"></span>${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn mp-menu', a: 'menu' })}`;
     const pe = ver ? placa(t('back'), '', { a: 'voltar' }, false, 'so-pe') : placa(t(parada ? 'mp.ok.stop' : 'mp.ok.phase'), '', { a: 'ok' }, sel === null, 'seg');
-    return quadro({ cls: `balcao feira mapa ${parada ? 'na-parada' : 'na-fase'}` + (ver ? ' so-ver' : (fala ? ' leva' : '') + (!parada && M.phases[prox].length === 1 ? ' um' : '')), titulo: t('mp.title'), saldo: run.coins, voltar: false, topo, corpo: `<div class="mp-escolha">${escolha}</div>${rua}`, pe });
+    return quadro({ cls: `balcao feira mapa ${parada ? 'na-parada' : 'na-fase'}` + (ver ? ' so-ver' : (fala ? ' leva' : '')), titulo: t('mp.title'), saldo: run.coins, voltar: false, topo, corpo: `<div class="mp-escolha">${escolha}</div>${rua}`, pe });
   }
   // o HTML não leva medidas (a CSP proíbe style): o centro de cada prato vai por variável, e o CSS usa os do desenho em uso
   const medir = raiz => raiz.querySelectorAll('.trilha li').forEach(li => {
@@ -66,7 +61,6 @@ export function montar(el, { run, ver }, ir) {
     if (d.no != null) { sel = +d.no; return; }
     if (d.a !== 'ok' || sel === null || !apply(run, { t: 'go', no: sel })) return false;
     sel = inicial();
-    guardarPartida(run);
-    if (run.phase !== 'map') ir(ondeVai(run), { run });
+    seguirCaminho(run, (tela, p) => tela !== 'mapa' && ir(tela, p)); // se ainda há fase a escolher, só redesenha (o foco fica)
   }, medir).soltar;
 }

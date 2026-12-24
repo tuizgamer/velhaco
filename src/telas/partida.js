@@ -17,12 +17,13 @@ import { tampinha } from '../pecas/tampinha.js';
 import { botaoQ, botaoTinta } from '../pecas/ui.js';
 import { giz } from '../pecas/giz.js';
 import { bola, xis } from '../pecas/simbolos.js';
+import { faixaFase } from '../pecas/faixa.js';
 import { FORMAS, cartaForma } from '../pecas/formas.js';
 import { lousa, lousaTopo, trilha } from '../pecas/lousa.js';
 import { tampaArte } from '../pecas/tampinha.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
 import { tempo } from './tempos.js';
-import { criarPausa, leVeloz, lerDicas, ondeVai, semMovimento } from './base.js';
+import { criarPausa, ganhou, leVeloz, lerDicas, ondeVai, semMovimento } from './base.js';
 import { falar, snd } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
 
@@ -68,6 +69,7 @@ const total = (B, n, formas, rules, mods) => formas.reduce((a, sh) => a + scoreS
 // maior forma da fase, só em memória (o motor não guarda): zera numa partida nova ou depois que a fase fecha
 const REC = { seed: '', k: '', pts: 0, fechou: false, blind: undefined, log: [] }; // log: { p: pontos, ks: formas } das jogadas da fase, a mais nova primeiro (Extrato do computador); sem ks = o que já havia
 
+let aberta = {}; // fase que já mostrou a faixa de abertura: voltar do mapa ou da pausa não repete
 const USOS = ['skip', 'p2', 'clear', ...SPECIALS]; // cartas com a frase uso.<id>
 
 export function montar(el, params, ir) {
@@ -104,6 +106,11 @@ export function montar(el, params, ir) {
   const faseTxt = () => t('in.phase', { n: run.blind + 1, max: TARGETS.length }).replace(run.endless ? /\/\d+$/ : '', '');
   const reduz = semMovimento();
   let chega = dona && !treino && !reduz; // a Velha da regra aparece atrás de Dona Risca só no 1º desenho da fase (sem movimento, nem aparece)
+  // fase que acabou de abrir: a faixa aparece por 1 s e a linha de aviso conta o que a parada deu
+  const nova = !treino && (!run.actions?.length || ['go', 'next'].includes(run.actions.at(-1).t)), levou = nova && run.map?.res.length ? `${t('mp.got')} ${run.map.res.map(ganhou).join(' · ')}` : '';
+  let abrindo = nova && (aberta.run !== run || aberta.blind !== run.blind);
+  if (abrindo) aberta = { run, blind: run.blind };
+  if (levou) msg = levou;
   vestir(run.deckId);
   const licao = () => passos[passo] ?? null;
   const zerado = run.moves; // jogadas de um capítulo novo
@@ -217,6 +224,7 @@ export function montar(el, params, ir) {
     const nova = sel != null && novidade(run.hand[sel]);
     if (nova) return nova;
     if (cheio()) return t('pt.cheio');
+    if (levou && run.actions.at(-1).t === 'go') return levou; // até a 1ª jogada da fase
     return run.actions.some(a => a.t === 'place') ? '' : t('msg.start');
   }
 
@@ -261,7 +269,8 @@ export function montar(el, params, ir) {
     const dc = ativa && sel != null && run.disc > 0;
     const L = licao(), velhaNome = b ? `${b.name}${run.dull ? ` (${nomeCor(run.dull)})` : ''}` : '', regra = b ? `${velhaNome}: ${b.rule}` : ''; // a cor sorteada vem antes: o fim da regra pode ser cortado
     const vem = chega && b ? `<div class="risca-chega" aria-hidden="true"><i class="ret-${esc(b.id)}"></i><i class="ret-risca"></i></div>` : '';
-    chega = false;
+    const abre = abrindo ? faixaFase({ fase: faseTxt(), meta: run.target, velha: b && velhaNome, dona: !!vem }) : '';
+    chega = abrindo = false;
     const peTreino = !L ? '' : trilha(prog()) + (!anim || pausa ? voltarB('bl-link') + pularB('bl-link') + (L.ler ? botaoTinta(rotulo(), { a: 'licao' }) : '') : ''); // contando, o pé do bilhete só tem a trilha
     const aviso = !L && !anim && run.phase !== 'play'
       ? quadroExtrato({ pulo: run.gains.pulo ? ganho() : '', pontos: run.score, meta: run.target, forma: REC.pts ? { nome: shapeName(REC.k), pts: REC.pts } : null, parcelas: parcelas(), total: run.gain, cta: t(run.phase === 'map' ? 'end.map' : 'ms.ir') })
@@ -293,7 +302,7 @@ export function montar(el, params, ir) {
       + `<div class="mao n${nm}${nm > 5 ? ' leque' : ''}" role="group" aria-label="${esc(t('pt.mao.aria'))}">${run.hand.map((x, h) => carta(x, { h, sel: h === sel && ativa, sem: !ativa || !!licao()?.ler || (semUso(x) && !run.disc), dica: ativa && sel == null && (licao()?.go?.[0] === h || !!licao()?.ds) })).join('')}</div>`
       // as linhas novas só entram quando a animação da pontuação termina; o leitor de tela já ouve a pontuação
       + `<div class="registro" aria-hidden="true"><span class="tit">${esc(t('pt.conta.tit'))}</span><ol>${REC.log.slice(anim ? anim.novas : 0, (anim ? anim.novas : 0) + 3).map(l => `<li><span>${esc(nomeForma(l.ks))}</span><b>${esc('+' + num(l.p))}</b></li>`).join('')}</ol></div>`
-      + dock + aviso + vem;
+      + dock + aviso + vem + abre;
   }
 
   // refaz a tela e devolve o foco ao mesmo controle (ou à casa do foco, se ele sumiu)
@@ -464,8 +473,10 @@ export function montar(el, params, ir) {
   if (treino) lecionar(0);
   else { registrar([]); if (!run.dev) { ver('deck', [run.deckId]); if (bossOf(run)) ver('boss', dona ? [bossOf(run), 'risca'] : [bossOf(run)]); } }
   perto();
+  const abriu = abrindo;
   desenhar();
+  if (abriu) setTimeout(() => tela.querySelector('.faixa-fase')?.remove(), tempo('faixa'));
   if (treino) narrar();
-  else say(bossOf(run) ? (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule : '');
+  else say([abriu && `${faseTxt()}. ${t('mp.meta', { goal: run.target })}`, bossOf(run) && (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule, levou].filter(Boolean).join('. '));
   return () => { music.boss = 0; music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
 }

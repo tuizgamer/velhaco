@@ -34,7 +34,6 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
 .na-fase .parada :is(.p-i, .p-t) { display: none; }
 .p-c { position: absolute; inset: 0; display: block; pointer-events: none; }
 .p-c > * { position: absolute; left: 50%; translate: -50% -50%; width: max-content; max-width: 100%; line-height: 1; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-.pd-nota.d b { display: block; color: #f2d28f; }
 .na-parada .p-i { background-repeat: no-repeat; background-position: center; background-size: 100% 100%; }
 .p-i[data-m="mascate"] { background-image: url(../arte/ui/mp-med-mascate.webp); }
 .p-i[data-m="evento"] { background-image: url(../arte/ui/mp-med-evento.webp); }
@@ -87,7 +86,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .mapa .parada, .pd-nota { position: absolute; top: calc(var(--tb) + .7414 * var(--sb)); box-sizing: border-box; width: calc(.408 * var(--sw)); height: calc(.1354 * var(--sb)); min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--giz); font: 600 14px/1.1 var(--letra-texto); text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
   .mapa .parada { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .mapa .parada:nth-child(1), .pd-nota.e { left: calc(var(--x0) + .067 * var(--sw)); }
-  .mapa .parada:nth-child(2), .pd-nota.d, .mapa .mp-ro { left: calc(var(--x0) + .528 * var(--sw)); }
+  .mapa .parada:nth-child(2), .mapa .mp-ro { left: calc(var(--x0) + .528 * var(--sw)); }
   .mapa .parada[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0278 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0278 * var(--sw)) stretch; pointer-events: none; }
   .mapa .parada:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
 
@@ -101,8 +100,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .com-velha .c-fase { font-size: max(15px, calc(.047 * var(--sw))); }
   .com-velha .c-meta, .com-velha .c-premio { margin: 0; font-size: max(13px, calc(.033 * var(--sw))); }
   .com-velha .c-premio { max-width: none; } /* o nome mais comprido passa um pouco, por igual dos dois lados */
-  .p-c.com-velha > .c-velha, .pd-nota.d { font-size: max(13px, calc(.033 * var(--sw))); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
-  .pd-nota.d { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 0 2%; }
+  .p-c.com-velha > .c-velha { font-size: max(13px, calc(.033 * var(--sw))); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
 
   /* passo da parada: o medalhão meio para fora da pedra, o nome e a descrição */
   .na-parada .p-i { position: absolute; left: 50%; top: calc((.7219 - .7414) * var(--sb)); translate: -50% -50%; width: calc(.16 * var(--sw)); height: calc(.16 * var(--sw)); pointer-events: none; }
@@ -162,7 +160,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .mapa .parada, .pd-nota { position: absolute; top: 78.44%; box-sizing: border-box; width: 27.46%; height: 17.13%; margin: 0; padding: 0; border: 0; background: none; color: var(--giz); font: 600 14px/1.1 var(--letra-texto); text-align: center; text-shadow: 0 2px 3px rgba(0, 0, 0, .7); }
   .mapa .parada { cursor: pointer; }
   .mapa .parada:nth-child(1), .pd-nota.e { left: 4.7%; }
-  .mapa .parada:nth-child(2), .pd-nota.d, .mapa .mp-ro { left: 35.12%; }
+  .mapa .parada:nth-child(2), .mapa .mp-ro { left: 35.12%; }
   .mapa .parada[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; pointer-events: none; }
   .mapa .parada:not([aria-pressed="true"]):hover::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; opacity: .5; pointer-events: none; } /* o mouse em cima: o mesmo giz, mais fraco */
   .mapa .parada:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
@@ -177,8 +175,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .com-velha { gap: 1px; padding: 0 3%; }
   .com-velha .c-fase { font-size: calc(.02 * var(--sw)); }
   .com-velha .c-meta, .com-velha .c-premio { font-size: max(14px, min(18px, .0165 * var(--sw)), .0125 * var(--sw)); }
-  .p-c.com-velha > .c-velha, .pd-nota.d { font-size: max(14px, min(18px, .0148 * var(--sw)), .0118 * var(--sw)); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
-  .pd-nota.d { display: flex; flex-direction: column; justify-content: center; padding: 0 1.5%; font-size: max(14px, min(18px, .0175 * var(--sw)), .013 * var(--sw)); }
+  .p-c.com-velha > .c-velha { font-size: max(14px, min(18px, .0148 * var(--sw)), .0118 * var(--sw)); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
 
   /* passo da parada: o medalhão meio para fora da pedra, o nome e a descrição */
   .na-parada .p-i { position: absolute; left: 50%; top: 0; translate: -50% -50%; width: calc(.072 * var(--sw)); height: calc(.072 * var(--sw)); pointer-events: none; }
