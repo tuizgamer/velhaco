@@ -1,4 +1,4 @@
-// Peças de interface do menu: placa de madeira, cartão de pergaminho, tampinha e selo (CSS em ui.css).
+// Peças de interface do menu: placa de couro, folheto de cordel e tampinha (CSS em ui.css).
 // `dados` vira data-*: { a: 'cont' }. Todo valor passa por esc.
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
@@ -8,12 +8,10 @@ const atr = d => Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join
 // botão principal: placa de madeira com o selo de cera à esquerda; `sub` é a 2ª linha (ex.: a fase)
 // `off` apaga a placa (aria-disabled): o toque não age e a tela avisa com o som de recusa
 export const placa = (texto, sub, dados, off = false, cls = '') => `<button class="ui-placa${cls ? ' ' + esc(cls) : ''}" type="button" ${atr(dados)}${off ? ' aria-disabled="true"' : ''}><span class="ui-tx"><span class="ui-t1" data-cabe>${esc(texto)}</span>${sub ? `<span class="ui-t2" data-cabe>${esc(sub)}</span>` : ''}</span></button>`;
-// cartão de pergaminho: `icone` é o nome do desenho (des-velha, des-saco, des-livro, des-regras)
-export const cartao = (texto, icone, dados) => `<button class="ui-cartao" type="button" ${atr(dados)}><span class="ui-ic ${esc(icone)}" aria-hidden="true"></span><span class="ui-t1" data-cabe>${esc(texto)}</span></button>`;
+// folheto de cordel do menu, preso ao barbante (o canto levanta com o mouse em cima, com o som de folha, em menu.js): `nome` escolhe a capa (desafios, armazem, caderno, regras)
+export const folheto = (texto, nome, dados) => `<button class="ui-folheto fo-${esc(nome)}" type="button" ${atr(dados)}><span class="fo-folha" aria-hidden="true"><i class="fo-capa"></i><i class="fo-canto"></i></span><span class="ui-t1" data-cabe>${esc(texto)}</span></button>`;
 // tampinha redonda sem texto: tipo 'opcoes' | 'som' | 'mudo'
 export const tampa = (tipo, dados, aria) => `<button class="ui-tampa ${esc(tipo)}" type="button" ${atr(dados)} aria-label="${esc(aria)}"></button>`;
-// carimbo de tinta violeta (não é botão)
-export const selo = (titulo, sub) => `<div class="ui-selo"><b class="ui-t1" data-cabe>${esc(titulo)}</b>${sub ? `<span class="ui-t2" data-cabe>${esc(sub)}</span>` : ''}</div>`;
 // botão quadrado de madeira (topo da partida): `icone` é o nome do desenho (ic-menu) ou `texto` (o "?"), sempre com `aria`
 export const botaoQ = ({ icone = '', texto = '', aria, cls = '', ...d }) => `<button class="ui-bq ${esc(cls)}" type="button" ${atr(d)} aria-label="${esc(aria)}">${icone ? `<i class="ui-ic ${esc(icone)}" aria-hidden="true"></i>` : `<i class="ui-q" aria-hidden="true">${esc(texto)}</i>`}</button>`;
 // aba do Armazém: tábua de madeira com o ícone solto e o nome; `id` (deck, gold, type, thrift) escolhe o ícone, `on` é a selecionada (com o selo de cera)

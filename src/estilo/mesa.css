@@ -26,6 +26,10 @@ html.rola { background: var(--fundo); }
 .tamp.sel { outline: 3px solid #fff; border: 0; }
 /* tampinhas pintadas: uma folha (tampas.webp, 6 x 5) e uma posição por id. O ícone de texto fica só para leitor de tela. */
 .tamp[data-t] { background: url(../arte/mesa/tampas.webp) 0 0 / 600% 500% no-repeat; }
+/* acabamentos: a mesma grade em outra folha (ferramentas/recortar-acabamentos.py) */
+.tamp[data-f="brilho"] { background-image: url(../arte/mesa/tampas-brilho.webp); }
+.tamp[data-f="holo"] { background-image: url(../arte/mesa/tampas-holo.webp); }
+.tamp[data-f="prisma"] { background-image: url(../arte/mesa/tampas-prisma.webp); }
 .tamp[data-t] > span { visibility: hidden; }
 .tamp[data-t="plus"] { background-position: 0% 0%; }
 .tamp[data-t="arco"] { background-position: 20% 0%; }
@@ -65,7 +69,7 @@ html.rola { background: var(--fundo); }
 .fala { box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 
 /* treino: no celular, o bilhete entra no lugar das tampinhas */
-.dica { animation: dica 1s ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
+.dica { animation: dica var(--t-dica) ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
 .carta.dica::after, .casa.dica::after { content: "▼"; position: absolute; inset: auto 0 auto 0; top: -6px; width: auto; height: auto; background: none; color: #fff; font-size: 22px; line-height: 1; text-align: center; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 @keyframes dica { 50% { outline-color: #f2a71b; } }
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {

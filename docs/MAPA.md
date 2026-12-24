@@ -48,6 +48,7 @@ flowchart TD
   desafios -->|voltar| menu
   armazem -->|Montar| mesa
   armazem -->|voltar| menu
+  armazem -->|voltar, se veio de lá: guarda modo e degrau| baralhos
   mesa -->|voltar: armazem ou baralhos| armazem
   recompensa -->|concluir| menu
   recompensa -->|vitória sobre Dona Risca| final
@@ -90,7 +91,7 @@ flowchart LR
     mapa & evento & partida & mascate & fim
   end
   quadro["pecas/quadro.js: quadro, botao, abas"]
-  ui["pecas/ui.js: placa, cartao, tampa, botaoQ, botaoPerg, seta, selo"]
+  ui["pecas/ui.js: placa, folheto, tampa, botaoQ, botaoPerg, seta"]
   amostra["pecas/amostra.js: leque, bandeja, especial"]
   carta["pecas/carta.js + casa, contador, plaquinha"]
   mesaP["pecas/mesa.js: gralha, carimbo, caixote"]
@@ -101,7 +102,7 @@ flowchart LR
   menu & baralhos & fim & partida & mascate --> ui
   baralhos & armazem & recompensa & caderno & partida --> amostra
   partida & caderno --> carta
-  partida & menu --> mesaP
+  partida --> mesaP
   partida & mascate --> quadros
   partida & mascate & menu & fim & evento & mapa & recompensa & caderno & armazem & baralhos & mesa & opcoes & ajuda & desafios --> base
   mascate --> oferta
@@ -111,7 +112,7 @@ flowchart LR
 |---|---|---|---|
 | `titulo.js` | `titulo.css` | `tt.` | `mesa/titulo-pc`, `titulo-celular` |
 | `abertura.js` (História, 4 quadros) | `mesa.css` (`.ab-1` a `.ab-4`), `caderno.css` | `ab.`, `fin.`, `m.` | `mesa/abertura-1..4` |
-| `menu.js` (Caderno na mesa) | `menu.css`, `ui.css`, `titulo.css` | `m.`, `aria.`, `rw.` | `mesa/menu-pc`, `menu-celular`, `logo`, `gralha-pisca`; `ui/ic-*` |
+| `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `prendedor` (`ferramentas/recortar-titulo-menu.py`) |
 | `opcoes.js` | `folhas.css`, `ui.css` (`.ui-barra`) | `op.`, `cfg.`, `m.`, `tc.` | `ui/tampa-som`, `tampa-mudo`, `ic-tela-*`, `barra-vazia`, `barra-cheia` |
 | `ajuda.js` (Regras na folha) | `folhas.css`, `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
 | `baralhos.js` (Escolha do baralho) | `escolha.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (balcão) | `dk.`, `lad.`, `inf.`, `m.` | `mesa/bandeja`, `cadeado`, `letreiro-*`, `tabua-*`; `ui/pedestal*`, `regua*`, `seta*`; `cartas/*` |
@@ -177,7 +178,9 @@ Pontos conferidos:
 | Barra à tinta (volume das Opções, progresso do Caderno) | `src/pecas/ui.js` função `barra` (e o `.ui-barra vol` do volume); `src/estilo/ui.css` (`.ui-barra`, classes `q0` a `q20`); arte `ui/barra-vazia`, `barra-cheia` |
 | Botão de couro (placa grande: JOGAR, Continuar, Jogar de novo) | `src/pecas/ui.js` função `placa`; estilo `src/estilo/ui.css` (`.ui-placa`); ajuste por tela em `escolha.css` |
 | Botão de pergaminho (secundário, com ícone) | `src/pecas/ui.js` função `botaoPerg`; `src/estilo/ui.css` (`.ui-perg`) |
-| Cartão de pergaminho do menu | `src/pecas/ui.js` função `cartao`; `ui.css` (`.ui-cartao`); posição em `menu.css` |
+| Folheto de cordel do menu | `src/pecas/ui.js` função `folheto` (o som `folha` ao passar por cima fica em `menu.js`); `ui.css` (`.ui-folheto`; canto que levanta: `.fo-folha`); posição em `menu.css` |
+| Menu DEV (só no site de teste): "ir para" cada tela com partida pronta, os tempos de cada animação (tabela `src/telas/tempos.js`: animação nova entra lá), "Animações sempre" (ignora o movimento reduzido do aparelho, `semMovimento` em `base.js`), apagar tudo | `src/dev.js` (`TELAS`, `OPCOES`) |
+| Tela que escurece na troca (Título → menu, menu → jogo) | `src/telas/base.js` função `esmaecer`; câmera que entra na gravura: `aproximar` em `menu.js`; piscada e bico do Pitaco: `titulo.css` |
 | Tampinha redonda (Opções, som, tela cheia) | `src/pecas/ui.js` função `tampa`; `ui.css` (`.ui-tampa`) |
 | Botão quadrado com ícone (☰ e ? da partida) | `src/pecas/ui.js` função `botaoQ`; `ui.css` (`.ui-bq`) |
 | Botão comum de bloco cinza | `src/pecas/quadro.js` função `botao`; `src/estilo/base.css` (`.bt`) |
@@ -207,6 +210,8 @@ Pontos conferidos:
 | Arte da Pausa (folha, ícones e botão a tinta, interruptor) e a moeda (`ui/moeda.webp`, uma só em todas as telas; também dentro de `ui/saldo.webp`) | `ferramentas/recortar-folha-rua.py [pasta das imagens]`, rodado depois do `recortar-ui.py` |
 | Símbolos de Bola e Xis (nos textos e na conta) | `src/pecas/simbolos.js` (`bola`, `xis`, `comSimbolos`); claro ou escuro pelas variáveis `--bola`/`--xis` em `src/estilo/ui.css`; arte `ui/bola*`, `ui/xis*`, seção no fim de `ferramentas/recortar-folha-rua.py` |
 | Pontuação, formas, ligações, gravidade | `src/engine/score.js`, `src/engine/board.js`; ações em `src/engine/run.js` |
+| **Buff, nerf ou baralho novo** | leia `docs/MECANICAS.md` (ordem da conta, o que cruza com o quê, listas de conferência); meça com `ferramentas/medir.js` |
+| Aviso de partida salva em outra versão | `fecharPartidaAntiga` em `src/meta/perfil.js`; `avisarVersao` em `src/main.js`; `quadroVersao` em `src/pecas/quadros.js` |
 | Número de equilíbrio (meta, preço, custo) | `src/content/rules.js` (partida), `economy.js` (coleção e Armazém), `ladeira.js` (degraus e Feira sem fim) |
 | Efeito de uma Velha (chefe) | dados `src/content/bosses.js`; efeito em `src/engine/run.js`, `board.js`, `score.js` |
 | Qual Trapaça agiu (tampinha maior, etiqueta, anel) | `ag` de `scoreShape` e dos quadros (`junta` em `src/engine/score.js`), `run.gains.bolso`/`agio`; estado `ag` em `src/telas/partida.js`; `src/pecas/tampinha.js`; estilo no fim de `src/estilo/pecas.css` (`.val`, `.raios`), posição em `campo-pc.css` e `campo-pe.css` |
@@ -228,7 +233,7 @@ Pontos conferidos:
 | O que é salvo e como | `src/meta/perfil.js` (único lugar que grava) |
 | Sorteio ou embaralhar | `src/engine/rng.js`, `run.js`; mudou sorteio ou pontuação: suba `ENGINE_VERSION` em `src/engine/run.js` |
 | Nova tela | `src/telas/<nome>.js` com `montar(el, params, ir)`; registro no objeto de `criarRota` em `src/main.js`; `ir('<nome>')` na tela que leva a ela |
-| Título e Abertura | `src/telas/titulo.js`, `abertura.js`; `src/estilo/titulo.css`, `mesa.css` (`.ab-*`); arte `src/arte/mesa/abertura-*`, `titulo-*` |
+| Título e Abertura | `src/telas/titulo.js`, `abertura.js`; `src/estilo/titulo.css`, `mesa.css` (`.ab-*`); arte `src/arte/mesa/abertura-*`, `titulo-*`, `logo-sem-o`, `pitaco-o*` |
 | Botão de tela cheia | `src/telas/base.js` funções `botaoTela`, `agirTela` |
 | Mãos da Velha (desenho) | arte `src/arte/mesa/maos-*` e medidas em `src/estilo/maos.css` (as duas mãos no layout de madeira); no computador, uma mão só na borda de cima (`.maos` em `campo-pc.css`, `--f` e `--tit` por Velha e idioma); no celular em pé, nenhuma |
 | Cor e hachura das cartas (famílias R, Y, G, B) | `src/pecas/carta.js`; `src/estilo/pecas.css` |

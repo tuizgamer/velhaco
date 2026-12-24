@@ -1,90 +1,88 @@
 @import './ui.css';
-/* Menu: o Caderno aberto na mesa. A pintura tem as páginas vazias; as peças (src/pecas/ui.js) vão por cima, no lugar medido nela.
-   --w é a largura com que a pintura aparece, e --p é 1% dela: tudo se prende à pintura, e não à tela. --q é a unidade das peças. */
-.menu { position: relative; height: 100dvh; overflow: hidden auto; color: var(--tinta); }
-.cena { position: relative; margin: 0 auto; max-width: 430px; padding: 12px; }
-.logo { margin: 0 auto; background: url(../arte/mesa/logo.webp) center / contain no-repeat; aspect-ratio: 3.08; font-size: 0; }
-.pag { display: grid; gap: 8px; align-content: start; justify-items: center; }
-.pag .bt { min-height: 44px; padding: 2px 8px; background: none; border: 0; border-radius: 6px; color: var(--tinta); font-weight: 800; line-height: 1.1; text-transform: uppercase; }
-.pag .bt.texto { text-decoration: underline #b9762a .16em; text-underline-offset: .25em; font-size: 1.1em; }
-.pag .bt.pend { padding: 2px 16px; border: 2px solid #b9762a; border-radius: 99px; background: rgba(201, 138, 58, .18); }
-.pag .bt:hover { background: rgba(201, 138, 58, .28); }
-.pag .bt:focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
-.dir { grid-template-columns: repeat(2, max-content); justify-content: center; gap: 8px; }
-.topo { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; }
-.util { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 10px; }
-.menu .gralha { display: none; }
-/* pisca: a pose de olho fechado aparece por cima, a cada 5 s */
-.menu .ave::after { content: ""; position: absolute; inset: 0; background: url(../arte/mesa/gralha-pisca.webp) center bottom / contain no-repeat; opacity: 0; animation: pisca 5s step-end infinite; }
-@keyframes pisca { 96% { opacity: 1; } 99% { opacity: 0; } }
+/* Menu: folhetos de cordel num barbante, sobre a parede de tábuas (dez/2026). A parede é o fundo da .cena, e cada peça tem o lugar medido na arte aprovada.
+   --p é 1% da largura da arte na tela; no celular a altura vai em dvh, porque a parede estica para cobrir a tela. */
+.menu { height: 100dvh; overflow: hidden auto; background: #241c18; color: var(--tinta); }
+.logo { margin: 0; background: url(../arte/mesa/logo.webp) center / contain no-repeat; aspect-ratio: 2.713; font-size: 0; }
+.cena { position: relative; min-height: 100%; background: url(../arte/mesa/parede-pc.webp) center top / auto 860px repeat-x; }
+.cena .pitaco { display: none; }
 
-/* telas quadradas: sem pintura, a lista num papel */
-@media (min-aspect-ratio: 4/5) and (max-height: 599px), (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4), (min-aspect-ratio: 4/5) and (max-width: 899px) {
-  .esq { padding: 8px; background: var(--miolo); }
-  .logo { width: 260px; }
+/* o folheto do meio: a gravura em alta por cima da impressa, a placa e o botão de texto na folga de baixo */
+.feira-f { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--larg); height: var(--alt); padding-bottom: calc(var(--alt) * .02); background: var(--capa) center / 100% 100% no-repeat; --capa: url(../arte/ui/fo-feira.webp); filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
+.gravura { position: absolute; left: 8.4%; right: 8.6%; top: 7.6%; height: 53.6%; background: url(../arte/ui/feira.webp) center 60% / cover no-repeat; }
+.prende { position: absolute; left: 0; top: var(--corda); }
+.prende + .prende { left: 100%; scale: -1 1; }
+.prende::before { left: calc(var(--pin) * .02); top: calc(var(--pin) * -.62); rotate: -34deg; } /* inclinado: a ponta morde a beira do papel e a mola fica no barbante */
+.feira-f .ui-placa { flex: none; margin: 0; }
+.feira-f .ui-placa:last-child { margin-bottom: calc(var(--alt) * .09); }
+.feira-f .ui-placa .ui-tx { gap: 0; padding: 0; }
+.feira-f .ui-placa .ui-t1 { font-size: max(16px, calc(5.4 * var(--q))); }
+.feira-f .ui-placa .ui-t2 { position: static; translate: none; padding: 0; border: 0; background: none; color: #F3E3C3; font-size: max(12px, calc(3.4 * var(--q))); line-height: 1.1; }
+.feira-f .ui-placa .ui-t2::after { content: none; }
+.menu .bt.texto { min-height: 44px; padding: 0 10px; background: none; border: 0; color: var(--tinta); font-size: max(14px, calc(3.6 * var(--q))); font-weight: 800; line-height: 1.1; text-decoration: underline #b9762a .14em; text-underline-offset: .25em; }
+.menu .bt.pend { position: absolute; top: 9%; padding: 2px 14px; background: var(--miolo); border: 2px solid #b9762a; border-radius: 99px; color: var(--tinta); font-size: max(14px, calc(3.2 * var(--q))); font-weight: 800; }
+.menu .bt:is(.texto, .pend):hover { background: #f0d3a0; }
+.menu .bt:is(.texto, .pend):focus-visible { outline-color: var(--tinta); outline-offset: -2px; }
+
+/* cantos de cima: tampinhas à esquerda; moeda e saldo à direita */
+.util { display: flex; align-items: center; gap: 6px; }
+.menu .bt.tela-cheia { width: var(--tam, 44px); height: var(--tam, 44px); border-radius: 50%; transition: filter .12s, transform .12s; }
+.menu .bt.tela-cheia:hover { background: none; filter: brightness(1.12); }
+.menu .bt.tela-cheia:active { transform: scale(.94); }
+.menu .tela-cheia::before { width: 100%; height: 100%; background-image: url(../arte/ui/tampa-tela-abrir.webp); }
+.menu .tela-cheia[aria-pressed="true"]::before { background-image: url(../arte/ui/tampa-tela-sair.webp); }
+.menu .saldo { display: flex; align-items: center; gap: .2em; width: auto; height: auto; padding: 0; background: none; color: #F2C35B; font: 700 var(--sal, 26px)/1 var(--letra-titulo); text-shadow: 0 2px 4px #000; }
+.menu .saldo::before { content: ""; width: 1.4em; aspect-ratio: 1; background: url(../arte/ui/moeda.webp) center / contain no-repeat; }
+.menu .saldo::after { font: inherit; font-variant-numeric: lining-nums tabular-nums; }
+
+/* janela quadrada ou baixa: sem o barbante, os folhetos em fila, e a tela rola */
+@media (min-aspect-ratio: 4/5) {
+  .cena { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 12px; background-position: center bottom; }
+  .logo { width: 240px; }
+  .cena nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 44px 16px; max-width: 640px; }
+  .cena .util { order: -1; }
+  .feira-f { --larg: 250px; --alt: 344px; --q: 4.2px; }
+  .cena .prende { display: none; }
 }
-/* em pé: uma página só. Medidas em --p sobre a pintura: página x 20-85 y 53-154; tampinha pintada embaixo, centro em x 29.5 y 168.6 */
+
+/* celular em pé */
 @media (max-aspect-ratio: 4/5) {
-  .menu { --w: max(100vw, 56.25dvh); --p: calc(var(--w) / 100); --q: var(--p); overflow: hidden; background: #4a3628 url(../arte/mesa/menu-celular.webp) center top / var(--w) auto no-repeat; }
-  .cena { position: absolute; left: calc(50% - var(--w) / 2); top: 0; width: var(--w); max-width: none; padding: 0; }
-  .logo { position: absolute; left: calc(21 * var(--p)); top: calc(12.5 * var(--p)); width: calc(61 * var(--p)); }
-  /* a página: selo, grade 2x2, placa e Nova partida de cima para baixo; a grade toma a sobra */
-  .esq { position: absolute; left: calc(22 * var(--p)); top: calc(57 * var(--p)); width: calc(61 * var(--p)); height: calc(94 * var(--p)); display: flex; flex-direction: column; align-items: center; gap: calc(2.2 * var(--p)); }
-  .dir { flex: 1 1 0; width: 100%; min-height: 0; grid-template-rows: repeat(2, minmax(0, calc(20 * var(--p)))); justify-content: space-between; align-content: center; gap: calc(2.5 * var(--p)); }
-  .dir .ui-cartao { height: 100%; }
-  .pag .bt { font-size: max(13px, 3.1 * var(--p)); }
-  .pag .bt.texto { font-size: max(14px, 3.6 * var(--p)); }
-  /* saldo e tela cheia: no vão abaixo do logo, à esquerda da gralha */
-  .topo { position: absolute; left: calc(22 * var(--p)); top: calc(40 * var(--p)); width: calc(36 * var(--p)); justify-content: flex-start; z-index: 3; margin: 0; gap: calc(2 * var(--p)); }
-  .menu .saldo { --t: calc(26 * var(--p)); }
-  /* Opções e Som: tampinhas sobre a pintada (esq.) e na posição espelhada */
-  .util { display: contents; }
-  .ui-tampa { position: absolute; top: calc(168.6 * var(--p)); margin: calc(var(--tam) / -2) 0 0 calc(var(--tam) / -2); }
-  .ui-tampa.opcoes { left: calc(29.5 * var(--p)); }
-  .ui-tampa.som, .ui-tampa.mudo { left: calc(70.5 * var(--p)); }
-  .menu .gralha { display: block; }
-  .menu .fala { display: none; }
-  .menu .ave { position: absolute; left: calc(59 * var(--p)); top: calc(29.4 * var(--p)); width: calc(24 * var(--p)); height: calc(24 * var(--p)); background-position: center bottom; transform: none; }
+  .menu { --p: max(1vw, .5625dvh); --u: min(1vw, .5625dvh); --pin: 5.2dvh; overflow: hidden; }
+  .cena { height: 100%; background: url(../arte/mesa/parede-celular.webp) left top / calc(100 * var(--p)) 100% no-repeat; }
+  .cena > *, .cena nav > * { position: absolute; }
+  .cena nav { inset: 0; }
+  .logo { left: calc(15.5 * var(--p)); top: 10.2dvh; width: min(69 * var(--p), 97vw - 15.5 * var(--p), 39dvh); }
+  .util { left: 3vw; top: max(1.8dvh, env(safe-area-inset-top)); --tam: max(44px, 8.4 * var(--u)); }
+  .util .ui-tampa { --tam: inherit; }
+  .menu .saldo { right: 4vw; top: max(1.8dvh, env(safe-area-inset-top)); height: max(44px, 8.4 * var(--u)); --sal: calc(7 * var(--u)); }
+  .cena .pitaco { display: block; right: 1vw; top: calc(32.5dvh - 21.3 * var(--u)); width: calc(25 * var(--u)); aspect-ratio: 571 / 486; background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; pointer-events: none; }
+  .feira-f { --capa: url(../arte/ui/fo-feira-cel.webp); --larg: calc(64 * var(--u)); --alt: 34dvh; --q: calc(1.08 * var(--u)); --corda: 6.6dvh; left: calc(50% - var(--larg) / 2); top: 25.4dvh; }
+  .gravura { left: 8.6%; right: 8.2%; top: 7%; height: 55%; background: none; } /* a impressa na capa do celular é mais larga que a gravura em alta */
+  .ui-folheto { --larg: min(40vw, 19dvh); --alt: 16.8dvh; top: 61.9dvh; left: calc(50% - var(--larg) - 2.5vw); }
+  .fo-armazem, .fo-regras { left: calc(50% + 2.5vw); }
+  .fo-caderno, .fo-regras { top: 82dvh; }
+  .fo-desafios, .fo-regras { --giro: 1.2deg; }
+  .fo-armazem, .fo-caderno { --giro: -1deg; }
   body:has(.menu) .dev { top: auto; right: 0; bottom: 0; }
 }
-/* celular baixo: espaços menores, para nada passar da página */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  .esq { gap: calc(1.2 * var(--p)); }
-  .dir { gap: calc(1.5 * var(--p)); }
-}
-/* computador: duas páginas, e a gralha de pé à direita */
+
+/* computador: a arte 16:9 inteira, no meio; a parede continua para os lados e para baixo */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .menu { --w: clamp(177.78dvh, 100vw, 211dvh); --p: calc(var(--w) / 100); --q: calc(.3 * var(--p)); overflow: hidden; }
-  .menu::before { content: ""; position: absolute; inset: 0; background: url(../arte/mesa/menu-pc.webp) center top / var(--w) auto no-repeat; }
-  .cena { position: absolute; left: calc(50% - var(--w) / 2); top: 0; width: var(--w); max-width: none; padding: 0; }
-  .logo { position: absolute; left: calc(30 * var(--p)); top: calc(1.6 * var(--p)); width: calc(40 * var(--p)); }
-  .pag { position: absolute; gap: 0; }
-  .pag .bt { font-size: max(18px, 1.35 * var(--p)); min-height: max(44px, 3.8 * var(--p)); }
-  /* página esquerda, de cima para baixo: carimbo (centro em y 26,5), placa (36,3) e Nova partida (44); sem partida, só a placa, no mesmo lugar */
-  .esq { left: calc(30.4 * var(--p)); top: calc(23.2 * var(--p)); width: calc(18 * var(--p)); height: calc(26 * var(--p)); align-content: start; }
-  .esq .ui-selo { --q: calc(.31 * var(--p)); }
-  .esq .ui-placa { --q: calc(.367 * var(--p)); margin-top: calc(4 * var(--p)); }
-  .esq > .ui-placa:first-child { margin-top: calc(10.6 * var(--p)); }
-  .esq .bt.texto { margin-top: calc(3.9 * var(--p)); font-size: max(18px, 1.25 * var(--p)); }
-  /* página direita: os quatro ladrilhos (x 53,3 a 70,1; y 25 a 40,6), dentro da esquerda */
-  .dir { left: calc(22.9 * var(--p)); top: calc(1.8 * var(--p)); width: calc(17 * var(--p)); height: auto; grid-template-columns: repeat(2, calc(7.9 * var(--p))); justify-content: start; gap: calc(1.1 * var(--p)) calc(.9 * var(--p)); }
-  .dir .ui-cartao { width: 100%; height: calc(7.4 * var(--p)); gap: calc(.3 * var(--p)); }
-  .dir .ui-cartao .ui-ic { flex: 0 0 calc(2.7 * var(--p)); width: calc(3.4 * var(--p)); }
-  .dir .ui-cartao .ui-t1 { font-size: max(18px, 1.15 * var(--p)); }
-  /* saldo e tela cheia: no canto de cima à direita, sob o varal */
-  .topo { position: absolute; right: calc(max(0px, (var(--w) - 100vw) / 2) + 1.6 * var(--p)); top: calc(2.2 * var(--p)); flex-direction: row-reverse; gap: calc(1.2 * var(--p)); margin: 0; }
-  .menu .saldo { --t: calc(8.8 * var(--p)); font-size: max(16px, calc(.19 * var(--t))); }
-  .menu .bt.tela-cheia { width: max(44px, 3.2 * var(--p)); height: max(44px, 3.2 * var(--p)); background: url(../arte/ui/topo-botao.webp) center / 100% 100% no-repeat; }
-  .menu .tela-cheia::before { width: 60%; height: 60%; filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
-  .util { position: absolute; left: calc(52.6 * var(--p)); top: calc(42.8 * var(--p)); width: calc(18.6 * var(--p)); margin: 0; }
-  .menu .gralha { --dir: calc(50vw - 25.4 * var(--p)); position: absolute; right: 1.5vw; bottom: 3dvh; display: grid; justify-items: center; gap: calc(1.2 * var(--p)); width: min(calc(19 * var(--p)), calc(var(--dir) - 3vw)); }
-  .menu .fala { font-size: max(18px, 1.1 * var(--p)); padding: 10px 14px; }
-  .menu .fala::after { left: 45%; }
-  .menu .ave { position: relative; width: 100%; height: auto; aspect-ratio: 494 / 620; background-position: center bottom; transform: none; }
-  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
-  .esq .ui-placa .ui-t2 { font-size: 18px; } /* o número dentro do carimbo não cabe em 18px: é desenho */
-}
-/* ultralarga: a pintura não cobre os lados e some aos poucos na madeira */
-@media (min-aspect-ratio: 211/100) and (min-width: 900px) and (min-height: 600px) {
-  .menu::before { --b: calc(50% - var(--w) / 2); mask-image: linear-gradient(90deg, transparent var(--b), #000 calc(var(--b) + 6%), #000 calc(94% - var(--b)), transparent calc(100% - var(--b))); }
+  .menu { --p: min(1vw, 1.7778dvh); --pin: calc(6.3 * var(--p)); overflow: hidden; }
+  .cena { display: block; height: 100%; padding: 0; background-size: calc(134.97 * var(--p)) auto; background-position: center top; }
+  .cena > *, .cena nav > * { position: absolute; translate: -50% -50%; left: calc(50% + (var(--x) - 50) * var(--p)); top: calc(var(--y) * var(--p)); }
+  .cena nav { position: static; display: block; }
+  .logo { --x: 50; --y: 11.8; width: calc(42.1 * var(--p)); }
+  .util { --x: 9.2; --y: 4.85; --tam: max(44px, 4.2 * var(--p)); gap: calc(.6 * var(--p)); }
+  .util .ui-tampa { --tam: inherit; }
+  .menu .saldo { left: auto; right: calc(50% - 47 * var(--p)); translate: 0 -50%; --y: 4.85; --sal: calc(3 * var(--p)); }
+  .cena .pitaco { --x: 83.3; --y: 18.4; display: block; width: calc(21.4 * var(--p)); aspect-ratio: 571 / 486; background: url(../arte/mesa/gralha-fio.webp) center / contain no-repeat; pointer-events: none; }
+  .feira-f { --x: 50; --y: 37.5; --larg: calc(22.4 * var(--p)); --alt: calc(31 * var(--p)); --q: calc(.4 * var(--p)); padding-bottom: calc(1.2 * var(--p)); gap: calc(.5 * var(--p)); --corda: calc(5.1 * var(--p)); }
+  .cena .prende { display: block; }
+  .ui-folheto { --larg: calc(14.8 * var(--p)); --alt: calc(20.7 * var(--p)); }
+  .ui-folheto:active { translate: -50% calc(-50% + 2px); }
+  .fo-desafios { --x: 13.1; --y: 36.8; --giro: 4.7deg; }
+  .fo-armazem { --x: 29.6; --y: 38.5; --giro: 2.9deg; }
+  .fo-caderno { --x: 70.6; --y: 38.3; --giro: -3.4deg; }
+  .fo-regras { --x: 87.2; --y: 36.7; --giro: -5.6deg; }
+  .feira-f .ui-placa .ui-t2, .menu .bt.texto, .menu .bt.pend { font-size: max(18px, calc(3.6 * var(--q))); }
 }

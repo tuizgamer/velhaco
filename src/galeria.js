@@ -1,4 +1,5 @@
 // Galeria: todas as peças em todos os estados, nos 3 idiomas. Só existe no build de teste (vite.config.js).
+import { aplicarTempos } from './telas/tempos.js';
 import './estilo/fontes.css';
 import './estilo/base.css';
 import './estilo/pecas.css';
@@ -31,7 +32,7 @@ import { giz } from './pecas/giz.js';
 import { oferta } from './pecas/oferta.js';
 import { plaquinha } from './pecas/plaquinha.js';
 import { tampinha } from './pecas/tampinha.js';
-import { placa, cartao, tampa, selo, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, seta, barra, aba, abaPapel } from './pecas/ui.js';
+import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, seta, barra, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
 import { opcaoEv, opcaoRw } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
@@ -92,14 +93,15 @@ const blocos = () => [
     ['seguir', `<button class="ms-giz seguir" type="button"><span>${esc(t('ms.sem'))}</span></button>`],
   ].map(([l, h]) => item(`<div class="g-ms">${h}</div>`, l)).join('')),
   bloco('Tampinhas', `<div class="tamps-g">${tampinha(null, 0)}${MODS.map((m, i) => tampinha({ id: m.id }, i)).join('')}</div>`),
+  bloco('Tampinhas com acabamento', ['brilho', 'holo', 'prisma'].map(fin => `<div class="tamps-g">${MODS.map((m, i) => tampinha({ id: m.id, fin }, i)).join('')}</div>`).join('')),
   bloco('Tampinhas no campo', [['agiu ×', ['agiu'], '×2'], ['agiu +', ['agiu'], '+6'], ['agiu T$', ['agiu'], 'T$1'], ['vai valer', ['vai']], ['apagada', ['apagada']], ['fixa', ['fixa']]]
     .map(([l, est, val], i) => item(`<div class="tamps">${tampinha({ id: est[0] === 'fixa' ? 'mv' : MODS[i].id }, i, false, undefined, est, val)}</div>`, l)).join('')),
   bloco('Bola e Xis (claros na pedra e na lousa, escuros no papel)', item(`<p class="simbn">${bola()}11 ${xis()}3</p>`, 'claros') + item(`<div class="folha-rua estatica"><p>${comSimbolos(esc(t('tut.1.2')))}</p></div>`, 'no texto, escuros')),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', item(placa(t('m.cont'), t('in.phase', { n: 1, max: 8 }), { a: 'cont' }), 'placa com fase') + item(placa(t('m.play'), '', { a: 'baralhos' }), 'placa sem fase')
-    + [['m.boss', 'des-velha'], ['m.arm', 'des-saco'], ['m.nb', 'des-livro'], ['aria.rules', 'des-regras']].map(([k, ic]) => item(cartao(t(k), ic, { a: k }), ic)).join('')
+    + [['m.des', 'desafios'], ['m.arm', 'armazem'], ['m.nb', 'caderno'], ['aria.rules', 'regras']].map(([k, n]) => item(folheto(t(k), n, { a: k }), `folheto ${n}`)).join('')
     + [['opcoes', 'm.opt'], ['som', 'op.som.on'], ['mudo', 'op.som.off']].map(([tp, k]) => item(tampa(tp, { a: tp }, t(k)), `tampa ${tp}`)).join('')
-    + item(selo(t('m.camp'), t('in.phase', { n: 1, max: 8 })), 'selo') + item(selo(t('m.nova'), t('in.phase', { n: 1, max: 8 })), 'selo, sem partida') + item(placa(t('m.play'), t('in.phase', { n: 1, max: 8 }), { a: 'baralhos' }), 'placa JOGAR com a fase') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
+    + item(placa(t('m.play'), t('in.phase', { n: 1, max: 8 }), { a: 'baralhos' }), 'placa JOGAR com a fase') + item(`<div class="galeria-ui">${saldoT(1234, 'T$1234')}</div>`, 'saldo')),
   bloco('Regras: abas de papel (a aberta é de couro claro, com alfinete) e cartões de forma', item(`<div class="regras"><nav class="abas" role="tablist">${['jogar', 'formas', 'feira'].map((a, i) => abaPapel(a, t('aj.aba.' + a), i === 1)).join('')}</nav></div>`, 'abas: Formas aberta')
     + FORMAS.map(fm => item(`<div class="regras"><div class="formas">${cartaForma(fm)}</div></div>`, fm[0])).join('')),
   bloco('Armazém: abas dos vendedores (tábua, ícone solto, selo na selecionada)', ['deck', 'gold', 'type', 'thrift'].map(id => item(`<div class="abas">${aba(id, t('arm.tab.' + id), false)}${aba(id, t('arm.tab.' + id), true)}</div>`, `${id}: normal e selecionada`)).join('')),
@@ -140,4 +142,5 @@ raiz.addEventListener('click', e => {
   aplicarIdioma(b.dataset.lang);
   render();
 });
+aplicarTempos();
 render();

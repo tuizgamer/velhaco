@@ -44,5 +44,13 @@ html.sem-carimbo .acoes { grid-template-columns: 1.6fr 1fr; }
 .dev { position: fixed; top: 0; right: 56px; z-index: 9; background: #000; color: #fff; border: 1px dotted #fff; font-size: 12px; }
 .dev summary { display: grid; place-items: center; min-width: 48px; height: 44px; cursor: pointer; }
 .dev button { display: block; width: 100%; min-height: 44px; padding: 0 10px; background: #000; color: #fff; border: 0; border-top: 1px dotted #fff; }
+.dev[open] { inset: 0 0 auto auto !important; translate: none !important; opacity: 1 !important; max-height: 100dvh; overflow-y: auto; } /* aberto, vai sempre ao canto de cima e rola: as telas mudam o lugar do botão fechado */
+.dev .dev-ir { display: grid; grid-template-columns: 1fr 1fr; }
+.dev-t label { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 2px 8px; border-top: 1px dotted #777; font-size: 12px; }
+.dev-t span { max-width: 170px; }
+.dev-t b { display: block; color: #ffd36b; }
+.dev-t input { width: 68px; height: 36px; padding: 0 4px; background: #222; border: 1px solid #888; color: #fff; font: 16px var(--letra-texto); }
+.dev-t input.mudou { border-color: #ffd36b; color: #ffd36b; }
+.dev-t[open] { border-bottom: 2px solid #ffd36b; }
 .dev .vozes { display: grid; grid-template-columns: repeat(5, 44px); } /* Voz da gralha: 10 botões */
 .dev .vozes button { padding: 0; border-left: 1px dotted #fff; }

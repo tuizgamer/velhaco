@@ -38,6 +38,7 @@
   .raiz .partida .velha-l > span:first-child, .raiz .partida .velha-l i { display: none; }
   .raiz .partida .velha-l span + span { width: 100%; padding: 0 calc(.2 * var(--u)) .15em; -webkit-line-clamp: 6; }
   .raiz .partida .velha-l b { display: block; margin: 0 calc(-.2 * var(--u)) .3em; font: 600 calc(1.75 * var(--u))/1 var(--letra-giz); -webkit-text-stroke: .022em; text-transform: uppercase; }
+  .raiz .partida .velha-l.cor b { font-size: calc(1.4 * var(--u)); } /* Desbotada: com a cor, o nome tem 2 linhas */
 
   /* a mão da Velha (uma só; a régua é a esquerda) sai da borda de cima, no vão entre o # e o título EXTRATO (--tit = meia largura dele).
      --k = tamanho de 1 ponto da arte, o mesmo para todas (a da Risca mede 12% da largura, como em campo-ideias/dr3-4), menor se não couber no vão.

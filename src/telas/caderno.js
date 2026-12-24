@@ -2,7 +2,7 @@
 import { shapeName, SPECIALS } from '../engine/index.js';
 import { ACH, TIERS } from '../content/conquistas.js';
 import { VELHAS, bossById } from '../content/bosses.js';
-import { MODS } from '../content/mods.js';
+import { FINISHES, MODS } from '../content/mods.js';
 import { DECKS } from '../content/decks.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
@@ -101,7 +101,8 @@ function compendio(sub) {
   } else if (sub === 'shape') {
     itens = ids.map(k => entrada(tem(k), { nome: shapeName(k), desc: t(k.startsWith('Linha') ? 'cp.d.line' : 'cp.d.' + k, { n: k.slice(9) }), dica: 'cp.h.shape' }));
   } else if (sub === 'mod') {
-    itens = MODS.map(m => entrada(tem(m.id), { peca: tampaArte(m.id), nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id }));
+    itens = [...MODS.map(m => entrada(tem(m.id), { peca: tampaArte(m.id), nome: m.name, desc: m.desc, dica: 'cp.h.mod', trava: !tem(m.id) && CON.locked(colecao(), m.id) && m.id })),
+      `<h2>${esc(t('cp.sub.fin'))}</h2>`, ...['brilho', 'holo', 'prisma'].map(f => entrada(true, { peca: tampaArte('vert', f), nome: FINISHES[f].name, desc: FINISHES[f].desc }))];
   } else if (sub === 'boss') {
     itens = VELHAS.map(b => entrada(tem(b.id), { peca: retrato(b.id), nome: b.name, desc: b.rule, dica: 'cp.h.boss' }));
   } else {

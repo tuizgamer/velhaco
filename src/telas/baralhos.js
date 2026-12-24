@@ -1,4 +1,4 @@
-// Escolha do baralho, com a Ladeira e a Feira sem fim. Tocar num monte trancado mostra a prévia e como conseguir. params.modo: 'normal', 'infinita' ou o id de uma Velha (Desafio).
+// Escolha do baralho, com a Ladeira e a Feira sem fim. Tocar num monte trancado mostra a prévia e como conseguir. params.modo: 'normal', 'infinita' ou o id de uma Velha (Desafio); params.lad: o degrau. A Mesa e o Armazém devolvem os dois ao voltar.
 import { DECK_IDS } from '../content/decks.js';
 import { ECO } from '../content/economy.js';
 import { bossById } from '../content/bosses.js';
@@ -18,7 +18,7 @@ const FILEIRA = 6; // baralhos por fileira de bandejas; a régua de pontos só e
 const descr = id => t(`deck.${id}.rule`).replace(/^<b>[^<]*<\/b>:\s*/, '').replace(/<[^>]+>/g, '').replace(/^./u, c => c.toLocaleUpperCase()); // o dicionário traz "<b>Nome</b>: ..." e o nome já está na plaqueta
 export function montar(el, params, ir) {
   const desafio = bossById(params.modo) ? params.modo : null, antiga = partidaSalva(), salva = !!antiga;
-  let modo = desafio || (params.modo === 'infinita' && ladOpen(colecao()) ? 'infinita' : 'normal'), lad = 0, visto = colecao().sel, confirma = false, voltaFoco = false; // visto = baralho na folha; só vira o escolhido se for do jogador
+  let modo = desafio || (params.modo === 'infinita' && ladOpen(colecao()) ? 'infinita' : 'normal'), lad = params.lad ?? 0, visto = colecao().sel, confirma = false, voltaFoco = false; // visto = baralho na folha; só vira o escolhido se for do jogador
   const tranca = id => (ownsDeck(colecao(), id) ? '' : id === 'caos' ? t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }) : id === 'fauna' || id === 'espaco' ? t('dk.lock.' + id) : t('dk.lock.shop', { p: ECO.DECK_PRICE[id] }));
   const escolher = id => { visto = id; if (!tranca(id)) guardarColecao(pickDeck(colecao(), id)); };
   const passo = n => { const id = DECK_IDS[DECK_IDS.indexOf(visto) + n]; if (id) escolher(id); };
@@ -73,8 +73,9 @@ export function montar(el, params, ir) {
     else if (d.a === 'ant' || d.a === 'prox') passo(d.a === 'ant' ? -1 : 1);
     else if (d.lad) lad = +d.lad;
     else if (d.a === 'modo') modo = modo === 'infinita' ? 'normal' : 'infinita';
-    else if (d.a === 'mesa') ir('mesa', { deck: colecao().sel, volta: 'baralhos' });
-    else if (d.a === 'armazem' || d.a === 'desafios') ir(d.a);
+    else if (d.a === 'mesa') ir('mesa', { deck: colecao().sel, volta: 'baralhos', modo, lad });
+    else if (d.a === 'armazem') ir('armazem', { modo, lad });
+    else if (d.a === 'desafios') ir('desafios');
     else if (d.a === 'voltar') ir(desafio ? 'desafios' : 'menu');
     else if (d.a === 'jogar') { if (salva) confirma = true; else comecar(); } // com partida salva, pergunta antes de apagar
     else if (d.a === 'nao') { confirma = false; voltaFoco = true; }

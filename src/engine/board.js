@@ -76,8 +76,9 @@ const ATTRS = ['c', 's', 'n'];
 const val = (card, a, dull) => (a === 'c' ? (card.c === dull ? undefined : card.c) : a === 's' ? card.s || undefined : card.n);
 const shared = (cards, dull) => ATTRS.filter(a => val(cards[0], a, dull) !== undefined && cards.every(c => val(c, a, dull) === val(cards[0], a, dull)));
 
-// rules = { noDiag, dull, orbita } (ver rulesOf em run.js): diagonais não contam / cor sem Família / Alinhamento vale
-export function findShapes(B, n, { noDiag, dull, orbita } = {}) {
+// rules = { noDiag, dull, orbita, vale } (ver rulesOf em run.js): diagonais não contam / cor sem Família / Alinhamento vale / pontos de uma forma, para o T só tomar o lugar do Alinhamento se não valer menos
+export function findShapes(B, n, rules = {}) {
+  const { noDiag, dull, orbita, vale } = rules;
   const out = [];
   const V = (c, a) => val(c, a, dull), S = cards => shared(cards, dull);
   // linhas (e T) nas 4 direções: por atributo, trechos máximos onde todas as cartas têm o mesmo valor
@@ -105,14 +106,16 @@ export function findShapes(B, n, { noDiag, dull, orbita } = {}) {
     // sobreposição na mesma direção: fica a mais longa, depois a que compartilha mais atributos
     cand.sort((p, q) => q.L.length - p.L.length || q.w - p.w);
     const used = new Set();
-    for (const { L, a } of cand) {
+    for (const { L } of cand) {
       if (L.some(i => used.has(i))) continue;
       L.forEach(i => used.add(i));
-      const r = (L[0] / n) | 0, c = L[0] % n;
       let sh = { k: 'Linha de ' + L.length, idx: L };
-      if (dr === 0 && L.length === 3 && r > 0) {
-        const top = (r - 1) * n + c + 1;
-        if (B[top] && V(B[top], a) === V(B[L[0]], a)) sh = { k: 'T', idx: L, top };
+      if (L.length === 3 && !(dr && dc)) {
+        // T: a carta encostada no meio, dos dois lados da linha; com as duas valendo, fica a de maior Valor (empate: a de cima ou da esquerda)
+        const r = (L[1] / n) | 0, c = L[1] % n;
+        const lados = [[r - dc, c - dr], [r + dc, c + dr]].filter(([y, x]) => y >= 0 && x >= 0 && y < n && x < n).map(([y, x]) => y * n + x)
+          .filter(i => B[i] && S([...L, i].map(j => B[j])).length).sort((p, q) => (B[q].n || 0) - (B[p].n || 0));
+        if (lados.length) sh = { k: 'T', idx: L, top: lados[0] };
       }
       out.push(sh);
     }
@@ -140,9 +143,12 @@ export function findShapes(B, n, { noDiag, dull, orbita } = {}) {
         if (r2 >= n || c2 < 0 || c2 >= n) continue;
         const idx = [r * n + c, (r + dr) * n + c + dc, r2 * n + c2];
         if (!idx.every(i => B[i]) || !alinhadas(idx.map(i => B[i]))) continue;
-        const ja = out.findIndex(s => idx.every(i => s.idx.includes(i))); // Linha maior, T e Contraste ficam como estão
+        const ja = out.findIndex(s => idx.every(i => s.idx.includes(i))); // Linha maior e Contraste ficam como estão; o T, só se não valer menos
         if (ja < 0) out.push({ k: 'Alinhamento', idx });
-        else if (out[ja].k === 'Linha de 3') out[ja] = { k: 'Alinhamento', idx };
+        else {
+          const al = { k: 'Alinhamento', idx };
+          if (out[ja].k === 'Linha de 3' || (out[ja].k === 'T' && vale && vale(B, n, al, rules) > vale(B, n, out[ja], rules))) out[ja] = al;
+        }
       }
   }
   // quadrado 2×2

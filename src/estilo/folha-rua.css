@@ -45,7 +45,7 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 .galeria .fr-icones { display: flex; flex-wrap: wrap; gap: 12px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  dialog.folha-rua[open] { animation: folha-entra .16s ease-out; }
+  dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
   @keyframes folha-entra { from { opacity: 0; translate: 0 12px; } }
 }
 @media (max-aspect-ratio: 4/5) {
@@ -138,4 +138,12 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
   .folha-rua.extrato { --w: max(420px, min(38vw, 68dvh)); --letra: max(18px, calc(var(--w) * .038)); }
   .extrato .ui-carimbo { font-size: max(18px, calc(var(--w) * .034)); }
   .folha-rua.extrato .ui-tinta { min-width: 0; width: calc(var(--w) * .7); min-height: max(52px, calc(var(--w) * .1)); font-size: max(22px, calc(var(--w) * .046)); }
+}
+
+/* aviso de que a partida salva é de outra versão das regras */
+.versao-q .fr-topo h2 { font-size: calc(var(--w) * .078); }
+.versao-q { padding-bottom: 8px; }
+.versao-q > p { padding-top: calc(var(--w) * .03); font-size: var(--txt); text-wrap: pretty; }
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .versao-q > p { padding-top: calc(var(--w) * .018); font-size: max(18px, calc(var(--w) * .021)); }
 }

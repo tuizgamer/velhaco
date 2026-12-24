@@ -43,8 +43,10 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 18 | **Sistema de design (23/12/2026):** as regras que as telas aprovadas já seguem estão reunidas na §16.3. Tela nova parte dela |
 | 19 | **Papel, moeda, giz e letras na rua (23/12/2026):** (a) Pausa, Regras e Extrato da fase continuam em **papel**, porque o jogador tira uma folha para anotar durante a partida, mas sem couro, com o botão principal em tinta dentro da própria folha e com o tamanho próprio de cada tela; (b) título a giz no que é pedra ou lousa, Fraunces no que é letreiro (MASCATE e o toldo); (c) **uma moeda só**, um objeto físico de latão, que na partida fica pousada no chão; (d) um tom de giz só, com três forças por transparência; (e) texto de pelo menos 18 px no computador. Regras na §16.3. **Muda a decisão 14:** nos quadros da partida, a placa de couro sai |
 | 20 | **Botões do Mascate (23/12/2026, VEL-134):** o jogador perdia a compra porque comprar, rerrolar e seguir eram três tábuas iguais. Agora cada ação é um objeto da cena: comprar e vender = etiqueta grande de papel, embaixo à direita, que só existe com algo escolhido; seguir = giz na pedra, embaixo à esquerda, e diz SEGUIR SEM COMPRAR enquanto não houve compra; rerrolar = etiqueta pequena na caixinha do Pitaco. **Rerrolar também pede confirmação:** o 1º toque explica na lousa o que muda e quanto custa a próxima vez; o 2º, na etiqueta grande, vale. O Mascate continua com 3 Trapaças + 1 Molde. Imagem aprovada: `referencias-design/campo-ideias/ms-botoes-a-computador-novo` |
+| 21 | **Logo, Título e menu novos (23/12/2026, VEL-135):** (a) logo a giz (`lg-final-novo`), sozinho no menu; (b) Título com o logo 7C, o Pitaco dentro do O, e a feira longe, escura, com luzes fracas. **O 7B nunca é usado**; (c) no toque, o Pitaco pisca e grita, a tela escurece e vem o menu; (d) menu de folhetos de cordel presos a um barbante (`mn-3`), no computador e no celular; (e) CONTINUAR, JOGAR e Nova partida aproximam a câmera da gravura da feira, a tela escurece e vem a tela seguinte. O escurecer dura 1,5 segundo nas duas passagens. Animações rápidas: escurece bem mais depressa. Aparelho com movimento reduzido: a câmera não anda, mas a tela escurece e o Pitaco pisca. Todo tempo de animação fica numa tabela só (`src/telas/tempos.js`) e muda pelo menu DEV. Imagens: `referencias-design/logo-e-menu/`. Substitui o Caderno aberto (item 14 da §16.9) e o baú (item 31) |
 | 22 | **Botões e progresso do tutorial (23/12/2026, VEL-136):** as tábuas saem do chão. (a) Na lousa, as ações são a giz e ficam dentro dela: SEGUIR = faixa cheia de giz com letra escura, no pé à direita; Voltar = texto a giz, no pé à esquerda; Pular capítulo = texto no alto à direita, longe do polegar. (b) O progresso conta passos, não só capítulos: ✓ no capítulo feito, uma barra que enche a cada passo no atual e um anel em cada um que falta, na lousa e no bilhete (no bilhete, com metade da largura). Ao rever um capítulo só, aparece apenas a barra dele. (c) Voltar leva à **lousa anterior** e zera os pontos do treino. (d) No campo, o Pitaco fica grande: no computador, de pé no bilhete, na pedra do Extrato, que some durante o treino; no celular, com a cabeça para fora do papel. (e) A faixa da conta sai do treino, porque a fala já diz a conta. Aprovado na prévia, sem imagem nova |
 | 23 | **Versos das cartas (23/12/2026, VEL-137):** cada baralho tem o próprio verso, e o do Inicial é o Clássico. Um verso equipado no Tipógrafo vale para todos. O losango pintado no monte do campo vira verso extra. Extras novos, vendidos no Tipógrafo: Losango, Pitaco, Carranca, Chita, Bandeirinhas, Calçadão, Sanfona, Cata-vento, Pião, Carrossel, Lampião, Caju, Fuxico, Boi-bumbá e Tampinhas (T$40 a T$150, §11.5). Na **primeira vitória** sobre Dona Risca, o jogador também escolhe **de graça 1 entre 3 versos sorteados** entre os que estão à venda e ele ainda não tem, além do Risco. Os 8 atuais são refeitos em 3:4. São 28 versos ao todo, no jogo desde 23/12/2026 (`referencias-design/versos/`) |
+| 24 | **Escolher antes de confirmar (23/12/2026):** no Caminho da Feira e no Evento nada vem marcado, e a placa de confirmar fica apagada e escura até o jogador tocar numa opção (com uma opção só, ela já vem marcada). O mouse em cima mostra o contorno de giz. A **ajuda de campo** (onde a carta cabe, sinais e pontos) nasce desligada e se liga na Pausa; no tutorial ela aparece sempre |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -289,7 +291,7 @@ Frases aprovadas em 20/12/2026, escritas como se fala. A grafia é de propósito
 1. *(Dona Risca olha a linha fechada)* "Faz tempo que ninguém chega'qui."
 2. *(Sete faíscas de giz pousam nas páginas em branco)* "Uotro'nome se perdeu no empate. Esse você ganhou."
 3. *(O Pitaco olha o papel da caixinha)* "O Pitaco não passa mais em branco."
-4. *(Dona Risca oferece o giz)* "O giz agora ta na sua mão."
+4. *(Dona Risca oferece o giz)* "O giz agora tá na sua mão."
 
 A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página da letra O (frases aprovadas em 20/12/2026):
 - **Apagar o risco:** "Apaguei o risco. A madeira ficou limpa, e a rua continuou acesa."
@@ -379,7 +381,7 @@ Para ser forma, **todas as cartas precisam ter o mesmo valor em pelo menos um at
 |---|---|---|
 | **Linha de 3** | 3 em fila, em qualquer direção | nenhum |
 | **Linha de 4** | 4 em fila (só no 4×4) | +20 Bolas |
-| **T** | Linha horizontal de exatamente 3, mais 1 carta acima do meio com o mesmo atributo | A de cima multiplica pelo Valor dela |
+| **T** | Linha de exatamente 3, deitada ou em pé, mais 1 carta encostada no meio, de qualquer lado, com algo em comum com as 3 (regras 1.17.0). Com os dois lados valendo, conta a de maior Valor | A encostada multiplica pelo Valor dela |
 | **Quadrado** | 2×2 | +20 Bolas, +1 Xis |
 | **Z** | 4 em zigue-zague, deitado ou em pé, para os 2 lados | +25 Bolas, +1 Xis |
 | **Contraste** | 3 cartas numeradas em fila com Família, Tipo **e** Valor todos diferentes | Conta própria: ver §6.7 |
@@ -401,15 +403,15 @@ Formas pontuam, somem, as cartas caem e o jogo procura de novo. Cada rodada depo
 **Bolas, nesta ordem:**
 1. Começa com o Valor da 1ª carta.
 2. Da 2ª à última, compara com a anterior: mesma Família soma o Valor; depois, mesmo Tipo multiplica pelo Valor (0 vale ×1); depois, mesmo Valor soma 10.
-3. Trapaças de posição e Gêmeos, **na ordem em que foram compradas**.
-4. No T, multiplica pelo Valor da carta de cima (mínimo 1).
+3. Trapaças de posição e Gêmeos, **na ordem da bandeja**, que o jogador troca no Mascate.
+4. No T, multiplica pelo Valor da carta encostada no meio (mínimo 1).
 5. Bônus da forma.
 6. Molde: Bolas por nível.
 7. Acabamento Brilho: +30 para cada.
 
 **Xis, nesta ordem:**
 1. Base pelas Famílias na forma (tabela abaixo) + nível da cascata + bônus da forma + Molde.
-2. Trapaças de Xis e os acabamentos Holo e Prisma, **na ordem de compra**.
+2. Trapaças de Xis e os acabamentos Holo e Prisma, **na ordem da bandeja**.
 3. ×2 para cada carta de Vidro que não quebrou.
 
 | Famílias na forma | Nome | Xis |
@@ -490,6 +492,8 @@ Cada fase tem **12 jogadas e 3 descartes**. As metas são **acumuladas**: os pon
 
 **Ganho ao vencer uma fase** = T$4 + T$1 a cada 2 jogadas que sobraram + juros + T$5 se a fase era difícil.
 
+**A Velha da fase 8 nunca é pulada** (decidido em 23/12/2026, regras 1.17.0): nas partidas com mapa, o pulo abaixo para na fase 7. Quem chega com pontos de sobra encontra uma meta mais alta: os pontos da chegada + metade do degrau da fase 8.
+
 **Passou várias fases de uma vez** (decidido em 19/12/2026): se os pontos já batem a meta das fases seguintes, todas passam na hora. Cada fase pulada paga o prêmio dela (T$4) **+ T$5**, e o Mascate seguinte tem **1 rodada de seleção por fase vencida**: compra 1, vê ofertas novas, compra mais 1. No mapa, o Mascate é garantido nesse caso.
 
 **Juros:** T$1 para cada T$5 guardados *antes* do prêmio, até T$3.
@@ -542,7 +546,7 @@ A coluna **Objeto** é 🆕: é o que a arte desenha na tampinha. Cada Trapaça 
 | Dobro de × (`sym`) | Tipo | Comum | Cada × multiplica por 1 a mais | Tesoura aberta |
 | Zero à esquerda (`zero`) | Tipo | Incomum | O Valor 0 multiplica por 2, em vez de 1 | Rosquinha de feira |
 | Bis (`eco`) 🔒 | Tipo | Rara | O 1º × de cada forma vale duas vezes | Sino |
-| Cartas marcadas (`igual`) | Valor | Comum | Cada = soma +15 em vez de +10 | Carta de canto dobrado |
+| Cartas marcadas (`igual`) | Valor | Comum | Cada = soma +5 a mais | Carta de canto dobrado |
 | T turbo (`tee`) | Valor | Incomum | O T multiplica por 2 a mais | Martelo |
 | Gêmeos (`trio`) 🔒 | Valor | Rara | Todos os Valores iguais: Bolas ×3 | Par de cerejas |
 | Prumo (`vert`) | Posição | Comum | Formas verticais: Bolas ×2 | Fio de prumo |
@@ -562,7 +566,7 @@ A coluna **Objeto** é 🆕: é o que a arte desenha na tampinha. Cada Trapaça 
 | Mapa 4×4 (`big`) 🔒 | Regra | Rara | Tabuleiro 4×4 a partir da próxima fase. Não se vende | Toalha de mesa dobrada |
 | Impulso (`mult`) | Geral | Incomum | +1 Xis em toda forma | Estilingue |
 
-Os efeitos valem **na ordem em que as Trapaças foram compradas**. Ver o caso de ouro 9.
+Os efeitos valem **na ordem da bandeja**: a da compra, ou a que o jogador fizer no Mascate. Ver o caso de ouro 9. O que cada uma combina e a força medida estão em `docs/MECANICAS.md`.
 
 **🔒 Trapaças que começam fechadas.** 16 já nascem liberadas. As outras 9 abrem por um marco, ao fim de uma partida terminada:
 
@@ -580,14 +584,16 @@ Os efeitos valem **na ordem em que as Trapaças foram compradas**. Ver o caso de
 
 ### 8.2 Acabamentos ✅
 
-Uma Trapaça pode vir com acabamento. O efeito vale 1 vez por forma que pontua.
+Uma Trapaça pode vir com acabamento. **Visual** (decidido em 23/12/2026, VEL-118): a tampinha inteira muda. Brilho = ouro polido com raios largos; Holo = prata com anéis; Prisma = cristal lapidado. O padrão se reconhece sem a cor, e o desenho da Trapaça é o mesmo. Folhas em `src/arte/mesa/tampas-*.webp`, feitas por `ferramentas/recortar-acabamentos.py`. **Só nas tampinhas por enquanto** (decidido em 23/12/2026): as cartas numeradas seguem com Dourada e Vidro.
+
+O efeito vale 1 vez por forma que pontua. **Mudou em 23/12/2026** (regras 1.17.0): o Prisma é o mais raro, o mais caro e o mais forte; antes o Holo rendia quase o dobro dele.
 
 | Acabamento | Chance | Efeito | Custo extra |
 |---|---|---|---|
-| Base | 82% | – | – |
+| Base | 84% | – | – |
 | **Brilho** | 10% | +30 Bolas | T$2 |
-| **Holo** | 6% | +5 Xis | T$3 |
-| **Prisma** | 2% | Xis ×1,5 | T$5 |
+| **Holo** | 5% | +3 Xis | T$3 |
+| **Prisma** | 1% | Xis ×3 | T$8 |
 
 ### 8.3 Moldes ✅
 
@@ -807,8 +813,8 @@ As regras funcionam, mas o recomeço é a hora certa de corrigir estes pontos. O
 | 2 | **A jogada fecha sozinha** na 2ª carta. Não dá para ver a conta final nem desfazer essa carta | Código | ✅ **Resolvido de outro jeito** (regras 1.12.0). Cada carta é uma jogada e pontua na hora. A casa mostra os pontos antes de jogar |
 | 3 | **A ordem das Trapaças decide pontos**, mas o jogador não a controla | 246 contra 156 pontos com as mesmas peças (casos de ouro 9 e 10) | Reordenar no Mascate, tocando em duas para trocar. Vira uma ação gravada (`order`), para o replay continuar certo ✅ (23/12/2026) |
 | 4 | **Os baralhos pagos são bem mais fáceis** que o Inicial, e o Caos é bem mais difícil | Vitórias do bot: Numerólogo 67%, Monocromo 58%, Inicial 24,5%, Caos 9,5% | Ajustar as metas por baralho, para ficarem diferentes, e não melhores. Ver §14 |
-| 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé |
-| 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" |
+| 5 | **O T quase nunca aparece** | Menos de 1 a cada 20 partidas | Aceitar o T nas 4 direções, não só de pé ✅ (23/12/2026, regras 1.17.0: 1 a cada 10 partidas do robô, sem mudar a dificuldade) |
+| 6 | **Cartas marcadas não faz nada no Numerólogo**: as duas levam o = para +15, e não somam | Código | Trocar o efeito para "cada = soma **+5 a mais**" ✅ (23/12/2026, regras 1.17.0) |
 | 7 | A loja que ensina pode não vir | 29% dos intervalos não têm Mascate | Mascate garantido no 1º intervalo ✅ (23/12/2026) |
 | 8 | **Tutorial longo:** 18 passos antes de jogar de verdade | Código | 6 passos dentro da 1ª fase: colocar, ligar por Família, ligar por Tipo, ler a conta, limpar, descartar. O resto em balões, na 1ª vez que cada coisa aparecer **Substituído em 22/12/2026, ver §15.5** |
 | 9 | Toques demais entre as fases | 6 toques | 4 (§15.7) |
@@ -962,8 +968,8 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 
 | Tela | Onde acontece | Precisa mostrar |
 |---|---|---|
-| **Título** | Baú fechado, lamparina acesa | Logo, "Toque para começar" |
-| **Menu** | Tampa aberta, Caderno na folha de rosto | Continuar, Jogar, Armazém, Caderno, Opções, saldo, letras já ganhas |
+| **Título** | A feira à noite, longe, com luzes fracas (decisão 21) | Logo com o Pitaco no O, "Toque para começar" |
+| **Menu** | Folhetos de cordel presos a um barbante, na parede de tábuas (decisão 21) | Folheto do meio: a gravura da feira, Continuar ou Jogar com a fase, Nova partida. Os outros: Desafios, Armazém, Caderno, Regras. Nos cantos: Opções, som, tela cheia e saldo |
 | **Escolha do baralho** | 4 baralhos sobre a mesa | Baralho, regra em 1 linha, 6 espaços, degrau da Ladeira |
 | **Partida** | O chão da rua | §15.1 |
 | **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisões 17 e 22 da §0) | Capítulo e progresso (✓, barra por passo e anel), título, desenho, texto; Pular capítulo no alto, Voltar e SEGUIR no pé da lousa. São 22 explicações, 10 delas só com texto |
@@ -1707,7 +1713,7 @@ SHAPES: simple, rounded, handwritten and very easy to read at small size. The 1 
 No other letters, no words, no labels, no glow, no outline, no shadow, no watermark.
 ```
 
-**14. Menu inicial.** É a mesma mesa em outra posição, com o **Caderno aberto** no meio, como na referência antiga do menu (`velhaco_design_menuprincipal_v2.jpeg`). As páginas vêm **vazias**: o código escreve os itens, porque eles mudam com o idioma e com a partida salva. A gralha também não vem na pintura: ela entra por cima, com as poses aprovadas, para piscar e falar. Página da esquerda: Continuar e Jogar. Página da direita: Desafios da Velha, Armazém, Caderno, Tutorial, Regras e Opções. O Banco fica no pé da página, com uma tampinha. **Recebidas em 19/12/2026** (`v2_menu_pc.jpg`, `v2_menu_celular.jpg` e `v2_logo.jpg`) e já no jogo. O logo entra inteiro; separar as 7 letras, para ganhar uma a uma, fica no VEL-67.
+**14. Menu inicial.** **Trocado em 23/12/2026 pela decisão 21.** É a mesma mesa em outra posição, com o **Caderno aberto** no meio, como na referência antiga do menu (`velhaco_design_menuprincipal_v2.jpeg`). As páginas vêm **vazias**: o código escreve os itens, porque eles mudam com o idioma e com a partida salva. A gralha também não vem na pintura: ela entra por cima, com as poses aprovadas, para piscar e falar. Página da esquerda: Continuar e Jogar. Página da direita: Desafios da Velha, Armazém, Caderno, Tutorial, Regras e Opções. O Banco fica no pé da página, com uma tampinha. **Recebidas em 19/12/2026** (`v2_menu_pc.jpg`, `v2_menu_celular.jpg` e `v2_logo.jpg`) e já no jogo. O logo entra inteiro; separar as 7 letras, para ganhar uma a uma, fica no VEL-67.
 
 **14a. Menu no computador, 2K.** Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_peca_caderninho.jpg`.
 
@@ -2591,7 +2597,7 @@ Colors: pale blue, white and dark blue ink only. No magenta inside the blocks.
 No table, no cards, no hands, no text, no letters, no numbers, no logo, no watermark.
 ```
 
-**31. Tela de Título.** Pedido e recebido em 20/12/2026 (`v2_titulo_pc.jpg` e `v2_titulo_celular.jpg`), no jogo. Aparece uma vez por visita, antes do menu ou da abertura. O baú fechado, com a luz da Feira escapando pela fresta, e a lamparina acesa. O logo e "Toque para começar" não vêm na pintura: o código os põe por cima. O mesmo baú da abertura.
+**31. Tela de Título.** **Trocada em 23/12/2026 pela decisão 21.** Pedido e recebido em 20/12/2026 (`v2_titulo_pc.jpg` e `v2_titulo_celular.jpg`), no jogo. Aparece uma vez por visita, antes do menu ou da abertura. O baú fechado, com a luz da Feira escapando pela fresta, e a lamparina acesa. O logo e "Toque para começar" não vêm na pintura: o código os põe por cima. O mesmo baú da abertura.
 
 **31a. Título no computador, 2K.** Anexe, nesta ordem: `v2_abertura_4.jpg` e `v2_menu_pc.jpg`.
 
@@ -2690,7 +2696,7 @@ Duas regras evitam outro `main.js` gigante:
 
 - ✅ A partida salva é a semente, as opções e as ações (`src/meta/perfil.js`), refeita ao continuar. Um arquivo mexido ou de outra versão das regras não vale.
 - Guardar no aparelho: partida, coleção, Banco, Velhas vencidas, estatísticas e preferências. Cada um com versão própria e função que valida.
-- 🔧 Hoje, quando as regras mudam de versão, **a partida salva é apagada sem aviso**. Na versão nova: avisar e creditar no Banco os Tostões que o jogador tinha nela.
+- ✅ Quando as regras mudam de versão, a partida salva não pode continuar. **Uma folha de papel avisa ao chegar no menu, e os Tostões dela vão para o Banco** (23/12/2026, VEL-74). Partidas salvas até a 1.16.0 não guardavam o saldo: só avisam. A Feira sem fim não credita, porque não paga o Banco.
 - Trazer o progresso do site antigo é simples se o endereço for o mesmo: as chaves `velhaco.*` continuam lá.
 
 ### 17.5 Limites

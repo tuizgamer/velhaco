@@ -74,22 +74,7 @@ yy, xx = np.mgrid[0:h, 0:w]
 r = np.sqrt(((xx - w * .5) / (w * .5)) ** 2 + (np.maximum(yy - h * .42, 0) / (h * .58)) ** 2)
 l.putalpha(Image.fromarray((np.clip((1 - r) / .22, 0, 1) * 255).astype('uint8')))
 salvar(l, 'lamparina', 420)
-# menu e título: as duas cenas de cada um, e o logo sem o verde
-for nome, lado in (('menu_pc', 2560), ('menu_celular', 1920), ('titulo_pc', 2560), ('titulo_celular', 1920)):
-    salvar(Image.open(REF / f'v2_{nome}.jpg').convert('RGB'), nome.replace('_', '-'), lado, 78)
 
-
-def sem_verde(p):
-    """Tira o fundo verde #33CC33 e o reflexo dele, e corta rente à peça."""
-    v = p.astype('float32')
-    verde = v[..., 1] - np.maximum(v[..., 0], v[..., 2])
-    a = 1 - np.clip((verde - 12) / 100, 0, 1)
-    v[..., 1] = np.minimum(v[..., 1], np.maximum(v[..., 0], v[..., 2]))
-    ys, xs = np.nonzero(a > .5)
-    return Image.fromarray(np.dstack([v, a * 255]).astype('uint8')[ys.min() - 4:ys.max() + 4, xs.min() - 4:xs.max() + 4], 'RGBA')
-
-
-salvar(sem_verde(ler('v2_logo.jpg')), 'logo', 1400, 82)
 
 # Desafios da Velha: seis molduras (v2_desafios_pc.jpg) e seis retratos (v2_velha_<id>.jpg)
 VELHAS = ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada']
