@@ -1,40 +1,50 @@
-// Desafios da Velha: seis molduras com as Velhas, a folha com a regra e a história, e a placa de couro ENFRENTAR. A letra é a que ela guarda (PRD §4.2).
-// Com as 6 letras, a folha leva à mesa de Dona Risca: o retrato dela toma o lugar das molduras e a letra é o O.
-import { BOSSES, bossById } from '../content/bosses.js';
+// Desafios da Velha (desenho vd-c, decisão 27): uma Velha por página, como a Abertura. Cada uma guarda uma letra (PRD §4.2); o O é de Dona Risca,
+// que fica tapada até o jogador ter as 6.
+import { BOSSES, VELHAS } from '../content/bosses.js';
 import { velhas } from '../meta/perfil.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
-import { quadro } from '../pecas/quadro.js';
-import { placa, botaoPerg } from '../pecas/ui.js';
-import { ligar } from './base.js';
+import { botaoTinta, tampa } from '../pecas/ui.js';
+import { dizer, ligar } from './base.js';
+import { deslizar, pontos } from './deslizar.js';
 
 const LETRA = { gelo: 'V', reta: 'E', eclipse: 'L', pressa: 'H', ladra: 'A', desbotada: 'C', risca: 'O' };
-const NOME = 'VELHACO'; // o O é o último, nunca vem de uma Velha
 export function montar(el, _, ir) {
-  const ganhas = velhas();
+  const ganhas = velhas(), max = VELHAS.length;
   const seis = BOSSES.every(b => ganhas.includes(b.id));
-  let sel = seis ? 'risca' : BOSSES.find(b => !ganhas.includes(b.id)).id;
+  let ix = seis ? max - 1 : BOSSES.findIndex(b => !ganhas.includes(b.id));
+  const vizinha = n => VELHAS[(ix + n + max) % max];
+  const tapada = b => b.id === 'risca' && !seis;
+  const gravura = b => `<i class="ab-g ${tapada(b) ? 'ds-preto' : 'gv-' + b.id}" aria-hidden="true"></i>`;
   const html = () => {
-    const b = bossById(sel), vencida = ganhas.includes(sel), letras = ganhas.map(id => LETRA[id]);
-    const molduras = BOSSES.map(x => {
-      const v = ganhas.includes(x.id);
-      return `<button class="moldura${v ? ' feita' : ''}" type="button" data-id="${x.id}" data-k="v-${x.id}" aria-pressed="${x.id === sel}" aria-label="${esc(`${x.name}. ${x.rule} ${v ? `${t('boss.done')} · ${LETRA[x.id]}` : t('ds.pend')}`)}"><span class="v-ret" aria-hidden="true"></span><span class="v-rot" aria-hidden="true">${esc(x.name)}</span><span class="v-plq" aria-hidden="true">${v ? LETRA[x.id] : '?'}</span>${v ? '<i class="v-cera" aria-hidden="true"></i>' : ''}<i class="v-pino" aria-hidden="true"></i></button>`;
+    const b = VELHAS[ix], risca = b.id === 'risca', fora = tapada(b), letras = ganhas.map(id => LETRA[id]);
+    const selo = ganhas.includes(b.id) ? `<span class="ds-selo"><b>${esc(t('boss.done'))}</b></span>` : '';
+    const nome = VELHAS.map(v => {
+      const tem = ganhas.includes(v.id), cls = [tem && 'on', v === b && 'aqui', v.id === 'risca' && 'sete'].filter(Boolean).join(' ');
+      return `<i${cls ? ` class="${cls}"` : ''} aria-hidden="true">${tem ? LETRA[v.id] : v.id === 'risca' ? '?' : ''}</i>`;
     }).join('');
-    // seis carimbos (V E L H A C) e o sétimo, do O, depois do traço
-    const nome = [...NOME.slice(0, 6)].map(l => `<i${letras.includes(l) ? ' class="on"' : ''}>${letras.includes(l) ? l : ''}</i>`).join('') + `<s aria-hidden="true"></s><i class="sete${letras.includes('O') ? ' on' : ''}">${letras.includes('O') ? 'O' : '?'}</i>`;
-    const mesa = sel === 'risca' ? botaoPerg(t('ds.seis'), 'ic-velha', { a: 'seis' })
-      : `<button class="risca-box${seis ? ' livre' : ''}" type="button" data-id="risca" data-k="risca"${seis ? '' : ' aria-disabled="true"'}><span class="rb-ret" aria-hidden="true"></span><span>${esc(t(seis ? 'ds.risca' : 'ds.reuna'))}</span></button>`;
-    return quadro({
-      cls: 'balcao velhas', titulo: t('m.boss'), bq: true,
-      topo: sel === 'risca' ? `<div class="molduras solo"><span class="v-grande" role="img" aria-label="${esc(b.name)}"></span></div>` : `<div class="molduras">${molduras}</div>`,
-      corpo: `<div class="cab"><h2>${esc(b.name)}</h2><span class="etq">${esc(t(sel === 'risca' ? 'ds.tag.risca' : 'ds.tag'))}</span></div><p>${esc(b.rule)}</p>${vencida ? `<p class="estado">✓ ${esc(t('boss.done'))} · ${LETRA[sel]}</p>` : ''}<div class="nome" role="img" aria-label="${esc(t('ds.prog.aria', { n: letras.length, l: letras.join(', ') || t('ds.nenhuma') }))}">${nome}</div>${mesa}${vencida ? `<p class="hist">${esc(t('hist.' + sel))}</p>` : ''}`,
-      pe: placa(t('ds.enfrentar', { name: b.name }), '', { a: 'jogar' }),
-    });
+    const enfrentar = botaoTinta(t('ds.enfrentar'), { a: 'jogar' })
+      .replace('<button', `<button aria-label="${esc(`${t('ds.enfrentar')}: ${b.name}`)}"${fora ? ' aria-disabled="true"' : ''}`);
+    const seta = (a, aria) => `<button class="seta ${a}" type="button" data-a="${a}" data-k="${a}" aria-label="${esc(aria)}"></button>`;
+    // .abertura: a mesma parede, barbante, folheto e livreto aberto (abertura.css)
+    return `<section class="tela parede abertura desafios"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('m.boss'))}</h1></div><div class="corda"></div>`
+      + `<div class="ab-folha"><div class="ds-quadro"><div class="ds-fig${risca ? ' v-grande' : ''}">${gravura(b)}${selo}</div></div>`
+      + `<div class="ds-tx"><h2>${esc(b.name)}</h2><p>${esc(fora ? t('ds.risca.lock') : b.rule)}</p><i class="risco" aria-hidden="true"></i><p>${esc(t(risca ? 'ds.tag.risca' : 'ds.tag'))}</p>`
+      + `<div class="ds-nome" role="img" aria-label="${esc(t('ds.prog.aria', { n: letras.length, l: letras.join(', ') || t('ds.nenhuma') }))}">${nome}</div><i class="risco" aria-hidden="true"></i>${enfrentar}</div>`
+      + '<i class="prende"></i><i class="prende"></i></div>'
+      + `<div class="ab-viz ant" aria-hidden="true">${gravura(vizinha(-1))}</div><div class="ab-viz" aria-hidden="true">${gravura(vizinha(1))}</div>`
+      + `<div class="nav">${seta('ant', t('ds.ant'))}${pontos('', max, ix, t('ds.nde', { n: ix + 1, max }))}${seta('prox', t('ds.prox'))}</div></section>`;
   };
-  return ligar(el, html, d => {
-    if (d.id) sel = d.id;
-    else if (d.a === 'seis') sel = BOSSES[0].id;
-    else if (d.a === 'jogar') ir('baralhos', { modo: sel });
+  const passo = n => { ix = (ix + n + max) % max; dizer(VELHAS[ix].name); };
+  const L = ligar(el, html, d => {
+    if (d.a === 'ant' || d.a === 'prox') passo(d.a === 'ant' ? -1 : 1);
+    else if (d.a === 'jogar') ir('baralhos', { modo: VELHAS[ix].id });
     else ir('menu');
-  }).soltar;
+  }, el => deslizar(el.querySelector('.ab-folha'), n => { passo(n); L.desenhar(); }));
+  const tecla = e => {
+    const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (n && !e.altKey && !e.ctrlKey && !e.metaKey) { passo(n); L.desenhar(); }
+  };
+  document.addEventListener('keydown', tecla);
+  return () => { document.removeEventListener('keydown', tecla); L.soltar(); };
 }

@@ -7,6 +7,7 @@ import { grantCard, grantDeck } from './meta/colecao.js';
 import { setPending } from './meta/armazem.js';
 import { acordar, falar, VOZES } from './som/efeitos.js';
 import { TEMPOS, ajustarTempo, tempo } from './telas/tempos.js';
+import { aplicarMov } from './telas/base.js';
 import { colecao, guardarColecao, guardarBanco, gravar, ler, velhas } from './meta/perfil.js';
 
 // opção → [texto, classe no <html> quando desligada (ou ligada, com o 4º valor), valor sem escolha guardada]; o carimbo nasce desligado (19/12/2026)
@@ -35,6 +36,7 @@ for (const [k, [nome, classe, pad, liga = false]] of Object.entries(OPCOES)) {
   const pintar = () => {
     const tem = (ler(chave(k)) ?? pad) !== '0';
     document.documentElement.classList.toggle(classe, tem === liga);
+    if (k === 'anim') aplicarMov(); // a escolha do jogador nas Opções vale mais
     b.textContent = `${nome}: ${tem ? 'sim' : 'não'}`;
     b.setAttribute('aria-pressed', tem);
   };

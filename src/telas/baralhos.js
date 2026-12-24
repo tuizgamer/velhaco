@@ -10,8 +10,8 @@ import { esc } from '../pecas/esc.js';
 import { capaBaralho, leque } from '../pecas/amostra.js';
 import { botaoTinta, tampa, troca } from '../pecas/ui.js';
 import { quadroConfirma } from '../pecas/quadros.js';
-import { snd } from '../som/efeitos.js';
 import { ligar, ondeVai } from './base.js';
+import { deslizar, pontos } from './deslizar.js';
 
 const FILEIRA = 6; // folhetos por página (2 barbantes de 3); o seletor do computador só existe a partir da segunda
 const cel = matchMedia('(max-aspect-ratio: 4/5)'); // em pé a roda dá a volta; deitado, as setas trocam de página e param nas pontas
@@ -39,7 +39,6 @@ export function montar(el, params, ir) {
     // celular em pé: o folheto visto no centro e os vizinhos cortados nas bordas (deslizar ou as setas trocam)
     const vizinho = (n, lado) => { const id = DECK_IDS[(ix + n + DECK_IDS.length) % DECK_IDS.length]; return `<button class="ped-i ${lado}" type="button" data-id="${id}" data-k="p-${id}" aria-label="${esc(nome(id))}">${capaBaralho(id, !!tranca(id))}</button>`; };
     const seta = (lado, aria, off) => `<button class="seta ${lado}" type="button" data-a="${lado}" data-k="${lado}" aria-label="${esc(aria)}"${off && !cel.matches ? ' aria-disabled="true"' : ''}></button>`;
-    const pontos = (cls, n, on, aria) => `<span class="pontos ${cls}" role="img" aria-label="${esc(aria)}">${Array.from({ length: n }, (_, i) => `<i${i === on ? ' class="on"' : ''}></i>`).join('')}</span>`;
     const risco = '<i class="risco" aria-hidden="true"></i>', b = desafio && bossById(desafio);
     const mesa = () => {
       const n = col.decks[visto].slots.length;
@@ -66,19 +65,6 @@ export function montar(el, params, ir) {
       + `<div class="meio"><div class="corpo">${linhas}</div><div class="rolo" aria-hidden="true"><b></b></div></div>`
       + `<div class="pe">${risco}${fora ? jogar.replace('<button', '<button aria-disabled="true"') : jogar}</div></div></section>`
       + (confirma ? quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: antiga.blind + 1 }), nao: t('dk.conf.nao'), sim: t('dk.conf.sim') }) : '');
-  }
-  // arrastar para o lado troca de baralho (ou de página); o toque curto segue valendo para os folhetos
-  function deslizar(p) {
-    let x0 = null, dx = 0;
-    const solta = () => { x0 = null; p.style.setProperty('--dx', '0px'); };
-    p.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; });
-    p.addEventListener('pointermove', e => {
-      if (x0 === null) return;
-      dx = e.clientX - x0;
-      if (Math.abs(dx) > 8) { if (!p.hasPointerCapture(e.pointerId)) p.setPointerCapture(e.pointerId); p.style.setProperty('--dx', dx + 'px'); }
-    });
-    p.addEventListener('pointerup', () => { const v = dx; if (x0 === null) return; solta(); if (Math.abs(v) > 40) { snd('sel'); passo(v < 0 ? 1 : -1); L.desenhar(); } });
-    p.addEventListener('pointercancel', solta);
   }
   // a barra de rolagem de tinta: só aparece quando o meio da folha não cabe; arrastar ou tocar nela também rola
   function rolar(meio) {
@@ -114,8 +100,9 @@ export function montar(el, params, ir) {
     el.querySelector('.tela').inert = confirma; // a pergunta prende o foco: o resto da tela espera
     if (confirma) el.querySelector('[data-a="nao"]')?.focus();
     else if (voltaFoco) { voltaFoco = false; el.querySelector('[data-a="jogar"]')?.focus(); }
-    deslizar(el.querySelector('.palco-b'));
-    if (DECK_IDS.length > FILEIRA) deslizar(el.querySelector('.montes'));
+    const arrasta = n => { passo(n); L.desenhar(); };
+    deslizar(el.querySelector('.palco-b'), arrasta);
+    if (DECK_IDS.length > FILEIRA) deslizar(el.querySelector('.montes'), arrasta);
     rolar(el.querySelector('.meio'));
   });
   const tecla = e => { if (e.key === 'Escape' && confirma) { confirma = false; voltaFoco = true; L.desenhar(); } };

@@ -12,7 +12,6 @@ import { ligar } from './base.js';
 const ABAS = ['aprender', 'jogar', 'formas', 'feira'];
 
 export function montar(el, params, ir) {
-  const volta = params?.volta === 'opcoes' ? 'opcoes' : 'menu';
   let aba = params?.aba === 'aprender' ? 'aprender' : 'jogar';
   const vistos = String(ler('velhaco.tutcaps') ?? '');
   const item = (_, i) => { const ja = vistos.includes(i); return `<button class="ap-item${ja ? ' visto' : ''}" type="button" data-cap="${i}" data-k="cap${i}"><span><b>${i + 1}. ${esc(t('tut.cap.' + i))}</b><small>${esc(t('tut.sub.' + i))}</small></span><i>${ja ? esc('✓ ' + t('tut.visto')) : '›'}</i></button>`; };
@@ -31,8 +30,8 @@ export function montar(el, params, ir) {
   });
   const { soltar, desenhar } = ligar(el, html, d => {
     if (d.aba) { aba = d.aba; return; }
-    if (d.cap) return ir('partida', { tutorial: true, cap: +d.cap, volta });
-    ir(...(d.a === 'tutorial' ? ['partida', { tutorial: true }] : [volta]));
+    if (d.cap) return ir('partida', { tutorial: true, cap: +d.cap });
+    ir(...(d.a === 'tutorial' ? ['partida', { tutorial: true }] : ['menu']));
   });
   // setas, Home e End trocam de aba e levam o foco para ela
   const tecla = e => {

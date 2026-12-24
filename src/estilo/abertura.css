@@ -80,7 +80,6 @@ div.ab-toque { cursor: default; }
   .ab-pular { right: auto; left: calc(50% + 44.1 * var(--p)); top: calc(3.8 * var(--p)); translate: -50% -50%; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ab-toque .ab-q, .ab-frase { animation: ab-entra var(--t-folha) ease-out; }
-  @keyframes ab-entra { from { opacity: 0; } }
-}
+/* movimento reduzido: quem corta é base.css (menos com .com-mov) */
+.ab-toque .ab-q, .ab-frase { animation: ab-entra var(--t-folha) ease-out; }
+@keyframes ab-entra { from { opacity: 0; } }

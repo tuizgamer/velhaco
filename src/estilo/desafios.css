@@ -1,93 +1,66 @@
-/* Desafios da Velha (v2_desafios_pc.jpg): seis molduras com os retratos atrás, a folha com a regra e a placa de couro ENFRENTAR. Depois de escolha.css.
-   Moldura: caixa de 372x531 (o entalhe de cima sobe acima do corpo); o miolo vazio mostra o retrato (.v-ret). --u como em armazem.css. */
-.molduras { grid-area: 2 / 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 6px; padding: 4px 0 10px; }
-.moldura { --m: none; --r: none; container-type: inline-size; position: relative; display: block; justify-self: center; width: min(100%, calc(20dvh * 372 / 531)); min-height: 44px; aspect-ratio: 372 / 531; padding: 0; background: none; border: 0; border-radius: 8px; color: #fff3dc; transition: transform .12s; }
-.moldura::after { content: ""; position: absolute; inset: 0; background: var(--m) center / 100% 100% no-repeat; filter: drop-shadow(2px 4px 3px rgba(20, 12, 10, .5)); pointer-events: none; }
-.v-ret { position: absolute; left: 17.5%; top: 23.5%; width: 68.8%; height: 64.3%; background: var(--r) center top / cover, #1e1b45; }
-.v-rot { position: absolute; left: 18%; bottom: 13%; z-index: 1; display: none; width: 67.7%; padding: 18% 4% 3%; background: linear-gradient(transparent, rgba(20, 16, 50, .9) 55%); font-size: max(12px, 7.4cqw); font-weight: 800; line-height: 1.1; text-align: center; text-shadow: 0 1px 3px #000; pointer-events: none; }
-/* plaqueta com a letra (ou ?), selo de cera na vencida e alfinete na escolhida: o estado não depende da cor */
-.v-plq { position: absolute; left: 31%; bottom: 1%; z-index: 1; display: grid; place-items: center; width: 38%; height: 11%; background: url(../arte/ui/etiqueta.webp) center / 100% 100% no-repeat; color: var(--tinta); font: 800 max(11px, 9.5cqw)/1 var(--letra-numero); pointer-events: none; }
-.v-cera { position: absolute; right: -4%; bottom: -1%; z-index: 2; width: 27%; aspect-ratio: 256 / 249; background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
-.v-pino { position: absolute; right: -8%; top: 0; z-index: 2; display: none; width: 26%; aspect-ratio: 203 / 256; background: url(../arte/ui/alfinete.webp) center / contain no-repeat; filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
-.moldura[aria-pressed="true"] .v-pino { display: block; }
-.moldura[aria-pressed="true"] { transform: translateY(-2%) scale(1.04); z-index: 1; }
-.moldura[aria-pressed="true"] { filter: drop-shadow(0 0 5px #ffc65c) drop-shadow(0 0 2px #ffc65c); } /* no botão inteiro: na moldura vazada o brilho cairia sobre o retrato */
-.moldura[aria-pressed="true"] .v-rot { text-decoration: underline .12em; text-underline-offset: .2em; }
-.moldura:hover { transform: translateY(-2%); }
-.moldura:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.moldura[data-id="gelo"] { --m: url(../arte/mesa/moldura-gelo.webp); --r: url(../arte/mesa/velha-gelo.webp); }
-.moldura[data-id="reta"] { --m: url(../arte/mesa/moldura-reta.webp); --r: url(../arte/mesa/velha-reta.webp); }
-.moldura[data-id="eclipse"] { --m: url(../arte/mesa/moldura-eclipse.webp); --r: url(../arte/mesa/velha-eclipse.webp); }
-.moldura[data-id="pressa"] { --m: url(../arte/mesa/moldura-pressa.webp); --r: url(../arte/mesa/velha-pressa.webp); }
-.moldura[data-id="ladra"] { --m: url(../arte/mesa/moldura-ladra.webp); --r: url(../arte/mesa/velha-ladra.webp); }
-.moldura[data-id="desbotada"] { --m: url(../arte/mesa/moldura-desbotada.webp); --r: url(../arte/mesa/velha-desbotada.webp); }
-/* Dona Risca: o retrato dela no lugar das seis molduras (borda de tinta e fio de latão) e o botão da mesa dela na folha */
-.molduras.solo { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; }
-.v-grande { display: block; width: min(100%, calc(38dvh * 3 / 4)); aspect-ratio: 3 / 4; background: url(../arte/mesa/velha-risca.webp) center top / cover, #1e1b45; border: 3px solid var(--tinta); border-radius: 6px; box-shadow: 0 0 0 2px #c0922f, 2px 5px 6px rgba(20, 12, 10, .5); }
-/* convite de Dona Risca: caixa tracejada com o retrato em sépia; com as seis letras vira botão */
-.risca-box { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 44px; margin: 6px 0; padding: 8px 12px; background: rgba(255, 250, 238, .4); border: 2px dashed rgba(23, 19, 31, .45); border-radius: 8px; color: var(--tinta); font: inherit; line-height: 1.3; text-align: left; }
-.rb-ret { aspect-ratio: 3 / 4; background: url(../arte/mesa/velha-risca.webp) center top / cover, #1e1b45; border: 2px solid var(--tinta); border-radius: 3px; filter: sepia(.85) saturate(.6) contrast(.9); }
-.risca-box[aria-disabled="true"] .rb-ret { filter: sepia(.9) grayscale(.5) brightness(.9); }
-.risca-box.livre { border-style: solid; font-weight: 800; cursor: pointer; }
-.velhas .corpo > .ui-perg { justify-self: center; width: min(100%, 280px); margin: 6px 0; }
-.velhas .corpo { display: flex; flex-direction: column; gap: 4px; }
-.velhas .corpo > * { flex-shrink: 0; }
-.cab { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.velhas .cab h2 { margin: 4px 0 2px; font: 700 1.4em/1.1 var(--letra-titulo); }
-/* a folha termina antes do letreiro */
-.velhas::before { grid-area: 3 / 1 / 4 / 2; }
-.velhas .estado { font-weight: 700; }
-/* seis carimbos V E L H A C, o traço e o sétimo (O) */
-.velhas .nome { display: flex; align-items: center; justify-content: center; gap: .35em; margin: 8px 0; font-size: 1.1em; }
-.velhas .nome i { display: grid; place-items: center; width: 1.5em; height: 1.6em; border-bottom: 3px solid var(--tinta); font: normal 800 1.25em/1 var(--letra-numero); }
-.velhas .nome i.on { border: 3px solid var(--tinta); border-radius: 5px; }
-.velhas .nome i.sete { border: 2px dashed var(--tinta); border-radius: 5px; }
-.velhas .nome i.sete.on { border: 3px solid var(--tinta); }
-.velhas .nome s { align-self: stretch; margin: 0 .2em; border-left: 2px solid rgba(23, 19, 31, .5); }
-.velhas .hist { margin-top: 6px; padding-top: 8px; border-top: 2px dashed rgba(23, 19, 31, .28); font-style: italic; line-height: 1.4; }
-.velhas > header { gap: 12px; }
-.velhas > footer { grid-area: 4 / 1; z-index: 1; justify-self: center; width: min(88%, 420px); padding: 10px 0 2px; }
-.velhas > footer .ui-placa { --q: clamp(3.6px, 1.12vw, 4.4px); width: min(100%, calc(70 * var(--q))); margin: 0 auto; }
-.velhas > footer .ui-placa .ui-t1 { white-space: nowrap; font-size: max(12px, calc(3.2 * var(--q))); }
-.velhas > footer .ui-placa .ui-t1::after { content: " \25B6"; font-size: .8em; }
-@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
-  .velhas { grid-template: calc(4.27 * var(--u)) calc(7.93 * var(--u)) calc(20 * var(--u)) calc(2.5 * var(--u)) calc(17.9 * var(--u)) / calc(9.86 * var(--u)) calc(46.74 * var(--u)) calc(5.1 * var(--u)) calc(28.4 * var(--u)) minmax(0, 1fr); width: calc(100 * var(--u)); padding: 0; column-gap: 0; row-gap: 0; }
-  .velhas::before { grid-area: 2 / 4 / 4 / 5; border-image-width: calc(3 * var(--u)); }
-  .velhas::after { left: calc(2.3 * var(--u)); }
-  .velhas > header { grid-area: 1 / 2 / 3 / 3; align-self: end; padding: 0 0 calc(.8 * var(--u)) calc(8.9 * var(--u)); }
-  .velhas .molduras { grid-area: 3 / 2 / 6 / 3; align-content: start; grid-template-columns: repeat(3, calc(13.84 * var(--u))); justify-content: space-between; gap: calc(.8 * var(--u)) 0; padding: 0; }
-  .velhas .moldura { width: 100%; }
-  .velhas .molduras.solo { grid-template-columns: minmax(0, 1fr); justify-content: center; }
-  .velhas .v-grande { width: auto; height: calc(38 * var(--u)); }
-  .velhas .v-rot { display: block; }
-  .velhas .corpo { grid-area: 2 / 4 / 4 / 5; margin: calc(2.6 * var(--u)) calc(2.6 * var(--u)) calc(1.4 * var(--u)); padding: 0 6px 18px; font-size: max(18px, 1.15 * var(--u)); }
-  .velhas .corpo h2 { font-size: max(18px, 1.5 * var(--u)); }
-  .velhas > footer { grid-area: 5 / 4; align-self: stretch; justify-self: stretch; width: auto; padding: 0; }
-  .velhas > footer .ui-placa { --q: calc(.4 * var(--u)); width: min(100%, calc(68 * var(--q))); }
-  /* no computador, nenhum texto abaixo de 18px (PRD §16.3) */
-  .velhas .v-rot, .velhas .cab .etq { font-size: 18px; }
-  .velhas > footer .ui-placa .ui-t1 { font-size: max(18px, 3.2 * var(--q)); }
-}
+/* Desafios da Velha (vd-c, decisão 27): uma Velha por folheto. Parede, barbante, folheto e livreto vêm de abertura.css; topo, setas e bolinhas, de escolha.css.
+   Primeiro o celular em pé; depois o deitado e o computador. */
+.tela.desafios::before { background: url(../arte/ui/gv-gelo.webp), url(../arte/ui/gv-reta.webp), url(../arte/ui/gv-eclipse.webp), url(../arte/ui/gv-pressa.webp), url(../arte/ui/gv-ladra.webp), url(../arte/ui/gv-desbotada.webp), url(../arte/ui/gv-risca.webp); }
+.gv-gelo { background-image: url(../arte/ui/gv-gelo.webp); } .gv-reta { background-image: url(../arte/ui/gv-reta.webp); } .gv-eclipse { background-image: url(../arte/ui/gv-eclipse.webp); }
+.gv-pressa { background-image: url(../arte/ui/gv-pressa.webp); } .gv-ladra { background-image: url(../arte/ui/gv-ladra.webp); } .gv-desbotada { background-image: url(../arte/ui/gv-desbotada.webp); }
+.gv-risca { background-image: url(../arte/ui/gv-risca.webp); }
+/* Dona Risca antes das 6 letras: quadro todo preto de beirada irregular, sem silhueta */
+.ds-preto { background: var(--tinta); clip-path: polygon(1% 2%, 18% .5%, 37% 1.8%, 61% .3%, 82% 1.6%, 99% .8%, 98.4% 24%, 99.6% 47%, 98.2% 71%, 99.2% 98.5%, 76% 99.6%, 52% 98.3%, 29% 99.5%, .8% 98.6%, 1.8% 73%, .4% 49%, 1.6% 26%); }
 
-/* celular em pé (UX de dez/2026): barra única (voltar de madeira e título), as seis molduras com plaqueta, cera e alfinete, a folha sem rolagem e a placa de couro. Mesma condição de campo-pe.css */
+.desafios .topo { height: calc(15.7dvh - var(--u)); }
+.desafios .ab-folha { translate: var(--dx, 0px) 0; touch-action: pan-y; user-select: none; font-family: var(--letra-titulo); font-weight: 500; font-size: max(14px, min(4.1vw, 2.15dvh)); line-height: 1.2; }
+/* a gravura é quem encolhe: o texto fica inteiro e reparte a sobra */
+.ds-quadro { flex: 0 1 calc(var(--w) * .865); min-height: 0; display: flex; justify-content: center; }
+.ds-fig { position: relative; height: 100%; aspect-ratio: 1; }
+.ds-fig > .ab-g { position: absolute; inset: 0; background-position: center; }
+.ds-tx { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: .25em; padding: .25em 7% 0; text-align: center; text-wrap: balance; }
+.ds-tx h2 { margin: 0; font: 700 clamp(20px, min(6.8vw, 3.6dvh), 34px)/1.1 var(--letra-titulo); }
+.ds-tx p { margin: 0; }
+/* 6 letras, o vão e o O. Ganha: cheia de tinta; a da página: contorno por fora; o O por ganhar: tracejado */
+.ds-nome { display: flex; justify-content: center; gap: .3em; padding: 3px 0; --q: clamp(23px, min(7.4vw, 4.2dvh), 40px); }
+.ds-nome i { display: grid; place-items: center; width: var(--q); height: var(--q); border: 2px solid var(--tinta); border-radius: 5px 4px 6px 4px; font: normal 800 calc(var(--q) * .62)/1 var(--letra-titulo); }
+.ds-nome i.on { background: var(--tinta); color: #F0E0BE; }
+.ds-nome i.aqui { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.ds-nome i.sete { margin-left: .5em; border-style: dashed; }
+.ds-nome i.sete.on { border-style: solid; }
+.desafios .ds-tx .ui-tinta { align-self: center; width: 100%; min-height: 48px; margin: 0; font-size: clamp(20px, 6.4vw, 28px); }
+.desafios .ui-tinta[aria-disabled="true"] { opacity: .45; filter: none; }
+.desafios .ds-tx .ui-tinta:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+/* derrotada: o selo de cera no canto da gravura, com a palavra numa etiqueta */
+.ds-selo { position: absolute; right: -5%; bottom: -3%; display: grid; justify-items: center; width: 34%; pointer-events: none; }
+.ds-selo::before { content: ""; width: 76%; aspect-ratio: 256 / 249; background: url(../arte/ui/selo-cera.webp) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
+.desafios .seta { flex: none; }
+.ds-selo b { position: relative; z-index: 1; margin-top: -18%; padding: 0 4px; border: solid transparent; border-width: 5px 7px; border-image: url(../arte/ui/etiqueta.webp) 45 40 fill / 5px 7px stretch; background: var(--forro-etiqueta); color: #3A2615; font: 700 13px/1.2 var(--letra-texto); white-space: nowrap; }
+.desafios .nav { position: absolute; z-index: 2; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); width: calc(48vw + 44px); height: 44px; translate: -50% 0; display: flex; align-items: center; justify-content: space-between; }
+
 @media (max-aspect-ratio: 4/5) {
-  .tela.velhas { grid-template-rows: 56px auto minmax(0, 1fr) auto; padding: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
-  .velhas::after { display: none; }
-  .velhas::before { border-width: 20px; border-image-width: 26px; }
-  .tela.velhas > header { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 6px; padding: env(safe-area-inset-top, 0px) 0 0; }
-  .velhas > header > h1 { text-align: center; font: 700 clamp(20px, 5.6vw, 28px)/1 var(--letra-titulo); letter-spacing: .02em; color: #F3D98B; text-shadow: 0 3px 0 rgba(40, 20, 8, .85); }
-  .velhas .molduras { gap: 10px 8px; padding: 6px 6px 12px; }
-  .velhas .moldura { width: min(100%, calc(19dvh * 372 / 531)); }
-  .velhas .moldura[aria-pressed="true"] { transform: translateY(-1%) scale(1.03); }
-  .velhas .corpo { margin: 8px 8px 12px; padding: 0 2px 8px; }
-  .velhas > footer { width: 100%; padding: 8px 0 0; }
+  .desafios .ab-folha { height: calc(80.7dvh - 52px - env(safe-area-inset-bottom, 0px)); padding: calc(var(--w) * .055) 0 calc(var(--w) * .07); }
+  .desafios .ab-viz { height: calc(80.4dvh - 52px - env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-aspect-ratio: 4/5) and (max-height: 700px) {
-  .tela.velhas { grid-template-rows: 52px auto minmax(0, 1fr) auto; }
-  .velhas .molduras { gap: 6px 6px; padding: 2px 6px 8px; }
-  .velhas .moldura { width: min(100%, calc(17dvh * 372 / 531)); }
-  .velhas .corpo { margin: 4px 6px 8px; }
-  .velhas .cab h2 { font-size: 1.25em; }
-  .risca-box { padding: 6px 10px; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; font-size: 14px; }
-  .velhas .nome { margin: 4px 0; }
+  .desafios .ab-folha { padding: calc(var(--w) * .045) 0 calc(var(--w) * .05); line-height: 1.1; }
+  .desafios .ds-tx { gap: .15em; }
+  .desafios .ds-tx .ui-tinta { min-height: 44px; }
+}
+
+/* deitado: o livreto, com a gravura na página esquerda e o texto na direita */
+@media (min-aspect-ratio: 4/5) {
+  .tela.desafios { --l: min(90vw, 125dvh); --topo: max(118px, calc(50dvh - var(--l) * .29)); }
+  .desafios .ab-folha { font-size: max(15px, calc(var(--l) * .024)); }
+  .ds-quadro { position: absolute; left: 3.3%; top: 9.7%; width: 43.3%; height: 80.5%; align-items: center; }
+  .ds-fig { width: 100%; height: auto; }
+  .ds-tx { position: absolute; left: 52%; top: 7%; bottom: 7%; width: 44%; padding: 0; }
+  .ds-tx h2 { font-size: max(20px, calc(var(--l) * .038)); }
+  .ds-nome { --q: max(26px, calc(var(--l) * .042)); }
+  .desafios .ds-tx .ui-tinta { min-height: max(48px, calc(var(--l) * .061)); font-size: max(20px, calc(var(--l) * .03)); }
+  .desafios .nav { top: calc(var(--topo) + var(--l) * .6047); bottom: auto; width: max(260px, calc(var(--l) * .34)); }
+}
+/* computador: título acima do barbante e o livreto um pouco menor, para as setas caberem embaixo em 16:9 */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .tela.desafios { --l: calc(63 * var(--p)); --topo: calc(13.7 * var(--p)); }
+  .desafios .ab-folha { font-size: max(18px, calc(1.6 * var(--p))); }
+  .ds-selo b { font-size: max(18px, calc(1.3 * var(--p))); }
+  .desafios .seta { background-size: max(28px, calc(2.3 * var(--p))) auto; }
+  .desafios .pontos { gap: calc(.7 * var(--p)); }
+  .desafios .pontos i { width: max(10px, calc(.9 * var(--p))); height: max(10px, calc(.9 * var(--p))); }
 }
