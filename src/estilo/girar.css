@@ -7,7 +7,7 @@
   .girar-c .ui-titulo { font-size: clamp(18px, 4.4vw, 26px); }
   .girar-ic { flex: none; display: grid; place-items: center; width: 76px; height: 76px; }
   /* o celular desenhado deitado gira para ficar em pé */
-  .girar-fone { position: relative; width: 70px; height: 38px; border: 4px solid var(--tinta); border-radius: 8px; animation: girar-fone 2.6s ease-in-out infinite; }
+  .girar-fone { position: relative; width: 70px; height: 38px; border: 4px solid var(--tinta); border-radius: 8px; animation: girar-fone var(--t-girar) ease-in-out infinite; }
   .girar-fone::after { content: ""; position: absolute; right: 4px; top: 50%; width: 4px; height: 12px; margin-top: -6px; border-radius: 2px; background: var(--tinta); }
 }
 @keyframes girar-fone { 0%, 25% { rotate: 0deg; } 65%, 100% { rotate: -90deg; } }

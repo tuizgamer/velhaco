@@ -5,6 +5,7 @@ import { gravar, guardarPartida, ler } from '../meta/perfil.js';
 import { setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
 import { music, setMusicVol } from '../som/musica.js';
 import { t } from '../i18n.js';
+import { tempo } from './tempos.js';
 import { esc } from '../pecas/esc.js';
 import { quadroPausa, quadroRegras } from '../pecas/quadros.js';
 export const ondeVai = run => ({ play: 'partida', shop: 'mascate', map: 'mapa', event: 'evento', lost: 'fim', victory: 'fim' })[run.phase];
@@ -40,6 +41,29 @@ export function ligar(el, html, agir, depois) {
   desenhar();
   dizer(el.querySelector('h1')?.textContent ?? '');
   return { desenhar, soltar: () => { vivo = false; el.removeEventListener('click', clique); } };
+}
+
+// o aparelho pede menos movimento (o menu DEV pode ignorar o pedido, para testar)
+export const semMovimento = () => matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('com-mov');
+
+// Troca de tela com a imagem escurecendo: espera a animação de saída, escurece, chama `trocar` e clareia. Toque ou tecla no meio pula para o fim.
+// Vale também com movimento reduzido: só muda a luz, nada anda.
+export function esmaecer(trocar, { espera = 0, dura }) {
+  const tela = document.getElementById('tela'), veu = document.createElement('div');
+  veu.className = 'veu';
+  document.body.append(veu);
+  tela.inert = true; // a tela que sai não recebe mais nada
+  const escurece = veu.animate({ opacity: [0, 1] }, { delay: espera, duration: dura, fill: 'both' });
+  const pular = e => { e.preventDefault(); e.stopPropagation(); if (!e.repeat) escurece.finish(); };
+  veu.addEventListener('click', pular);
+  addEventListener('keydown', pular, true);
+  escurece.onfinish = () => {
+    removeEventListener('keydown', pular, true);
+    veu.style.pointerEvents = 'none';
+    tela.inert = false;
+    trocar();
+    veu.animate({ opacity: [1, 0] }, { duration: tempo('clarear'), fill: 'both' }).onfinish = () => veu.remove();
+  };
 }
 
 // Tela cheia: instalado o app já abre assim ('app'); no navegador vale a Fullscreen API ('api'); no iPhone/iPad só a dica de instalar ('ios').
@@ -94,7 +118,7 @@ export const instalar = () => { const e = oferta; oferta = null; e?.prompt().cat
 // Quadros de Pausa (☰) e Regras (?), dentro e fora da partida (a partida e o Mascate usam os mesmos): cada tela dá os dois <dialog> e o que muda de uma para outra (`info`).
 // escala das animações: 1 normal, 0,5 e 0 = rápidas (opção Animações rápidas)
 export const leVeloz = () => ({ 1: 1, 2: 0.5, 0: 0 })[ler('velhaco.anim')] ?? 1;
-export const lerDicas = () => ler('velhaco.dicas') === '1'; // prévia de sinais e pontos nas casas vazias; desligada até o jogador pedir
+export const lerDicas = () => ler('velhaco.dicas') === '1'; // Ajuda de campo: onde a carta cabe, sinais e pontos nas casas vazias; desligada até o jogador ligar na Pausa
 
 // interruptores de Música e Efeitos: desligar zera o volume e guarda o último, ligar volta a ele (padrões do jogo: 5 e 10)
 const SOM = { mus: { set: setMusicVol, get: () => music.vol, ult: 5 }, sfx: { set: setSfxVol, get: () => vol.sfx, ult: 10 } };

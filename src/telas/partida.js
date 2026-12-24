@@ -22,7 +22,8 @@ import { FORMAS, cartaForma } from '../pecas/formas.js';
 import { lousa, lousaTopo, trilha } from '../pecas/lousa.js';
 import { tampaArte } from '../pecas/tampinha.js';
 import { colecao, encerrar, gravar, guardarPartida, jogou, ler, novaPartida, partidaSalva, semente, ver } from '../meta/perfil.js';
-import { criarPausa, ganhou, leVeloz, lerDicas, ondeVai } from './base.js';
+import { tempo } from './tempos.js';
+import { criarPausa, ganhou, leVeloz, lerDicas, ondeVai, semMovimento } from './base.js';
 import { falar, snd } from '../som/efeitos.js';
 import { music } from '../som/musica.js';
 
@@ -103,7 +104,7 @@ export function montar(el, params, ir) {
   // "Fase completa" ou "Fases 1 a 3 completas", com o que rendeu
   const ganho = () => (run.gains.pulo ? t('pt.fase.pulo', { a: run.blind + 1 - run.gains.pulo, b: run.blind + 1, n: run.gain }) : t('pt.fase.ok', { n: run.gain }));
   const faseTxt = () => t('in.phase', { n: run.blind + 1, max: TARGETS.length }).replace(run.endless ? /\/\d+$/ : '', '');
-  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduz = semMovimento();
   let chega = dona && !treino && !reduz; // a Velha da regra aparece atrás de Dona Risca só no 1º desenho da fase (sem movimento, nem aparece)
   // fase que acabou de abrir: a faixa aparece por 1 s e a linha de aviso conta o que a parada deu
   const nova = !treino && (!run.actions?.length || ['go', 'next'].includes(run.actions.at(-1).t)), levou = nova && run.map?.res.length ? `${t('mp.got')} ${run.map.res.map(ganhou).join(' · ')}` : '';
@@ -246,7 +247,7 @@ export function montar(el, params, ir) {
         for (const q of dele) for (const a of scoreShape(B2, n, q, 0, run.mods, rules).ag) vale.add(a.i);
         fant = { s: sinais(s), ctr: dele.some(q => q.k === 'Contraste'), pts: dele.length ? total(B2, n, f2, rules, run.mods) - antes : 0 };
       }
-      return casa({ i, n, c: x, foco: i === foco, alvo: alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), dica: ativa && sel != null && licao()?.go?.[1] === i, clr: !!anim?.f.clr?.includes(i), caiu: anim?.f.caiu?.[i], pop: anim?.f.pops?.[i], ligs: lig[i] });
+      return casa({ i, n, c: x, foco: i === foco, alvo: (dicas || treino) && alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), dica: ativa && sel != null && licao()?.go?.[1] === i, clr: !!anim?.f.clr?.includes(i), caiu: anim?.f.caiu?.[i], pop: anim?.f.pops?.[i], ligs: lig[i] });
     }).join('');
 
     const tamps = Array.from({ length: MAX_MODS }, (_, i) => {
@@ -344,7 +345,7 @@ export function montar(el, params, ir) {
       if (anim.f.shapes) { music.lvl = anim.f.lvl; snd('score', anim.f.lvl); if (anim.f.ctr.length) snd('contraste'); }
       if (parar && anim.f.shapes) { parar = false; lecionar(passo + 1); pausa = quadros; say(msg); return desenhar(); }
       desenhar();
-      timer = setTimeout(quadros, anim.f.wait * veloz * (reduz ? 0.5 : 1));
+      timer = setTimeout(quadros, tempo(anim.f.shapes ? 'pontos' : anim.f.caiu ? 'queda' : 'gelo') * veloz * (reduz ? 0.5 : 1));
     };
     quadros();
   }
@@ -391,7 +392,7 @@ export function montar(el, params, ir) {
     ag = [];
     usou(c);
     snd('place');
-    if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes, wait: 350 }); // o gelo racha antes de sumir
+    if (veloz && c.a === 'clear' && pre[i]?.x && !pre[i].a) res.frames.unshift({ board: pre.map((x, j) => (j === i ? { x: 1, q: 1 } : x)), score: antes }); // o gelo racha antes de sumir
     resolvido(res, antes, t('live.place', { card: nomeCarta(c), n: i + 1 }));
   }
   function descartar() {
@@ -474,7 +475,7 @@ export function montar(el, params, ir) {
   perto();
   const abriu = abrindo;
   desenhar();
-  if (abriu) setTimeout(() => tela.querySelector('.faixa-fase')?.remove(), 1000);
+  if (abriu) setTimeout(() => tela.querySelector('.faixa-fase')?.remove(), tempo('faixa'));
   if (treino) narrar();
   else say([abriu && `${faseTxt()}. ${t('mp.meta', { goal: run.target })}`, bossOf(run) && (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule, levou].filter(Boolean).join('. '));
   return () => { music.boss = 0; music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };

@@ -1,0 +1,32 @@
+// Tempos de todas as animações do jogo, em milissegundos: é o único lugar com esses números. O JS lê por `tempo(id)`; o CSS, pela variável --t-<id>.
+// Animação nova entra aqui (tests/tempos.test.js cobra) e aparece sozinha em DEV > Tempos.
+// id: [tela, o que é, valor]
+export const TEMPOS = {
+  grito: ['Título', 'Pitaco pisca e grita', 1000],
+  frase: ['Título', '"Toque para começar" pulsa', 3000],
+  sumir: ['Título', 'Escurecer até o menu', 1500],
+  espera: ['Menu', 'Câmera anda antes de escurecer', 400],
+  entrar: ['Menu', 'Escurecer até o jogo', 1500],
+  camera: ['Menu', 'Câmera entra na feira', 1900],
+  canto: ['Menu', 'Canto do folheto levanta', 260],
+  clarear: ['Todas', 'A tela nova clareia', 500],
+  folha: ['Todas', 'Folha de papel entra (pausa, regras)', 160],
+  girar: ['Todas', 'Aviso de virar o celular', 2600],
+  pontos: ['Partida', 'Cada forma pontuando', 600],
+  queda: ['Partida', 'Espera das cartas que caem', 300],
+  cair: ['Partida', 'Carta caindo', 250],
+  gelo: ['Partida', 'Gelo rachando', 350],
+  carimbo: ['Partida', 'Carimbo batendo', 180],
+  risca: ['Partida', 'Dona Risca chega', 1800],
+  faixa: ['Partida', 'Faixa de abertura da fase', 1000],
+  dica: ['Tutorial', 'Carta e casa da dica pulsam', 1000],
+};
+const mudados = {};
+export const tempo = id => mudados[id] ?? TEMPOS[id][2];
+const escrever = id => document.documentElement.style.setProperty('--t-' + id, tempo(id) + 'ms');
+export const aplicarTempos = () => Object.keys(TEMPOS).forEach(escrever);
+// só o menu DEV chama; null volta ao padrão
+export function ajustarTempo(id, ms) {
+  if (ms === null) delete mudados[id]; else mudados[id] = ms;
+  escrever(id);
+}

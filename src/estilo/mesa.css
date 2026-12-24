@@ -69,7 +69,7 @@ html.rola { background: var(--fundo); }
 .fala { box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
 
 /* treino: no celular, o bilhete entra no lugar das tampinhas */
-.dica { animation: dica 1s ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
+.dica { animation: dica var(--t-dica) ease-in-out infinite; outline: 4px dashed #fff; outline-offset: 1px; z-index: 5; }
 .carta.dica::after, .casa.dica::after { content: "▼"; position: absolute; inset: auto 0 auto 0; top: -6px; width: auto; height: auto; background: none; color: #fff; font-size: 22px; line-height: 1; text-align: center; text-shadow: 0 0 4px #000, 0 0 4px #000; }
 @keyframes dica { 50% { outline-color: #f2a71b; } }
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
@@ -109,7 +109,7 @@ html.rola { background: var(--fundo); }
 .faixa-fase { display: flex; flex-direction: column; align-items: center; gap: .12em; box-sizing: border-box; width: 100%; padding: .7em 1em; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(16, 18, 26, .92) 18% 82%, transparent); color: var(--giz); font: 400 clamp(20px, 3.2vmin, 34px)/1.1 var(--letra-giz); text-align: center; text-shadow: var(--sombra-giz); }
 .faixa-fase b { font-size: 2em; font-weight: 400; line-height: 1; }
 .faixa-fase i { font-style: normal; color: #f2d28f; }
-.partida > .faixa-fase { position: absolute; z-index: 31; left: 0; top: 45.85%; translate: 0 -50%; animation: faixa-fase 1s ease-out both; }
+.partida > .faixa-fase { position: absolute; z-index: 31; left: 0; top: 45.85%; translate: 0 -50%; animation: faixa-fase var(--t-faixa) ease-out both; }
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .partida > .faixa-fase { left: 50%; top: 39.26%; translate: -50% -50%; width: 42%; font-size: clamp(22px, 4.4vmin, 46px); } }
 .partida > .faixa-fase.dona { top: 78%; } /* embaixo dos dois retratos */
 @keyframes faixa-fase { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }

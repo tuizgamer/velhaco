@@ -43,7 +43,9 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 18 | **Sistema de design (23/12/2026):** as regras que as telas aprovadas já seguem estão reunidas na §16.3. Tela nova parte dela |
 | 19 | **Papel, moeda, giz e letras na rua (23/12/2026):** (a) Pausa, Regras e Extrato da fase continuam em **papel**, porque o jogador tira uma folha para anotar durante a partida, mas sem couro, com o botão principal em tinta dentro da própria folha e com o tamanho próprio de cada tela; (b) título a giz no que é pedra ou lousa, Fraunces no que é letreiro (MASCATE e o toldo); (c) **uma moeda só**, um objeto físico de latão, que na partida fica pousada no chão; (d) um tom de giz só, com três forças por transparência; (e) texto de pelo menos 18 px no computador. Regras na §16.3. **Muda a decisão 14:** nos quadros da partida, a placa de couro sai |
 | 20 | **Botões do Mascate (23/12/2026, VEL-134):** o jogador perdia a compra porque comprar, rerrolar e seguir eram três tábuas iguais. Agora cada ação é um objeto da cena: comprar e vender = etiqueta grande de papel, embaixo à direita, que só existe com algo escolhido; seguir = giz na pedra, embaixo à esquerda, e diz SEGUIR SEM COMPRAR enquanto não houve compra; rerrolar = etiqueta pequena na caixinha do Pitaco. **Rerrolar também pede confirmação:** o 1º toque explica na lousa o que muda e quanto custa a próxima vez; o 2º, na etiqueta grande, vale. O Mascate continua com 3 Trapaças + 1 Molde. Imagem aprovada: `referencias-design/campo-ideias/ms-botoes-a-computador-novo` |
+| 21 | **Logo, Título e menu novos (23/12/2026, VEL-135):** (a) logo a giz (`lg-final-novo`), sozinho no menu; (b) Título com o logo 7C, o Pitaco dentro do O, e a feira longe, escura, com luzes fracas. **O 7B nunca é usado**; (c) no toque, o Pitaco pisca e grita, a tela escurece e vem o menu; (d) menu de folhetos de cordel presos a um barbante (`mn-3`), no computador e no celular; (e) CONTINUAR, JOGAR e Nova partida aproximam a câmera da gravura da feira, a tela escurece e vem a tela seguinte. O escurecer dura 1,5 segundo nas duas passagens. Animações rápidas: escurece bem mais depressa. Aparelho com movimento reduzido: a câmera não anda, mas a tela escurece e o Pitaco pisca. Todo tempo de animação fica numa tabela só (`src/telas/tempos.js`) e muda pelo menu DEV. Imagens: `referencias-design/logo-e-menu/`. Substitui o Caderno aberto (item 14 da §16.9) e o baú (item 31) |
 | 22 | **Botões e progresso do tutorial (23/12/2026, VEL-136):** as tábuas saem do chão. (a) Na lousa, as ações são a giz e ficam dentro dela: SEGUIR = faixa cheia de giz com letra escura, no pé à direita; Voltar = texto a giz, no pé à esquerda; Pular capítulo = texto no alto à direita, longe do polegar. (b) O progresso conta passos, não só capítulos: ✓ no capítulo feito, uma barra que enche a cada passo no atual e um anel em cada um que falta, na lousa e no bilhete (no bilhete, com metade da largura). Ao rever um capítulo só, aparece apenas a barra dele. (c) Voltar leva à **lousa anterior** e zera os pontos do treino. (d) No campo, o Pitaco fica grande: no computador, de pé no bilhete, na pedra do Extrato, que some durante o treino; no celular, com a cabeça para fora do papel. (e) A faixa da conta sai do treino, porque a fala já diz a conta. Aprovado na prévia, sem imagem nova |
+| 24 | **Escolher antes de confirmar (23/12/2026):** no Caminho da Feira e no Evento nada vem marcado, e a placa de confirmar fica apagada e escura até o jogador tocar numa opção (com uma opção só, ela já vem marcada). O mouse em cima mostra o contorno de giz. A **ajuda de campo** (onde a carta cabe, sinais e pontos) nasce desligada e se liga na Pausa; no tutorial ela aparece sempre |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -965,8 +967,8 @@ O chão da rua, visto de cima, com tudo escrito a giz (22/12/2026, VEL-119). Ima
 
 | Tela | Onde acontece | Precisa mostrar |
 |---|---|---|
-| **Título** | Baú fechado, lamparina acesa | Logo, "Toque para começar" |
-| **Menu** | Tampa aberta, Caderno na folha de rosto | Continuar, Jogar, Armazém, Caderno, Opções, saldo, letras já ganhas |
+| **Título** | A feira à noite, longe, com luzes fracas (decisão 21) | Logo com o Pitaco no O, "Toque para começar" |
+| **Menu** | Folhetos de cordel presos a um barbante, na parede de tábuas (decisão 21) | Folheto do meio: a gravura da feira, Continuar ou Jogar com a fase, Nova partida. Os outros: Desafios, Armazém, Caderno, Regras. Nos cantos: Opções, som, tela cheia e saldo |
 | **Escolha do baralho** | 4 baralhos sobre a mesa | Baralho, regra em 1 linha, 6 espaços, degrau da Ladeira |
 | **Partida** | O chão da rua | §15.1 |
 | **Tutorial: explicação** | A rua da Feira, o Pitaco apontando para um cavalete de giz largo (decisões 17 e 22 da §0) | Capítulo e progresso (✓, barra por passo e anel), título, desenho, texto; Pular capítulo no alto, Voltar e SEGUIR no pé da lousa. São 22 explicações, 10 delas só com texto |
@@ -1008,7 +1010,7 @@ Feito em 23/12/2026 (VEL-57). Passando pelo Mascate, o caminho é: **ir ao mapa,
 - **Com uma só fase possível, o jogo entra nela direto** ao sair da parada (Mascate, evento, Banco ou Tesouro). O mapa só volta quando há escolha: a fase normal ou a difícil.
 - **A fase abre com uma faixa de 1 segundo** de giz sobre o tabuleiro: número da fase, meta e nome da Velha. Ela não segura o toque, e o que diz continua escrito na tela. Voltar do mapa ou da pausa não a repete.
 - **O que a parada deu** ("Você levou: …") aparece na linha de aviso da partida até a 1ª jogada, já que o mapa não volta para contar.
-- Comprar continua em dois toques (escolher e confirmar): na conta toque a toque, são 5 em vez de 6.
+- Parada e compra continuam em dois toques cada (escolher e confirmar, VEL-135). Na conta toque a toque, são 6; sem esta mudança, seriam 7.
 
 ### 15.8 Sensação de jogo
 
@@ -1712,7 +1714,7 @@ SHAPES: simple, rounded, handwritten and very easy to read at small size. The 1 
 No other letters, no words, no labels, no glow, no outline, no shadow, no watermark.
 ```
 
-**14. Menu inicial.** É a mesma mesa em outra posição, com o **Caderno aberto** no meio, como na referência antiga do menu (`velhaco_design_menuprincipal_v2.jpeg`). As páginas vêm **vazias**: o código escreve os itens, porque eles mudam com o idioma e com a partida salva. A gralha também não vem na pintura: ela entra por cima, com as poses aprovadas, para piscar e falar. Página da esquerda: Continuar e Jogar. Página da direita: Desafios da Velha, Armazém, Caderno, Tutorial, Regras e Opções. O Banco fica no pé da página, com uma tampinha. **Recebidas em 19/12/2026** (`v2_menu_pc.jpg`, `v2_menu_celular.jpg` e `v2_logo.jpg`) e já no jogo. O logo entra inteiro; separar as 7 letras, para ganhar uma a uma, fica no VEL-67.
+**14. Menu inicial.** **Trocado em 23/12/2026 pela decisão 21.** É a mesma mesa em outra posição, com o **Caderno aberto** no meio, como na referência antiga do menu (`velhaco_design_menuprincipal_v2.jpeg`). As páginas vêm **vazias**: o código escreve os itens, porque eles mudam com o idioma e com a partida salva. A gralha também não vem na pintura: ela entra por cima, com as poses aprovadas, para piscar e falar. Página da esquerda: Continuar e Jogar. Página da direita: Desafios da Velha, Armazém, Caderno, Tutorial, Regras e Opções. O Banco fica no pé da página, com uma tampinha. **Recebidas em 19/12/2026** (`v2_menu_pc.jpg`, `v2_menu_celular.jpg` e `v2_logo.jpg`) e já no jogo. O logo entra inteiro; separar as 7 letras, para ganhar uma a uma, fica no VEL-67.
 
 **14a. Menu no computador, 2K.** Anexe, nesta ordem: `v2_campo2_pc.jpg` e `v2_peca_caderninho.jpg`.
 
@@ -2596,7 +2598,7 @@ Colors: pale blue, white and dark blue ink only. No magenta inside the blocks.
 No table, no cards, no hands, no text, no letters, no numbers, no logo, no watermark.
 ```
 
-**31. Tela de Título.** Pedido e recebido em 20/12/2026 (`v2_titulo_pc.jpg` e `v2_titulo_celular.jpg`), no jogo. Aparece uma vez por visita, antes do menu ou da abertura. O baú fechado, com a luz da Feira escapando pela fresta, e a lamparina acesa. O logo e "Toque para começar" não vêm na pintura: o código os põe por cima. O mesmo baú da abertura.
+**31. Tela de Título.** **Trocada em 23/12/2026 pela decisão 21.** Pedido e recebido em 20/12/2026 (`v2_titulo_pc.jpg` e `v2_titulo_celular.jpg`), no jogo. Aparece uma vez por visita, antes do menu ou da abertura. O baú fechado, com a luz da Feira escapando pela fresta, e a lamparina acesa. O logo e "Toque para começar" não vêm na pintura: o código os põe por cima. O mesmo baú da abertura.
 
 **31a. Título no computador, 2K.** Anexe, nesta ordem: `v2_abertura_4.jpg` e `v2_menu_pc.jpg`.
 

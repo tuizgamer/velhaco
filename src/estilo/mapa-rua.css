@@ -28,6 +28,8 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
 .trilha .pl-d { display: none; }
 .trilha li.dif > .pl-d { display: block; position: absolute; z-index: 2; left: calc(50% + 7.7 * var(--u)); top: calc(50% + 3 * var(--u)); width: calc(4.3 * var(--u)); height: calc(7.4 * var(--u)); translate: -50% -50%; background: url(../arte/ui/mp-lampiao.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 calc(.9 * var(--u)) rgba(255, 110, 50, .55)); }
 /* passo da fase: as três linhas no lugar da pintura */
+/* sem nada marcado, a tábua fica apagada */
+.mapa > footer .ui-placa[aria-disabled="true"] { opacity: 1; filter: brightness(.45) saturate(.6); cursor: default; }
 .na-parada .p-c { display: none; }
 .na-fase .parada :is(.p-i, .p-t) { display: none; }
 .p-c { position: absolute; inset: 0; display: block; pointer-events: none; }
@@ -88,8 +90,8 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .mapa .parada[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0278 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0278 * var(--sw)) stretch; pointer-events: none; }
   .mapa .parada:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
 
-  .c-fase { top: 29%; font-size: max(16px, calc(.057 * var(--sw))); font-weight: 800; }
-  .c-meta { top: calc(55% - .5em); translate: -50% 0; overflow-wrap: anywhere; white-space: normal; text-align: center; text-wrap: balance; font-size: max(13px, calc(.0393 * var(--sw))); font-weight: 600; }
+  .c-fase { top: 29%; font-size: max(15px, calc(.047 * var(--sw))); font-weight: 800; }
+  .c-meta { top: calc(55% - .5em); translate: -50% 0; overflow-wrap: anywhere; white-space: normal; text-align: center; text-wrap: balance; font-size: max(13px, calc(.035 * var(--sw))); font-weight: 600; }
   .c-premio { top: 79%; margin-left: calc(.012 * var(--sw)); color: #f2d28f; font-size: max(13px, calc(.036 * var(--sw))); font-weight: 800; }
   /* com a regra da Velha: tudo em coluna, menor, e a pedra um pouco mais alta */
   .mapa .parada:has(.com-velha) { top: calc(var(--tb) + .724 * var(--sb)); height: calc(.182 * var(--sb)); }
@@ -98,11 +100,12 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .com-velha .c-fase { font-size: max(15px, calc(.047 * var(--sw))); }
   .com-velha .c-meta, .com-velha .c-premio { margin: 0; font-size: max(13px, calc(.033 * var(--sw))); }
   .com-velha .c-premio { max-width: none; } /* o nome mais comprido passa um pouco, por igual dos dois lados */
-  .p-c.com-velha > .c-velha,
+  .p-c.com-velha > .c-velha { font-size: max(13px, calc(.033 * var(--sw))); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
+
   /* passo da parada: o medalhão meio para fora da pedra, o nome e a descrição */
   .na-parada .p-i { position: absolute; left: 50%; top: calc((.7219 - .7414) * var(--sb)); translate: -50% -50%; width: calc(.16 * var(--sw)); height: calc(.16 * var(--sw)); pointer-events: none; }
   .na-parada .p-t { position: absolute; inset: 0; display: block; pointer-events: none; }
-  .p-t b { position: absolute; left: 0; right: 0; top: 35%; translate: 0 -50%; font-size: max(16px, calc(.0495 * var(--sw))); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .p-t b { position: absolute; left: 0; right: 0; top: 35%; translate: 0 -50%; font-size: max(15px, calc(.042 * var(--sw))); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
   .p-t span { position: absolute; left: 1%; right: 1%; top: 46%; font-size: max(13px, calc(.033 * var(--sw))); font-weight: 600; line-height: 1.16; text-wrap: balance; }
 
   /* só olhar: a fase atual na pedra da esquerda, o aviso na da direita */
@@ -159,27 +162,29 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .mapa .parada:nth-child(1), .pd-nota.e { left: 4.7%; }
   .mapa .parada:nth-child(2), .mapa .mp-ro { left: 35.12%; }
   .mapa .parada[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; pointer-events: none; }
+  .mapa .parada:not([aria-pressed="true"]):hover::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; opacity: .5; pointer-events: none; } /* o mouse em cima: o mesmo giz, mais fraco */
   .mapa .parada:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
 
   /* passo da fase: as linhas no meio da pedra */
   .p-c { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: calc(.007 * var(--sw)); }
   .p-c > * { position: static; translate: none; }
-  .c-fase { font-size: calc(.032 * var(--sw)); font-weight: 800; }
-  .c-meta { font-size: max(14px, calc(.0198 * var(--sw))); font-weight: 600; white-space: normal; text-wrap: balance; }
-  .c-premio { color: #f2d28f; font-size: max(14px, calc(.021 * var(--sw))); font-weight: 800; }
+  .c-fase { font-size: calc(.023 * var(--sw)); font-weight: 800; }
+  .c-meta { font-size: max(14px, min(18px, .0198 * var(--sw)), .0135 * var(--sw)); font-weight: 600; white-space: normal; text-wrap: balance; }
+  .c-premio { color: #f2d28f; font-size: max(14px, min(18px, .021 * var(--sw)), .014 * var(--sw)); font-weight: 800; }
   .mapa .parada:has(.com-velha) { top: 77.4%; height: 19.2%; } /* com a regra: um pouco mais alta */
   .com-velha { gap: 1px; padding: 0 3%; }
-  .com-velha .c-fase { font-size: calc(.025 * var(--sw)); }
-  .com-velha .c-meta, .com-velha .c-premio { font-size: max(14px, calc(.0165 * var(--sw))); }
-  .p-c.com-velha > .c-velha,
+  .com-velha .c-fase { font-size: calc(.02 * var(--sw)); }
+  .com-velha .c-meta, .com-velha .c-premio { font-size: max(14px, min(18px, .0165 * var(--sw)), .0125 * var(--sw)); }
+  .p-c.com-velha > .c-velha { font-size: max(14px, min(18px, .0148 * var(--sw)), .0118 * var(--sw)); font-weight: 600; line-height: 1.05; white-space: normal; text-wrap: balance; }
+
   /* passo da parada: o medalhão meio para fora da pedra, o nome e a descrição */
   .na-parada .p-i { position: absolute; left: 50%; top: 0; translate: -50% -50%; width: calc(.072 * var(--sw)); height: calc(.072 * var(--sw)); pointer-events: none; }
   .na-parada .p-t { position: absolute; inset: 0; display: block; pointer-events: none; }
-  .p-t b { position: absolute; left: 0; right: 0; top: 46%; translate: 0 -50%; font-size: calc(.025 * var(--sw)); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
-  .p-t span { position: absolute; left: 3%; right: 3%; top: 58%; font-size: max(14px, calc(.0142 * var(--sw))); font-weight: 600; line-height: 1.1; text-wrap: balance; }
+  .p-t b { position: absolute; left: 0; right: 0; top: 46%; translate: 0 -50%; font-size: calc(.0175 * var(--sw)); font-weight: 800; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+  .p-t span { position: absolute; left: 3%; right: 3%; top: 58%; font-size: max(14px, min(18px, .0142 * var(--sw)), .0115 * var(--sw)); font-weight: 600; line-height: 1.1; text-wrap: balance; }
 
   /* só olhar: a fase atual na pedra da esquerda, o aviso na outra */
-  .mapa .mp-ro { top: 78.44%; translate: none; display: flex; align-items: center; justify-content: center; width: 27.46%; height: 17.13%; padding: 0 1%; font-size: max(14px, calc(.018 * var(--sw))); }
+  .mapa .mp-ro { top: 78.44%; translate: none; display: flex; align-items: center; justify-content: center; width: 27.46%; height: 17.13%; padding: 0 1%; font-size: max(14px, min(18px, .018 * var(--sw)), .0135 * var(--sw)); }
 
   /* a tábua à direita das pedras */
   #tela > .mapa > footer .ui-placa { position: absolute; left: 81.21%; top: 87%; translate: -50% -50%; display: grid; place-items: center; width: calc(.3 * var(--sw)); height: max(44px, .105 * var(--s)); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-image: none; background: none; isolation: isolate; }

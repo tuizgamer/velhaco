@@ -19,7 +19,9 @@ export function montar(el, { run, ver }, ir) {
     const v = x.boss && bossById(x.boss);
     return t('mp.n.' + x.k, { n: b + 1, goal: phaseTarget(run, b, x.k === 'dificil'), reward: DIFICIL.reward, boss: v?.name, rule: v?.rule });
   }
-  let sel = 0; // a opção marcada (a 1ª): tocar só marca, a placa CONFIRMAR é que vale
+  // a opção marcada: nenhuma até o jogador tocar, e a placa CONFIRMAR fica apagada. Com uma opção só não há o que escolher: já vem marcada
+  const inicial = () => (M.step === 'stop' ? M.stops[run.blind] : M.phases[run.blind + 1] ?? []).length === 1 ? 0 : null;
+  let sel = inicial();
   const opcao = (i, tipo, nome, texto, pe = '') => `<button class="parada pp" type="button" data-no="${i}" data-k="no${i}" aria-pressed="${i === sel}"><span class="p-i" data-m="${esc(tipo)}" aria-hidden="true"></span><span class="p-t"><b>${esc(nome)}</b><span>${esc(texto)}</span></span>${pe}</button>`;
   // o texto da pedra: "FASE n", a meta, o prêmio e a Velha
   function pedra(x, b, comRegra) {
@@ -45,7 +47,7 @@ export function montar(el, { run, ver }, ir) {
     }).join('');
     const rua = `<div class="rua" role="group" aria-label="${esc(t('mp.rua'))}"><ol class="trilha">${trilha}</ol></div>`;
     const topo = `<span class="mp-fundo" aria-hidden="true"></span>${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn mp-menu', a: 'menu' })}`;
-    const pe = ver ? placa(t('back'), '', { a: 'voltar' }, false, 'so-pe') : placa(t(parada ? 'mp.ok.stop' : 'mp.ok.phase'), '', { a: 'ok' }, false, 'seg');
+    const pe = ver ? placa(t('back'), '', { a: 'voltar' }, false, 'so-pe') : placa(t(parada ? 'mp.ok.stop' : 'mp.ok.phase'), '', { a: 'ok' }, sel === null, 'seg');
     return quadro({ cls: `balcao feira mapa ${parada ? 'na-parada' : 'na-fase'}` + (ver ? ' so-ver' : (fala ? ' leva' : '')), titulo: t('mp.title'), saldo: run.coins, voltar: false, topo, corpo: `<div class="mp-escolha">${escolha}</div>${rua}`, pe });
   }
   // o HTML não leva medidas (a CSP proíbe style): o centro de cada prato vai por variável, e o CSS usa os do desenho em uso
@@ -57,8 +59,8 @@ export function montar(el, { run, ver }, ir) {
     if (d.a === 'voltar') return ver ? ir('partida', { run }) : ir('menu');
     if (d.a === 'menu') return ir('menu');
     if (d.no != null) { sel = +d.no; return; }
-    if (d.a !== 'ok' || !apply(run, { t: 'go', no: sel })) return false;
-    sel = 0;
+    if (d.a !== 'ok' || sel === null || !apply(run, { t: 'go', no: sel })) return false;
+    sel = inicial();
     seguirCaminho(run, (tela, p) => tela !== 'mapa' && ir(tela, p)); // se ainda há fase a escolher, só redesenha (o foco fica)
   }, medir).soltar;
 }

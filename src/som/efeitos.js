@@ -38,7 +38,33 @@ function tone(f, d, ty, at) {
   o.stop(t + d);
 }
 
+// folha virando: chiado de papel que sobe quando ela levanta e desce quando assenta; uma nova corta a que ainda soa
+let chiado, calar;
+function folha() {
+  if (AC.state !== 'running') return; // passar o mouse não libera o áudio: sem isto as folhas se acumulariam até o 1º toque
+  calar?.();
+  if (!chiado) {
+    chiado = AC.createBuffer(1, AC.sampleRate * 0.3, AC.sampleRate);
+    chiado.getChannelData(0).forEach((_, i, a) => { a[i] = Math.random() * 2 - 1; });
+  }
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), corta = AC.createGain(), t = AC.currentTime, v = 0.0107 * vol.sfx / 10; // 35% da música da feira, medido com os volumes de fábrica
+  s.buffer = chiado;
+  f.type = 'bandpass';
+  f.Q.value = 0.6;
+  f.frequency.setValueAtTime(600, t);
+  f.frequency.linearRampToValueAtTime(2200, t + 0.13);
+  f.frequency.linearRampToValueAtTime(800, t + 0.3);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.1);
+  g.gain.linearRampToValueAtTime(v * 0.45, t + 0.18);
+  g.gain.linearRampToValueAtTime(0, t + 0.3);
+  s.connect(f).connect(g).connect(corta).connect(AC.destination);
+  s.start(t);
+  calar = () => { corta.gain.setTargetAtTime(0, AC.currentTime, 0.005); s.stop(AC.currentTime + 0.03); }; // some em 30 ms, sem estalo
+}
+
 const SFX = {
+  page: [[196, 0.04, 'triangle'], [131, 0.08, 'triangle']], // toque grave: Título, abertura e abas do Caderno
   sel: [[440, 0.05, 'sine']],
   place: [[220, 0.09, 'triangle'], [330, 0.07, 'triangle']],
   bad: [[140, 0.15, 'sawtooth']],
@@ -48,7 +74,6 @@ const SFX = {
   lose: [[392, 0.18, 'sawtooth'], [330, 0.18, 'sawtooth'], [262, 0.35, 'sawtooth']],
   beat: [[110, 0.12, 'sine'], [95, 0.16, 'sine']],
   contraste: [[523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [880, 0.2, 'triangle']],
-  page: [[196, 0.04, 'triangle'], [131, 0.08, 'triangle']], // papel virando
   tick: [[523, 0.07, 'square']],
   score: [[523, 0.09, 'triangle'], [659, 0.09, 'triangle'], [784, 0.14, 'triangle']],
 };
@@ -57,6 +82,7 @@ const SFX = {
 export function snd(k, lvl = 0) {
   if (sound.muted || !vol.sfx || !AC) return;
   try {
+    if (k === 'folha') return folha();
     (SFX[k] || []).forEach((n, i) => tone(n[0] * (k === 'score' || k === 'tick' ? 1 + 0.12 * lvl : 1), n[1], n[2], i * 0.08));
   } catch (e) { /* áudio indisponível: segue sem som */ }
 }
