@@ -1,7 +1,7 @@
 /* Evento e Banco no celular em pé: a barraca de feira (campo-ideias/ev1, 845 x 1500). Toldo, balcão, lousa e tábuas já estão pintados no
    fundo (mesa/barraca.webp): aqui só o texto por cima e as áreas de toque. left/top = x/845 e y/1500; tamanhos em --k (1 ponto da pintura).
    O computador segue em feira.css e evento.css. Depois de rua.css. */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   html:has(.evento) { background: #16213a url(../arte/mesa/barraca.webp) 0 0 / 100vw 100dvh no-repeat; } /* esticado: % da pintura = % da tela */
 
   #tela > .evento {
@@ -98,4 +98,10 @@
   html:has(.evento) .dev { top: 0; left: 50%; right: auto; bottom: auto; translate: -50% 0; opacity: .45; }
   html:has(.evento) .dev { font-size: 10px; }
   html:has(.evento) .dev summary { min-width: 44px; height: 24px; }
+}
+/* tablet em pé: opções do evento no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  #tela .evento .ev-falta { font-size: 16px; }
+  #tela .evento .ev-op > .ev-cap { font-size: max(18px, calc(24 * var(--k))); }
+  #tela .evento .ev-lista:has(> :nth-child(5)) > .ev-op.ev-op { font-size: max(18px, calc(27 * var(--k))); }
 }

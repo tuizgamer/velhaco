@@ -1,6 +1,6 @@
 /* Partida no celular em pé: cada item no centro que tem na pintura aprovada (campo-ideias/01b, 845 x 1500), escrito a giz no chão de pedra.
    left/top = x/845 e y/1500; tamanhos em --u (1 ponto da pintura). Só vale em pé; o computador é campo-pc.css e o que os dois têm igual, campo-giz.css. Depois de campo-giz.css. */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .raiz > .partida {
     --u: min(100dvh / 1500, 100vw / 760); --larg: min(35.9dvh, 68vw); --carta: min((93.4vw - 6.8vw) / 5, 12.8dvh * .768);
     height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); margin: env(safe-area-inset-top, 0px) 0 0; font: 600 calc(35 * var(--u))/1.2 var(--letra-texto);
@@ -130,4 +130,12 @@
   /* menu DEV: na pedra à direita */
   html:has(.partida) .dev { top: 23%; right: 2px; translate: 0 -50%; }
   html:has(.partida.tut) .dev { top: 11%; }
+}
+/* tablet em pé: a regra da Velha no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .raiz .partida.quadro.velha .lousinha { --rt: max(18px, 2.2vw); }
+  .raiz .partida.quadro .lousinha .tag { font-size: 15px; }
+  .raiz .partida.quadro .lousinha .barra { column-gap: 8px; }
+  /* a letra pela menor medida: só pela largura, "JOGADAS" encostava nas cartas */
+  .raiz .partida > .previa, .raiz .partida .cont { --u: min(100vw / 845, 100dvh / 1500); }
 }

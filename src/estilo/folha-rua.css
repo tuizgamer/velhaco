@@ -20,6 +20,7 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 .fr-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding-bottom: 4px; border-bottom: 2px solid var(--tinta); border-radius: 50% / 0 0 2px 2px; }
 .fr-topo h2 { font: 700 calc(var(--w) * .12)/1 var(--letra-titulo); text-transform: uppercase; }
 .fr-topo p { font-size: max(14px, calc(var(--w) * .046)); text-transform: uppercase; }
+.fr-topo .fr-pas { flex: 1 1 100%; font-size: max(14px, calc(var(--txt) * .85)); text-transform: none; }
 .fr-ajustes, .fr-acoes { display: grid; grid-auto-rows: minmax(var(--linha), auto); align-content: start; align-items: center; padding: calc(var(--w) * .015) 0; }
 .fr-acoes { border-top: 2px solid rgba(23, 19, 31, .7); }
 .ui-linha { display: grid; grid-template-columns: var(--ico) minmax(0, 1fr) auto; align-items: center; gap: calc(var(--w, 360px) * .022); }
@@ -30,7 +31,7 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 .ui-troca[aria-checked="true"] { background-image: url(../arte/ui/troca-on.webp); }
 .fr-acao, .folha-rua .bt.tela-cheia.rotulo { display: flex; align-items: center; justify-content: flex-start; gap: calc(var(--w) * .03); width: 100%; min-width: 0; min-height: var(--linha); height: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--tinta); font: 600 var(--txt)/1.2 var(--letra-texto); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fr-acao > span, .folha-rua .bt.tela-cheia > span { min-width: 0; padding-bottom: 2px; border-bottom: 2px solid rgba(23, 19, 31, .55); border-radius: 0 0 40% 60% / 0 0 2px 2px; }
-.fr-acao:hover > span, .folha-rua .bt.tela-cheia:hover > span { border-bottom-color: var(--tinta); }
+@media (hover: hover) { .fr-acao:hover > span, .folha-rua .bt.tela-cheia:hover > span { border-bottom-color: var(--tinta); } }
 .folha-rua .bt.tela-cheia.rotulo::before { flex: none; width: var(--ico); height: var(--ico); background-image: url(../arte/ui/tinta-tela-abrir.webp); }
 .folha-rua .bt.tela-cheia.rotulo[aria-pressed="true"]::before { background-image: url(../arte/ui/tinta-tela-sair.webp); }
 /* a dica de instalar do iPhone entra na própria folha, logo abaixo de Tela cheia */
@@ -61,15 +62,15 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 /* movimento reduzido: quem corta é base.css (menos com .com-mov) */
 dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
 @keyframes folha-entra { from { opacity: 0; translate: 0 12px; } }
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .folha-rua { --w: min(86vw, 460px); }
 }
 /* celular alto: sobrando tela, as linhas crescem e a folha toma ~3/4 da altura */
-@media (min-height: 701px) and (max-aspect-ratio: 4/5) {
+@media (min-height: 701px) and (max-aspect-ratio: 1/1) {
   .folha-rua { --linha: clamp(48px, 7dvh, 60px); }
 }
 /* tela baixa (360 x 640): o respiro encolhe primeiro */
-@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .folha-rua { --linha: 48px; padding-top: calc(var(--w) * .09); padding-bottom: calc(var(--w) * .05); }
   .folha-rua .fr-ajustes, .folha-rua .fr-acoes { padding: 2px 0; }
   .folha-rua .ui-tinta { min-height: 52px; margin-top: 4px; }
@@ -95,7 +96,7 @@ dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
 .folha-rua .rg-acoes .ui-ic { width: calc(var(--letra) * 1.8); height: calc(var(--letra) * 1.8); margin: 0 calc(var(--letra) * .25); }
 .folha-rua .regras-q + .ui-tinta { width: calc(var(--w) * .8); white-space: nowrap; font-size: clamp(17px, calc(var(--w) * .052), 28px); }
 
-@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .rg-corpo { line-height: 1.25; }
   .rg-corpo section { padding: 4px 0; }
   .rg-l, .ui-forma, .rg-acoes li { min-height: 28px; }
@@ -132,7 +133,7 @@ dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
     -webkit-mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat;
     mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat; mask-origin: border-box; }
   .folha-rua:not(.extrato) .fr-topo h2 { font-size: calc(var(--w) * .047); }
-  .fr-topo p { font-size: var(--txt); }
+  .fr-topo p, .fr-topo .fr-pas { font-size: var(--txt); }
   .folha-rua .dica-tela { font-size: var(--txt); }
   .fr-corpo { display: grid; grid-template-columns: 57% minmax(0, 1fr); margin-top: calc(var(--w) * .022); }
   .folha-rua .fr-ajustes { padding: 0 calc(var(--w) * .035) 0 0; }

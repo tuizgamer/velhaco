@@ -4,7 +4,7 @@
 .partida:has(> .obj) { isolation: isolate; }
 
 /* a cova de tampinha é talhada no chão da Velha (tamanho e lugar do furo do campo: campo-pc.css e campo-pe.css) */
-@media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+@media (max-aspect-ratio: 1/1), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .raiz .partida[data-chao] .tamps .tamp.vazia { background-image: url(../arte/ui/furo-relevo.webp); }
   .raiz .partida > .obj { display: block; position: absolute; z-index: -1; background-position: 0 0; background-size: 100% 100%; background-repeat: no-repeat; filter: drop-shadow(.3vmin .5vmin .4vmin rgba(0, 0, 0, .5)); }
 }
@@ -36,7 +36,7 @@
 
 /* celular em pé: a peça fica na borda esquerda, logo abaixo da lousinha, até 14% da largura.
    A Dona Risca e o prêmio são a mesa preta (campo-risca.css) */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   html:has(.partida[data-chao="gelo"]) { background-image: url(../arte/mesa/chao-gelo-cel.webp); }
   html:has(.partida[data-chao="reta"]) { background-image: url(../arte/mesa/chao-reta-cel.webp); }
   html:has(.partida[data-chao="eclipse"]) { background-image: url(../arte/mesa/chao-eclipse-cel.webp); }
@@ -92,3 +92,9 @@
 .partida[data-chao="ladra"] > .obj.mexe::after { animation: efeito var(--t-objeto) steps(7, jump-none), pulo var(--t-objeto); }
 @keyframes tremer { 10%, 26%, 42%, 58% { rotate: 3deg; } 18%, 34%, 50% { rotate: -3deg; } 66%, 100% { rotate: 0deg; } }
 @keyframes pulo { 0% { translate: 0 22%; animation-timing-function: ease-out; } 45% { translate: 0 -10%; animation-timing-function: ease-in; } 85%, 100% { translate: 0 12%; } }
+/* tablet em pé: o objeto pela altura, como as covas (só por vw ele cobria a lousinha) */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .raiz .partida:is([data-chao="eclipse"], [data-chao="desbotada"]) > .obj { --lg: min(18vw, 9.5dvh); }
+  .raiz .partida[data-chao="gelo"] > .obj { --lg: min(20vw, 12dvh); }
+  .raiz .partida[data-chao="pressa"] > .obj { --lg: min(24vw, 12.5dvh); }
+}

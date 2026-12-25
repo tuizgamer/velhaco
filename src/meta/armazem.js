@@ -3,7 +3,7 @@
 import { ECO } from '../content/economy.js';
 import { DECKS } from '../content/decks.js';
 import { hashSeed, int, shuffle } from '../engine/rng.js';
-import { grantCard, grantDeck, freeCount, ownsDeck, unlockedDeck } from './colecao.js';
+import { grantCard, grantDeck, freeCount, ownsDeck, temCampo, unlockedDeck } from './colecao.js';
 
 const edit = (st, f) => { const o = structuredClone(st); f(o); return o; };
 export const utcDay = (d = new Date()) => d.toISOString().slice(0, 10);
@@ -62,8 +62,14 @@ export function buyBack(st, id, bal) {
 }
 // equipa; tocar no equipado volta ao verso do baralho
 export const equipBack = (st, id) => (st.backs.own.includes(id) ? edit(st, o => { o.backs.eq = o.backs.eq === id ? '' : id; }) : st);
-// campo de prêmio (Dona Risca): equipar, ou tirar se já está
-export const equipField = st => (st.ach.includes('risca') ? edit(st, o => { o.campo = o.campo ? '' : 'risca'; }) : st);
+// campos da partida: os à venda e o prêmio (Dona Risca). Equipar o que já está em uso volta ao chão da rua
+export function buyField(st, id, bal) {
+  if (!Object.hasOwn(ECO.FIELD_PRICE, id)) return { why: 'nosale' };
+  if (temCampo(st, id)) return { why: 'owned' };
+  if (bal < ECO.FIELD_PRICE[id]) return { why: 'coins' };
+  return { st: edit(st, o => { o.campos.push(id); }), cost: ECO.FIELD_PRICE[id] };
+}
+export const equipField = (st, id) => (temCampo(st, id) ? edit(st, o => { o.campo = o.campo === id ? '' : id; }) : st);
 
 // ---- Recompensa da 1ª vitória sobre uma Velha ----
 // 3 especiais distintas, sorteadas por pesos; a semente (Velha + seed da partida) não muda ao recarregar

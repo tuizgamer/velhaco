@@ -80,6 +80,16 @@
 .baralhos .corpo :is(ul, .peq, .velha) { font-size: max(14px, .82em); }
 .baralhos .corpo ul { margin: 0; padding-left: 20px; }
 .baralhos .corpo .velha { padding: 4px 0; }
+/* passivas: a folha troca as opções pela lista; círculo cheio = escolhida, vazio = livre, pontilhado = trancada (nunca cadeado) */
+.baralhos .pas { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; width: 100%; min-height: 44px; padding: 2px 0; border: 0; background: none; color: var(--tinta); font: inherit; line-height: 1.15; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pas > i { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid; border-radius: 50%; }
+.pas[aria-pressed="true"] > i::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+.baralhos .pas[aria-disabled="true"] { opacity: 1; filter: none; } /* o texto tem de ser lido: só o círculo e a condição são mais claros */
+.pas[aria-disabled="true"] > i { border-style: dashed; opacity: .75; }
+.pas :is(b, small, em) { display: block; }
+.pas :is(small, em) { font-size: max(14px, .8em); font-style: normal; }
+.pas em { opacity: .75; }
+.baralhos.lp .cima { margin-top: 0; }
 .baralhos .motivo { padding: 6px 0; text-align: center; }
 .baralhos .folha-b .ui-tinta { width: 82%; min-height: 48px; margin: 2px auto 0; font-size: clamp(20px, 6.4vw, 28px); }
 .baralhos .folha-b .corpo .ui-tinta { width: auto; min-width: 60%; min-height: 44px; justify-self: center; padding: 6px 18px; font-size: 16px; }
@@ -88,12 +98,19 @@
 .baralhos .folha-b button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
 .baralhos .montes { display: none; }
 
+/* celular em pé: a lista das passivas sobe e cobre os folhetos, para não rolar */
+@media (max-aspect-ratio: 1/1) {
+  .baralhos.lp .folha-b { top: var(--topo); z-index: 3; }
+  .baralhos.lp :is(.palco-b, .nav, .c2) { visibility: hidden; }
+}
 /* celular em pé de altura média (432 x 768, 360 x 740): folhetos menores, para as três linhas da folha caberem sem rolar */
-@media (max-aspect-ratio: 4/5) and (max-height: 800px) {
+@media (max-aspect-ratio: 1/1) and (max-height: 800px) {
   .tela.baralhos { --fw: 15.5dvh; --topo: max(17dvh, 112px); --ft: calc(var(--topo) + var(--fw) * 1.3333 + 42px); }
+  .baralhos .cima { gap: 3px; }
+  .baralhos .pe { margin-bottom: -14px; }
 }
 /* celular em pé baixo (360 x 640): o título e os folhetos encolhem */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .tela.baralhos { --fw: 14dvh; --topo: max(16.5dvh, 104px); --ft: calc(var(--topo) + var(--fw) * 1.3333 + 42px); }
   .baralhos .previa-b { --cw: 36px; }
   .baralhos .previa-b .leque { padding: 2% 0 4%; }
@@ -102,7 +119,7 @@
 }
 
 /* deitado (tablet e janela estreita): os folhetos em 2 fileiras à esquerda e a folha ao lado */
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .tela.parede.baralhos { --topo: 96px; }
   .palco-b, .baralhos .pt-cel, .baralhos .nav.uma-fil, .tela.baralhos::after, .baralhos .c2 { display: none; }
   :is(.baralhos, .desafios) .topo { height: 72px; }
@@ -134,7 +151,7 @@
   /* --x é o centro e --y o topo do papel, em % da arte */
   .baralhos .monte { position: absolute; left: calc(var(--x0) + var(--x) * var(--p) + var(--dx, 0px)); top: calc(var(--y) * var(--p)); width: calc(var(--l) * var(--p)); translate: -50% 0; transition: scale .15s; }
   .baralhos .monte[aria-pressed="true"] { scale: 1.16; }
-  .baralhos .monte:hover { filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .6)) brightness(1.07); }
+  @media (hover: hover) { .baralhos .monte:hover { filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .6)) brightness(1.07); } }
   .baralhos .monte:nth-child(-n+3) { --l: 12.2; }
   .baralhos .monte:nth-child(n+4) { --l: 10.8; }
   .baralhos .monte:nth-child(3n+1) { --x: 20.4; }
@@ -155,7 +172,7 @@
   .baralhos .folha-b > .prende:nth-child(2) { left: 93%; }
   .baralhos .previa-b { --cw: calc(6.6 * var(--p)); }
   .baralhos .cima h2 { font-size: calc(3 * var(--p)); }
-  .baralhos .descr, .lin small, .baralhos .corpo :is(ul, .peq, .velha) { font-size: max(18px, calc(1.3 * var(--p))); }
+  .baralhos .descr, .lin small, .pas :is(small, em), .baralhos .corpo :is(ul, .peq, .velha) { font-size: max(18px, calc(1.3 * var(--p))); }
   .baralhos .lin { column-gap: 4px; }
   .baralhos .degraus button { width: max(44px, calc(3.4 * var(--p))); }
   .baralhos .degraus b { width: max(28px, calc(2.1 * var(--p))); height: max(28px, calc(2.1 * var(--p))); }
@@ -164,6 +181,34 @@
   .baralhos .folha-b .pe .ui-tinta { width: 76%; min-height: max(52px, calc(4.3 * var(--p))); font-size: max(22px, calc(2.5 * var(--p))); }
   .baralhos .folha-b .corpo .ui-tinta { font-size: max(20px, calc(1.8 * var(--p))); }
   .baralhos .pe { margin-bottom: -6px; }
+  .baralhos.lp .folha-b { height: min(max(39.6 * var(--p), 610px), 100dvh - 15.3 * var(--p) - 8px); } /* as 5 passivas pedem mais altura nas telas menores */
 }
+@media (min-width: 900px) and (min-height: 600px) and (max-height: 760px) and (min-aspect-ratio: 5/4) { .baralhos .pe { margin-bottom: -14px; } }
 /* galeria: o folheto solto */
 .galeria .baralhos .monte { position: relative; left: 0; top: 0; translate: none; width: 150px; margin-top: 30px; }
+
+/* tablet em pé: folhetos um pouco menores, folha mais larga (os 9 degraus numa linha) e letra de 18px para cima */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .tela.baralhos { --fw: 17dvh; }
+  .baralhos .folha-b { width: min(90vw, 920px); font-size: clamp(22px, 2.9vw, 30px); }
+  .baralhos .degraus b { width: 1.3em; height: 1.3em; line-height: 1; }
+  .baralhos .descr, .lin small, .pas :is(small, em), .baralhos .corpo :is(ul, .peq, .velha) { font-size: max(18px, .83em); }
+}
+/* tablet deitado (toque): a folha usa a altura que sobra embaixo, para as opções caberem */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .baralhos .folha-b, .baralhos.lp .folha-b { height: calc(100dvh - 15.3 * var(--p) - 8px); max-height: max(39.6 * var(--p), 620px); }
+}
+/* tablet deitado até o iPad Air: a folha alarga e os 9 degraus ficam numa linha só (o 8 caía sozinho) */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (max-width: 1239px) {
+  .baralhos .folha-b { width: calc(38 * var(--p)); left: calc(var(--x0) + 59.6 * var(--p)); }
+  .baralhos:not(.lp) .corpo { padding: 0 4px; }
+  .baralhos .degraus { flex-wrap: nowrap; }
+}
+/* iPad mini deitado: a prévia e o título encolhem para "Feira sem fim" e as passivas aparecerem sem rolar */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (max-height: 700px) {
+  .baralhos .previa-b { --cw: calc(5.2 * var(--p)); }
+  .baralhos .cima { gap: 0; }
+  .baralhos .cima h2 { font-size: calc(2.6 * var(--p)); }
+  .baralhos .pas { padding: 0; line-height: 1.08; }
+  .baralhos.lp .cima { margin-top: -22px; }
+}

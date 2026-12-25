@@ -19,3 +19,5 @@ public/cartas/*.png
 
 dist-test/
 .claude/worktrees/
+
+__pycache__/

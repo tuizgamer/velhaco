@@ -50,7 +50,7 @@ html:has(.fim) { background: #131b30; }
   .fim .fim-folha .ex-tot b { font-size: calc(var(--letra) * 1.35); }
 }
 /* celular baixo (360 x 640): o respiro encolhe primeiro */
-@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .fim > .folha-rua.fim-folha { padding-top: calc(var(--w) * .08); padding-bottom: 0; line-height: 1.2; }
   .fim-folha .fim-pts { font-size: calc(var(--w) * .125); }
   .fim-folha .fim-pts.longo { font-size: calc(var(--w) * .1); }
@@ -78,3 +78,5 @@ html:has(.fim) { background: #131b30; }
   .fim.venceu::after { background-image: url(../arte/mesa/fim-vitoria-pc.webp); }
   html:has(.fim) .dev { opacity: .45; }
 }
+/* tablet em pé: subtítulo e dica no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .fim > .folha-rua.fim-folha { --w: min(calc(.88 * var(--sw)), 720px); --letra: max(18px, min(var(--w) * .036, 1.9dvh)); } }

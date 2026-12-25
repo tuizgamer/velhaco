@@ -135,6 +135,11 @@ export const modoTela = () => {
   if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) return 'ios';
   return null;
 };
+// celular só em pé; tablet (menor lado com 600 px ou mais) e computador giram à vontade. A trava só vale em tela cheia ou no app instalado
+export const travarEmPe = async () => {
+  if (!matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) >= 600) return;
+  try { await screen.orientation?.lock?.('portrait'); } catch { /* sem permissão: o aviso de girar.js cobre o jogo */ }
+};
 const emTela = () => !!(document.fullscreenElement ?? document.webkitFullscreenElement);
 // rotulo: escreve o nome ao lado do ícone (Opções, menu da partida); sem ele, só o ícone (canto do menu)
 export const botaoTela = (cls = '', rotulo = false) => {
@@ -168,8 +173,7 @@ export const agirTela = botao => {
   if (m === 'api') {
     const d = document, entra = !emTela(), r = entra ? (d.documentElement.requestFullscreen ?? d.documentElement.webkitRequestFullscreen) : (d.exitFullscreen ?? d.webkitExitFullscreen);
     try {
-      // celular só em pé: a trava só vale em tela cheia, e só em aparelho de toque (no computador a tela é deitada)
-      Promise.resolve(r?.call(entra ? d.documentElement : d)).then(() => { if (entra && matchMedia('(pointer: coarse)').matches) return screen.orientation?.lock?.('portrait'); }).catch(() => {});
+      Promise.resolve(r?.call(entra ? d.documentElement : d)).then(() => { if (entra) return travarEmPe(); }).catch(() => {});
     } catch { /* sem permissão: segue sem tela cheia */ }
   } else if (m === 'ios' && botao) {
     const velho = botao.nextElementSibling?.matches('.dica-tela') ? botao.nextElementSibling : null;
@@ -209,7 +213,7 @@ export function criarPausa({ dlg, dlgR, run, ir, info, mudou = () => {}, aoFecha
   let voltaPausa = false; // as regras vieram da pausa
   function pintar() { // refaz o quadro e devolve o foco ao mesmo controle
     const k = dlg.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    dlg.innerHTML = quadroPausa({ ...info(), dicas: lerDicas(), mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: animRapida(), tela: botaoTela('', true) });
+    dlg.innerHTML = quadroPausa({ ...info(), passiva: run.passiva, dicas: lerDicas(), mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: animRapida(), tela: botaoTela('', true) });
     if (k) dlg.querySelector(`[data-k="${k}"]`)?.focus();
   }
   const abrir = () => { pintar(); dlg.showModal(); };

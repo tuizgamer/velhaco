@@ -22,7 +22,7 @@
   border-image: url(../arte/ui/placa-couro.webp) 114 148 114 180 fill / 1140px 1480px 1140px 1800px round;
   background: var(--forro-couro); color: #F3D98B; text-align: center; transition: filter .12s, transform .12s;
 }
-.ui-placa:hover { filter: brightness(1.1); }
+@media (hover: hover) { .ui-placa:hover { filter: brightness(1.1); } }
 .ui-placa:active { transform: translateY(1px); border-image-source: url(../arte/ui/placa-couro-b.webp); }
 .ui-placa .ui-tx { display: grid; justify-items: center; gap: calc(.4 * var(--q)); }
 .ui-placa .ui-t1 { font-family: var(--letra-titulo); font-weight: 700; font-size: max(15px, calc(5 * var(--q))); line-height: 1; letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 .12em .06em rgba(40, 20, 8, .75); }
@@ -46,18 +46,19 @@
 /* o canto de baixo levanta: --canto é o tamanho da dobra. A capa perde o canto, a página de dentro (::before) aparece, e .fo-canto é o verso dobrado */
 @property --canto { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .fo-folha { --canto: 0px; transition: --canto var(--t-canto) cubic-bezier(.3, .7, .3, 1.15); }
-.ui-folheto:is(:hover, :focus-visible, :active) .fo-folha { --canto: 20cqw; }
+.ui-folheto:is(:focus-visible, :active) .fo-folha { --canto: 20cqw; }
+@media (hover: hover) { .ui-folheto:hover .fo-folha { --canto: 20cqw; } }
 .fo-folha::before { content: ""; inset: 50% 2.5% 1.5% 50%; border: 2px solid var(--tinta); border-radius: 0 0 4px; background: repeating-linear-gradient(transparent 0 5cqw, rgba(23, 19, 31, .5) 5cqw 5.9cqw) 0 0 / 82% 86% no-repeat, #fbf1da; }
 .fo-capa { background: var(--capa) center / 100% 100% no-repeat; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--canto)), calc(100% - var(--canto)) 100%, 0 100%); }
 .fo-folha > .fo-canto { inset: auto 0 0 auto; width: var(--canto); height: var(--canto); filter: drop-shadow(-.12em -.12em .16em rgba(0, 0, 0, .5)); }
 .fo-canto::before { content: ""; position: absolute; inset: 0; box-sizing: border-box; border: solid var(--tinta); border-width: min(2px, var(--canto)) 0 0 min(2px, var(--canto)); border-radius: 18% 0 0; background: linear-gradient(135deg, #fff6e0 10%, #e9d6ac 34%, #b99f6d 47%, var(--tinta) 48.6%); clip-path: polygon(0 0, 100% 0, 0 100%); }
-.ui-folheto:hover { filter: drop-shadow(0 .5em .4em rgba(0, 0, 0, .55)) brightness(1.06); }
+@media (hover: hover) { .ui-folheto:hover { filter: drop-shadow(0 .5em .4em rgba(0, 0, 0, .55)) brightness(1.06); } }
 .ui-folheto:active { translate: 0 2px; }
 .fo-desafios { --capa: url(../arte/ui/fo-desafios.webp); }
 .fo-armazem { --capa: url(../arte/ui/fo-armazem.webp); }
 .fo-caderno { --capa: url(../arte/ui/fo-caderno.webp); }
 .fo-regras { --capa: url(../arte/ui/fo-regras.webp); }
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .fo-desafios { --capa: url(../arte/ui/fo-desafios-cel.webp); }
   .fo-armazem { --capa: url(../arte/ui/fo-armazem-cel.webp); }
   .fo-caderno { --capa: url(../arte/ui/fo-caderno-cel.webp); }
@@ -72,7 +73,7 @@
 .ui-tampa.opcoes { background-image: url(../arte/ui/tampa-opcoes.webp); }
 .ui-tampa.som { background-image: url(../arte/ui/tampa-som.webp); }
 .ui-tampa.mudo { background-image: url(../arte/ui/tampa-mudo.webp); }
-.ui-tampa:hover { filter: brightness(1.12); }
+@media (hover: hover) { .ui-tampa:hover { filter: brightness(1.12); } }
 .ui-tampa:active { transform: scale(.94); filter: brightness(.92); }
 
 /* saldo T$: a plaqueta é a de tela.css; --t é a largura. */
@@ -100,7 +101,7 @@
 
 /* botão quadrado de madeira (☰ e ? do topo da partida): 48 px, o toque nunca menor que 44 */
 .ui-bq { flex: none; display: grid; place-items: center; width: 48px; height: 48px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: url(../arte/ui/topo-botao.webp) center / 100% 100% no-repeat; color: #F3D98B; font-size: 26px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .12s, transform .12s; }
-.ui-bq:hover { filter: brightness(1.12); }
+@media (hover: hover) { .ui-bq:hover { filter: brightness(1.12); } }
 .ui-bq:active { transform: translateY(1px); filter: brightness(.9); }
 .ui-bq:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
 .ui-bq .ui-ic { width: 56%; height: 50%; filter: brightness(1.35) drop-shadow(0 2px 0 rgba(40, 20, 8, .85)); }
@@ -110,7 +111,7 @@
 
 /* botão secundário de pergaminho (aros de latão), com ícone */
 .ui-perg { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-width: 0; min-height: 50px; height: auto; padding: 0 4px; border: solid transparent; border-width: 8px 12px; border-radius: 0; border-image: url(../arte/ui/pergaminho.webp) 100 fill / 18px stretch; background: linear-gradient(#faedd1 0 0) center / calc(100% - 12px) calc(100% - 6px) no-repeat border-box, linear-gradient(#faedd1 0 0) center / calc(100% - 6px) calc(100% - 12px) no-repeat border-box; color: #3b2615; font: 700 15px/1.1 var(--letra-texto); text-align: center; cursor: pointer; transition: filter .12s, transform .12s; }
-.ui-perg:hover { filter: brightness(1.05); }
+@media (hover: hover) { .ui-perg:hover { filter: brightness(1.05); } }
 .ui-perg:active { transform: translateY(1px); }
 .ui-perg:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; }
 .ui-perg .ui-ic { flex: none; width: 26px; height: 26px; }

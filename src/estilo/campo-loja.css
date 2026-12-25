@@ -1,0 +1,105 @@
+/* Os campos à venda no Tipógrafo (campo-ideias/campos-a-venda/cv-*): lousa, pano, cordel, caju, barco e quintal. Classe .comprado na tela e o campo em data-chao.
+   Só o que muda do chão da rua: fundo, placar sem a lousinha, lugar das tampinhas, linhas do tabuleiro e o objeto. Peças: ferramentas/recortar-campos.py. Depois de campo-velhas.css. */
+@media (max-aspect-ratio: 1/1), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .raiz .partida.quadro.comprado .lousinha { border-image: none; filter: none; }
+  /* o objeto e os 15 quadros do efeito, na mesma moldura. --lg = largura dela, --r = altura / largura */
+  .raiz .partida.comprado > .obj { width: var(--lg); height: calc(var(--r) * var(--lg)); }
+  .partida.comprado > .obj.mexe::after { height: 100%; aspect-ratio: auto; background-size: 1500% 100%; animation: efeito var(--t-campo) steps(15, jump-none); }
+  .partida[data-chao="pano"] > .obj.mexe::after { translate: 8% -52%; scale: 1.25; } /* as notas saem por cima do radinho */
+  .partida[data-chao="lousa"] > .obj { --r: .8923; --fx: url(../arte/mesa/fx-lousa.webp); background-image: url(../arte/mesa/obj-lousa.webp); }
+  .partida[data-chao="pano"] > .obj { --r: .9115; --fx: url(../arte/mesa/fx-pano.webp); background-image: url(../arte/mesa/obj-pano.webp); }
+  .partida[data-chao="cordel"] > .obj { --r: .9923; --fx: url(../arte/mesa/fx-cordel.webp); background-image: url(../arte/mesa/obj-cordel.webp); }
+
+  /* caju, barco e quintal: o corpo do objeto fica no ::before, que se mexe sozinho, atrás do efeito. No barco são dois rostos; no quintal, o cordão (parado) e o pião */
+  .partida[data-chao="caju"] > .obj { --r: .9538; --fx: url(../arte/mesa/fx-caju.webp); --corpo: url(../arte/mesa/obj-caju.webp) 0 0 / 100% 100%; }
+  .partida[data-chao="barco"] > .obj { --r: .8769; --fx: url(../arte/mesa/fx-barco.webp); --corpo: url(../arte/mesa/obj-barco.webp) 0 0 / 200% 100%; }
+  .partida[data-chao="quintal"] > .obj { --r: .8423; --fx: url(../arte/mesa/fx-quintal.webp); --corpo: url(../arte/mesa/obj-quintal.webp) 100% 0 / 200% 100%; background-image: url(../arte/mesa/obj-quintal.webp); }
+  .raiz .partida[data-chao="quintal"] > .obj { background-size: 200% 100%; }
+  .partida:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) > .obj::before { content: ""; position: absolute; inset: 0; background: var(--corpo) no-repeat; pointer-events: none; }
+  .partida[data-chao="caju"] > .obj.mexe::before { transform-origin: 52% 2%; animation: galho var(--t-campo) ease-in-out; }
+  .partida[data-chao="barco"] > .obj.mexe::before { animation: susto var(--t-campo); }
+  .partida[data-chao="quintal"] > .obj.mexe::before { transform-origin: 58% 79%; animation: piao var(--t-campo) ease-in-out; }
+
+  .raiz .partida.comprado[data-chao="lousa"] .tamps .tamp.vazia { background-image: url(../arte/ui/tampa-giz.webp); background-size: var(--d, 100%); }
+  .raiz .partida.comprado[data-chao="pano"] .tamps .tamp.vazia { background-image: url(../arte/ui/tampa-pano.webp); background-size: var(--d, 92%); }
+  /* castanha, anel de corda e buraco são maiores que a tampinha: saem um pouco da vaga (--sai) */
+  .raiz .partida.comprado:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) .tamps .tamp.vazia { position: relative; background: none; }
+  .partida:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) .tamp.vazia::before { content: ""; position: absolute; inset: var(--sai); background: var(--vaga) center / 100% 100% no-repeat; }
+  .partida[data-chao="caju"] { --sai: -6%; --vaga: url(../arte/ui/tampa-caju.webp); }
+  .partida[data-chao="barco"] { --sai: 3%; --vaga: url(../arte/ui/tampa-barco.webp); }
+  .partida[data-chao="quintal"] { --sai: -3%; --vaga: url(../arte/ui/tampa-quintal.webp); }
+  .partida[data-chao="caju"] .tabuleiro { --h: url(../arte/mesa/linha-caju-h.webp); --v: url(../arte/mesa/linha-caju-v.webp); }
+  .partida[data-chao="barco"] .tabuleiro { --h: url(../arte/mesa/linha-barco-h.webp); --v: url(../arte/mesa/linha-barco-v.webp); }
+  .partida[data-chao="quintal"] .tabuleiro { --h: url(../arte/mesa/linha-quintal-h.webp); --v: url(../arte/mesa/linha-quintal-v.webp); }
+  .partida[data-chao="pano"] .tabuleiro { --h: url(../arte/mesa/corda-pano-h.webp); --v: url(../arte/mesa/corda-pano-v.webp); }
+
+  /* cordel: impresso, sem sombra de giz. A corda com os 5 lampiões fica atrás das tampinhas, e o lugar vazio é o próprio lampião */
+  .partida[data-chao="cordel"] .tabuleiro { --h: url(../arte/mesa/risco-cordel-h.webp); --v: url(../arte/mesa/risco-cordel-v.webp); }
+  .raiz .partida[data-chao="cordel"] > .obj { filter: none; }
+  .raiz .partida.comprado[data-chao="cordel"] .tamps .tamp.vazia { background: none; }
+  .raiz .partida[data-chao="cordel"] .tamps::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; translate: calc(-50% - var(--dl, 0vw)) 0; background: var(--lamp) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+  /* Descartar e Baralho são papel claro: tinta escura */
+  .raiz .partida[data-chao="cordel"] :is(.bt.desc, .cont.desc, .baralho) { --giz-rua: #142838; --giz: #142838; --letra-giz: var(--letra-texto); --sombra-giz: none; color: var(--giz-rua); text-shadow: none; }
+  .raiz .partida[data-chao="cordel"] .bt.desc[aria-disabled="false"] { background: radial-gradient(closest-side, rgba(214, 150, 40, .4), transparent); }
+  .raiz .partida[data-chao="cordel"] :is(.rot, .chapa > span, .chapa b, .cont.desc b) { font-weight: 800; }
+  .raiz .partida[data-chao="cordel"] .bt.desc:focus-visible { outline-color: #142838; }
+}
+
+@keyframes galho { 12% { rotate: 9deg; } 30% { rotate: -7deg; } 48% { rotate: 5deg; } 66% { rotate: -3deg; } 82% { rotate: 1.5deg; } }
+@keyframes susto { 0%, 6% { background-position-x: 0; } 6.01%, 88% { background-position-x: 100%; } 88.01%, 100% { background-position-x: 0; } 10%, 20%, 30% { rotate: 3deg; } 15%, 25% { rotate: -3deg; } 38%, 100% { rotate: 0deg; } }
+@keyframes piao { 6%, 18%, 30%, 42% { rotate: 7deg; } 12%, 24%, 36% { rotate: -5deg; } 56% { rotate: 12deg; } 72% { rotate: -9deg; } 86% { rotate: 5deg; } }
+
+/* computador */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  html:has(.partida[data-chao="lousa"]) { background-image: url(../arte/mesa/chao-lousa-pc.webp); }
+  html:has(.partida[data-chao="pano"]) { background-image: url(../arte/mesa/chao-pano-pc.webp); }
+  html:has(.partida[data-chao="cordel"]) { background-image: url(../arte/mesa/chao-cordel-pc.webp); }
+  html:has(.partida[data-chao="caju"]) { background-image: url(../arte/mesa/chao-caju-pc.webp); }
+  html:has(.partida[data-chao="barco"]) { background-image: url(../arte/mesa/chao-barco-pc.webp); }
+  html:has(.partida[data-chao="quintal"]) { background-image: url(../arte/mesa/chao-quintal-pc.webp); }
+  .raiz .partida.comprado:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) > .obj { --lg: calc(9.4 * var(--u)); left: 20%; top: calc(77.4% - var(--r) * var(--lg)); }
+  .raiz .partida:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) > .tamps { top: 56.4%; } /* o objeto fica entre a 5ª vaga e o Descartar */
+  .partida[data-chao="caju"] .tabuleiro { --e: calc(1.6 * var(--u)); }
+  .partida[data-chao="quintal"] .tabuleiro { --e: calc(2.1 * var(--u)); }
+  /* o apagador e o radinho acabam onde começa a área de Descartar */
+  .raiz .partida.comprado[data-chao="lousa"] > .obj { --lg: calc(9 * var(--u)); left: 19.6%; top: calc(75.4% - var(--r) * var(--lg)); }
+  .raiz .partida.comprado[data-chao="pano"] > .obj { --lg: calc(9.4 * var(--u)); left: 18.6%; top: calc(74.4% - var(--r) * var(--lg)); }
+  .raiz .partida.comprado[data-chao="cordel"] > .obj { --lg: calc(10 * var(--u)); left: calc(94% - var(--lg) / 2); top: calc(10.3% - var(--r) * var(--lg) / 2); }
+  .raiz .partida[data-chao="cordel"] :is(.rot, .baralho .chapa > span) { font-size: calc(2.4 * var(--u)); }
+  .raiz .partida[data-chao="pano"] > .tamps { top: 51%; } /* o retalho do placar acaba antes, e o radinho precisa do lugar */
+  .raiz .partida[data-chao="cordel"] .tamps::before { --lamp: url(../arte/mesa/lampioes-pc.webp); --dl: .33vw; width: 28.27vw; height: 8.56vw; margin-top: -5.3vw; }
+}
+
+/* celular em pé */
+@media (max-aspect-ratio: 1/1) {
+  html:has(.partida[data-chao="lousa"]) { background-image: url(../arte/mesa/chao-lousa-cel.webp); }
+  html:has(.partida[data-chao="pano"]) { background-image: url(../arte/mesa/chao-pano-cel.webp); }
+  html:has(.partida[data-chao="cordel"]) { background-image: url(../arte/mesa/chao-cordel-cel.webp); }
+  html:has(.partida[data-chao="caju"]) { background-image: url(../arte/mesa/chao-caju-cel.webp); }
+  html:has(.partida[data-chao="barco"]) { background-image: url(../arte/mesa/chao-barco-cel.webp); }
+  html:has(.partida[data-chao="quintal"]) { background-image: url(../arte/mesa/chao-quintal-cel.webp); }
+  .raiz .partida.comprado:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) > .obj { --lg: 23vw; left: 0; top: calc(23% - .5 * var(--r) * var(--lg)); }
+  .partida[data-chao="caju"] .tabuleiro { --e: calc(26 * var(--u)); }
+  .partida[data-chao="quintal"] .tabuleiro { --e: calc(33 * var(--u)); }
+  .raiz .partida.comprado[data-chao="lousa"] > .obj { --lg: 19vw; left: 2.5vw; top: calc(22.6% - .6 * var(--r) * var(--lg)); }
+  .raiz .partida.comprado[data-chao="pano"] > .obj { --lg: 19vw; left: 2.5vw; top: calc(22.6% - .55 * var(--r) * var(--lg)); }
+
+  .raiz .partida.comprado[data-chao="lousa"] .bt.desc .rot { top: 31%; } /* abaixo da linha da caixa */
+
+  /* cordel: a lua fica no céu, à esquerda dos pontos, e os lampiões, mais espaçados, embaixo da feira */
+  .raiz .partida.comprado[data-chao="cordel"] > .obj { --lg: 23vw; left: 2vw; top: calc(9.6% - var(--r) * var(--lg) / 2); }
+  .raiz .partida.quadro[data-chao="cordel"] .lousinha { --n: calc(2.4 * var(--f)); height: 13.6%; pointer-events: none; }
+  .raiz .partida.quadro[data-chao="cordel"] .lousinha button { pointer-events: auto; }
+  .raiz .partida.quadro[data-chao="cordel"] .lousinha .prog { width: 54%; margin-inline: auto; }
+  .raiz .partida[data-chao="cordel"] :is(.rot, .baralho .chapa > span) { font-size: calc(34 * var(--u)); }
+  .raiz .partida[data-chao="cordel"] > .tamps { top: 23.4%; }
+  .raiz .partida[data-chao="cordel"] .tamps .tamp { margin-inline: calc((17.82vw - var(--a)) / 2); }
+  .raiz .partida[data-chao="cordel"] .tamps::before { --lamp: url(../arte/mesa/lampioes-cel.webp); width: 94.7vw; height: 20.77vw; margin-top: -13vw; }
+}
+/* tablet em pé: o objeto pela altura, como as covas (só por vw ele cobria a lousinha, e a lua o ?) */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .raiz .partida.quadro.comprado[data-chao="lousa"] .lousinha { left: 6%; width: 88%; } /* dentro da moldura de giz */
+  .raiz .partida.comprado:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) > .obj { --lg: min(23vw, 11.5dvh); }
+  .raiz .partida.comprado:is([data-chao="lousa"], [data-chao="pano"]) > .obj { --lg: min(19vw, 11.5dvh); }
+  .raiz .partida.comprado[data-chao="cordel"] > .obj { --lg: min(23vw, 10.6dvh); }
+}

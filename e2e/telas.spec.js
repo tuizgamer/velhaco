@@ -358,6 +358,33 @@ test('Ver de perto: a arte do folheto abre as cartas do baralho ou o verso grand
   expect(erros).toEqual([]);
 });
 
+test('Passivas: escolher na Escolha do baralho, trancada diz como abrir, e a escolhida vale na partida e aparece na Pausa', async ({ page }, info) => {
+  const erros = vigiar(page), linha = a(page, 'passivas'), pas = id => page.locator(`[data-pas="${id}"]`);
+  await voltar(page, { ...RICO, 'velhaco.col': JSON.stringify({ ...JSON.parse(RICO['velhaco.col']), ach: ['win8'] }) });
+  await page.goto('/');
+  await a(page, 'baralhos').click();
+  await expect(linha).toContainText('Nenhuma');
+  await linha.click();
+  await expect(pas('troco')).toBeFocused();
+  await expect(page.locator('.pas')).toHaveCount(5);
+  await expect(pas('toco')).toHaveAttribute('aria-disabled', 'true');
+  await expect(pas('toco')).toContainText('Vença Dona Risca');
+  await pas('toco').click({ force: true });
+  await expect(pas('toco')).toHaveAttribute('aria-pressed', 'false');
+  await pas('troco').click();
+  await expect(pas('troco')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.locator('.baralhos .corpo').evaluate(c => c.scrollHeight - c.clientHeight)).toBeLessThanOrEqual(0);
+  await shot(page, 'passivas', info);
+  await page.keyboard.press('Escape');
+  await expect(linha).toBeFocused();
+  await expect(linha).toContainText('Troco miúdo');
+  await a(page, 'jogar').click();
+  await expect(page.locator('.lousinha .barra b')).toHaveText('T$2');
+  await a(page, 'pausa').first().click();
+  await expect(page.locator('dialog[open]')).toContainText('Troco miúdo: Começa a partida com T$2 a mais.');
+  expect(erros).toEqual([]);
+});
+
 test('Tipógrafo: a seta troca as imagens sem mexer no folheto, e há uma aba para versos e outra para campos', async ({ page }, info) => {
   const erros = vigiar(page), nome = page.locator('.painel h3'), versos = () => page.locator('.lista .sl').evaluateAll(l => l.map(x => x.dataset.id).join());
   await voltar(page, RICO);
@@ -365,18 +392,38 @@ test('Tipógrafo: a seta troca as imagens sem mexer no folheto, e há uma aba pa
   await a(page, 'armazem').click();
   await page.locator('[data-aba="type"]').click();
   await expect(page.locator('.lista .sl')).toHaveCount(info.project.name === 'phone' ? 6 : 8);
-  const antes = await versos();
+  await page.evaluate(() => document.fonts.ready);
+  const antes = await versos(), pe = await page.locator('.pg').boundingBox(), folheto = () => page.locator('.painel').evaluate(e => [e.offsetWidth, e.offsetHeight]), caixa = await folheto();
   await a(page, 'prox').click();
   await expect(a(page, 'prox')).toBeFocused();
   expect(await versos()).not.toBe(antes);
   await expect(nome).toHaveText('Noite');
+  await a(page, 'prox').click(); // última página, com menos versos: as setas ficam no pé da folha
+  expect(await page.locator('.pg').boundingBox()).toEqual(pe);
+  await a(page, 'ant').click();
   await a(page, 'ant').click();
   expect(await versos()).toBe(antes);
   await page.getByRole('button', { name: 'Campos' }).click();
-  await expect(page.locator('.lista .sl')).toHaveCount(1);
-  await expect(nome).toHaveText('Campo da Dona Risca');
-  await expect(a(page, 'prox')).toHaveCount(0);
+  await expect(page.locator('.lista .sl')).toHaveCount(info.project.name === 'phone' ? 4 : 7); // no computador largo cabem todos, sem setas
+  await expect(nome).toHaveText('Lousa da feira');
+  expect(await folheto()).toEqual(caixa); // o folheto não muda de tamanho com o texto
   await shot(page, 'armazem-campos', info);
+  if (info.project.name === 'phone') {
+    await a(page, 'prox').click(); // os outros três, com as setas no mesmo lugar
+    await expect(page.locator('.lista .sl')).toHaveCount(3);
+    await expect(page.locator('.lista .sl').first()).toContainText('Barco da carranca');
+    expect(await page.locator('.pg').boundingBox()).toEqual(pe);
+    await shot(page, 'armazem-campos-2', info);
+    await a(page, 'ant').click();
+  } else await expect(a(page, 'prox')).toHaveCount(0);
+  // compra (T$150 de T$500), equipa e o campo aparece na partida
+  await a(page, 'campo-compra').click();
+  await a(page, 'sim').click();
+  const equipa = a(page, 'campo');
+  await expect(equipa).toHaveAttribute('aria-pressed', 'false');
+  await equipa.click();
+  await expect(equipa).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => [localStorage.getItem('velhaco.bank'), JSON.parse(localStorage.getItem('velhaco.col')).campo])).toEqual(['350', 'lousa']);
   await page.getByRole('button', { name: 'Versos' }).click();
   await expect(nome).toHaveText('Noite');
   expect(erros).toEqual([]);
@@ -862,7 +909,7 @@ test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder
   for (const [width, height] of [[740, 360], [568, 320]]) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('#girar')).toBeVisible();
-    await expect(page.locator('#girar')).toContainText('Vire o celular para jogar em pé');
+    await expect(page.locator('#girar')).toContainText('Vire o aparelho para jogar em pé');
     await expect(page.locator('#tela')).toHaveJSProperty('inert', true);
     await shot(page, `girar-${width}`, info);
   }

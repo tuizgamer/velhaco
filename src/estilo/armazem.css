@@ -15,7 +15,8 @@
 .balcao .bloco small { color: #51404a; }
 .balcao h2 { margin: 14px 0 2px; }
 .balcao :is(.corpo, footer) .bt { background: rgba(255, 250, 238, .55); border-color: var(--tinta); color: var(--tinta); }
-.balcao :is(.corpo, footer) .bt.forte, .balcao .corpo .bt:not([aria-disabled="true"]):hover { background: var(--tinta); color: #fff3dc; }
+.balcao :is(.corpo, footer) .bt.forte { background: var(--tinta); color: #fff3dc; }
+@media (hover: hover) { .balcao .corpo .bt:not([aria-disabled="true"]):hover { background: var(--tinta); color: #fff3dc; } }
 .balcao :is(.corpo, footer) :focus-visible { outline-color: var(--tinta); }
 .uma, .verso { display: block; width: var(--cw); }
 .uma .carta { width: 100%; box-shadow: 0 2px 5px rgba(23, 19, 31, .45); }

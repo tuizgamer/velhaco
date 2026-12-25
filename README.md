@@ -1,6 +1,6 @@
-# VELHACO v2
+# VELHACO
 
-Roguelike de cartas sobre um tabuleiro de jogo da velha. Esta branch (`v2`) reconstrói a interface do zero. A `main` guarda o jogo que está no ar, até o lançamento desta versão.
+Roguelike de cartas sobre um tabuleiro de jogo da velha. A `main` é o jogo que está no ar, em velhaco.pages.dev.
 
 ## Rodar
 

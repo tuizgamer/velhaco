@@ -7,14 +7,16 @@ import { ECO } from '../content/economy.js';
 import { MODS, TEACHING, FINISHES, priceOf } from '../content/mods.js';
 import { BOSSES } from '../content/bosses.js';
 import { ladFx, clampLad, baseTarget, isEndlessVelha } from '../content/ladeira.js';
+import { PASSIVAS } from '../content/passivas.js';
 import { STOPS, EVENTS, EV as EVN, DIFICIL } from '../content/events.js';
 import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape, junta } from './score.js';
 
-export const ENGINE_VERSION = '1.18.0';
+export const ENGINE_VERSION = '1.19.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
+const passiva = (run, id) => (run.passiva === id ? PASSIVAS[id].n : 0); // tamanho do efeito, ou 0 se não é a escolhida
 // T$ que a venda de uma Trapaça devolve (a UI mostra o mesmo valor)
 export const sellValue = (run, m) => (has(run, 'reembolso') ? m.paid : Math.floor(m.paid / 2));
 
@@ -98,8 +100,8 @@ function startBlind(run, node) {
   const { cols } = DECKS[run.deckId].comp; // só cores que o baralho tem (o Monocromo tem 2)
   run.dull = bs === 'desbotada' ? cols[int(run, cols.length)] : null;
   Object.assign(run, {
-    moves: Math.max(1, Math.floor((R.MOVES + (has(run, 'mv') ? R.MV_EXTRA : 0) - fx.moves) / (bs === 'pressa' ? 2 : 1))), // Pressa: metade
-    disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + nd - fx.disc),
+    moves: Math.max(1, Math.floor((R.MOVES + (has(run, 'mv') ? R.MV_EXTRA : 0) - fx.moves) / (bs === 'pressa' ? 2 : 1))) + (run.blind === R.TARGETS.length - 1 ? passiva(run, 'toco') : 0), // Pressa: metade; a jogada da passiva vem depois, inteira
+    disc: Math.max(0, R.DISCARDS + (has(run, 'dc') ? 2 : 0) + (bs ? passiva(run, 'manga') : 0) + nd - fx.disc),
     target: calcMeta(run, run.blind, run.hard),
     phase: 'play',
   });
@@ -123,7 +125,11 @@ export function createRun(seed, opts = {}) {
     offer: [], rounds: 0, gain: 0, gains: { base: 0, moves: 0, interest: 0 }, bought: 0, rerolls: 0, tutorial: false, best: 0, // best = maior forma feita (nº de cartas)
     moves: 0, disc: 0, target: 0, phase: 'play', // preenchidos por startBlind
     st: mkStats(),
+    passiva: Object.hasOwn(PASSIVAS, opts.passiva) ? opts.passiva : null, gratis: 0, desconto: 0, // gratis = rerrolagens sem custo que restam; desconto = T$ a menos até a 1ª compra
   };
+  run.coins = passiva(run, 'troco');
+  run.gratis = passiva(run, 'conversa');
+  run.desconto = passiva(run, 'pechincha');
   if (run.pool && !run.pool.length) run.pool = null;
   run.deck = mkDeck(run);
   if (run.boss === 'risca') run.ordem = mkOrdem(run); // só Dona Risca gasta RNG aqui: as outras partidas seguem iguais
@@ -250,13 +256,14 @@ function stock(run, first) {
     const t = pool.filter(m => m.rarity === 'comum' && TEACHING.includes(m.arch));
     if (t.length) pick[n - 1] = t[int(run, t.length)];
   }
+  const preco = p => Math.max(1, p - run.desconto); // o desconto já sai na etiqueta; na próxima vitrine ele não existe mais
   const offers = pick.map(m => {
     let x = int(run, 100), fin = 'base'; // sempre 1 sorteio por oferta, para a vitrine não depender do acabamento
     for (const f of Object.keys(R.FINISH_ODDS)) if ((x -= R.FINISH_ODDS[f]) < 0) { fin = f; break; }
-    return { id: m.id, fin, price: priceOf(m, run.blind + 1) + FINISHES[fin].cost, ok: 0 };
+    return { id: m.id, fin, price: preco(priceOf(m, run.blind + 1) + FINISHES[fin].cost), ok: 0 };
   });
   // 4ª oferta: um Molde (sobe o nível de uma forma). Não ocupa espaço de Trapaça; sorteio depois das Trapaças.
-  offers.push({ molde: R.MOLDES[int(run, R.MOLDES.length)], price: Math.round(R.MOLDE_BASE * (1 + R.PRICE_STEP * run.blind)), ok: 0 });
+  offers.push({ molde: R.MOLDES[int(run, R.MOLDES.length)], price: preco(Math.round(R.MOLDE_BASE * (1 + R.PRICE_STEP * run.blind))), ok: 0 });
   return offers;
 }
 // Abre o Mascate: uma rodada = 1 compra, e o rerrolar volta a T$1. rounds = rodadas de seleção desta visita (1 por fase vencida).
@@ -267,6 +274,9 @@ export function openShop(run, rounds = 1) {
   run.rerolls = 0;
   run.offer = stock(run, true);
 }
+
+// T$ do próximo rerrolar (a UI mostra o mesmo valor)
+export const rerollCost = run => (run.gratis ? 0 : R.REROLL_BASE + run.rerolls);
 
 function win(run) {
   const last = R.TARGETS.length - 1;
@@ -354,6 +364,7 @@ const HANDLERS = {
     const m = run.offer[o];
     if (run.phase !== 'shop' || !m || m.ok || run.bought || (!m.molde && run.mods.length >= R.MAX_MODS) || run.coins < m.price) return null;
     run.coins -= m.price;
+    run.desconto = 0;
     if (m.molde) { run.lv[m.molde]++; run.st.moldes++; }
     else { run.mods.push({ id: m.id, paid: m.price, fin: m.fin }); run.st.mb[m.id] = (run.st.mb[m.id] | 0) + 1; run.st.trades++; }
     run.bought = 1; // 1 compra por visita: as outras ofertas travam
@@ -361,10 +372,11 @@ const HANDLERS = {
     return { frames: [], log: [] };
   },
   reroll(run) {
-    const cost = R.REROLL_BASE + run.rerolls;
+    const cost = rerollCost(run);
     if (run.phase !== 'shop' || run.bought || run.coins < cost) return null;
     run.coins -= cost;
-    run.rerolls++;
+    if (run.gratis) run.gratis--; // a grátis não encarece a próxima
+    else run.rerolls++;
     run.st.rr++;
     run.offer = stock(run, false);
     return { frames: [], log: [] };

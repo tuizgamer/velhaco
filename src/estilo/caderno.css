@@ -192,3 +192,9 @@ html:has(.tela.parede.caderno) .dev { top: 0; bottom: auto; } /* no site de test
     .tela.caderno.hist { --L: max(28px, round(2.3 * var(--p), 1px)); }
   }
 }
+
+/* tablet em pé: a pauta e a letra crescem */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .caderno { --L: round(clamp(28px, 3.4vw, 35px), 1px); }
+  .caderno .cad-fluxo .ui-tinta { font-size: max(18px, .95em); }
+}

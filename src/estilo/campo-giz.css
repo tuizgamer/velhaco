@@ -2,7 +2,7 @@
    Posição e tamanho ficam em campo-pe.css e campo-pc.css. Depois de campo.css e ui.css; antes daqueles dois. */
 .lousinha { display: contents; }
 
-@media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+@media (max-aspect-ratio: 1/1), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .raiz > .partida {
     --sombra-giz: 0 1px 2px rgba(8, 10, 16, .9), 0 0 5px rgba(8, 10, 16, .5);
     position: relative; display: block; width: 100%; max-width: none; padding: 0; overflow: clip; color: var(--giz-rua); text-shadow: var(--sombra-giz); font-synthesis: none;

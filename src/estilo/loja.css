@@ -76,14 +76,14 @@
 .aba-ic { width: 38px; height: 30px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
 [data-aba="deck"] { --ic: url(../arte/ui/aba2-ic-deck.webp); } [data-aba="gold"] { --ic: url(../arte/ui/aba2-ic-gold.webp); }
 [data-aba="type"] { --ic: url(../arte/ui/aba2-ic-type.webp); } [data-aba="thrift"] { --ic: url(../arte/ui/aba2-ic-thrift.webp); }
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .abas4 { padding-bottom: 2px; background: none; } /* o título logo abaixo já traz o risco dos dois lados */
   .abas4 .aba { min-height: 56px; }
   .abas4 .aba > span { font-size: 0; }
   .loja .sl .nm { padding-inline: .3em; }
   .abas4 .aba-ic { width: 100%; max-width: 56px; height: 44px; }
 }
-@media (min-aspect-ratio: 4/5) { .mz .aba-tit { display: none; } }
+@media (min-aspect-ratio: 1/1) { .mz .aba-tit { display: none; } }
 .mz.loja .aba-tit { grid-area: tit; justify-content: center; margin: 1px 0 0; font-size: 1.15em; }
 .mz.loja .aba-tit::before { content: ""; flex: 1; height: 8px; background: url(../arte/ui/risco-duplo.webp) center / 100% 100%; }
 /* o esmaecido embaixo avisa que há mais; a folga deixa o último inteiro no fim da rolagem */
@@ -91,6 +91,12 @@
 .mz .lista { min-height: 0; overflow: hidden auto; padding: 9px calc(7px + .3em) 26px; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
 .mz.loja .painel { margin: 0 2px 4px; }
 .mini-campo { display: block; width: 140px; aspect-ratio: 3 / 4; background: url(../arte/mesa/campo-mini.webp) center / cover; border: 2px solid var(--tinta); border-radius: 4px; }
+.mini-campo.c-lousa { background-image: url(../arte/mesa/campo-mini-lousa.webp); }
+.mini-campo.c-pano { background-image: url(../arte/mesa/campo-mini-pano.webp); }
+.mini-campo.c-cordel { background-image: url(../arte/mesa/campo-mini-cordel.webp); }
+.mini-campo.c-caju { background-image: url(../arte/mesa/campo-mini-caju.webp); }
+.mini-campo.c-barco { background-image: url(../arte/mesa/campo-mini-barco.webp); }
+.mini-campo.c-quintal { background-image: url(../arte/mesa/campo-mini-quintal.webp); }
 .mz .descr { margin: 0 0 .8em; font: 500 max(var(--min), .9em)/1.3 var(--letra-texto); }
 .mz h3.sec { display: flex; align-items: center; flex-wrap: wrap; column-gap: .5em; margin: 1.15em 0 .7em; font: 700 1.05em/1.1 var(--letra-titulo); }
 .mz h3.sec:first-of-type { margin-top: .1em; }
@@ -101,15 +107,15 @@
 
 /* Tipógrafo: as abas são orelhas de papel presas atrás do folheto (a escolhida mais alta e clara; a outra, papel pardo, mais baixa) e os versos vêm em páginas */
 .loja .tp-abas { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 4px; margin: 0 9% -14px; rotate: -.7deg; }
-.loja .tp-abas button { height: 54px; padding: 0 0 12px; border: 12px solid transparent; border-bottom: 0; border-image: url(../arte/ui/fo-feira.webp) 46 46 0 fill / 16px 16px 0 stretch; background: none; color: inherit; font: 700 max(var(--min), 1.05em)/1 var(--letra-titulo); filter: drop-shadow(0 .1em .2em rgba(40, 24, 10, .4)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.loja .tp-abas [aria-pressed="false"] { height: 48px; color: #2e1a0c; filter: sepia(.35) brightness(.84); }
+.loja .tp-abas button { height: max(54px, 1em + 30px); padding: 0 0 12px; border: 12px solid transparent; border-bottom: 0; border-image: url(../arte/ui/fo-feira.webp) 46 46 0 fill / 16px 16px 0 stretch; background: none; color: inherit; font: 700 max(var(--min), 1.05em)/1 var(--letra-titulo); filter: drop-shadow(0 .1em .2em rgba(40, 24, 10, .4)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.loja .tp-abas [aria-pressed="false"] { height: max(48px, 1em + 26px); color: #2e1a0c; filter: sepia(.35) brightness(.84); }
 /* a arte cresce até onde as duas fileiras e a navegação cabem: --fixo é a altura do resto (nomes, preços, setas) */
-.loja .lista:is(.versos, .um) { container-type: size; overflow: hidden; padding-bottom: 0; mask-image: none; }
+.loja .lista.versos { display: flex; flex-direction: column; container-type: size; overflow: hidden; padding-bottom: 0; mask-image: none; }
 .mz .lista.versos .sl .nm { padding-inline: .25em; }
-.mz .lista.versos .gr { column-gap: .25em; --lc: min(var(--lmax, 96px), (100cqh - var(--fixo, 158px)) * .375); row-gap: .5em; touch-action: pan-y; translate: var(--dx, 0px) 0; }
-.mz .lista.um .gr { --col: 1; --lc: min(var(--lmax-um, 170px), (100cqh - 70px) * .75); }
-.mz .lista.um .cad { left: 50%; }
-.loja .pg { display: flex; justify-content: center; align-items: center; gap: 1.2em; }
+.mz .lista.versos .gr { column-gap: .25em; --lc: min(var(--lmax, 96px), (100cqh - var(--fixo, 166px)) * .375); row-gap: .5em; touch-action: pan-y; translate: var(--dx, 0px) 0; }
+.mz .lista.campos .gr { --col: 2; --fixo: max(166px, 12.1em); } /* 4 por página; no computador largo, os 7 */
+.mz .lista.campos .gr > :last-child:nth-child(odd) { grid-column: span 2; } /* Dona Risca, no fim: o aviso do trancado cabe na linha */
+.loja .pg { margin-top: auto; display: flex; justify-content: center; align-items: center; gap: 1.2em; }
 /* a seta de tinta aponta para a esquerda (a creme de escolha.css, para a direita) */
 .loja .pg .seta { background-image: url(../arte/ui/seta-tinta.webp); }
 .loja .pg .seta.ant { scale: 1; }
@@ -128,7 +134,7 @@
 .mz .sl.alvo .arte::after { content: ""; position: absolute; inset: 0; border: 3px dashed var(--tinta); border-radius: 8px; }
 .mesa3 .pe { font: 600 max(var(--min), .88em)/1.25 var(--letra-texto); color: #6B3F1D; text-align: center; }
 
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .mesa3 .topo .saldo { display: none; }
   .mesa3 .c3 .gr { --col: 6; gap: 3px; padding: 4px 2px 0; }
   .mesa3 .c3 .nm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -138,7 +144,7 @@
   /* sem o nome à vista, a pincelada vai embaixo da carta */
   .mesa3 .c3 .sl.sel::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -8px; height: 7px; background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; }
 }
-@media (min-aspect-ratio: 4/5) { .mesa3 h2 small .tm { display: none; } .mesa3 h2 small:has(> .tm) { display: none; } }
+@media (min-aspect-ratio: 1/1) { .mesa3 h2 small .tm { display: none; } .mesa3 h2 small:has(> .tm) { display: none; } }
 /* telas baixas em pé: cartas menores, para o baralho caber sem cortar */
 @media (max-height: 700px) {
   .tela.parede.opx.mz { --lc: 58px; --e: min(3.8vw, 16px); }
@@ -152,7 +158,7 @@
   .mesa3 .fopx h2 { margin-bottom: .2em; }
 }
 /* celular baixo (360×640): folheto e abas mais justos, para os produtos aparecerem */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .mz.loja .painel { border-width: 12px; border-image-width: 16px; gap: .2em .7em; padding-block: 0; }
   .mz.loja .painel .rd { display: none; }
   .loja .abas4 .aba { min-height: 48px; }
@@ -165,7 +171,7 @@
 /* janela baixa e deitada: sem folheto fixo, rola tudo */
 @media (max-height: 560px) {
   .mz.loja .fopx .rola { display: block; overflow: hidden auto; }
-  .loja .lista:is(.versos, .um) { container-type: normal; }
+  .loja .lista.versos { container-type: normal; }
   .mz .lista { overflow: visible; mask-image: none; padding-bottom: 8px; }
 }
 
@@ -184,11 +190,11 @@
   .mz.loja .painel { margin: 0 4px; }
   /* o folheto tem sempre o mesmo tamanho, no meio do espaço à direita da grade; a arte toma o que o texto deixar */
   .loja .lado { margin: .5em calc(1.2 * var(--p)) 6px 0; }
-  .mz.loja .painel { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto auto; }
+  .mz.loja .painel { align-self: stretch; flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto auto; }
   .mz.loja .painel > .gde { display: grid; place-items: center; justify-self: stretch; width: auto; height: 100%; container-type: size; }
   .mz.loja .painel > .gde > * { width: min(calc(11 * var(--p)), 72cqh); }
-  .mz .lista.versos .gr { --lmax: calc(8 * var(--p)); --fixo: 188px; }
-  .mz .lista.um .gr { --lmax-um: calc(15 * var(--p)); }
+  .mz .lista.versos .gr { --lmax: calc(8 * var(--p)); --fixo: max(194px, 9.5em); }
+  .mz .lista.campos .gr { --fixo: max(194px, 10.2em); }
   /* cartas e folgas menores: o Ourives, com duas fileiras, cabe sem rolar */
   .tela.parede.opx.loja { --lc: calc(5 * var(--p)); }
   .loja .lista:has([data-k="p-inicial"]) { --lc: calc(6.6 * var(--p)); }
@@ -210,7 +216,7 @@
   .mesa3 .pe { grid-column: 1 / -1; font-size: max(18px, 1em); }
 }
 /* 4 colunas só onde os nomes não se encostam (o mesmo corte de `larga` em armazem.js) */
-@media (min-width: 1240px) and (min-height: 690px) and (min-aspect-ratio: 5/4) { .loja .gr { --col: 4; } }
+@media (min-width: 1240px) and (min-height: 690px) and (min-aspect-ratio: 5/4) { .loja .gr { --col: 4; } .mz .lista.campos .gr { --col: 4; } }
 /* computador baixo (1280×720): cartas um pouco menores */
 @media (min-width: 900px) and (min-height: 600px) and (max-height: 760px) and (min-aspect-ratio: 5/4) {
   .tela.parede.opx.mz { --lc: calc(6.5 * var(--p)); }
@@ -223,3 +229,49 @@
 }
 /* galeria: as peças soltas */
 .mz.amostra { --lc: 76px; --min: 12px; display: grid; gap: 28px; width: 340px; padding: 10px; background: var(--miolo); color: var(--tinta); }
+
+/* tablet em pé: cartas e letras maiores. A margem do folheto cobre a inclinação dele: sem ela, base.js encolhia a letra até o piso */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .tela.parede.opx.mz { --e: clamp(22.5px, 2.6vw, 27px); --min: 18px; --lc: min(14vw, 128px); }
+  .opx .topo .saldo { font-size: clamp(18px, 2.6vw, 27px); }
+  @media (min-height: 1101px) { .tela.parede.opx.loja { --lc: min(15vw, 150px); } }
+  .mz.loja .painel { margin-bottom: 10px; }
+  .mz .painel .gde { width: max(78px, 12vw); }
+  .mz .lista.versos .gr { --lmax: min(14vw, 128px); }
+  .mz .lista.campos .gr { --fixo: 210px; }
+}
+/* tablet em pé mais baixo: folheto e abas mais justos (como no celular baixo), para as duas fileiras caberem */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) and (max-height: 1100px) {
+  .tela.parede.opx.mz { --lc: min(12vw, 100px); }
+  .mz.loja .painel { border-width: 12px; border-image-width: 16px; gap: .2em .7em; padding-block: 0; }
+  .mz.loja .painel .rd { display: none; }
+  .loja .abas4 .aba { min-height: 48px; }
+  .loja .abas4 .aba-ic { height: 38px; }
+  .mz.loja .lado { margin-top: .2em; }
+  .mz .gr { row-gap: .8em; }
+}
+/* tablet deitado (toque): a coluna do folheto é estreita, o botão de compra numa linha só */
+@media (hover: none) and (min-width: 900px) and (max-width: 1279px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mz.loja .painel .ui-tinta { padding-inline: 0; }
+}
+/* tablet deitado pequeno (toque): 3 cartas não cabiam na coluna da Mesa */
+@media (hover: none) and (min-width: 900px) and (max-width: 1239px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mesa3 .c1 .gr { --col: 2; }
+  .tela.opx.mz .fopx { width: calc(88 * var(--p)); } /* "Numerologist" encostava no vizinho */
+  .mesa3 .fopx .rola { grid-template-columns: minmax(0, 1fr) calc(29 * var(--p)) minmax(0, 1fr); } /* "ADD TO DECK" saía do botão */
+}
+/* tablet deitado (toque): as cartas do Armazém crescem para a folha vazia */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .tela.parede.opx.loja { --lc: calc(5 * var(--p)); } }
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (min-width: 1240px) and (min-height: 860px) {
+  .tela.parede.opx.loja { --lc: calc(6.6 * var(--p)); }
+  .loja .lista:has([data-k="p-inicial"]) { --lc: calc(8.6 * var(--p)); }
+}
+/* tablet em pé: a aba tem lugar para o desenho e o nome (decisão do usuário, 25/12/2026), e o título repetido sai */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .mz .aba-tit.aba-tit { display: none; }
+  .loja .abas4.abas4 { margin-bottom: .4em; padding-bottom: 10px; background: url(../arte/ui/risco-duplo.webp) bottom / 100% 8px no-repeat; }
+  .loja .abas4.abas4 .aba { display: flex; justify-content: center; align-items: center; gap: .4em; min-height: 56px; }
+  .loja .abas4.abas4 .aba-ic { flex: none; width: 1.7em; height: 1.6em; font-size: max(18px, .95em); }
+  .loja .abas4.abas4 .aba > span { font-size: max(18px, .95em); }
+  @media (max-width: 799px) { .loja .abas4.abas4 { margin-bottom: 0; } .loja .abas4.abas4 .aba { flex-direction: column; gap: 1px; padding: 3px 0; white-space: nowrap; } } /* tablet pequeno: o nome embaixo do desenho */
+}

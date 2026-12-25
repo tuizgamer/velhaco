@@ -1,5 +1,5 @@
 /* Dentro da partida o mundo é o chão da rua e tudo se escreve a giz (madeira só fora dela). Só no celular em pé. O topo da partida também vale no computador (campo-giz.css). Depois de campo-pe.css. */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   html:has(.partida) { background: #242c3a url(../arte/mesa/rua-celular.webp) 0 0 / 100vw 100dvh no-repeat; } /* esticado: % da pintura = % da tela */
 
   /* cabeçalhos a giz: sem tábua, sem o contorno marrom do ui.css */

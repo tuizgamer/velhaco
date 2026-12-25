@@ -38,6 +38,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 | Eventos, paradas do mapa, fase difícil | `src/content/events.js` |
 | Armazém, fusão, recompensas | `src/content/economy.js` |
 | **Efeito das Trapaças, bônus das formas, Contraste, acabamentos e Vidro** | dentro de `src/engine/score.js` (números escritos na conta) |
+| Passivas: tamanho do efeito e conquista que abre | `src/content/passivas.js` |
 | Chance de o Vidro quebrar, T$ da cascata, regra de cada Velha | `src/engine/run.js` |
 
 ## 3. As 25 Trapaças
@@ -121,6 +122,16 @@ Conta com as 25 liberadas. Só com as 16 iniciais: Comum 25% e 22%, Incomum 11% 
 | Fauna, Espaço | 40 cartas fixas | Cada Valor existe 1 vez por Família: forma toda do mesmo Valor tem sempre Famílias diferentes |
 | Espaço | Alinhamento | O T só toma o lugar dele se não valer menos |
 
+**Passivas** (1.19.0; uma por partida, PRD decisão 37). Nenhuma entra na conta dos pontos. Vitórias do robô no Inicial, com loja, 600 partidas (sem passiva, 17,0%; margem de uns 4 pontos):
+
+| Passiva | id | Vence | Cruza com |
+|---|---|---|---|
+| Troco miúdo | `troco` | 19,5% | Ladra: há T$ para as primeiras trocas. Vale no saldo que vai para o Banco |
+| Carta na manga | `manga` | 17,3% (o robô quase não troca) | Desafios: todas as 8 fases têm Velha. Fase difícil do mapa também tem |
+| Toco de giz | `toco` | 18,8% | Apressada: entra depois da metade, inteira |
+| Boa conversa | `conversa` | 17,0% (o robô não rerrola) | – |
+| Pechincha | `pechincha` | 19,3% | Vale no Molde. A venda devolve sobre o preço pago, já com desconto |
+
 ## 5. Problemas achados na revisão de 23/12/2026
 
 Estado: ⏳ espera decisão do usuário.
@@ -154,6 +165,7 @@ node ferramentas/medir.js baralho=mono n=300     # partida inteira, com loja
 node ferramentas/medir.js com=torre              # só a Torre, sem loja
 node ferramentas/medir.js com=lv:Linha           # Molde, 2 níveis
 node ferramentas/medir.js com=fin:holo           # acabamento
+node ferramentas/medir.js passiva=troco n=600    # uma passiva; aceita boss=gelo e lad=8
 ```
 
 - O robô joga a melhor carta do momento, sem planejar e quase sem trocar cartas. Serve para **comparar**, não para prever pessoas.

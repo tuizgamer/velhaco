@@ -502,6 +502,28 @@ test('o campo da Dona Risca equipado vale nas fases sem Velha', async ({ page })
   }
 });
 
+for (const campo of ['lousa', 'pano', 'cordel', 'caju', 'barco', 'quintal']) test(`campo comprado (${campo}): fundo, objeto que reage e nada sobre o tabuleiro; contra a Velha vale o chão dela`, async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(c => localStorage.setItem('velhaco.col', JSON.stringify({ v: 1, campos: [c], campo: c })), campo);
+  for (const [w, h, sufixo] of [[1366, 650, 'pc'], [390, 844, 'cel'], [360, 640, 'cel']]) {
+    await page.setViewportSize({ width: w, height: h });
+    await abrir(page);
+    await expect(page.locator('.partida')).toHaveAttribute('data-chao', campo);
+    await expect(page.locator('html')).toHaveCSS('background-image', new RegExp(`chao-${campo}-${sufixo}`));
+    await expect(page.locator('.faixa-fase')).toHaveCount(0);
+    await shot(page, `campo-${campo}-${w}`, info);
+    const caixa = s => page.locator(s).first().boundingBox(), tab = await caixa('.tabuleiro'), o = page.locator('.partida > .obj'), b = await o.boundingBox();
+    for (const s of ['.tamps', '.placa']) { const t = await caixa(s); expect.soft(t.x >= tab.x + tab.width || t.x + t.width <= tab.x || t.y + t.height <= tab.y + 1, s).toBe(true); }
+    expect(b.x >= -1 && b.x + b.width <= w + 1 && b.y >= 0).toBe(true);
+    await o.click({ position: { x: b.width * .5, y: b.height * .55 } });
+    await expect(o).toHaveClass('obj mexe');
+    expect(await o.evaluate(e => getComputedStyle(e, '::after').backgroundImage)).toContain(`fx-${campo}`);
+    await expect(o).toHaveClass('obj');
+  }
+  await abrir(page, '?semente=TESTE1&velha=gelo');
+  await expect(page.locator('.partida')).toHaveAttribute('data-chao', 'gelo');
+});
+
 for (const [w, h, velha] of [[1920, 1080, false], [1920, 1080, true], [1366, 650, true], [1024, 768, true]])
   for (const lang of w === 1920 ? ['pt'] : Object.keys(LANGS))
     test(`computador ${w}x${h}${velha ? ' com Velha' : ''} (${lang})`, async ({ page }, info) => {

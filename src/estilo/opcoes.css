@@ -82,3 +82,16 @@
   .fopx p { font-size: max(18px, .95em); }
   .fopx textarea { font-size: max(18px, .95em); }
 }
+
+/* tablet em pé: a folha tem sobra de largura, nada de leitura abaixo de 18px */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .tela.parede.opx { --min: 18px; --sec: .4em; --bd: 20px; --e: clamp(21px, 2.6vw, 27px); }
+  .opx h1, .opx.longo h1 { font-size: min(5.9vw, 5dvh, 60px); padding-left: 0; }
+  .fopx .g { padding: .1em 0 .2em; }
+  .fopx .seg button { font-size: max(18px, .9em); }
+}
+/* tablet pequeno deitado (960x600): "Português" não cabia no terço da coluna */
+@media (hover: none) and (max-width: 1023px) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .opcoes3 .rola { column-gap: calc(2.5 * var(--p)); }
+  .opcoes3 .seg { grid-template-columns: 1.4fr 1fr 1fr; }
+}

@@ -257,7 +257,7 @@ export function montar(el, params, ir) {
   }
 
   // chão da rua: o placar é a lousinha pendurada (classe .quadro). Na mesa da Dona Risca em pé, não: a mesa preta já é o quadro
-  const emPe = matchMedia('(max-aspect-ratio: 4/5)');
+  const emPe = matchMedia('(max-aspect-ratio: 1/1)');
   const quadro = () => tela.classList.toggle('quadro', !(emPe.matches && tela.classList.contains('risca')));
   emPe.onchange = quadro;
 
@@ -321,9 +321,10 @@ export function montar(el, params, ir) {
     tela.classList.toggle('guia', !!L0?.go);
     tela.classList.toggle('pausa', !!pausa);
     tela.classList.toggle('velha', !!b);
-    // o chão: o da Velha da fase (Dona Risca: sempre o dela); sem Velha, o prêmio equipado (campo-velhas.css). A mesa preta do celular é a classe
-    const chao = treino ? '' : dona ? 'risca' : b ? b.id : colecao().campo && 'premio';
+    // o chão: o da Velha da fase (Dona Risca: sempre o dela); sem Velha, o campo equipado: o prêmio (campo-velhas.css) ou um comprado (campo-loja.css). A mesa preta do celular é a classe
+    const campo = treino || b ? '' : colecao().campo, chao = treino ? '' : dona ? 'risca' : b ? b.id : campo === 'risca' ? 'premio' : campo;
     if (chao) tela.dataset.chao = chao; else delete tela.dataset.chao;
+    tela.classList.toggle('comprado', !!campo && campo !== 'risca');
     tela.classList.toggle('risca', chao === 'risca' || chao === 'premio');
     tela.classList.toggle('anim', !!anim);
     tela.classList.toggle('contando', contando());

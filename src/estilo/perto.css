@@ -20,6 +20,6 @@ dialog.perto[open], .perto.amostra { display: flex; flex-direction: column; alig
 .perto .verso { width: min(420px, 96cqw, 72cqh); }
 .perto .ui-tinta { margin: 0; min-height: 52px; border-radius: 9px 6px 10px 5px; background-color: #F0E0BE; } /* o botão de contorno ganha o papel: no escuro, só o traço sumia */
 .perto .ui-tinta:focus-visible { outline: 3px solid #F0E0BE; outline-offset: 2px; }
-@media (min-width: 900px) and (min-height: 600px) { .perto .vp-n { font-size: 20px; } }
+@media (min-width: 600px) and (min-height: 600px) { .perto .vp-n { font-size: 20px; } }
 /* galeria: a janela solta, num quadro */
 .perto.amostra { width: 340px; height: 560px; padding: 10px; background: #0d0f16; }

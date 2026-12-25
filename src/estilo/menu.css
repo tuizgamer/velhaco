@@ -13,7 +13,8 @@ span.pitaco .no-fio::after { content: ""; position: absolute; inset: 0 28% 30% 0
 .no-rabo { left: 65.66%; top: 49.87%; width: 34%; height: 42.54%; background-image: url(../arte/mesa/gralha-rabo.webp); }
 .no-olho { left: 11.96%; top: 13.09%; width: 11.13%; height: 13.09%; background-image: url(../arte/mesa/gralha-olho.webp); animation: olho var(--t-olho) steps(16, jump-none) infinite; }
 @keyframes olho { 0%, 85% { background-position: 0 0; } 100% { background-position: 100% 0; } }
-:is(.pitaco, .ave).mexe :is(.no-rabo, .no-olho), .pula :is(.no-rabo, .no-olho), button.pitaco:hover :is(.no-rabo, .no-olho) { animation: quadros var(--t-pisca) steps(16, jump-none); }
+:is(.pitaco, .ave).mexe :is(.no-rabo, .no-olho), .pula :is(.no-rabo, .no-olho) { animation: quadros var(--t-pisca) steps(16, jump-none); }
+@media (hover: hover) { button.pitaco:hover :is(.no-rabo, .no-olho) { animation: quadros var(--t-pisca) steps(16, jump-none); } }
 @keyframes quadros { from { background-position: 0 0; } to { background-position: 100% 0; } }
 
 /* o folheto do meio (decisão 26): a fase impressa no papel, a gravura e os botões de tinta; o segundo é menor e em contorno. --q é 1% da largura do folheto */
@@ -35,14 +36,14 @@ button.pitaco { padding: 0; border: 0; background: none; color: #F0E0BE; cursor:
 .pr-c { position: absolute; right: 89.4%; top: 32.8%; rotate: -17deg; width: var(--vw); aspect-ratio: 3 / 4; transform-origin: 100% 0; animation: balanca var(--t-balanca) ease-in-out infinite alternate; }
 .pr-c .verso { position: absolute; inset: 0; width: 100%; }
 .pr-c .ds-selo { right: 50%; bottom: 14%; width: 62%; translate: 50% 0; }
-button.pitaco:hover .pr-c { filter: brightness(1.15); }
+@media (hover: hover) { button.pitaco:hover .pr-c { filter: brightness(1.15); } }
 button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset: 2px; border-radius: 6px; }
 @keyframes balanca { from { rotate: -20deg; } to { rotate: -14deg; } }
 
 /* cantos de cima: tampinhas à esquerda; moeda e saldo à direita */
 .util { display: flex; align-items: center; gap: 6px; }
 .menu .bt.tela-cheia { width: var(--tam, 44px); height: var(--tam, 44px); border-radius: 50%; transition: filter .12s, transform .12s; }
-.menu .bt.tela-cheia:hover { background: none; filter: brightness(1.12); }
+@media (hover: hover) { .menu .bt.tela-cheia:hover { background: none; filter: brightness(1.12); } }
 .menu .bt.tela-cheia:active { transform: scale(.94); }
 .menu .tela-cheia::before { width: 100%; height: 100%; background-image: url(../arte/ui/tampa-tela-abrir.webp); }
 .menu .tela-cheia[aria-pressed="true"]::before { background-image: url(../arte/ui/tampa-tela-sair.webp); }
@@ -58,7 +59,7 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
 @keyframes vento { from { transform: rotate(calc(-1 * var(--vai, .9deg))); } to { transform: rotate(var(--vai, .9deg)); } }
 
 /* janela quadrada ou baixa: sem o barbante, os folhetos em fila, e a tela rola */
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .cena { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 12px; background-position: center bottom; }
   .logo { width: 240px; }
   .cena nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 44px 16px; max-width: 640px; }
@@ -69,7 +70,7 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
 }
 
 /* celular em pé */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .menu { --p: max(1vw, .5625dvh); --u: min(1vw, .5625dvh); --pin: 5.2dvh; overflow: hidden; }
   .cena .chama { display: block; --cx: calc(9.06 * var(--p)); --cy: 17.5%; --ct: calc(3.6 * var(--p)); }
   .cena { height: 100%; background: url(../arte/mesa/parede-celular.webp) left top / calc(100 * var(--p)) 100% no-repeat; }
@@ -113,3 +114,5 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
   .fo-regras { --x: 87.2; --y: 36.7; --giro: -5.6deg; }
   .feira-f .ui-tinta.claro, .fase { font-size: max(18px, calc(5 * var(--q))); }
 }
+/* tablet em pé: o logo no eixo do resto do menu */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .logo { left: 50%; translate: -50% 0; } }
