@@ -1,18 +1,38 @@
-/* Tablet em pé: o desenho é o do celular. Aqui fica só o que o papel maior pede em várias telas; o ajuste de uma tela mora no arquivo dela.
-   A cena (--sw x --s) é 9:16 e a tela não: ela alarga até 10%, como no computador (barraca-pc.css), e dos lados a rua continua com pintura que já existe:
-   a pedra da partida e a feira vazia do Título. */
+/* Tablet: em pé o desenho é o do celular; deitado, o do computador. Aqui fica o que vale para várias telas; o ajuste de uma tela mora no arquivo dela.
+   A cena (--sw x --s) é 9:16 ou 16:9 e a tela não: ela alarga até 10%, como no computador (barraca-pc.css), e em volta aparece a mesma pintura, maior
+   (mesa/tb-*, ferramentas/recortar-tablets.py). A cena ocupa 1512/2150 dela: 1/1,4219. As duas ficam alinhadas, por isso a beira esfumada não aparece. */
 @media (max-aspect-ratio: 1/1) and (min-width: 600px) {
-  .tela.mapa, .tela.mascate, .lousa, .fim { --sw: min(100vw, calc(.619 * var(--s))); }
-  html:has(.mapa, .fim) { background: linear-gradient(rgba(19, 27, 48, .45) 0 0), url(../arte/mesa/rua-pc.webp) center / auto 100dvh no-repeat #131b30; }
-  html:has(.mascate), .lousa.lousa { background: linear-gradient(rgba(19, 27, 48, .3), rgba(19, 27, 48, 0) 40%), url(../arte/mesa/titulo-pc.webp) center bottom / auto 165dvh no-repeat #131b30; }
-  /* a beira da cena some na rua de trás */
-  .mp-fundo, .ms-fundo, .ms-chao, .fim::before { --beira: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask: var(--beira); mask: var(--beira); }
+  .tela.mapa, .tela.mascate, .lousa, .fim { --sw: min(100vw, max(.619 * var(--s), 70.4vw)); }
+  html:has(.mapa, .mascate, .fim) { --topo: 0px; --alt: 100dvh; background: var(--tb) center var(--topo) / max(100.1vw, min(142.19vw, .8802 * var(--alt))) var(--alt) no-repeat, var(--tb) center / cover #131b30; }
+  html:has(.mapa, .fim) { --topo: env(safe-area-inset-top, 0px); --alt: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  html:has(.mapa) { --tb: url(../arte/mesa/tb-mapa-em-pe.webp); }
+  html:has(.mascate) { --tb: url(../arte/mesa/tb-mascate-em-pe.webp); }
+  html:has(.fim) { --tb: url(../arte/mesa/tb-fim-em-pe.webp); }
+  html:has(.fim.venceu) { --tb: url(../arte/mesa/tb-fim-vitoria-em-pe.webp); } /* com a ponta da asa do Pitaco */
+  .mp-fundo, .ms-fundo, .ms-chao, .fim::before { --beira: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); -webkit-mask: var(--beira); mask: var(--beira); }
+  .fim::before { --beira: linear-gradient(90deg, transparent, #000 4%, #000 99.5%, transparent); } /* a asa do Pitaco vai até a beira */
+  /* a lousa desce e estica no meio (--desce): a pintura maior entra no lugar da outra, com as mesmas três faixas */
+  .lousa.lousa::before { left: calc(50% - .711 * var(--sw)); width: calc(1.4219 * var(--sw)); border-image-source: url(../arte/mesa/tb-lousa-em-pe.webp); -webkit-mask: none; mask: none; }
+  /* Dona Risca: o topo inteiro, preso na mesma medida (campo-risca.css) */
+  html:has(.partida.risca) {
+    --aw: min(100vw, max(60dvh, 70.4vw));
+    background-image: url(../arte/mesa/tb-risca-em-pe.webp), url(../arte/mesa/risca-pano.webp); background-position: center calc(-1 * var(--sobe)), 0 0; background-size: calc(1.4219 * var(--aw)) auto, 100vw 100dvh;
+  }
+  /* ☰ à esquerda do lampião e ? à direita dele, não em cima */
+  .raiz .partida.risca .mn .ui-ic { left: max(26px, 50vw - .6 * min(100vw, max(60dvh, 70.4vw))); }
+  .raiz .partida.risca .aj { left: calc(45.62% - .345 * min(100vw, max(60dvh, 70.4vw))); }
   /* Pausa, Regras e Extrato: a folha cresce com a tela, no lugar de parar nos 460 px do celular */
   .folha-rua { --w: min(82vw, 64dvh, 720px); --ico: calc(var(--w) * .07); --txt: calc(var(--w) * .037); --linha: calc(var(--w) * .105); --trilho: calc(var(--w) * .135); padding: calc(var(--w) * .1) calc(var(--w) * .075) calc(var(--w) * .06); }
 }
 
-/* iPad de 13" deitado (4:3): a cena 16:9 estica até 10% e, em cima e embaixo, a rua continua com a mesma pintura de trás */
-@media (hover: none) and (min-width: 1240px) and (min-height: 860px) and (min-aspect-ratio: 5/4) {
-  html:has(.mapa, .fim) { background: linear-gradient(rgba(19, 27, 48, .45) 0 0), url(../arte/mesa/rua-pc.webp) center / 100vw 100dvh no-repeat #131b30; }
-  html:has(.mascate), html:has(.evento), .lousa.lousa { background: linear-gradient(rgba(19, 27, 48, .3), rgba(19, 27, 48, 0) 40%), url(../arte/mesa/titulo-pc.webp) center bottom / cover no-repeat #131b30; }
+/* tela deitada menos larga que 16:10 (iPad): sobra em cima e embaixo */
+@media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (max-aspect-ratio: 1616/1000) {
+  html:has(.mapa, .mascate, .evento, .fim) { background: var(--tb) center / min(100vw, 195.56dvh) calc(1.4219 * min(100dvh, 61.875vw)) no-repeat #131b30; }
+  html:has(.mapa) { --tb: url(../arte/mesa/tb-mapa-deitado.webp); }
+  html:has(.mascate) { --tb: url(../arte/mesa/tb-mascate-deitado.webp); }
+  html:has(.evento) { --tb: url(../arte/mesa/tb-evento-deitado.webp); }
+  html:has(.fim) { --tb: url(../arte/mesa/tb-fim-deitado.webp); }
+  /* a lousa é medida de baixo: a borda transparente a põe no meio da tela */
+  .lousa.lousa { border-bottom: calc((100dvh - var(--s)) / 2) solid transparent; background: url(../arte/mesa/tb-lousa-deitado.webp) center / var(--sw) calc(1.4219 * var(--s)) no-repeat border-box #12192c; }
+  .lousa.lousa::before { content: none; }
 }
