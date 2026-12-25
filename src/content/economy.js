@@ -16,7 +16,7 @@ export const ECO = {
     carrossel: 100, boi: 100, carranca: 100,
     azulejo: 150, pitaco: 150,
   },
-  FIELD_PRICE: { lousa: 150, pano: 200, cordel: 250 }, // campos da partida no Tipógrafo (só enfeite, T$; PRD, decisão 35)
+  FIELD_PRICE: { lousa: 150, pano: 200, cordel: 250, caju: 200, barco: 200, quintal: 200 }, // campos da partida no Tipógrafo (só enfeite, T$; PRD, decisões 35 e 38)
   FUSE: { ouro: 'ouro+', vidro: 'vidro+' }, // o que se funde em quê (Pedra não funde)
   FUSE_VALUE: 3,     // valor de uma fusão no Brechó, em cartas base
   BRECHO_PCT: 0.2,   // o Brechó paga 20 % do preço base

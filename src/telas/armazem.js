@@ -23,7 +23,6 @@ import { deslizar, pontos } from './deslizar.js';
 const ABAS = ['deck', 'gold', 'type', 'thrift'];
 // o mesmo corte de --col: 4 em loja.css: com espaço para os nomes, 4 colunas; nos outros formatos, 3 (sempre 2 fileiras)
 const larga = matchMedia('(min-width: 1240px) and (min-height: 690px) and (min-aspect-ratio: 5/4)');
-const porPagina = () => (larga.matches ? 8 : 6);
 const efeito = id => rico(semNome(t('hint.' + id)));
 const campoArte = id => `<span class="mini-campo c-${esc(id)}" aria-hidden="true"></span>`;
 const nomeDe = (de, id) => t((de === 'deck' ? 'dk.name.' : de === 'card' ? 'card.' : 'arm.t.') + id);
@@ -50,6 +49,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
   const atalho = () => `<button class="atalho" type="button" data-a="mesa" data-k="mesa">${esc(t('arm.mesa'))}</button>`;
   const subAbas = () => `<nav class="tp-abas" aria-label="${esc(t('arm.tp.tabs'))}">${[false, true].map(c => `<button type="button" data-sub="${c ? 'campos' : 'versos'}" data-k="sub-${c ? 'campos' : 'versos'}" aria-pressed="${c === campos}">${esc(t(c ? 'arm.tp.fields' : 'arm.tp.backs'))}</button>`).join('')}</nav>`;
   const seta = (lado, aria) => `<button class="seta ${lado}" type="button" data-a="${lado}" data-k="${lado}" aria-label="${esc(aria)}"></button>`;
+  const porPagina = () => (larga.matches ? 8 : campos ? 4 : 6);
   const paginas = (itens, s) => {
     const n = porPagina(), max = Math.ceil(itens.length / n);
     pag = Math.min(pag ?? Math.floor(itens.findIndex(p => p.k === s.k) / n), max - 1);
@@ -119,7 +119,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
         acao: tranca ? motivo(t('arm.field.lock')) : dono ? equipar('campo', id, on) : comprar('campo-compra', id, n),
       };
     });
-    return { itens: lista, lista: s => grade(lista, s) };
+    return { itens: lista, lista: s => paginas(lista, s) };
   }
   function brecho() {
     const col = colecao();

@@ -404,11 +404,18 @@ test('Tipógrafo: a seta troca as imagens sem mexer no folheto, e há uma aba pa
   await a(page, 'ant').click();
   expect(await versos()).toBe(antes);
   await page.getByRole('button', { name: 'Campos' }).click();
-  await expect(page.locator('.lista .sl')).toHaveCount(4);
+  await expect(page.locator('.lista .sl')).toHaveCount(info.project.name === 'phone' ? 4 : 7); // no computador largo cabem todos, sem setas
   await expect(nome).toHaveText('Lousa da feira');
   expect(await folheto()).toEqual(caixa); // o folheto não muda de tamanho com o texto
-  await expect(a(page, 'prox')).toHaveCount(0);
   await shot(page, 'armazem-campos', info);
+  if (info.project.name === 'phone') {
+    await a(page, 'prox').click(); // os outros três, com as setas no mesmo lugar
+    await expect(page.locator('.lista .sl')).toHaveCount(3);
+    await expect(page.locator('.lista .sl').first()).toContainText('Barco da carranca');
+    expect(await page.locator('.pg').boundingBox()).toEqual(pe);
+    await shot(page, 'armazem-campos-2', info);
+    await a(page, 'ant').click();
+  } else await expect(a(page, 'prox')).toHaveCount(0);
   // compra (T$150 de T$500), equipa e o campo aparece na partida
   await a(page, 'campo-compra').click();
   await a(page, 'sim').click();

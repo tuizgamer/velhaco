@@ -23,7 +23,7 @@ test('valor adulterado, conquista que falta e coleção antiga', () => {
 });
 
 test('campos à venda: preço, compra, troca e volta ao chão da rua', () => {
-  expect(ECO.FIELD_PRICE).toEqual({ lousa: 150, pano: 200, cordel: 250 });
+  expect(ECO.FIELD_PRICE).toEqual({ lousa: 150, pano: 200, cordel: 250, caju: 200, barco: 200, quintal: 200 });
   expect(buyField(fresh(), 'lousa', 149).why).toBe('coins');
   for (const id of ['risca', 'xx', 'toString']) expect(buyField(ganha(), id, 999).why).toBe('nosale');
   expect(equipField(fresh(), 'lousa').campo).toBe('');
