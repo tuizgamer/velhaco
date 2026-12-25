@@ -33,7 +33,7 @@ export const jogou = () => ler(JOGOU) === '1';
 // ---- partida ----
 const ALFA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 export const semente = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => ALFA[b % 62]).join('');
-export const optsDe = r => ({ boss: r.boss, map: !!r.map, deck: r.deckId, specials: r.specials, lad: r.lad, endless: r.endless, pool: r.pool || undefined });
+export const optsDe = r => ({ boss: r.boss, map: !!r.map, deck: r.deckId, specials: r.specials, lad: r.lad, endless: r.endless, pool: r.pool || undefined, passiva: r.passiva || undefined });
 let t0 = Date.now(), antes = 0; // tempo de jogo: desta sessão e das anteriores
 const tempo = () => antes + Date.now() - t0;
 
@@ -41,7 +41,7 @@ const tempo = () => antes + Date.now() - t0;
 export function novaPartida(modo, lad = 0) {
   const velha = partidaSalva();
   if (velha) guardarNumeros(NUM.record(num, velha, 'abandon', { ms: antes, day: ARM.utcDay() }));
-  const base = { ...COL.deckOpts(col), ...CON.poolOpts(col) };
+  const base = { ...COL.deckOpts(col), ...CON.poolOpts(col), passiva: col.passiva };
   const o = modo === 'normal' ? { map: jogou(), lad: Math.min(lad, COL.ladMax(col, col.sel)) } : modo === 'infinita' ? { map: true, endless: true } : { boss: modo };
   return comecar({ ...base, ...o });
 }

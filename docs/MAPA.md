@@ -237,6 +237,7 @@ Pontos conferidos:
 | Trapaça do Mascate (texto, preço, efeito) | dados `src/content/mods.js`; efeito em `src/engine/score.js` e `run.js`; oferta em `src/pecas/oferta.js` |
 | Evento do Caminho da Feira | dados `src/content/events.js`; efeito em `src/engine/run.js` (`EV`); tela `src/telas/evento.js` |
 | Conquistas e prêmios | `src/content/conquistas.js`; verificação `src/meta/conquistas.js`; tela `src/telas/caderno.js` |
+| Passivas (1 por partida; PRD, decisão 37) | números e conquista que abre: `src/content/passivas.js`; efeitos em `src/engine/run.js` (`passiva`, `rerollCost`); escolhida em `colecao.passiva` (`pickPassiva`); linha e lista em `src/telas/baralhos.js`; Pausa em `quadros.js`; aviso em `fim.js`; textos `pas.*`; `tests/passivas.test.js` |
 | Desbloqueio de Trapaça ou baralho | `src/content/desbloqueios.js`; `src/meta/colecao.js` |
 | Compra, venda e fusão no Armazém | regra `src/meta/armazem.js`; tela `src/telas/armazem.js`; preços `src/content/economy.js` |
 | Música de uma tela | `src/main.js` função `tocar`; faixas e volume em `src/som/musica.js` |

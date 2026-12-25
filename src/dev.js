@@ -2,6 +2,7 @@
 import { TARGETS } from './content/rules.js';
 import { DECK_IDS } from './content/decks.js';
 import { ECO } from './content/economy.js';
+import { PASSIVAS } from './content/passivas.js';
 import { BOSSES, VELHAS } from './content/bosses.js';
 import { SPECIALS, createRun, endTurn } from './engine/index.js';
 import { grantCard, grantDeck } from './meta/colecao.js';
@@ -64,10 +65,10 @@ d.querySelector('[data-dev="copiar"]').addEventListener('click', async e => { //
 });
 d.querySelectorAll('[data-voz]').forEach(b => b.addEventListener('click', () => { acordar(); falar('Olá, freguês, o que vai ser hoje?', 0.05, +b.dataset.voz); })); // para ouvir e escolher
 d.querySelectorAll('[data-sfx]').forEach(b => b.addEventListener('click', () => { acordar(); snd(b.dataset.sfx, b.dataset.sfx === 'folha' ? 1 : 0); }));
-d.querySelector('[data-dev="tudo"]').addEventListener('click', () => { // baralhos, Ladeira, Feira sem fim, especiais e mapa
+d.querySelector('[data-dev="tudo"]').addEventListener('click', () => { // baralhos, Ladeira, Feira sem fim, especiais, passivas e mapa
   let c = DECK_IDS.reduce(grantDeck, colecao());
   for (const id of SPECIALS) c = grantCard(c, id, 3);
-  guardarColecao({ ...c, nw: Math.max(1, c.nw), campos: Object.keys(ECO.FIELD_PRICE) });
+  guardarColecao({ ...c, nw: Math.max(1, c.nw), campos: Object.keys(ECO.FIELD_PRICE), ach: [...new Set([...c.ach, ...Object.values(PASSIVAS).map(p => p.ach)])] });
   guardarBanco(500);
   gravar('velhaco.played', '1');
   gravar('velhaco.bosses', JSON.stringify([...new Set([...BOSSES.map(b => b.id), ...velhas()])])); // sem perder Dona Risca, se já ganhou

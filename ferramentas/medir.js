@@ -1,11 +1,11 @@
 // Robô que mede o equilíbrio: joga N partidas com mapa e escolhe, a cada carta, a jogada que mais pontua agora. Serve para comparar, não para prever uma pessoa.
-// node ferramentas/medir.js [baralho=inicial] [n=300] [com=<id da Trapaça | lv:Linha | fin:holo>] [loja=1]
+// node ferramentas/medir.js [baralho=inicial] [n=300] [com=<id da Trapaça | lv:Linha | fin:holo>] [loja=1] [passiva=<id>] [boss=<id da Velha>] [lad=0]
 // com = começa a partida com aquilo (Molde: 2 níveis) e, sem loja=1, não compra nada: mede a força de uma peça sozinha.
 import { apply, createRun, findShapes, isOver, rulesOf, scoreShape } from '../src/engine/index.js';
 import { modById } from '../src/content/mods.js';
 import { DECKS } from '../src/content/decks.js';
 
-const { baralho = 'inicial', n = 300, com = '', loja = com ? '' : '1' } = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
+const { baralho = 'inicial', n = 300, com = '', passiva, boss, lad = 0, loja = com ? '' : '1' } = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
 if (!DECKS[baralho]) throw new Error(`baralho desconhecido: ${baralho}`);
 const RARO = { raro: 3, incomum: 2, comum: 1 }, VIZ = [-1, 0, 1].flatMap(y => [-1, 0, 1].map(x => [y, x])).filter(([y, x]) => y || x);
 const vale = (run, board) => { const r = rulesOf(run); return findShapes(board, run.size, r).reduce((s, sh) => s + scoreShape(board, run.size, sh, 0, run.mods, r).pts, 0); };
@@ -46,7 +46,7 @@ function passo(run) {
 const pts = [], formas = {};
 let venceu = 0, fase = 0, semVelha = 0, refez = 0;
 for (let g = 0; g < +n; g++) {
-  const run = createRun('MEDIR' + g, { map: true, deck: baralho });
+  const run = createRun('MEDIR' + g, { map: !boss, deck: baralho, passiva, boss, lad: +lad });
   const [k, v] = com.split(':');
   if (k === 'lv') run.lv[v] += 2;
   else if (com) run.mods.push({ id: k === 'fin' ? 'agio' : com, paid: 0, fin: k === 'fin' ? v : 'base' });

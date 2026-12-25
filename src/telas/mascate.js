@@ -1,9 +1,9 @@
 // Mascate: a gralha de asas abertas com as ofertas penduradas e, na frente, o cavalete. Nenhuma regra aqui: cada rodada tem 1 compra (rerrolar também trava depois dela), e `next` abre a próxima rodada ou a próxima fase.
 // Com uma Trapaça sua escolhida, tocar em outra sua troca as duas de lugar.
 // O 1º toque (tampinha da asa, sua, ou o rerrolar) só escolhe e a lousa explica; a etiqueta grande do rodapé confirma a compra, a venda ou o rerrolar.
-import { apply, sellValue } from '../engine/index.js';
+import { apply, rerollCost, sellValue } from '../engine/index.js';
 import { modById, RARITY } from '../content/mods.js';
-import { MAX_MODS, REROLL_BASE } from '../content/rules.js';
+import { MAX_MODS } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { comSimbolos } from '../pecas/simbolos.js';
@@ -21,11 +21,10 @@ export function montar(el, { run }, ir) {
   let sel = null, dita = '', trocou = ''; // sel: data-k do que está escolhido ('o2' = oferta 2, 'm0' = Trapaça sua, 'rer' = rerrolar); trocou: aviso da última troca de lugar, até o próximo toque
   const comprou = () => { const o = run.offer.find(q => q.ok); return o?.molde ? t('ms.comprou.molde', { name: nomeOferta(o), lv: run.lv[o.molde] }) : t('ms.comprou'); }; // Molde sobe nível e não entra na bandeja: o texto diz isso
   const dica = () => trocou || (run.bought ? comprou() : t('ms.toque'));
-  const custoRer = () => REROLL_BASE + run.rerolls;
   // o que a lousa mostra do escolhido, e a ação da etiqueta (motivo = por que está apagada)
   function escolhida() {
     if (sel === 'rer') {
-      const custo = custoRer(), falta = run.coins < custo;
+      const custo = rerollCost(run), falta = run.coins < custo;
       return {
         sem: !run.bought && falta,
         nome: t('ms.rer.t'), tipo: '', desc: run.bought ? t('ms.rer.feita') : t('ms.rer.d', { p: custo + 1 }), a: 'rerrolar',
@@ -59,7 +58,7 @@ export function montar(el, { run }, ir) {
   }
   function desenhar(tocado) { // tocado: botão que acabou de ser tocado (no celular o toque nem sempre dá foco)
     const k = tocado ?? (el.contains(document.activeElement) ? document.activeElement.dataset.k : null);
-    const e = escolhida(), custo = custoRer(), semRer = run.bought || run.coins < custo;
+    const e = escolhida(), custo = rerollCost(run), semRer = run.bought || run.coins < custo;
     const motivo = run.bought ? t('ms.rer.feita') : run.coins < custo ? t('falta.tostoes', { n: custo - run.coins }) : ''; // vai no nome do botão; na tela, a lousa diz
     const seguir = run.bought ? t(run.rounds > 1 ? 'ms.proxima' : 'shop.next') : t('ms.sem');
     if (!run.dev) ver('mod', run.offer.flatMap(o => o.id || []));

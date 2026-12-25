@@ -8,12 +8,13 @@ import { SPECIALS } from '../engine/run.js';
 import { LAD_MAX } from '../content/ladeira.js';
 import { ACH, EXCL } from '../content/conquistas.js';
 import { MOD_LOCKS } from '../content/desbloqueios.js';
+import { PASSIVAS } from '../content/passivas.js';
 
 export const COL_KEY = 'velhaco.col';
 const nat = x => (Number.isInteger(x) && x >= 0 ? x : 0);
 
 // presente inicial: o baralho Inicial com as 5 especiais de hoje (também para quem já jogava)
-export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, campo: '', campos: [], pend: null, pq: [], nw: 0, lad: {}, ach: [], unl: [] }); // ach = conquistas ganhas; unl = Trapaças liberadas por marco (E4 3/3, fora dos Números: apagá-los não tranca nada); nw = vitórias em partidas normais (abre a Ladeira e a Feira sem fim); lad[baralho] = degrau mais alto vencido (E4 2/3). Não vive nos Números: apagar os números não tranca nada
+export const fresh = () => ({ v: 1, cards: { ...ECO.GIFT.cards }, decks: { [ECO.GIFT.deck]: { slots: [...ECO.GIFT.slots] } }, sel: ECO.GIFT.deck, bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, campo: '', campos: [], passiva: '', pend: null, pq: [], nw: 0, lad: {}, ach: [], unl: [] }); // ach = conquistas ganhas; unl = Trapaças liberadas por marco (E4 3/3, fora dos Números: apagá-los não tranca nada); nw = vitórias em partidas normais (abre a Ladeira e a Feira sem fim); lad[baralho] = degrau mais alto vencido (E4 2/3). Não vive nos Números: apagar os números não tranca nada
 
 // valida/limpa um estado vindo do disco (ou de fora): ids desconhecidos saem, números viram inteiros >= 0,
 // espaços respeitam SLOTS, MAX_COPIES e o que o jogador realmente tem
@@ -45,6 +46,7 @@ export function clamp(raw) {
   // campo da partida: os comprados, ou o prêmio, só com a conquista
   o.campos = ids(raw.campos, c => Object.hasOwn(ECO.FIELD_PRICE, c));
   o.campo = temCampo(o, raw.campo) ? raw.campo : '';
+  o.passiva = temPassiva(o, raw.passiva) ? raw.passiva : '';
   const pd = raw.pend; // recompensa pendente da 1ª vitória sobre uma Velha (não dá para rerrolar recarregando)
   const okP = p => p && typeof p.boss === 'string' && typeof p.seed === 'string' ? { boss: p.boss.slice(0, 20), seed: p.seed.slice(0, 40) } : null;
   o.pend = okP(pd);
@@ -60,6 +62,7 @@ export const save = st => localStorage.setItem(COL_KEY, JSON.stringify(st));
 
 // ---- consultas ----
 export const temCampo = (st, id) => (id === 'risca' ? st.ach : st.campos).includes(id);
+export const temPassiva = (st, id) => Object.hasOwn(PASSIVAS, id) && st.ach.includes(PASSIVAS[id].ach);
 export const ownsDeck = (st, id) => !!st.decks[id];
 export const inUse = (st, id) => Object.values(st.decks).reduce((a, d) => a + d.slots.filter(s => s === id).length, 0);
 export const freeCount = (st, id) => Math.max(0, (st.cards[id] | 0) - inUse(st, id)); // as que estão em algum espaço ficam reservadas
@@ -100,6 +103,8 @@ export function removeFromSlot(st, deck, k, bal) {
   const why = canUnslot(st, deck, k, bal);
   return why ? { why } : { st: edit(st, o => o.decks[deck].slots.splice(k, 1)), fee: ECO.SWAP_FEE };
 }
+// escolhe a passiva; a mesma de novo tira
+export const pickPassiva = (st, id) => (temPassiva(st, id) ? edit(st, o => { o.passiva = o.passiva === id ? '' : id; }) : st);
 // baralhos liberados por condição (Caos: Velhas vencidas) passam a ser do jogador
 export const unlockDecks = (st, bosses) => (!ownsDeck(st, 'caos') && unlockedDeck(st, 'caos', bosses) ? grantDeck(st, 'caos') : st);
 export const pickDeck = (st, id) => (ownsDeck(st, id) ? edit(st, o => { o.sel = id; }) : st);

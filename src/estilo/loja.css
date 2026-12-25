@@ -107,11 +107,11 @@
 .loja .tp-abas button { height: 54px; padding: 0 0 12px; border: 12px solid transparent; border-bottom: 0; border-image: url(../arte/ui/fo-feira.webp) 46 46 0 fill / 16px 16px 0 stretch; background: none; color: inherit; font: 700 max(var(--min), 1.05em)/1 var(--letra-titulo); filter: drop-shadow(0 .1em .2em rgba(40, 24, 10, .4)); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .loja .tp-abas [aria-pressed="false"] { height: 48px; color: #2e1a0c; filter: sepia(.35) brightness(.84); }
 /* a arte cresce até onde as duas fileiras e a navegação cabem: --fixo é a altura do resto (nomes, preços, setas) */
-.loja .lista.versos { container-type: size; overflow: hidden; padding-bottom: 0; mask-image: none; }
+.loja .lista.versos { display: flex; flex-direction: column; container-type: size; overflow: hidden; padding-bottom: 0; mask-image: none; }
 .mz .lista.versos .sl .nm { padding-inline: .25em; }
-.mz .lista.versos .gr { column-gap: .25em; --lc: min(var(--lmax, 96px), (100cqh - var(--fixo, 158px)) * .375); row-gap: .5em; touch-action: pan-y; translate: var(--dx, 0px) 0; }
+.mz .lista.versos .gr { column-gap: .25em; --lc: min(var(--lmax, 96px), (100cqh - var(--fixo, 166px)) * .375); row-gap: .5em; touch-action: pan-y; translate: var(--dx, 0px) 0; }
 .mz .lista.campos .gr { --col: 2; } /* são 4: em 2 fileiras de 2 o aviso do trancado cabe */
-.loja .pg { display: flex; justify-content: center; align-items: center; gap: 1.2em; }
+.loja .pg { margin-top: auto; display: flex; justify-content: center; align-items: center; gap: 1.2em; }
 /* a seta de tinta aponta para a esquerda (a creme de escolha.css, para a direita) */
 .loja .pg .seta { background-image: url(../arte/ui/seta-tinta.webp); }
 .loja .pg .seta.ant { scale: 1; }
@@ -186,7 +186,7 @@
   .mz.loja .painel { margin: 0 4px; }
   /* o folheto tem sempre o mesmo tamanho, no meio do espaço à direita da grade; a arte toma o que o texto deixar */
   .loja .lado { margin: .5em calc(1.2 * var(--p)) 6px 0; }
-  .mz.loja .painel { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto auto; }
+  .mz.loja .painel { align-self: stretch; flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto auto; }
   .mz.loja .painel > .gde { display: grid; place-items: center; justify-self: stretch; width: auto; height: 100%; container-type: size; }
   .mz.loja .painel > .gde > * { width: min(calc(11 * var(--p)), 72cqh); }
   .mz .lista.versos .gr { --lmax: calc(8 * var(--p)); --fixo: 188px; }

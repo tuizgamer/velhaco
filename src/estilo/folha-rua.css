@@ -20,6 +20,7 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 .fr-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding-bottom: 4px; border-bottom: 2px solid var(--tinta); border-radius: 50% / 0 0 2px 2px; }
 .fr-topo h2 { font: 700 calc(var(--w) * .12)/1 var(--letra-titulo); text-transform: uppercase; }
 .fr-topo p { font-size: max(14px, calc(var(--w) * .046)); text-transform: uppercase; }
+.fr-topo .fr-pas { flex: 1 1 100%; font-size: max(14px, calc(var(--txt) * .85)); text-transform: none; }
 .fr-ajustes, .fr-acoes { display: grid; grid-auto-rows: minmax(var(--linha), auto); align-content: start; align-items: center; padding: calc(var(--w) * .015) 0; }
 .fr-acoes { border-top: 2px solid rgba(23, 19, 31, .7); }
 .ui-linha { display: grid; grid-template-columns: var(--ico) minmax(0, 1fr) auto; align-items: center; gap: calc(var(--w, 360px) * .022); }
@@ -132,7 +133,7 @@ dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
     -webkit-mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat;
     mask: url(../arte/ui/furo-rua-pc.webp) left top / calc(var(--furo) * .833) var(--furo) no-repeat round, linear-gradient(#000 0 0) right top / calc(100% - var(--furo) * .833 + 1px) 100% no-repeat; mask-origin: border-box; }
   .folha-rua:not(.extrato) .fr-topo h2 { font-size: calc(var(--w) * .047); }
-  .fr-topo p { font-size: var(--txt); }
+  .fr-topo p, .fr-topo .fr-pas { font-size: var(--txt); }
   .folha-rua .dica-tela { font-size: var(--txt); }
   .fr-corpo { display: grid; grid-template-columns: 57% minmax(0, 1fr); margin-top: calc(var(--w) * .022); }
   .folha-rua .fr-ajustes { padding: 0 calc(var(--w) * .035) 0 0; }

@@ -209,7 +209,7 @@ export function criarPausa({ dlg, dlgR, run, ir, info, mudou = () => {}, aoFecha
   let voltaPausa = false; // as regras vieram da pausa
   function pintar() { // refaz o quadro e devolve o foco ao mesmo controle
     const k = dlg.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    dlg.innerHTML = quadroPausa({ ...info(), dicas: lerDicas(), mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: animRapida(), tela: botaoTela('', true) });
+    dlg.innerHTML = quadroPausa({ ...info(), passiva: run.passiva, dicas: lerDicas(), mus: !sound.muted && music.vol > 0, sfx: !sound.muted && vol.sfx > 0, rapido: animRapida(), tela: botaoTela('', true) });
     if (k) dlg.querySelector(`[data-k="${k}"]`)?.focus();
   }
   const abrir = () => { pintar(); dlg.showModal(); };

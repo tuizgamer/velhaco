@@ -1,6 +1,7 @@
 // Quadros da partida: pausa (☰), regras (?), extrato da fase e avisos em folha de papel (folha-rua.css). Só devolvem HTML.
 import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
+import { PASSIVAS } from '../content/passivas.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
 import { carta, nomeCarta, nomeCor } from './carta.js';
@@ -12,8 +13,8 @@ import { verso } from './amostra.js';
 // "Limpar: tira uma carta" → nome em negrito e o resto
 const nomeEfeito = s => { const [n, ...r] = s.split(': '); return r.length ? `<b>${esc(n)}:</b> ${esc(r.join(': '))}` : esc(s); };
 
-// Pausa: folha de papel (folha-rua.css). o: { fase, dicas, mus, sfx, rapido, tela (HTML do botão de tela cheia ou ''), mapa, treino }. O CONTINUAR fica fora do miolo que rola
-export const quadroPausa = o => `<div class="papel"><header class="fr-topo"><h2 id="t-pausa">${esc(t('pa.titulo'))}</h2><p>${esc(o.fase)}</p></header><div class="fr-corpo">`
+// Pausa: folha de papel (folha-rua.css). o: { fase, dicas, mus, sfx, rapido, tela (HTML do botão de tela cheia ou ''), mapa, treino, passiva (id ou null) }. O CONTINUAR fica fora do miolo que rola
+export const quadroPausa = o => `<div class="papel"><header class="fr-topo"><h2 id="t-pausa">${esc(t('pa.titulo'))}</h2><p>${esc(o.fase)}</p>${o.passiva ? `<p class="fr-pas"><b>${esc(t(`pas.${o.passiva}.n`))}:</b> ${esc(t(`pas.${o.passiva}.d`, PASSIVAS[o.passiva]))}</p>` : ''}</header><div class="fr-corpo">`
   + `<div class="fr-ajustes">${troca({ icone: 'ic-dicas', nome: t('pa.dicas'), on: o.dicas, a: 'dicas' })}${troca({ icone: 'ic-musica', nome: t('cfg.mus'), on: o.mus, a: 'mus' })}${troca({ icone: 'ic-som', nome: t('cfg.sfx'), on: o.sfx, a: 'sfx' })}${troca({ icone: 'ic-rapido', nome: t('pa.rapido'), on: o.rapido, a: 'rapido' })}</div>`
   + `<div class="fr-acoes">${linhaAcao(t('pa.regras'), 'ic-livro', { a: 'regras' })}${o.tela}${linhaAcao(t(o.treino ? 'aria.menu' : 'pa.sair'), 'ic-porta', { a: 'menu' })}${o.mapa ? linhaAcao(t('mp.hud'), 'ic-pergaminho', { a: 'mapa' }) : ''}${o.treino ? linhaAcao(t('pa.pular'), 'tinta-pular', { a: 'formar' }) : ''}</div></div></div>`
   + botaoTinta(t('pa.cont'), { a: 'fechar' });
