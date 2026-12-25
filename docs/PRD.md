@@ -2989,7 +2989,7 @@ The only characters allowed are the digits 0 to 9 and "+2". No names, no signatu
 ### 20.4 Modos e prêmios
 
 - **Blitz:** 3 fases, sem loja, 1 Trapaça Rara à escolha por fase. **Zen:** sem meta e sem derrota. **Temporadas** de 4 semanas no ranking. **Mapa completo** com caminhos longos.
-- **Campos à venda** (ideia do usuário, 22/12/2026, VEL-120): outros fundos para a partida, por Tostões, só enfeite: lousa da feira, pano do camelô e folheto de cordel, nesta ordem de preferência (a barraca saiu em 22/12/2026: virou a tela dos eventos). Todos nas medidas do chão da rua. Venda e preços: decisão 35.
+- **Campos à venda** (ideia do usuário, 22/12/2026, VEL-120): outros fundos para a partida, por Tostões, só enfeite: lousa da feira, pano do camelô e folheto de cordel, nesta ordem de preferência (a barraca saiu em 22/12/2026: virou a tela dos eventos). Todos nas medidas do chão da rua. Venda e preços: decisão 35. **2ª leva (25/12/2026, VEL-163), com ideias tiradas dos versos:** Cajueiro, Barco da carranca e Quintal do pião; preços a decidir. No Backlog: Sanfona, Calçadão e Parque à noite.
 - **Prêmios só visuais:** estilos de mesa, títulos ao lado do apelido, moldura de baralho por degrau, carimbo no Caderno para cada Velha e degrau.
 
 ---
