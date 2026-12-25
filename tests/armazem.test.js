@@ -44,6 +44,7 @@ describe('Baralheiro', () => {
   it('compra: preço, saldo curto, já tem, Caos trancado', () => {
     const st = COL.fresh();
     expect(A.buyDeck(st, 'mono', RICH, 0)).toMatchObject({ cost: ECO.DECK_PRICE.mono });
+    for (const id of ['fauna', 'espaco']) expect(A.buyDeck(st, id, 100, 0), id).toMatchObject({ cost: 100, st: { decks: { [id]: { slots: [] } } } });
     expect(A.buyDeck(st, 'mono', RICH, 0).st.decks.mono).toEqual({ slots: [] });
     expect(A.buyDeck(st, 'mono', ECO.DECK_PRICE.mono - 1, 0).why).toBe('coins');
     expect(A.buyDeck(A.buyDeck(st, 'num', RICH, 0).st, 'num', RICH, 0).why).toBe('owned');

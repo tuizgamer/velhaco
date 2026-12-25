@@ -4,7 +4,7 @@ export const ECO = {
   SLOTS: 6,          // espaços de carta especial por baralho
   MAX_COPIES: 2,     // cópias iguais da mesma especial no mesmo baralho
   SWAP_FEE: 1,       // T$ por troca de espaço (colocar ou tirar)
-  DECK_PRICE: { mono: 60, num: 60 },          // baralhos à venda no Baralheiro (T$)
+  DECK_PRICE: { mono: 50, num: 50, fauna: 100, espaco: 100 }, // baralhos à venda no Baralheiro (T$)
   CARD_PRICE: { ouro: 15, vidro: 15, pedra: 8 }, // preço base das especiais no Ourives (T$)
   PRICE_STEP_COPY: 0.25, // +25 % do preço base por cópia que o jogador já comprou
   OURIVES_STOCK: 3,  // cartas na vitrine do Ourives

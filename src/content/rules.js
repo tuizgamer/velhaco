@@ -28,6 +28,7 @@ export const FINISH_ODDS = { base: 84, brilho: 10, holo: 5, prisma: 1 };
 export const MOLDES = ['Linha', 'T', 'Quadrado', 'Z'];
 export const MOLDE_BONUS = { Linha: [10, 1], T: [15, 1], Quadrado: [15, 1], Z: [20, 2] };
 export const ALINHA = { bolas: 30, moedas: 1 }; // Alinhamento do baralho Espaço: Bolas a mais; T$ quando também é Contraste
+export const CADEIA = { bolas: 30 }; // Cadeia alimentar do baralho Fauna: Bolas além do Valor das presas
 export const MOLDE_BASE = 3;     // preço do Molde no Mascate (antes da inflação)
 export const MAX_MODS = 5;       // espaços de Trapaça
 export const RARITIES = ['comum', 'incomum', 'raro'];

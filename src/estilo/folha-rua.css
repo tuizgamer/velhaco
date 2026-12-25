@@ -85,6 +85,7 @@ dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
 .rg-corpo section + section { border-top: 1px solid rgba(23, 19, 31, .5); }
 .rg-corpo h3 { margin: 0 0 4px; font: 800 var(--letra)/1.2 var(--letra-texto); text-transform: uppercase; }
 .rg-corpo b { font-weight: 800; }
+.folha-rua .rg-corpo .rg-cadeia { margin: .6em 0 0; }
 .rg-corpo ul { margin: 0; padding: 0; list-style: none; }
 .rg-l, .ui-forma, .rg-acoes li { display: flex; align-items: center; gap: calc(var(--w) * .03); min-height: calc(var(--letra) * 2.2); }
 .rg-acoes li { padding: 2px 0; }
