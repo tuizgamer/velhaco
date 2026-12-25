@@ -96,6 +96,36 @@ test('o carimbo bate sozinho, e os pontos passam 2 fases de uma vez', async ({ p
   await shot(page, 'partida-duas-fases', info);
 });
 
+test('com animação: o placar sobe contando, o giz corta a forma que fechou a fase, e um toque pula para o extrato', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await abrir(page);
+  await pontuar(page);
+  await expect(page.locator('.partida.contando .corte')).toHaveCount(1);
+  await expect(page.locator('.ave.pula')).toHaveCount(1); // jogada grande: o Pitaco pula (à vista só no computador)
+  await expect(page.locator('.placa')).toHaveAttribute('aria-label', /^0 /); // ainda não contou
+  await expect(page.locator('.placa')).toHaveAttribute('aria-label', /^432 /);
+  await expect(page.locator('.fasefim')).toBeHidden(); // o risco vem antes do extrato
+  await shot(page, 'partida-corte', info);
+  await page.locator('.partida').click({ position: { x: 5, y: 5 } });
+  await expect(page.locator('.fasefim')).toBeVisible();
+  await expect(page.locator('.corte')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+test('Mascate: com animação, a tampinha comprada voa até o lugar e a moeda sai do saldo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await abrir(page);
+  await pontuar(page);
+  await page.locator('.fasefim').waitFor();
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('.oferta:not(.molde)').first().click();
+  await page.locator('.ms-acao').click();
+  await expect(page.locator('.ms-moeda')).toHaveCount(1);
+  await expect(page.locator('.ms-moeda')).toHaveCount(0);
+  await expect(page.locator('.mascate .tamps [data-m="0"]')).toBeVisible();
+});
+
 test('Mascate: 2 rodadas de seleção, compra, rerrola, vende e volta para a fase 3', async ({ page }, info) => {
   const erros = vigiar(page);
   await abrir(page);

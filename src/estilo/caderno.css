@@ -59,6 +59,15 @@
 .fita { position: absolute; left: -9%; top: -1%; width: 30%; aspect-ratio: 202 / 74; background: url(../arte/ui/cad-fita.webp) center / 100% 100% no-repeat; rotate: -42deg; }
 .fita + .fita { left: auto; top: auto; right: -9%; bottom: -1%; }
 .foto .ds-selo { right: -11%; bottom: 22%; width: 26%; }
+/* letra nova: o carimbo bate, a foto é colada, as fitas grudam e o lacre fecha */
+.car.nova { animation: carimba calc(var(--t-letra) * .34) cubic-bezier(.6, 0, .9, .6) both; }
+.pagina.nova .foto { animation: cola calc(var(--t-letra) * .26) calc(var(--t-letra) * .4) ease-in both; }
+.pagina.nova .foto :is(.fita, .ds-selo) { animation: gruda calc(var(--t-letra) * .1) calc(var(--t-letra) * .68) ease-in both; }
+.pagina.nova .foto .fita + .fita { animation-delay: calc(var(--t-letra) * .78); }
+.pagina.nova .foto .ds-selo { animation-delay: calc(var(--t-letra) * .9); }
+@keyframes carimba { from { opacity: 0; scale: 2.6; rotate: -14deg; } 88% { opacity: 1; scale: .9; rotate: 0deg; } }
+@keyframes cola { from { opacity: 0; scale: 1.25; rotate: 7deg; translate: 0 -8%; } }
+@keyframes gruda { from { opacity: 0; scale: 1.7; } }
 .foto.falta { display: grid; place-items: center; background: none; box-shadow: none; border: 2px dashed rgba(38, 34, 38, .4); }
 .foto.falta i { width: 100%; height: 100%; background-position: center; background-size: contain; background-repeat: no-repeat; opacity: .18; }
 .foto.falta b { font-size: 34cqmin; line-height: 1; color: rgba(38, 34, 38, .4); }

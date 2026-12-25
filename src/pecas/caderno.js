@@ -4,7 +4,7 @@ import { esc, rico } from './esc.js';
 import { comSimbolos } from './simbolos.js';
 
 // carimbo quando a Velha foi vencida, a lápis quando falta. `aria` só na que falta (a letra sozinha não diz nada).
-export const letra = (l, on, aria = '') => on ? `<b class="car on">${esc(l)}</b>` : `<b class="car" role="img" aria-label="${esc(aria)}">${esc(l)}</b>`;
+export const letra = (l, on, aria = '', nova = false) => on ? `<b class="car on${nova ? ' nova' : ''}">${esc(l)}</b>` : `<b class="car" role="img" aria-label="${esc(aria)}">${esc(l)}</b>`;
 
 const vazia = '<span class="mini vazio" aria-hidden="true">?</span>';
 // vista: a peça colada (HTML pronto; sem peça, só o texto). `desc` é do dicionário

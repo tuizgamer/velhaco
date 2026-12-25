@@ -27,6 +27,16 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
 /* fase com opção difícil: o lampião vermelho ao lado do prato */
 .trilha .pl-d { display: none; }
 .trilha li.dif > .pl-d { display: block; position: absolute; z-index: 2; left: calc(50% + 7.7 * var(--u)); top: calc(50% + 3 * var(--u)); width: calc(4.3 * var(--u)); height: calc(7.4 * var(--u)); translate: -50% -50%; background: url(../arte/ui/mp-lampiao.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 0 calc(.9 * var(--u)) rgba(255, 110, 50, .55)); }
+/* o caminho a giz: a sombra, o risco e três fios quebrados nas beiras. O trecho novo se risca do prato vencido até o próximo (a máscara abre) */
+.rua svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; }
+.rua path { stroke: var(--giz); stroke-width: 3.5; }
+.rua g path:nth-child(1) { stroke: rgba(26, 17, 20, .55); stroke-width: 17; stroke-linecap: round; }
+.rua g path:nth-child(2) { stroke-width: 7; stroke-dasharray: .13 .004 .21 .006 .08 .003; }
+.rua g path:nth-child(3) { translate: 2px -4.5px; stroke-dasharray: .07 .02 .03 .014 .11 .03; }
+.rua g path:nth-child(4) { translate: -2px 4.5px; stroke-dasharray: .04 .025 .1 .018 .02 .03; }
+.rua g path:nth-child(5) { translate: 4px 2px; stroke-width: 2.5; stroke-dasharray: .015 .02 .05 .04; }
+.rua mask path { stroke: #fff; stroke-width: 40; stroke-dasharray: 1 2; animation: caminho var(--t-caminho) .3s cubic-bezier(.45, 0, .4, 1) backwards; }
+@keyframes caminho { from { stroke-dashoffset: 1; } }
 /* passo da fase: as três linhas no lugar da pintura */
 /* sem nada marcado, a tábua fica apagada */
 .mapa > footer .ui-placa[aria-disabled="true"] { opacity: 1; filter: brightness(.45) saturate(.6); cursor: default; }
@@ -44,6 +54,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
 /* celular em pé. A cena tem --sw x --s. Em tela mais alta que 9:16 o papel e os pratos não deformam: a faixa das pedras estica até 40% (--eb) e o resto vai
    para a faixa do título (--ea). Na faixa das pedras, y da pintura vira --tb + y * --sb. */
 @media not all and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .giz-pc { display: none; }
   html:has(.mapa) { background: #131b30; }
   .tela.mapa {
     --sat: env(safe-area-inset-top, 0px); --alt: calc(100dvh - var(--sat) - env(safe-area-inset-bottom, 0px));
@@ -120,6 +131,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
 
 /* computador (mp2-computador, 2688 x 1512): o palco de barraca-pc.css, 16:9 que estica até 10%; left/top em % do palco, o resto é a cor da noite */
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .giz-cel { display: none; }
   html:has(.mapa) { background: #131b30; }
   #tela > .mapa {
     --sw: min(100vw, 195.56dvh); --s: min(100dvh, 61.875vw);

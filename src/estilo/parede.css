@@ -2,11 +2,18 @@
    --p é 1% da largura da arte (como no menu), --u é 1% da menor medida que cabe; o prendedor (.prende) é o de ui.css, com --pin de altura. */
 .tela.parede { --p: max(1vw, .5625dvh); --u: min(1vw, .5625dvh); --pin: calc(9 * var(--u)); position: relative; max-width: none; padding: 0; overflow: hidden; color: var(--tinta); background: #241c18 url(../arte/mesa/parede-lisa-cel.webp) left top / calc(100 * var(--p)) 100% no-repeat; }
 .corda { position: absolute; left: 0; top: 0; width: 100%; height: calc(4.9 * var(--u)); background: url(../arte/ui/corda-cel.webp) center / 100% 100% no-repeat; pointer-events: none; }
+.tela.parede .corda { transform-origin: 50% 0; animation: corda var(--t-vento) ease-in-out infinite alternate; }
+@keyframes corda { to { transform: scaleY(1.08); } }
+/* a chama do lampião pintado: uma luz por cima dela que treme, e o clarão na parede. Parada, não aparece: fica a pintura. --cx/--cy: a chama na arte */
+.chama { --cx: calc(9.06 * var(--p)); --cy: 17.5%; --ct: calc(3.6 * var(--p)); position: absolute; left: var(--cx); top: var(--cy); width: var(--ct); height: calc(var(--ct) * 1.7); translate: -50% -50%; opacity: 0; pointer-events: none; transform-origin: 50% 90%; background: radial-gradient(50% 50%, rgba(255, 252, 226, .95), rgba(255, 224, 130, .6) 45%, transparent); animation: chama var(--t-chama) linear infinite; }
+.chama::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--ct) * 9); aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255, 186, 84, .34), rgba(255, 170, 70, .14) 50%, transparent); }
+@keyframes chama { 0%, 100% { opacity: .5; transform: scale(1); } 9% { opacity: .8; transform: scale(.94, 1.12) skewX(-3deg); } 17% { opacity: .35; transform: scale(1.03, .95); } 31% { opacity: .7; transform: scale(.97, 1.08) skewX(4deg); } 44% { opacity: .45; } 52% { opacity: .9; transform: scale(.92, 1.16) skewX(-2deg); } 61% { opacity: .3; transform: scale(1.04, .93); } 78% { opacity: .7; transform: scale(.96, 1.08) skewX(3deg); } 89% { opacity: .5; } }
 .prende { position: absolute; pointer-events: none; }
 /* folha pendurada: as beiradas inteiras em 9 fatias, o miolo estica; o forro tapa o fio da emenda no zoom quebrado */
 .folha-pend { border: 24px solid transparent; border-image: url(../arte/ui/folha-parede.webp) 50 fill stretch; background: linear-gradient(#f4e2c2 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box; filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
 @media (min-aspect-ratio: 4/5) {
   .tela.parede { --p: max(1vw, 1.7778dvh); --u: min(1vw, 1.7778dvh); --pin: calc(5 * var(--u)); background: #241c18 url(../arte/mesa/parede-lisa-pc.webp) center top / calc(134.97 * var(--p)) auto no-repeat; }
+  .chama { --cx: calc(50% - 44.19 * var(--p)); --cy: calc(17.87 * var(--p)); --ct: calc(2.6 * var(--p)); }
   .corda { left: calc(50% - 42.04 * var(--p)); width: calc(109.52 * var(--p)); height: auto; aspect-ratio: 2944 / 137; background-image: url(../arte/ui/corda-pc.webp); }
 }
 /* computador: a arte 16:9 inteira, no meio; a parede continua para os lados e para baixo, como no menu */

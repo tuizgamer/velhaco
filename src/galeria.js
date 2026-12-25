@@ -20,6 +20,7 @@ import './estilo/regras.css';
 import './estilo/tutorial.css';
 import './estilo/opcoes.css';
 import './estilo/recompensa.css';
+import './estilo/corte.css';
 import './estilo/ver-baralho.css';
 import { cartasDaPartida, createRun } from './engine/index.js';
 import { aplicarIdioma, getLang, t } from './i18n.js';

@@ -7,14 +7,15 @@ import { FINISHES, MODS } from '../content/mods.js';
 import { DECKS } from '../content/decks.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
-import { colecao, numeros, guardarNumeros, velhas, ler } from '../meta/perfil.js';
+import { colecao, numeros, guardarNumeros, velhas, gravar, ler } from '../meta/perfil.js';
 import { num, t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { carta, nomeCor } from '../pecas/carta.js';
 import { tampaArte } from '../pecas/tampinha.js';
 import { afazer, figurinha, letra, naoVista, trancada } from '../pecas/caderno.js';
 import { botaoTinta, tampa } from '../pecas/ui.js';
-import { ligar, dizer, semNome } from './base.js';
+import { comMov, ligar, dizer, semNome } from './base.js';
+import { tempo } from './tempos.js';
 import { deslizar, pontos } from './deslizar.js';
 import { snd } from '../som/efeitos.js';
 
@@ -25,10 +26,10 @@ const TEMPO = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m /
 const retrato = id => `<span class="ret ret-${esc(id)}" aria-hidden="true"></span>`;
 // cada aba devolve partes: { tit, conta, html }. A parte começa em página nova, com o subtítulo em cima e tudo dela embaixo
 
-function historia() {
+function historia(novas) { // novas: Velhas vencidas que a caderneta ainda não mostrou
   const ganhas = velhas();
   const tem = id => ganhas.includes(id);
-  const alto = `<p class="cad-letras" aria-label="VELHACO">${LETRAS.map(([l, id]) => letra(l, tem(id), t('hist.miss'))).join('')}</p>`;
+  const alto = `<p class="cad-letras" aria-label="VELHACO">${LETRAS.map(([l, id]) => letra(l, tem(id), t('hist.miss'), novas.includes(id))).join('')}</p>`;
   const fluxo = LETRAS.map(([, id]) => {
     const nome = bossById(id).name, fim = id === 'risca' && ler('velhaco.final'); // a escolha do final: 'apagar' ou 'giz'
     const foto = tem(id)
@@ -37,7 +38,7 @@ function historia() {
     const texto = tem(id)
       ? `<p>${esc(t('hist.' + id))}</p>${fim === 'apagar' || fim === 'giz' ? `<p>${esc(t('hist.fim.' + fim))}</p>` : ''}${id === 'risca' ? botaoTinta(t('fin.ver'), { a: 'final' }) : ''}`
       : `<p>${esc(id === 'risca' ? t('hist.risca.lock') : t('hist.lock', { name: nome }))}</p>`;
-    return `<div class="pagina" data-v="${esc(id)}"><div class="quadro">${foto}</div><h2><span>${esc(nome)}</span></h2><div class="tx">${texto}</div></div>`;
+    return `<div class="pagina${novas.includes(id) ? ' nova' : ''}" data-v="${esc(id)}"><div class="quadro">${foto}</div><h2><span>${esc(nome)}</span></h2><div class="tx">${texto}</div></div>`;
   }).join('');
   return { alto, partes: [{ html: fluxo }] };
 }
@@ -117,23 +118,24 @@ function compendio(sub) {
     for (let i = 0; i < itens.length; i++) html += nv(itens[i]) ? `<div class="par">${itens[i]}${nv(itens[i + 1] ?? '') ? itens[++i] : ''}</div>` : itens[i];
     return html;
   };
-  const alto = `<nav class="cad-subs" aria-label="${esc(t('cp.tabs'))}">${SUBS.map(s => `<button type="button" data-cabe data-sub="${s}" data-k="sub-${s}" aria-pressed="${s === sub}">${esc(t('cp.tab.' + s))}</button>`).join('')}</nav>`;
+  const alto = `<nav class="cad-subs" aria-label="${esc(t('cp.tabs'))}">${SUBS.map(s => `<button type="button" data-cabe data-sub="${s}" data-som="" data-k="sub-${s}" aria-pressed="${s === sub}">${esc(t('cp.tab.' + s))}</button>`).join('')}</nav>`;
   return { alto, partes: grupos.map(([k, itens]) => ({ tit: t(k), conta: t('cp.count', { n: visto.length, max: total }), html: pares(itens) })) };
 }
 
 export function montar(el, params, ir) {
   let aba = ABAS.includes(params?.aba) ? params.aba : 'hist', sub = 'card', conf = false;
+  let novas = comMov() ? velhas().filter(id => !String(ler('velhaco.letras') ?? '').split(',').includes(id)) : [], batida = 0;
   let partes = []; // as da aba aberta; `ini` é a página em que cada uma começa
   // página atual, total, e o que precisa estar à vista (vale até alguém virar a página)
   let pg = 0, max = 1, alvo = aba === 'hist' ? ultima() : null;
-  const seta = (lado, k) => `<button class="seta ${lado}" type="button" data-a="${lado}" data-k="${lado}" aria-label="${esc(t(k))}"></button>`;
+  const seta = (lado, k) => `<button data-som="" class="seta ${lado}" type="button" data-a="${lado}" data-k="${lado}" aria-label="${esc(t(k))}"></button>`;
   const html = () => {
-    const x = aba === 'hist' ? historia() : aba === 'num' ? numerosAba(conf) : aba === 'ach' ? conquistas() : compendio(sub), alto = x.alto ?? '';
+    const x = aba === 'hist' ? historia(novas) : aba === 'num' ? numerosAba(conf) : aba === 'ach' ? conquistas() : compendio(sub), alto = x.alto ?? '';
     partes = x.partes;
-    return `<section class="tela parede opx caderno ${aba}"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('m.nb'))}</h1></div><i class="corda"></i>`
+    return `<section class="tela parede opx caderno ${aba}"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(t('m.nb'))}</h1></div><i class="chama" aria-hidden="true"></i><i class="corda"></i>`
       + `<div class="cad"><i class="prende"></i><i class="prende"></i><div class="cad-livro">${alto && `<div class="cad-alto">${alto}</div>`}${partes[0].tit ? '<h2 class="cad-tit"><span></span><small></small></h2>' : ''}<div class="cad-pgs">${partes.map(p => `<section class="cad-fluxo"${p.tit ? ` aria-label="${esc(p.tit)}"` : ''}>${p.html}</section>`).join('')}</div>`
       + `<div class="nav">${seta('ant', 'arm.pg.ant')}<span class="cad-cont"></span>${seta('prox', 'arm.pg.prox')}</div></div>`
-      + `<nav class="cad-abas" aria-label="${esc(t('nb.tabs'))}">${ABAS.map(a => `<button type="button" data-aba="${a}" data-k="aba-${a}" aria-pressed="${a === aba}"><span data-cabe>${esc(t('nb.tab.' + a))}</span></button>`).join('')}</nav></div></section>`;
+      + `<nav class="cad-abas" aria-label="${esc(t('nb.tabs'))}">${ABAS.map(a => `<button type="button" data-aba="${a}" data-som="" data-k="aba-${a}" aria-pressed="${a === aba}"><span data-cabe>${esc(t('nb.tab.' + a))}</span></button>`).join('')}</nav></div></section>`;
   };
   const fluxos = () => [...el.querySelectorAll('.cad-fluxo')];
   const largura = f => f.clientWidth + parseFloat(getComputedStyle(f).columnGap);
@@ -168,7 +170,7 @@ export function montar(el, params, ir) {
     if (n === pg) return;
     pg = n; alvo = null;
     el.querySelector('.cad-pgs').classList.add('vira'); // só desliza ao virar: a tela recém-desenhada já nasce no lugar
-    pintar(); snd('page');
+    pintar(); snd('folha');
     dizer(t('arm.pg.nde', { n: pg + 1, max }));
   };
   const { soltar } = ligar(el, html, d => {
@@ -176,7 +178,7 @@ export function montar(el, params, ir) {
     if (d.a === 'final') return ir('final');
     if (d.a === 'ant' || d.a === 'prox') { virar(pg + (d.a === 'ant' ? -1 : 1)); return false; }
     if (d.aba || d.sub) {
-      snd('page');
+      snd('folha');
       if (d.aba) { aba = d.aba; conf = false; } else sub = d.sub;
       pg = 0; alvo = d.aba === 'hist' ? ultima() : null;
     } else if (d.a === 'apagar') { conf = true; alvo = '[data-a="sim"]'; }
@@ -184,7 +186,13 @@ export function montar(el, params, ir) {
       if (d.a === 'sim') { guardarNumeros(NUM.fresh()); dizer(t('nb.erased')); }
       conf = false; alvo = '[data-a="apagar"]';
     }
-  }, () => { medir(); deslizar(el.querySelector('.cad-pgs'), n => virar(pg + n)); });
+  }, () => {
+    if (aba === 'hist') { // o carimbo bate uma vez por letra; o próximo desenho já vem pronto
+      if (novas.length) batida = setTimeout(() => snd('lacre'), tempo('letra') * 0.3);
+      novas = [];
+      gravar('velhaco.letras', velhas().join());
+    }
+    medir(); deslizar(el.querySelector('.cad-pgs'), n => virar(pg + n)); });
   const tecla = e => {
     const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (n && !e.altKey && !e.ctrlKey && !e.metaKey) virar(pg + n);
@@ -195,5 +203,5 @@ export function montar(el, params, ir) {
   el.addEventListener('focusin', foco);
   addEventListener('resize', medir);
   document.fonts.ready.then(medir);
-  return () => { document.removeEventListener('keydown', tecla); el.removeEventListener('focusin', foco); removeEventListener('resize', medir); soltar(); };
+  return () => { clearTimeout(batida); document.removeEventListener('keydown', tecla); el.removeEventListener('focusin', foco); removeEventListener('resize', medir); soltar(); };
 }

@@ -6,6 +6,7 @@ import { esc } from '../pecas/esc.js';
 import { saldoT } from '../pecas/quadro.js';
 import { botaoTinta, folheto, tampa } from '../pecas/ui.js';
 import { verso } from '../pecas/amostra.js';
+import { mexer, pitaco } from '../pecas/mesa.js';
 import { snd, sound, toggleMute } from '../som/efeitos.js';
 import { ligar, ondeVai, botaoTela, agirTela, esmaecer, leVeloz, semMovimento } from './base.js';
 import { tempo } from './tempos.js';
@@ -22,13 +23,13 @@ export function montar(el, _, ir) {
   const salva = partidaSalva();
   const html = () => {
     // com recompensa à espera, o Pitaco traz no bico uma carta virada com o lacre da Velha vencida
-    const pend = colecao().pend, pitaco = pend ? `<button class="pitaco" type="button" data-a="recompensa" data-k="recompensa" aria-label="${esc(t('rw.pend'))}"><span class="pr-c" aria-hidden="true">${verso('inicial')}<i class="ds-selo selo-${esc(pend.boss)}"></i></span><i class="no-fio" aria-hidden="true"></i></button>` : '<i class="pitaco no-fio"></i>';
-    return `<section class="menu"><div class="cena"><h1 class="logo">VELHACO</h1>`
+    const pend = colecao().pend, ave = pend ? `<button class="pitaco" type="button" data-a="recompensa" data-k="recompensa" aria-label="${esc(t('rw.pend'))}">${pitaco(`<span class="pr-c" aria-hidden="true">${verso('inicial')}<i class="ds-selo selo-${esc(pend.boss)}"></i></span>`)}</button>` : `<span class="pitaco" aria-hidden="true">${pitaco()}</span>`;
+    return `<section class="menu"><div class="cena"><i class="chama" aria-hidden="true"></i><h1 class="logo">VELHACO</h1>`
       + `<nav aria-label="${esc(t('aria.menu'))}"><div class="feira-f"><i class="prende"></i><i class="prende"></i>${salva ? `<p class="fase">${esc(t(salva.endless ? 'in.phase.inf' : 'in.phase', { n: salva.blind + 1, max: TARGETS.length }))}</p>` : ''}<i class="gravura"></i>`
       + (salva ? botaoTinta(t('m.cont'), { a: 'cont' }) + botaoTinta(t('m.new'), { a: 'baralhos' }, true) : botaoTinta(t('m.play'), { a: 'baralhos' }))
       + `</div>${folheto(t('m.des'), 'desafios', { a: 'desafios' })}${folheto(t('m.arm'), 'armazem', { a: 'armazem' })}${folheto(t('m.nb'), 'caderno', { a: 'caderno' })}${folheto(t('aria.rules'), 'regras', { a: 'ajuda' })}</nav>`
       + `<div class="util">${tampa('opcoes', { a: 'opcoes' }, t('m.opt'))}${tampa(sound.muted ? 'mudo' : 'som', { a: 'som' }, t(sound.muted ? 'op.som.off' : 'op.som.on'))}${botaoTela()}</div>`
-      + `${saldoT(banco(), t('m.bank', { n: banco() }))}${pitaco}</div></section>`;
+      + `${saldoT(banco(), t('m.bank', { n: banco() }))}${ave}</div></section>`;
   };
   const entrar = (nome, params) => {
     const rapido = leVeloz() < 1, anda = !rapido && !semMovimento(); // com movimento reduzido a câmera fica parada e a tela só escurece
@@ -38,7 +39,10 @@ export function montar(el, _, ir) {
   };
   // passar o mouse (ou encostar o dedo) num folheto soa como folha: no clique o som já cairia na tela seguinte
   const passou = e => { const f = e.target.closest('.ui-folheto'); if (f && !f.contains(e.relatedTarget)) snd('folha'); };
+  // sem recompensa, tocar no Pitaco faz ele piscar e abrir o rabo
+  const tocou = e => { const p = e.target.closest('span.pitaco'); if (p) mexer(p); };
   el.addEventListener('pointerover', passou);
+  el.addEventListener('click', tocou);
   const { soltar } = ligar(el, html, d => {
     if (d.a === 'cont') return entrar(ondeVai(salva), { run: salva });
     if (d.a === 'baralhos') return entrar('baralhos');
@@ -46,5 +50,5 @@ export function montar(el, _, ir) {
     else if (d.a === 'tela') return agirTela(el.querySelector('[data-a="tela"]'));
     else ir(d.a, {});
   });
-  return () => { el.removeEventListener('pointerover', passou); soltar(); };
+  return () => { el.removeEventListener('pointerover', passou); el.removeEventListener('click', tocou); soltar(); };
 }

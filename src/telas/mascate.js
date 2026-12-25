@@ -12,7 +12,8 @@ import { saldoT } from '../pecas/quadro.js';
 import { botaoQ } from '../pecas/ui.js';
 import { tampinha } from '../pecas/tampinha.js';
 import { guardarPartida, ver } from '../meta/perfil.js';
-import { criarPausa, seguirCaminho } from './base.js';
+import { comMov, criarPausa, seguirCaminho } from './base.js';
+import { tempo } from './tempos.js';
 import { falar, snd } from '../som/efeitos.js';
 
 // run: a partida em curso, na fase 'shop'
@@ -76,6 +77,19 @@ export function montar(el, { run }, ir) {
   }
   const refazer = (k, voz = false) => { desenhar(k); const f = fala(); say(f); if (voz && f !== dita) falar(f, 0.25); dita = f; };
 
+  // depois da compra: a tampinha vem da asa (de) até o lugar dela e uma moeda sai do saldo. O Molde não tem lugar: só a moeda
+  function voar(de, molde) {
+    const meio = r => [r.x + r.width / 2, r.y + r.height / 2], [x, y] = meio(de), op = { duration: tempo('compra'), easing: 'cubic-bezier(.5, 0, .3, 1)' };
+    const nova = molde ? null : el.querySelector(`.tamps [data-m="${run.mods.length - 1}"]`);
+    if (nova) { const r = nova.getBoundingClientRect(), [a, b] = meio(r); nova.animate({ transform: [`translate(${x - a}px, ${y - b}px) scale(${de.width / r.width})`, 'none'], zIndex: [9, 9] }, op); }
+    const m = document.createElement('i');
+    m.className = 'ms-moeda';
+    m.setAttribute('aria-hidden', 'true');
+    el.querySelector('.saldo').append(m);
+    const [a, b] = meio(m.getBoundingClientRect());
+    m.animate({ transform: ['none', `translate(${x - a}px, ${y - b}px) scale(.7)`], opacity: [1, 1, 0] }, op).onfinish = () => m.remove();
+  }
+
   const ACOES = {
     comprar: () => apply(run, { t: 'buy', o: +sel.slice(1) }),
     vender: () => apply(run, { t: 'sell', m: +sel.slice(1) }),
@@ -103,6 +117,7 @@ export function montar(el, { run }, ir) {
       } else sel = sel === d.k ? null : d.k;
       return refazer(d.k);
     }
+    const levou = d.a === 'comprar' && comMov() && el.querySelector('.oferta.sel'), de = levou && levou.querySelector('.tamp').getBoundingClientRect(); // antes de a tela se refazer
     if (!ACOES[d.a]?.()) return snd('bad'); // o motivo está escrito na etiqueta
     snd(d.a === 'comprar' ? 'buy' : d.a === 'vender' ? 'coin' : 'sel');
     sel = null;
@@ -110,6 +125,7 @@ export function montar(el, { run }, ir) {
     if (run.phase !== 'shop') return seguirCaminho(run, ir);
     guardarPartida(run);
     refazer(d.a === 'rerrolar' ? 'rer' : d.k, d.a !== 'rerrolar'); // depois de rerrolar o foco não pode cair no seguir: um Enter repetido sairia da loja
+    if (de) voar(de, levou.matches('.molde'));
   };
   el.addEventListener('click', clique); // #tela continua entre as telas: precisa soltar ao sair
 

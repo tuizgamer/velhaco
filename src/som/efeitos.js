@@ -64,7 +64,7 @@ function folha() {
 }
 
 const SFX = {
-  page: [[196, 0.04, 'triangle'], [131, 0.08, 'triangle']], // toque grave: Título, abertura e abas do Caderno
+  page: [[196, 0.04, 'triangle'], [131, 0.08, 'triangle']], // toque grave: Título e Abertura
   sel: [[440, 0.05, 'sine']],
   place: [[220, 0.09, 'triangle'], [330, 0.07, 'triangle']],
   bad: [[140, 0.15, 'sawtooth']],
@@ -73,6 +73,7 @@ const SFX = {
   win: [[523, 0.12, 'triangle'], [659, 0.12, 'triangle'], [784, 0.12, 'triangle'], [1047, 0.3, 'triangle']],
   lose: [[392, 0.18, 'sawtooth'], [330, 0.18, 'sawtooth'], [262, 0.35, 'sawtooth']],
   beat: [[110, 0.12, 'sine'], [95, 0.16, 'sine']],
+  lacre: [[155, 0.13, 'triangle']], // batida seca e baixa: o lacre e o carimbo da letra
   contraste: [[523, 0.1, 'triangle'], [659, 0.1, 'triangle'], [880, 0.2, 'triangle']],
   tick: [[523, 0.07, 'square']],
   score: [[523, 0.09, 'triangle'], [659, 0.09, 'triangle'], [784, 0.14, 'triangle']],

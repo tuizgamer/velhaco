@@ -37,7 +37,7 @@ export function ligar(el, html, agir, depois) {
     const b = e.target.closest('button');
     if (!el.contains(b)) return; // o toque que trouxe até aqui ainda está subindo da tela anterior
     if (b.getAttribute('aria-disabled') === 'true') return snd('bad');
-    snd('sel');
+    snd(b.dataset.som ?? 'sel'); // data-som="": a tela toca o próprio som (Caderno: folha virando)
     if (agir(b.dataset) !== false && vivo) desenhar(); // `ir` já soltou esta tela
   };
   el.addEventListener('click', clique);
@@ -75,7 +75,7 @@ export function manterAcesa(nome = telaAtual) {
 
 // Telas fora da partida na parede de folhetos (Opções, Meu progresso, Sobre o jogo)
 // `extra` é HTML pronto no topo, à direita do título (o saldo do Armazém)
-export const folhaParede = (titulo, cls, corpo, extra = '') => `<section class="tela parede opx${esc(cls)}"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(titulo)}</h1>${extra}</div><i class="corda"></i><div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola>${corpo}</div></div></section>`;
+export const folhaParede = (titulo, cls, corpo, extra = '') => `<section class="tela parede opx${esc(cls)}"><div class="topo">${tampa('voltar', { a: 'voltar' }, t('back'))}<h1 data-cabe>${esc(titulo)}</h1>${extra}</div><i class="chama" aria-hidden="true"></i><i class="corda"></i><div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola>${corpo}</div></div></section>`;
 // a letra começa no tamanho do CSS e encolhe (junto com tudo, que é medido nela) até a folha caber; no piso, a folha rola
 function caber(el) {
   const f = el.querySelector('.opx .fopx'), r = f?.querySelector('.rola');
@@ -129,13 +129,24 @@ export const botaoTela = (cls = '', rotulo = false) => {
   return `<button class="bt tela-cheia${rotulo ? ' rotulo' : ''} ${esc(cls)}" type="button" data-a="tela" data-k="tela"${rotulo ? '' : ` aria-label="${nome}"`}${m === 'api' ? ` aria-pressed="${on}"` : ''}>${rotulo ? `<span>${nome}</span>` : ''}</button>`;
 };
 // atualiza todos os botões de tela cheia da página (main.js chama a cada fullscreenchange)
-export const sincronizarTela = () => document.querySelectorAll('[data-a="tela"][aria-pressed], [data-a="tela"][role="switch"]').forEach(b => {
-  const on = emTela();
-  if (b.getAttribute('role') === 'switch') return b.setAttribute('aria-checked', on); // interruptor das Opções: o nome não muda
-  b.setAttribute('aria-pressed', on);
-  if (b.classList.contains('rotulo')) b.firstChild.textContent = t(on ? 'tc.off' : 'tc.on');
-  else b.setAttribute('aria-label', t(on ? 'tc.off' : 'tc.on'));
-});
+export const sincronizarTela = () => {
+  if (emTela()) document.querySelectorAll('dialog[open]').forEach(reerguer);
+  document.querySelectorAll('[data-a="tela"][aria-pressed], [data-a="tela"][role="switch"]').forEach(b => {
+    const on = emTela();
+    if (b.getAttribute('role') === 'switch') return b.setAttribute('aria-checked', on); // interruptor das Opções: o nome não muda
+    b.setAttribute('aria-pressed', on);
+    if (b.classList.contains('rotulo')) b.firstChild.textContent = t(on ? 'tc.off' : 'tc.on');
+    else b.setAttribute('aria-label', t(on ? 'tc.off' : 'tc.on'));
+  });
+};
+// a tela cheia põe a página inteira por cima da folha que já estava aberta (Pausa, Regras): fechar e abrir de novo a devolve ao topo. O 'close' não chega a quem ouve
+function reerguer(d) {
+  const foco = d.contains(document.activeElement) ? document.activeElement : null;
+  d.addEventListener('close', e => e.stopImmediatePropagation(), { once: true, capture: true });
+  d.close();
+  d.showModal();
+  foco?.focus();
+}
 // sempre devolve false: o chamador não precisa redesenhar (o balão sumiria)
 export const agirTela = botao => {
   const m = modoTela();
@@ -165,6 +176,7 @@ export const instalar = () => { const e = oferta; oferta = null; e?.prompt().cat
 // Quadros de Pausa (☰) e Regras (?), dentro e fora da partida (a partida e o Mascate usam os mesmos): cada tela dá os dois <dialog> e o que muda de uma para outra (`info`).
 // escala das animações: 1 normal, 0,5 e 0 = rápidas (opção Animações rápidas)
 export const leVeloz = () => ({ 1: 1, 2: 0.5, 0: 0 })[ler('velhaco.anim')] ?? 1;
+export const comMov = () => leVeloz() === 1 && !semMovimento(); // enfeites fora da partida: só na velocidade normal
 export const lerDicas = () => ler('velhaco.dicas') === '1'; // Ajuda de campo: onde a carta cabe, sinais e pontos nas casas vazias; desligada até o jogador ligar na Pausa
 
 // interruptores de Música e Efeitos: desligar zera o volume e guarda o último, ligar volta a ele (padrões do jogo: 5 e 10)

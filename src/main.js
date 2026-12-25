@@ -37,6 +37,7 @@ import './estilo/desafios.css'; // depois de parede.css e abertura.css
 import './estilo/loja.css'; // Armazém e Mesa de montagem: depois de parede.css, opcoes.css e escolha.css
 import './estilo/opcoes.css';
 import './estilo/recompensa.css';
+import './estilo/corte.css'; // depois de recompensa.css e campo-*.css
 import './estilo/ver-baralho.css';
 import { fecharPartidaAntiga, ler } from './meta/perfil.js';
 import { acordar, snd } from './som/efeitos.js';

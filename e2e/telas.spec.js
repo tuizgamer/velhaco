@@ -58,7 +58,7 @@ test('com animação: o Título escurece até o menu, JOGAR aproxima a feira, e 
   await expect(page.locator('.titulo.acorda')).toBeVisible();
   await expect(page.locator('.menu')).toBeVisible();
   await expect(page.locator('.veu')).toHaveCount(0);
-  await a(page, 'baralhos').click();
+  await a(page, 'baralhos').click({ force: true }); // com animação o folheto balança: o Playwright esperaria ele parar
   await page.locator('.veu').click();
   await expect(page.locator('.baralhos')).toBeVisible();
   await expect(page.locator('.veu')).toHaveCount(0);
@@ -67,7 +67,55 @@ test('com animação: o Título escurece até o menu, JOGAR aproxima a feira, e 
   expect(erros).toEqual([]);
 });
 
-test('menu: passar por um folheto soa como folha, o seguinte corta o som e recomeça, e o clique não repete', async ({ page }) => {
+test('tela cheia no Título, na Abertura e na lousa do tutorial, sem passar de tela', async ({ page }) => {
+  const erros = vigiar(page);
+  await page.addInitScript(() => localStorage.setItem('velhaco.lang', 'pt'));
+  await page.goto('/');
+  await a(page, 'tela').click();
+  await expect(a(page, 'tela')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.titulo:not(.acorda)')).toBeVisible();
+  await a(page, 'tela').click();
+  await expect(a(page, 'tela')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Toque para começar' }).click();
+  await a(page, 'tela').click();
+  await expect(page.locator('.abertura')).toContainText('deu velha');
+  await a(page, 'pular').click();
+  await expect(page.locator('.lousa')).toBeVisible();
+  await expect(a(page, 'tela')).toHaveAttribute('aria-pressed', 'true'); // segue em tela cheia de uma tela para a outra
+  await a(page, 'tela').click();
+  await expect(page.locator('.lousa')).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('tela cheia pela Pausa: a folha volta para o topo, com o foco no botão, e CONTINUAR fecha', async ({ page }) => {
+  const erros = vigiar(page);
+  await voltar(page);
+  await page.goto('/?semente=TESTE1');
+  await page.locator('[data-a="pausa"]').click();
+  await page.evaluate(() => { window.ordem = []; const f = HTMLDialogElement.prototype.showModal; HTMLDialogElement.prototype.showModal = function () { window.ordem.push(!!document.fullscreenElement); return f.call(this); }; });
+  const q = page.locator('dialog[open]');
+  await q.locator('[data-a="tela"]').click();
+  await expect(q.locator('[data-a="tela"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.ordem)).toEqual([true]); // reaberta depois de entrar em tela cheia
+  await expect(q.locator('[data-a="tela"]')).toBeFocused();
+  await q.locator('.ui-tinta').click();
+  await expect(q).toHaveCount(0);
+  await expect(page.locator('[data-a="pausa"]')).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
+test('menu: tocar no Pitaco faz ele piscar e abrir o rabo uma vez; o folheto embaixo dele continua clicável', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await voltar(page);
+  await page.goto('/');
+  const p = page.locator('span.pitaco'), b = await p.boundingBox();
+  await page.mouse.click(b.x + b.width * .3, b.y + b.height * .4);
+  await expect(p).toHaveClass('pitaco mexe');
+  await expect(p).toHaveClass('pitaco');
+  expect(await page.locator('.fo-regras, .fo-caderno').evaluateAll(l => l.every(f => { const r = f.getBoundingClientRect(); return f.contains(document.elementFromPoint(r.x + r.width / 2, r.y + 12)); }))).toBe(true);
+});
+
+test('menu: passar por um folheto soa como folha, o seguinte corta o som e recomeça, e o clique não repete; no Caderno, página e aba também', async ({ page }) => {
   const erros = vigiar(page);
   await page.addInitScript(() => {
     for (const [k, v] of [['velhaco.abertura', '1'], ['velhaco.tutdone', '1'], ['velhaco.lang', 'pt'], ['velhaco.vol.mus', '0']]) localStorage.setItem(k, v);
@@ -89,6 +137,13 @@ test('menu: passar por um folheto soa como folha, o seguinte corta o som e recom
   await a(page, 'armazem').click();
   await expect(page.locator('.armazem')).toBeVisible();
   expect(await page.evaluate(() => window.folhas.length)).toBe(3);
+  // no Caderno, virar a página ou trocar de aba é só a folha, sem a nota do botão
+  await a(page, 'voltar').click();
+  await a(page, 'caderno').click();
+  await page.evaluate(() => { window.folhas.length = 0; window.notas = 0; const f = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...x) { window.notas++; return f.apply(this, x); }; });
+  await a(page, 'prox').click();
+  await page.locator('[data-aba="num"]').click();
+  expect(await page.evaluate(() => [window.folhas.filter(m => m === 'start').length, window.notas])).toEqual([2, 0]);
   expect(erros).toEqual([]);
 });
 
@@ -594,6 +649,19 @@ for (const parada of ['evento', 'banco', 'tesouro', 'mascate'])
     expect(erros).toEqual([]);
   });
 
+test('mapa: com animação, o giz risca até a próxima fase só na chegada; ao escolher, já está riscado', async ({ page }) => {
+  const erros = vigiar(page), { no, salva } = noMapa('mascate');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await voltar(page, { 'velhaco.partida': salva });
+  await page.goto('/');
+  await a(page, 'cont').click({ force: true });
+  await expect(page.locator('.rua svg:visible g.risca')).toHaveCount(1);
+  await page.locator(`[data-no="${no}"]`).click();
+  await expect(page.locator('.rua svg:visible g')).toHaveCount(1);
+  await expect(page.locator('.risca')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
 test('mapa em pé: cada peça no lugar dela na imagem do Caminho da Feira', async ({ page }, info) => {
   test.skip(info.project.name !== 'phone', 'desenho do celular em pé');
   await page.setViewportSize({ width: 360, height: 640 });
@@ -660,6 +728,38 @@ test('recompensa: tocar numa carta só seleciona, LEVAR CARTA confirma', async (
   await a(page, 'levar').click();
   await expect(a(page, 'baralhos')).toBeVisible(); // sem outra recompensa na fila, volta ao menu
   expect(erros).toEqual([]);
+});
+
+test('recompensa: com animação, o lacre bate ao abrir e não repete ao escolher a carta', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await voltar(page, RICO);
+  await page.goto('/');
+  await a(page, 'recompensa').click();
+  await expect(page.locator('.recompensa.entra .ds-selo')).toBeVisible();
+  await page.locator('.rw-c').first().click();
+  await expect(page.locator('.recompensa')).toBeVisible();
+  await expect(page.locator('.recompensa.entra')).toHaveCount(0);
+  await a(page, 'levar').click();
+  await expect(page.locator('.rw-c.leva > .verso')).toHaveCount(1); // vira antes de sair
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).pend)).toBeNull(); // já está guardada: fechar o jogo no meio não perde a carta
+  await expect(a(page, 'baralhos')).toBeVisible();
+});
+
+test('Caderno: com animação, a letra nova é carimbada só na 1ª vez', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await voltar(page, { 'velhaco.bosses': '["gelo"]' });
+  await page.goto('/');
+  await a(page, 'caderno').click({ force: true });
+  await expect(page.locator('.car.nova')).toHaveText('V');
+  await expect(page.locator('.pagina.nova[data-v="gelo"]')).toHaveCount(1);
+  await page.locator('[data-aba="num"]').click();
+  await page.locator('[data-aba="hist"]').click();
+  await expect(page.locator('.car.on')).toHaveCount(1);
+  await expect(page.locator('.nova')).toHaveCount(0);
+  await a(page, 'voltar').click();
+  await a(page, 'caderno').click({ force: true });
+  await expect(page.locator('.car.on')).toHaveCount(1);
+  await expect(page.locator('.nova')).toHaveCount(0);
 });
 
 test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da partida', async ({ page }, info) => {
