@@ -8,14 +8,15 @@ import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
 import { saldoT } from '../pecas/quadro.js';
 import { aba as abaBt, botaoTinta } from '../pecas/ui.js';
-import { verso, especial } from '../pecas/amostra.js';
+import { verso, especial, todasDe } from '../pecas/amostra.js';
+import { quadroPerto } from '../pecas/quadros.js';
 import { moeda, faltam, motivo, par, produto, painel } from '../pecas/loja.js';
 import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros, velhas } from '../meta/perfil.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
 import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack, equipField } from '../meta/armazem.js';
 import { ownsDeck, freeCount, inUse } from '../meta/colecao.js';
-import { dizer, folhaParede, ligarParede, semNome } from './base.js';
+import { dizer, folhaParede, ligarParede, semNome, verDePerto } from './base.js';
 import { snd } from '../som/efeitos.js';
 import { deslizar, pontos } from './deslizar.js';
 
@@ -63,7 +64,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
     const col = colecao();
     const itens = DECK_IDS.map(id => {
       const why = canBuyDeck(col, id, banco(), velhas().length), n = ECO.DECK_PRICE[id], dono = ownsDeck(col, id), fora = !dono && why !== '' && why !== 'coins';
-      const p = { k: 'p-' + id, id, nome: nomeDe('deck', id), arte: par(id), fora, util: !dono && !fora, txt: rico(semNome(t(`deck.${id}.rule`))) };
+      const p = { k: 'p-' + id, id, nome: nomeDe('deck', id), arte: par(id), fora, perto: { id, aria: t('vp.baralho', { name: nomeDe('deck', id) }) }, util: !dono && !fora, txt: rico(semNome(t(`deck.${id}.rule`))) };
       if (dono) { const e = col.sel === id ? esc(t('arm.using')) : seu(); return { ...p, estado: e, acao: `<p class="motivo">${e}</p>` }; }
       if (!fora) return { ...p, estado: moeda(n), acao: comprar('deck', id, n) };
       const have = velhas().length, trava = t('dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have }).replace(/\s*\(\d+\/\d+\)\s*$/, '');
@@ -101,7 +102,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
     const itens = [...Object.keys(ECO.BACK_PRICE), ...own.filter(b => Object.hasOwn(EXCL, b))].map(id => {
       const dono = own.includes(id), n = ECO.BACK_PRICE[id];
       return {
-        k: 'b-' + id, id, nome: nomeDe('back', id), arte: verso(id), util: eq !== id,
+        k: 'b-' + id, id, nome: nomeDe('back', id), arte: verso(id), perto: { id, aria: t('vp.verso', { name: nomeDe('back', id) }) }, util: eq !== id,
         estado: eq === id ? esc(t('arm.using')) : dono ? seu() : moeda(n),
         txt: esc(t(EXCL[id] ? 'arm.t.excl' : 'arm.t.ds')) + (eq === id ? ` ${esc(t('arm.t.noequip'))}` : ''),
         acao: dono ? equipar('verso', id, eq === id) : comprar('verso-compra', id, n),
@@ -136,7 +137,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
   const html = () => {
     const { itens, lista } = corpo[aba](), s = escolha(itens) ?? {};
     sel[chave()] = s.k;
-    const folheto = s.k ? painel({ arte: s.arte, nome: s.nome, txt: s.txt, acao: cf ? pergunta(s.nome) : s.acao }) : painel({ nome: t('arm.b.none') });
+    const folheto = s.k ? painel({ arte: s.arte, nome: s.nome, txt: s.txt, acao: cf ? pergunta(s.nome) : s.acao, perto: s.perto }) : painel({ nome: t('arm.b.none') });
     return folhaParede(t('arm.title'), ` mz loja armazem${t('arm.title').length > 8 ? ' longo' : ''}`,
       `<nav class="abas4" aria-label="${esc(t('arm.tabs'))}">${ABAS.map(a => abaBt(a, t('arm.tab.' + a), a === aba)).join('')}</nav>`
       + `<h2 class="aba-tit">${esc(t('arm.tab.' + aba))}</h2>`
@@ -186,6 +187,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
       case 'voltar': return modo ? ir('baralhos', { modo, lad }) : ir('menu');
       case 'mesa': return ir('mesa', { deck: colecao().sel, volta: 'armazem', modo, lad });
       case 'ver': sel[chave()] = d.k; cf = null; return;
+      case 'perto': verDePerto(quadroPerto(aba === 'deck' ? { id: d.id, nome: nomeDe('deck', d.id), cartas: todasDe(d.id) } : { id: d.id, nome: nomeDe('back', d.id) })); return false;
       case 'deck': return pede(d, t('arm.cf.buy', { n: ECO.DECK_PRICE[d.id] }));
       case 'carta': return pede(d, t('arm.cf.buy', { n: price(colecao(), d.id) }));
       case 'fundir': return pede(d, t('arm.cf.fuse', { n: ECO.FUSE_N, name: nomeDe('card', d.id) }));
@@ -203,7 +205,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
     const g = x.querySelector('.lista.versos:has(.pg) .gr');
     if (g) deslizar(g, n => { passo(n); L.desenhar(); });
   });
-  const tecla = e => { if (e.key === 'Escape' && cf) { fechar(); L.desenhar(); } };
+  const tecla = e => { if (e.key === 'Escape' && cf && !e.target.closest?.('dialog')) { fechar(); L.desenhar(); } }; // o Esc da janela do Ver de perto é só dela
   addEventListener('keydown', tecla);
   larga.addEventListener('change', L.desenhar); // a página muda de tamanho
   return () => { removeEventListener('keydown', tecla); larga.removeEventListener('change', L.desenhar); L.soltar(); };

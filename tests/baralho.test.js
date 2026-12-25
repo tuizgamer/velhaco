@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { apply, cartasDaPartida, createRun } from '../src/engine/index.js';
 import { DECK_IDS } from '../src/content/decks.js';
+import { todasDe } from '../src/pecas/amostra.js';
 
 // joga n cartas (casa livre, ou Limpar na ocupada); sem jogada, descarta. A meta alta segura a fase aberta
 function jogar(run, n) {
@@ -32,5 +33,13 @@ describe('cartasDaPartida', () => {
     const run = createRun('ABC', {});
     Object.assign(run, { deck: [], usadas: [], hand: [], board: [{ x: 1 }, { x: 1, a: 'pedra' }, { c: 'G', a: 'wild' }, null, null, null, null, null, null] });
     expect(cartasDaPartida(run)).toEqual([{ c: { c: 'W', a: 'wild' }, monte: false }, { c: { a: 'pedra' }, monte: false }]);
+  });
+});
+
+describe('todasDe (Ver de perto)', () => {
+  it.each([['inicial', 26], ['mono', 14], ['num', 16], ['caos', 26], ['fauna', 51], ['espaco', 51]])('%s: %i desenhos, sem repetir', (id, n) => {
+    const l = todasDe(id);
+    expect(l.length).toBe(n);
+    expect(new Set(l.map(c => `${c.c} ${c.s} ${c.n} ${c.a}`)).size).toBe(n);
   });
 });

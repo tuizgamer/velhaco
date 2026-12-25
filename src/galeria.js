@@ -22,6 +22,7 @@ import './estilo/opcoes.css';
 import './estilo/recompensa.css';
 import './estilo/corte.css';
 import './estilo/ver-baralho.css';
+import './estilo/perto.css';
 import { cartasDaPartida, createRun } from './engine/index.js';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';
@@ -46,9 +47,9 @@ import { especial } from './pecas/amostra.js';
 import { opcaoEv, premio } from './pecas/opcao.js';
 import { mini } from './pecas/formas.js';
 import { FORMAS, cartaForma } from './pecas/formas.js';
-import { capaBaralho } from './pecas/amostra.js';
+import { capaBaralho, todasDe } from './pecas/amostra.js';
 import { bola, xis, comSimbolos } from './pecas/simbolos.js';
-import { balaoTampa, quadroBaralho, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao } from './pecas/quadros.js';
+import { balaoTampa, quadroBaralho, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao, quadroPerto } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 import { afazer, figurinha, letra, naoVista } from './pecas/caderno.js';
 
@@ -126,6 +127,8 @@ const blocos = () => [
     + item(`<div class="folha-rua estatica">${quadroRegras({ eq: 10 })}</div>`, 'regras')
     + item(quadroExtrato({ pulo: '', pontos: 150, meta: 90, forma: { nome: 'Z', pts: 60 }, parcelas: [[t('pt.g.base'), 4], [t('pt.g.moves'), 4]], total: 8, cta: t('ms.ir') }), 'extrato')),
   bloco('Ver o baralho (folha que abre no monte)', item(`<div class="folha-rua estatica">${quadroBaralho(cartasDaPartida(createRun('GALERIA', {})))}</div>`, 'todas as cartas')),
+  bloco('Ver de perto (toque na arte do folheto): baralho e verso', item(`<div class="perto amostra">${quadroPerto({ id: 'mono', nome: t('dk.name.mono'), cartas: todasDe('mono') })}</div>`, 'baralho')
+    + item(`<div class="perto amostra">${quadroPerto({ id: 'noite', nome: t('arm.t.noite') })}</div>`, 'verso')),
   bloco('Escolha do baralho: folhetos e avisos', [['inicial'], ['mono'], ['num', true], ['caos', true], ['fauna', true], ['espaco', true]].map(([id, fora]) => item(`<div class="baralhos"><div class="monte">${capaBaralho(id, fora)}</div></div>`, id + (fora ? ' (trancado)' : ''))).join('')
     + item(quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: 3 }), sim: t('dk.conf.sim'), nao: t('dk.conf.nao') }), 'confirmação de nova partida')
     + item(`<div class="folha-rua estatica extrato aviso">${quadroVersao(12)}</div>`, 'as regras mudaram')),

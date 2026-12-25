@@ -22,6 +22,20 @@ export const ganhou = x => (x.k === 'coins' ? t('mp.r.coins', { n: x.n }) : x.k 
 export const semNome = s => { const r = s.replace(/^<b>[^<]*<\/b>:?\s*/, ''); return r.charAt(0).toUpperCase() + r.slice(1); };
 export const dizer = s => { document.getElementById('aviso').textContent = s; };
 
+// janela do Ver de perto (html: quadroPerto). Fecha no botão, no Esc e ao tocar no fundo; o showModal devolve o foco a quem abriu
+export function verDePerto(html) {
+  const d = Object.assign(document.createElement('dialog'), { className: 'perto', innerHTML: html });
+  d.setAttribute('aria-labelledby', 't-perto');
+  d.addEventListener('click', e => {
+    const x = e.target, barra = x.matches('.vp-grade') && e.offsetX >= x.clientWidth; // a barra de rolagem não é fundo
+    if (x.closest('button') || !(barra || x.closest('.carta, .verso, h2'))) { snd('sel'); d.close(); }
+  });
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  d.querySelector('button').focus();
+}
+
 // html() devolve a tela inteira; agir(dataset do botão) muda o estado. Devolver false evita redesenhar.
 // Botão com aria-disabled não age. `data-k` identifica o controle para devolver o foco. `depois(el)` roda a cada desenho (medidas que o HTML não pode levar).
 export function ligar(el, html, agir, depois) {

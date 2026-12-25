@@ -1,0 +1,25 @@
+/* Ver de perto (VEL-162): a arte do folheto que se toca e a janela escura com todas as cartas do baralho ou o verso grande.
+   Depois de loja.css, escolha.css e folha-rua.css */
+
+/* a arte que se toca: botão sem cara de botão, do tamanho e no lugar de antes, com a lupa no canto */
+button.gde, button.previa-b { appearance: none; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.gde:focus-visible, .baralhos .folha-b button.previa-b:focus-visible { outline: 3px solid var(--carimbo); outline-offset: 2px; }
+button.gde > *, button.previa-b > * { position: relative; }
+button.gde > *::after, button.previa-b > *::after { content: ""; position: absolute; z-index: 6; right: -5px; bottom: -3px; width: 26px; height: 26px; background: url(../arte/ui/lupa.svg) center / contain no-repeat; pointer-events: none; }
+@media (hover: hover) { button.gde:hover, button.previa-b:hover { filter: brightness(1.1); } }
+
+/* a janela ocupa a tela toda; o escuro é o ::backdrop */
+dialog.perto { position: fixed; inset: 0; width: 100%; max-width: 100%; height: 100dvh; max-height: 100%; margin: 0; padding: max(10px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); border: 0; background: transparent; overflow: hidden; }
+dialog.perto::backdrop { background: rgba(8, 10, 16, .95); } /* o título da tela não pode aparecer por trás do nome */
+dialog.perto[open], .perto.amostra { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #F0E0BE; }
+.perto h2 { margin: 0; font: 700 clamp(24px, 4vw, 40px)/1.1 var(--letra-titulo); text-align: center; text-wrap: balance; }
+.perto .vp-n { margin: 0; font: 600 16px/1.2 var(--letra-texto); font-variant-numeric: lining-nums; }
+.vp-grade { flex: 1; align-self: stretch; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 13vw, 250px), 1fr)); align-content: start; gap: 10px; padding: 4px; }
+.vp-grade .carta { width: 100%; }
+.vp-verso { flex: 1; align-self: stretch; min-height: 0; display: grid; place-items: center; container-type: size; }
+.perto .verso { width: min(420px, 96cqw, 72cqh); }
+.perto .ui-tinta { margin: 0; min-height: 52px; border-radius: 9px 6px 10px 5px; background-color: #F0E0BE; } /* o botão de contorno ganha o papel: no escuro, só o traço sumia */
+.perto .ui-tinta:focus-visible { outline: 3px solid #F0E0BE; outline-offset: 2px; }
+@media (min-width: 900px) and (min-height: 600px) { .perto .vp-n { font-size: 20px; } }
+/* galeria: a janela solta, num quadro */
+.perto.amostra { width: 340px; height: 560px; padding: 10px; background: #0d0f16; }

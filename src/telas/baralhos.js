@@ -7,10 +7,10 @@ import { ownsDeck, pickDeck, ladOpen, ladMax } from '../meta/colecao.js';
 import { colecao, guardarColecao, novaPartida, partidaSalva, velhas } from '../meta/perfil.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
-import { capaBaralho, leque } from '../pecas/amostra.js';
+import { capaBaralho, leque, todasDe } from '../pecas/amostra.js';
 import { botaoTinta, tampa, troca } from '../pecas/ui.js';
-import { quadroConfirma } from '../pecas/quadros.js';
-import { ligar, ondeVai } from './base.js';
+import { quadroConfirma, quadroPerto } from '../pecas/quadros.js';
+import { ligar, ondeVai, verDePerto } from './base.js';
 import { deslizar, pontos } from './deslizar.js';
 
 const FILEIRA = 6; // folhetos por página (2 barbantes de 3); o seletor do computador só existe a partir da segunda
@@ -61,7 +61,7 @@ export function montar(el, params, ir) {
       + `<div class="palco-b" role="group" aria-label="${esc(t('dk.title'))}">${vizinho(-1, 'ped-a')}<div class="ped-i cur">${capaBaralho(visto, !!fora)}<i class="prende" aria-hidden="true"></i></div>${vizinho(1, 'ped-p')}</div>`
       + `<div class="nav${nfil > 1 ? '' : ' uma-fil'}">${seta('ant', t('dk.ant'), fil === 0)}${pontos('pt-cel', DECK_IDS.length, ix, t('dk.nde', { n: ix + 1, max: DECK_IDS.length }))}${pontos('pt-pc', nfil, fil, t('dk.fil', { n: fil + 1, max: nfil }))}${seta('prox', t('dk.prox'), fil === nfil - 1)}</div>`
       + '<div class="folha-b folha-pend"><i class="prende" aria-hidden="true"></i><i class="prende" aria-hidden="true"></i>'
-      + `<div class="cima"><div class="previa-b">${leque(visto)}</div><h2>${esc(nome(visto))}</h2><p class="descr">${esc(descr(visto))}</p>${risco}</div>`
+      + `<div class="cima"><button class="previa-b" type="button" data-a="perto" data-k="perto" aria-label="${esc(t('vp.baralho', { name: nome(visto) }))}">${leque(visto)}</button><h2>${esc(nome(visto))}</h2><p class="descr">${esc(descr(visto))}</p>${risco}</div>`
       + `<div class="meio"><div class="corpo">${linhas}</div><div class="rolo" aria-hidden="true"><b></b></div></div>`
       + `<div class="pe">${risco}${fora ? jogar.replace('<button', '<button aria-disabled="true"') : jogar}</div></div></section>`
       + (confirma ? quadroConfirma({ titulo: t('dk.conf.t'), texto: t('dk.conf.d', { n: antiga.blind + 1 }), nao: t('dk.conf.nao'), sim: t('dk.conf.sim') }) : '');
@@ -85,6 +85,7 @@ export function montar(el, params, ir) {
   }
   let olho = { disconnect() {} };
   const L = ligar(el, html, d => {
+    if (d.a === 'perto') { verDePerto(quadroPerto({ id: visto, nome: t('dk.name.' + visto), cartas: todasDe(visto) })); return false; }
     if (d.id) escolher(d.id);
     else if (d.a === 'ant' || d.a === 'prox') passo(d.a === 'ant' ? -1 : 1);
     else if (d.lad) lad = +d.lad;

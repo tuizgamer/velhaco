@@ -120,9 +120,9 @@ flowchart LR
 | `progresso.js` (copiar, trazer e apagar; `meta/copia.js`) | `opcoes.css` | `pr.`, `op.prog`, `dk.conf.` | `ui/tinta-botao*` |
 | `sobre.js` (Abertura, instalar, créditos, versão) | `opcoes.css` | `sb.`, `op.` | `ui/seta-fina` |
 | `ajuda.js` (Regras na parede) | `regras.css`, `opcoes.css`, `loja.css` (abas), `tutorial.css` (Aprender), `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
-| `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque) | `dk.`, `lad.`, `inf.`, `m.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
+| `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque), `perto.css` (Ver de perto) | `dk.`, `lad.`, `inf.`, `m.`, `vp.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
 | `mesa.js` (Mesa de montagem) | `loja.css`, `parede.css`; peças `pecas/loja.js` | `mt.`, `arm.`, `dk.`, `hint.`, `falta.` | `ui/slot-vazio`, `fo-feira`, `moeda`, `risco-duplo`, `tinta-botao` |
-| `armazem.js` | `loja.css`, `parede.css`; peças `pecas/loja.js`; `armazem.css` (só `.balcao` das outras telas, versos e leque) | `arm.`, `falta.` | `ui/aba2-ic-*`, `fo-feira`, `capa-*`, `tinta-botao`; `mesa/campo-mini`, `mesa/cadeado`; `cartas/verso-*` |
+| `armazem.js` | `loja.css`, `parede.css`; peças `pecas/loja.js`; `armazem.css` (só `.balcao` das outras telas, versos e leque), `perto.css` | `arm.`, `falta.`, `vp.` | `ui/aba2-ic-*`, `fo-feira`, `capa-*`, `tinta-botao`; `mesa/campo-mini`, `mesa/cadeado`; `cartas/verso-*` |
 | `desafios.js` (Desafios da Velha, uma por página) | `desafios.css`, `abertura.css` (folheto e livreto), `escolha.css` (topo, setas, bolinhas) | `ds.`, `boss.` | `ui/gv-*`, `selo-*` (símbolo gravado: `ferramentas/gravar-selos.py`, a partir de `selo-cera`), `livro-aberto` (`ferramentas/recortar-parede.py`) |
 | `caderno.js` (Caderno: História, Números, Conquistas, Compêndio) | `caderno.css`, `opcoes.css` (topo e barbante), `desafios.css` (lacre) | `nb.`, `s.`, `ach.`, `hist.`, `cp.`, `cf.`, `arm.pg.` | `ui/cad-*` (`ferramentas/recortar-caderno.py`), `mesa/velha-*`, `ui/gv-*` |
 | `recompensa.js` | `recompensa.css`, `opcoes.css` | `rw.` | `cartas/*` (as 3 opções), `gv-*` e `selo-*` da Velha |
@@ -196,6 +196,7 @@ Pontos conferidos:
 | Moldura, cabeçalho e rodapé da tela | `src/pecas/quadro.js` função `quadro`; `src/estilo/tela.css` |
 | Setas e folhetos do seletor de baralho | `src/pecas/ui.js` função `seta`; `src/telas/baralhos.js`; deslizar e bolinhas em `src/telas/deslizar.js`; `src/estilo/escolha.css`; arte `src/arte/ui/capa-*`, `seta-creme` |
 | Armazém e Mesa: produto na grade, folheto do escolhido, "Faltam T$" | `src/pecas/loja.js`, `src/estilo/loja.css` |
+| Ver de perto (tocar na arte do folheto abre as cartas do baralho ou o verso grande) | peça `quadroPerto` em `src/pecas/quadros.js`; lista `todasDe` em `src/pecas/amostra.js`; janela `verDePerto` em `src/telas/base.js`; `src/estilo/perto.css` e a lupa `src/arte/ui/lupa.svg`; o botão da arte é `perto` em `painel` (`loja.js`) |
 | Recompensa à espera no bico do Pitaco (menu) | `button.pitaco` em `src/telas/menu.js` e `src/estilo/menu.css` |
 | Layout da partida no celular em pé | `src/estilo/campo-pe.css` |
 | Fim da partida: a cena pintada é o fundo (pedra, # e Pitaco colados na imagem vazia), título a giz na pedra e o resto numa folha de papel (botão de tinta e links); só o miolo (subtítulo, dica, linhas) rola; o total é `p.guardou + p.coins` | `src/estilo/fim.css`, `src/telas/fim.js`; recorte `ferramentas/recortar-fim.py` |

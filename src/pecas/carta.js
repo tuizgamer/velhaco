@@ -11,12 +11,12 @@ export function vestir(id) {
   roupa = id;
   document.documentElement.classList.add('d-' + roupa);
 }
-export const nomeCor = c => t((roupa === 'mono' ? 'color.mono.' : 'color.') + c);
-const nomeTipo = s => t((roupa === 'fauna' || roupa === 'espaco' ? `sym.${roupa}.` : 'sym.') + s);
+export const nomeCor = (c, deck = roupa) => t((deck === 'mono' ? 'color.mono.' : 'color.') + c);
+const nomeTipo = (s, deck) => t((deck === 'fauna' || deck === 'espaco' ? `sym.${deck}.` : 'sym.') + s);
 
-export const nomeCarta = c => {
+export const nomeCarta = (c, deck = roupa) => { // deck: de que baralho é, quando não é o vestido
   if (c.x) return t(c.a === 'pedra' ? 'card.pedra' : 'card.ice');
-  const base = c.a ? t('act.' + c.a) + (c.c && c.c !== 'W' ? ', ' + nomeCor(c.c) : '') : `${nomeCor(c.c)}, ${nomeTipo(c.s)}, ${c.n}`;
+  const base = c.a ? t('act.' + c.a) + (c.c && c.c !== 'W' ? ', ' + nomeCor(c.c, deck) : '') : `${nomeCor(c.c, deck)}, ${nomeTipo(c.s, deck)}, ${c.n}`;
   return c.e ? `${base}, ${t('card.' + c.e)}` : base;
 };
 
