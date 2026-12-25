@@ -8,6 +8,7 @@ import { esc } from '../pecas/esc.js';
 import { quadro } from '../pecas/quadro.js';
 import { botaoQ, placa } from '../pecas/ui.js';
 import { comMov, ganhou, ligar, seguirCaminho } from './base.js';
+import { snd } from '../som/efeitos.js';
 
 // centro dos 8 pratos, em % da pintura, na ordem do caminho; no computador o 3º número é o diâmetro (o 8º prato é o grande). ferramentas/recortar-mapa-rua.py
 const PC = [[17.81, 33.46, 6.24], [33.55, 32.02, 6.17], [48.62, 35.17, 6.21], [35.34, 46.84, 6.15], [34.22, 62.78, 6.18], [52.82, 50.88, 6.17], [69.03, 40.12, 6.15], [81.18, 59.7, 11.66]];
@@ -37,6 +38,7 @@ export function montar(el, { run, ver }, ir) {
   const inicial = () => (M.step === 'stop' ? M.stops[run.blind] : M.phases[run.blind + 1] ?? []).length === 1 ? 0 : null;
   let sel = inicial();
   let risca = !ver && M.step === 'stop' && comMov(); // só na chegada da fase vencida o giz anda; depois o caminho já está riscado
+  if (risca) snd('caminho');
   const opcao = (i, tipo, nome, texto, pe = '') => `<button class="parada pp" type="button" data-no="${i}" data-k="no${i}" aria-pressed="${i === sel}"><span class="p-i" data-m="${esc(tipo)}" aria-hidden="true"></span><span class="p-t"><b>${esc(nome)}</b><span>${esc(texto)}</span></span>${pe}</button>`;
   // o texto da pedra: "FASE n", a meta, o prêmio e a Velha
   function pedra(x, b, comRegra) {

@@ -30,7 +30,7 @@
 .fopx .seg button:focus-visible { outline: 3px solid var(--carimbo); outline-offset: -5px; }
 .fopx button:focus-visible, .fopx textarea:focus-visible { outline: 3px solid var(--tinta); outline-offset: -1px; }
 /* volume: trilho em risco duplo, o cheio é a pincelada do botão; o range por cima é invisível e a bolinha mostra o foco */
-.fopx .va { position: relative; flex: none; width: 66%; height: var(--lin); }
+.fopx .va { position: relative; flex: none; width: 57%; height: var(--lin); }
 .fopx .va i { position: absolute; display: block; }
 .va .tr { left: 0; right: 0; top: calc(50% - 5px); height: 10px; background: url(../arte/ui/risco-duplo.webp) center / 100% 100%; }
 .va .ch { left: 0; top: calc(50% - .42em); height: .84em; width: calc(var(--d) / 2 + (100% - var(--d)) * var(--v, 0)); background: url(../arte/ui/tinta-botao.webp) left / 100% 100%; }
@@ -75,6 +75,7 @@
   .opcoes3 .rola { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(5 * var(--p)); row-gap: 1.3em; align-content: start; }
   .opcoes3 .rola .s + .s { margin-top: 0; }
   .opcoes3 .s1 { grid-area: 1 / 1; }
+  .opcoes3 .va { width: 52%; } /* "Voz do Pitaco" numa linha só */
   .opcoes3 .s2 { grid-area: 1 / 2 / 3 / 3; }
   .opcoes3 .s3 { grid-area: 2 / 1; }
   .fopx .seg button { font-size: max(18px, .9em); }

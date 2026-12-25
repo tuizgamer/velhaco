@@ -95,7 +95,7 @@ export function montar(el, params, ir) {
   const passos = treino ? roteiro(cap) : [];
   let passo = 0, pausa = null; // pausa: segue a animação parada no meio, para o jogador olhar o campo
   let ag = [], agFim = []; // Trapaças que agiram (engine): na tela até a próxima carta; agFim = o que fica quando a animação acaba
-  let sel = null, balao = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
+  let sel = null, balao = null, wc = cores[0], msg = t('msg.start'), previa = '', ultima = '', foco = 0, anim = null, timer = 0, risco = 0, ditas = [t('msg.start'), ''], maxJ = run.moves, maxD = run.disc;
   // as parcelas do ganho (só as que o motor guardou em run.gains e que valem alguma coisa), para o extrato
   const parcelas = () => {
     const g = run.gains;
@@ -355,7 +355,7 @@ export function montar(el, params, ir) {
     if (contando()) contam.forEach(sh => cortar(tela.querySelector('.tabuleiro'), sh, run.size));
     const nova = [msg, previa].some((x, i) => x && x !== ditas[i] && x !== t('msg.start')); // a gralha só canta o que ainda não disse
     ditas = [msg, previa];
-    if (nova) falar(previa || msg, anim ? 0.45 : 0.12); // na conta, espera os sinos
+    if (nova) falar(previa || msg, anim ? 0.45 : REC.fechou ? 0.6 : 0.12); // na conta e na fase fechada, espera os sinos
     for (const g of tela.querySelectorAll('.jog .marcas, .mao')) { // ordem e total: a curva do varal e o leque da mão (campo.css)
       g.style.setProperty('--t', g.children.length);
       [...g.children].forEach((x, i) => x.style.setProperty('--i', i));
@@ -366,6 +366,7 @@ export function montar(el, params, ir) {
 
   const irFim = () => ir('fim', { run });
   function depois() {
+    clearTimeout(risco);
     anim = null;
     ag = agFim;
     music.lvl = 0;
@@ -401,7 +402,7 @@ export function montar(el, params, ir) {
       if (parar && anim.f.shapes) { parar = false; lecionar(passo + 1); pausa = quadros; say(msg); return desenhar(); }
       desenhar();
       const dura = tempo(anim.f.shapes ? 'pontos' : anim.f.caiu ? 'queda' : 'gelo');
-      if (contando()) contar(anim, dura * veloz);
+      if (contando()) { contar(anim, dura * veloz); risco = setTimeout(() => snd('giz'), dura * veloz); } // o giz corta depois da conta
       timer = setTimeout(quadros, (dura + (contando() ? tempo(anim.fecha ? 'fecha' : 'corte') : 0)) * veloz * (reduz ? 0.5 : 1));
     };
     quadros();
@@ -433,7 +434,7 @@ export function montar(el, params, ir) {
     if (sel === h) sel = null;
     else if (semUso(c) && !run.disc) previa = t('pt.semuso');
     else { sel = h; ag = []; if (c.a === 'wild') wc = cores[0]; if (semUso(c)) previa = t('pt.sodesc'); }
-    snd(previa && sel !== h ? 'bad' : 'sel');
+    snd(previa && sel !== h ? 'bad' : 'carta');
     say([sel === h ? nomeCarta(c) : '', sel === h ? novidade(c) : '', previa].filter(Boolean).join('. '));
     desenhar();
   }
@@ -458,7 +459,7 @@ export function montar(el, params, ir) {
     if (sel == null) previa = t('pt.disc.sel');
     else if (!run.disc) previa = t('pt.disc.zero');
     else if (apply(run, { t: 'discard', h: sel })) { sel = null; previa = ''; ag = agFim = []; msg = t(cheio() ? 'pt.cheio' : 'pt.descartou'); registrar([]); if (treino) lecionar(passo + 1); say(msg); }
-    snd(run.disc < tem ? 'page' : 'bad');
+    snd(run.disc < tem ? 'descarte' : 'bad');
     if (run.phase === 'lost') return irFim();
     desenhar();
   }
@@ -539,5 +540,5 @@ export function montar(el, params, ir) {
   if (abriu) setTimeout(() => tela.querySelector('.faixa-fase')?.remove(), tempo('faixa'));
   if (treino) narrar();
   else say([abriu && `${faseTxt()}. ${t('mp.meta', { goal: run.target })}`, bossOf(run) && (dona ? bossById('risca').name + ': ' : '') + bossById(bossOf(run)).rule, levou].filter(Boolean).join('. '));
-  return () => { music.boss = 0; music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); document.removeEventListener('keydown', tecla); };
+  return () => { music.boss = 0; music.near = false; music.lvl = 0; vestir('inicial'); clearTimeout(timer); clearTimeout(risco); document.removeEventListener('keydown', tecla); };
 }

@@ -95,14 +95,14 @@ function playFeira(t, dur) {
   if (i === 0) { osc('triangle', hz(r), t, dur * 3, 0.8); osc('sine', 80, t, 0.14, 0.9, 0, 50); } // baixo + zabumba no 1
   if (i === 6) { osc('triangle', hz(r - 5), t, dur * 3, 0.8); osc('sine', 80, t, 0.12, 0.7, 0, 50); hat(t, 0.1, 0.05, 3000); } // antecipação + bacalhau
   hat(t, i & 1 ? 0.14 : 0.06, 0.02, 7000); // triângulo: acento nos contratempos
-  if (SANFONA[s] != null) for (const c of [-6, 6]) osc('square', hz(SANFONA[s]), t, dur * 3.5, 0.07, c);
+  if (SANFONA[s] != null) for (const c of [-6, 6]) osc('square', hz(SANFONA[s]), t, dur * 3.5, 0.11, c);
 }
 function playRepente(t, dur) {
   const s = step % 128, i = s & 15;
   if (!(i & 1)) osc('triangle', hz(BAIXO[i >> 1]), t, dur * 1.4, 0.8); // ostinato staccato
-  if (i === 4 || i === 12) hat(t, 0.2, 0.1, 2500); else if (i & 1) hat(t, 0.1, 0.03, 6000); // tchá nos tempos 2 e 4, tchic nas fracas
+  if (i === 4 || i === 12) hat(t, 0.3, 0.1, 2500); else if (i & 1) hat(t, 0.15, 0.03, 6000); // tchá nos tempos 2 e 4, tchic nas fracas
   const n = REPENTE[s];
-  if (n) osc('square', hz(n[0]), t, dur * n[1] * 1.2, n[2] ? 0.2 : 0.3);
+  if (n) osc('square', hz(n[0]), t, dur * n[1] * 1.2, n[2] ? 0.34 : 0.46);
   if (music.boss > 1 && s === 124) rosna(t, dur * 4); // Dona Risca: último tempo da volta
 }
 function playStep(t, dur) {
@@ -111,7 +111,7 @@ function playStep(t, dur) {
   const s = step % 32, bar = s >> 3, i = s & 7, shop = cur === 'shop';
   if (shop ? i % 4 === 0 : i % 2 === 0) osc('triangle', hz(ROOTS[bar]), t, dur * (shop ? 3 : 1.6), 0.9);
   if (shop) {
-    if (i % 2 === 0) osc('square', hz(ROOTS[bar] + 24 + ARP[bar][(i >> 1) % 3]), t, dur * 1.5, 0.15);
+    if (i % 2 === 0) osc('square', hz(ROOTS[bar] + 24 + ARP[bar][(i >> 1) % 3]), t, dur * 1.5, 0.24);
     return;
   }
   if (LEAD[s] != null) osc('square', hz(LEAD[s]), t, dur * 1.7, 0.35);

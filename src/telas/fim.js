@@ -57,8 +57,8 @@ export function montar(el, { run }, ir) {
     else if (venceu) ir('baralhos', {});
     else ir('partida', { run: comecar(optsDe(run)) });
   }, rolagem);
-  snd(venceu ? 'win' : 'lose');
-  falar(t(venceu ? 'fm.vence' : 'fm.perde'), 0.8); // depois da vinheta
+  snd(venceu ? 'vitoria' : 'lose');
+  falar(t(venceu ? 'fm.vence' : 'fm.perde'), venceu ? 1.3 : 0.8); // depois da vinheta
   el.querySelector('.fim .ui-tinta').focus();
   dizer(venceu ? t('live.win') : t('live.lost', { score: run.score, target: run.target }));
   return () => { olho.disconnect(); soltar(); };

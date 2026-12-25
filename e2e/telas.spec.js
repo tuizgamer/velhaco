@@ -120,9 +120,11 @@ test('menu: passar por um folheto soa como folha, o seguinte corta o som e recom
   await page.addInitScript(() => {
     for (const [k, v] of [['velhaco.abertura', '1'], ['velhaco.tutdone', '1'], ['velhaco.lang', 'pt'], ['velhaco.vol.mus', '0']]) localStorage.setItem(k, v);
     window.folhas = [];
-    for (const m of ['start', 'stop']) {
+    const liga = AudioNode.prototype.connect; // a folha é o chiado que passa pelo filtro mais aberto (Q 0,6); os outros efeitos usam 1,2
+    AudioNode.prototype.connect = function (n, ...x) { if (n instanceof BiquadFilterNode && Math.abs(n.Q.value - 0.6) < 0.01) this.folha = true; return liga.call(this, n, ...x); };
+    for (const m of ['start', 'stop']) { // stop: só o corte na hora, não o fim já marcado
       const f = AudioBufferSourceNode.prototype[m];
-      AudioBufferSourceNode.prototype[m] = function (...x) { if (Math.abs(this.buffer.duration - 0.3) < 0.01) window.folhas.push(m); return f.apply(this, x); };
+      AudioBufferSourceNode.prototype[m] = function (...x) { if (this.folha && x[0] - this.context.currentTime < 0.05) window.folhas.push(m); return f.apply(this, x); };
     }
   });
   await page.goto('/');
@@ -197,6 +199,7 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   const antes = await page.evaluate(() => window.notas);
   await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(antes + 3);
   await page.locator('[data-vol="sfx"]').fill('3');
+  await page.locator('[data-vol="voz"]').fill('4'); // a voz do Pitaco tem volume só dela
   await a(page, 'voltar').click(); // o mudo geral é a tampinha do menu
   await a(page, 'som').click();
   await expect(a(page, 'som')).toHaveAttribute('aria-label', 'Som: desligado');
@@ -218,9 +221,15 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   await a(page, 'mus').click(); // liga de novo, no quadro de pausa (tira o mudo)
   await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(calado);
+  const vols = () => page.evaluate(() => ['sfx', 'voz'].map(k => localStorage.getItem('velhaco.vol.' + k)));
+  await a(page, 'sfx').click(); // na Pausa, Efeitos leva a voz junto e devolve os dois volumes
+  expect(await vols()).toEqual(['0', '0']);
+  await a(page, 'sfx').click();
+  expect(await vols()).toEqual(['3', '4']);
   await page.reload();
   await a(page, 'opcoes').click();
   await expect(page.locator('[data-vol="sfx"]')).toHaveValue('3');
+  await expect(page.locator('[data-vol="voz"]')).toHaveValue('4');
   expect(erros).toEqual([]);
 });
 
