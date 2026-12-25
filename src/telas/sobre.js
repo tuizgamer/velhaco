@@ -1,5 +1,5 @@
-// Sobre o jogo: rever a Abertura, instalar, créditos, privacidade e a versão das regras.
-import { ENGINE_VERSION } from '../engine/index.js';
+// Sobre o jogo: rever a Abertura, instalar, créditos, privacidade e a versão do jogo.
+import { version } from '../../package.json';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { agirTela, folhaParede, instalar, ligarParede, modoTela, podeInstalar } from './base.js';
@@ -13,7 +13,7 @@ export function montar(el, _, ir) {
     secao('s1', 'Velhaco', vai('op.historia', 'abertura') + (podeInstalar() || modoTela() === 'ios' ? vai('op.instalar', 'instalar') : ''))
     + secao('s2', t('sb.info'), abre('sb.cred', 'creditos', ['sb.cred.letras', 'sb.cred.som'])
       + abre('sb.priv', 'privacidade', ['sb.priv.1', 'sb.priv.2', 'sb.priv.3', 'sb.priv.4', 'sb.priv.5'])
-      + `<div class="l"><span data-cabe>${esc(t('sb.versao'))}</span><span>${esc(ENGINE_VERSION)}</span></div>`));
+      + `<div class="l"><span data-cabe>${esc(t('sb.versao'))}</span><span>${esc(version)}</span></div>`));
   return ligarParede(el, html, d => {
     if (d.a === 'abertura') ir('abertura');
     else if (d.a === 'creditos' || d.a === 'privacidade') aberto = aberto === d.a ? '' : d.a;

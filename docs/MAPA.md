@@ -118,7 +118,7 @@ flowchart LR
 | `menu.js` (folhetos de cordel no barbante) | `menu.css`, `ui.css` | `m.`, `aria.`, `rw.` | `mesa/parede-*`, `logo`, `gralha-fio`; `ui/fo-*`, `feira`, `feira-cel`, `prendedor`, `tinta-botao*` (`ferramentas/recortar-titulo-menu.py` e, para a capa sem gravura, `recortar-parede.py`; para o Pitaco, `recortar-pitaco.py`) |
 | `opcoes.js` (Som, Jogo, Mais) | `opcoes.css`, `parede.css` | `op.`, `cfg.`, `m.opt`, `tc.`, `pa.dicas` | `ui/pino-som`, `risco-duplo`, `seta-fina`, `tinta-botao`, `troca-*`, `tampa-voltar` |
 | `progresso.js` (copiar, trazer e apagar; `meta/copia.js`) | `opcoes.css` | `pr.`, `op.prog`, `dk.conf.` | `ui/tinta-botao*` |
-| `sobre.js` (Abertura, instalar, créditos, versão) | `opcoes.css` | `sb.`, `op.` | `ui/seta-fina` |
+| `sobre.js` (Abertura, instalar, créditos, versão do `package.json`) | `opcoes.css` | `sb.`, `op.` | `ui/seta-fina` |
 | `ajuda.js` (Regras na parede) | `regras.css`, `opcoes.css`, `loja.css` (abas), `tutorial.css` (Aprender), `caderno.css` (mini tabuleiro `.mt`) | `aj.`, `aria.` | (só CSS) |
 | `baralhos.js` (Escolha do baralho) | `escolha.css`, `parede.css`, `baralhos.css` (arte dos baralhos), `armazem.css` (leque), `perto.css` (Ver de perto) | `dk.`, `lad.`, `inf.`, `m.`, `vp.` | `ui/capa-*`, `cadeado-barbante`, `folha-parede`, `corda-*`, `seta-creme`, `tampa-voltar`; `cartas/*` (`ferramentas/recortar-parede.py`) |
 | `mesa.js` (Mesa de montagem) | `loja.css`, `parede.css`; peças `pecas/loja.js` | `mt.`, `arm.`, `dk.`, `hint.`, `falta.` | `ui/slot-vazio`, `fo-feira`, `moeda`, `risco-duplo`, `tinta-botao` |
