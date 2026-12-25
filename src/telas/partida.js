@@ -257,7 +257,7 @@ export function montar(el, params, ir) {
   }
 
   // chão da rua: o placar é a lousinha pendurada (classe .quadro). Na mesa da Dona Risca em pé, não: a mesa preta já é o quadro
-  const emPe = matchMedia('(max-aspect-ratio: 4/5)');
+  const emPe = matchMedia('(max-aspect-ratio: 1/1)');
   const quadro = () => tela.classList.toggle('quadro', !(emPe.matches && tela.classList.contains('risca')));
   emPe.onchange = quadro;
 

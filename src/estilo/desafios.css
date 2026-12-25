@@ -32,19 +32,19 @@
 .desafios .seta { flex: none; }
 .desafios .nav { position: absolute; z-index: 2; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); width: calc(48vw + 44px); height: 44px; translate: -50% 0; display: flex; align-items: center; justify-content: space-between; }
 
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .desafios h1 { max-width: 7.6em; font-size: min(9vw, 5dvh); } /* "OLD LADY CHALLENGES" cabe com folga: a letra sai mais larga em alguns aparelhos */
   .desafios .ab-folha { height: calc(80.7dvh - 52px - env(safe-area-inset-bottom, 0px)); padding: calc(var(--w) * .055) 0 calc(var(--w) * .07); }
   .desafios .ab-viz { height: calc(80.4dvh - 52px - env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .desafios .ab-folha { padding: calc(var(--w) * .045) 0 calc(var(--w) * .05); line-height: 1.1; }
   .desafios .ds-tx { gap: .15em; }
   .desafios .ds-tx .ui-tinta { min-height: 44px; }
 }
 
 /* deitado: o livreto, com a gravura na página esquerda e o texto na direita */
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .tela.desafios { --l: min(90vw, 125dvh); --topo: max(118px, calc(50dvh - var(--l) * .29)); }
   .desafios .ab-folha { font-size: max(15px, calc(var(--l) * .024)); }
   .ds-quadro { position: absolute; left: 3.3%; top: 9.7%; width: 43.3%; height: 80.5%; align-items: center; }

@@ -15,7 +15,7 @@ import { ligar, ondeVai, verDePerto } from './base.js';
 import { deslizar, pontos } from './deslizar.js';
 
 const FILEIRA = 6; // folhetos por página (2 barbantes de 3); o seletor do computador só existe a partir da segunda
-const cel = matchMedia('(max-aspect-ratio: 4/5)'); // em pé a roda dá a volta; deitado, as setas trocam de página e param nas pontas
+const cel = matchMedia('(max-aspect-ratio: 1/1)'); // em pé a roda dá a volta; deitado, as setas trocam de página e param nas pontas
 const descr = id => t(`deck.${id}.rule`).replace(/^<b>[^<]*<\/b>:\s*/, '').replace(/<[^>]+>/g, '').replace(/^./u, c => c.toLocaleUpperCase()); // o dicionário traz "<b>Nome</b>: ..." e o nome já está no título da folha
 export function montar(el, params, ir) {
   const desafio = bossById(params.modo) ? params.modo : null, antiga = partidaSalva(), salva = !!antiga;

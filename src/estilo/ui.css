@@ -57,7 +57,7 @@
 .fo-armazem { --capa: url(../arte/ui/fo-armazem.webp); }
 .fo-caderno { --capa: url(../arte/ui/fo-caderno.webp); }
 .fo-regras { --capa: url(../arte/ui/fo-regras.webp); }
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .fo-desafios { --capa: url(../arte/ui/fo-desafios-cel.webp); }
   .fo-armazem { --capa: url(../arte/ui/fo-armazem-cel.webp); }
   .fo-caderno { --capa: url(../arte/ui/fo-caderno-cel.webp); }

@@ -62,15 +62,15 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 /* movimento reduzido: quem corta é base.css (menos com .com-mov) */
 dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
 @keyframes folha-entra { from { opacity: 0; translate: 0 12px; } }
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .folha-rua { --w: min(86vw, 460px); }
 }
 /* celular alto: sobrando tela, as linhas crescem e a folha toma ~3/4 da altura */
-@media (min-height: 701px) and (max-aspect-ratio: 4/5) {
+@media (min-height: 701px) and (max-aspect-ratio: 1/1) {
   .folha-rua { --linha: clamp(48px, 7dvh, 60px); }
 }
 /* tela baixa (360 x 640): o respiro encolhe primeiro */
-@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .folha-rua { --linha: 48px; padding-top: calc(var(--w) * .09); padding-bottom: calc(var(--w) * .05); }
   .folha-rua .fr-ajustes, .folha-rua .fr-acoes { padding: 2px 0; }
   .folha-rua .ui-tinta { min-height: 52px; margin-top: 4px; }
@@ -96,7 +96,7 @@ dialog.folha-rua[open] { animation: folha-entra var(--t-folha) ease-out; }
 .folha-rua .rg-acoes .ui-ic { width: calc(var(--letra) * 1.8); height: calc(var(--letra) * 1.8); margin: 0 calc(var(--letra) * .25); }
 .folha-rua .regras-q + .ui-tinta { width: calc(var(--w) * .8); white-space: nowrap; font-size: clamp(17px, calc(var(--w) * .052), 28px); }
 
-@media (max-height: 700px) and (max-aspect-ratio: 4/5) {
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
   .rg-corpo { line-height: 1.25; }
   .rg-corpo section { padding: 4px 0; }
   .rg-l, .ui-forma, .rg-acoes li { min-height: 28px; }

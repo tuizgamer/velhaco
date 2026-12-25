@@ -41,7 +41,7 @@
 }
 
 /* celular em pé: os cartões e a Recompensa (o evento é a barraca, em barraca.css) */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
 
   .ev-ck { right: 8px; }
   .ev-op.ev-op.ev-op { padding-right: 42px; column-gap: 10px; }

@@ -4,7 +4,7 @@
 .partida:has(> .obj) { isolation: isolate; }
 
 /* a cova de tampinha é talhada no chão da Velha (tamanho e lugar do furo do campo: campo-pc.css e campo-pe.css) */
-@media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+@media (max-aspect-ratio: 1/1), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .raiz .partida[data-chao] .tamps .tamp.vazia { background-image: url(../arte/ui/furo-relevo.webp); }
   .raiz .partida > .obj { display: block; position: absolute; z-index: -1; background-position: 0 0; background-size: 100% 100%; background-repeat: no-repeat; filter: drop-shadow(.3vmin .5vmin .4vmin rgba(0, 0, 0, .5)); }
 }
@@ -36,7 +36,7 @@
 
 /* celular em pé: a peça fica na borda esquerda, logo abaixo da lousinha, até 14% da largura.
    A Dona Risca e o prêmio são a mesa preta (campo-risca.css) */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   html:has(.partida[data-chao="gelo"]) { background-image: url(../arte/mesa/chao-gelo-cel.webp); }
   html:has(.partida[data-chao="reta"]) { background-image: url(../arte/mesa/chao-reta-cel.webp); }
   html:has(.partida[data-chao="eclipse"]) { background-image: url(../arte/mesa/chao-eclipse-cel.webp); }

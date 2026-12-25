@@ -99,18 +99,18 @@
 .baralhos .montes { display: none; }
 
 /* celular em pé: a lista das passivas sobe e cobre os folhetos, para não rolar */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .baralhos.lp .folha-b { top: var(--topo); z-index: 3; }
   .baralhos.lp :is(.palco-b, .nav, .c2) { visibility: hidden; }
 }
 /* celular em pé de altura média (432 x 768, 360 x 740): folhetos menores, para as três linhas da folha caberem sem rolar */
-@media (max-aspect-ratio: 4/5) and (max-height: 800px) {
+@media (max-aspect-ratio: 1/1) and (max-height: 800px) {
   .tela.baralhos { --fw: 15.5dvh; --topo: max(17dvh, 112px); --ft: calc(var(--topo) + var(--fw) * 1.3333 + 42px); }
   .baralhos .cima { gap: 3px; }
   .baralhos .pe { margin-bottom: -14px; }
 }
 /* celular em pé baixo (360 x 640): o título e os folhetos encolhem */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .tela.baralhos { --fw: 14dvh; --topo: max(16.5dvh, 104px); --ft: calc(var(--topo) + var(--fw) * 1.3333 + 42px); }
   .baralhos .previa-b { --cw: 36px; }
   .baralhos .previa-b .leque { padding: 2% 0 4%; }
@@ -119,7 +119,7 @@
 }
 
 /* deitado (tablet e janela estreita): os folhetos em 2 fileiras à esquerda e a folha ao lado */
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .tela.parede.baralhos { --topo: 96px; }
   .palco-b, .baralhos .pt-cel, .baralhos .nav.uma-fil, .tela.baralhos::after, .baralhos .c2 { display: none; }
   :is(.baralhos, .desafios) .topo { height: 72px; }

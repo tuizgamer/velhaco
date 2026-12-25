@@ -51,7 +51,7 @@ div.ab-toque { cursor: default; }
 .fi-letras i { font-style: normal; }
 
 /* deitado: o livreto aberto, com a gravura na página da esquerda e a frase e o botão na da direita */
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .tela.abertura { --l: min(90vw, 140dvh); --topo: calc(50dvh - var(--l) * .29); }
   .abertura .corda { left: 0; top: calc(var(--topo) - var(--l) * .062); width: 100%; height: calc(var(--l) * .057); aspect-ratio: auto; background-image: url(../arte/ui/corda-cel.webp); }
   .abertura::after { left: calc(50% - 67.485 * var(--p)); width: calc(134.97 * var(--p)); height: auto; aspect-ratio: 2900 / 1720; background-image: url(../arte/mesa/parede-lisa-pc.webp);

@@ -26,7 +26,7 @@
 .tt-frase { position: absolute; left: 0; right: 0; top: 87%; height: 10%; display: grid; place-items: center; margin: 0; padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left)); color: #f3e3c3; font-size: max(16px, 2.2cqw); font-weight: 800; text-align: center; text-shadow: 0 2px 6px #000, 0 0 2px #000; animation: tt-pulsa var(--t-frase) ease-in-out infinite; }
 @keyframes tt-pulsa { 50% { opacity: .45; } }
 /* em pé */
-@media (max-aspect-ratio: 99/100) {
+@media (max-aspect-ratio: 1/1) {
   .titulo { --pt: url(../arte/mesa/titulo-celular.webp); }
   .tt-img { --W: min(103vw, 80.4dvh); height: calc(var(--W) * 1.7778); mask: linear-gradient(transparent, #000 7%, #000 93%, transparent); }
   .tt-img .logo { left: 8%; top: 41.3%; width: 84%; }

@@ -76,14 +76,14 @@
 .aba-ic { width: 38px; height: 30px; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
 [data-aba="deck"] { --ic: url(../arte/ui/aba2-ic-deck.webp); } [data-aba="gold"] { --ic: url(../arte/ui/aba2-ic-gold.webp); }
 [data-aba="type"] { --ic: url(../arte/ui/aba2-ic-type.webp); } [data-aba="thrift"] { --ic: url(../arte/ui/aba2-ic-thrift.webp); }
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .abas4 { padding-bottom: 2px; background: none; } /* o título logo abaixo já traz o risco dos dois lados */
   .abas4 .aba { min-height: 56px; }
   .abas4 .aba > span { font-size: 0; }
   .loja .sl .nm { padding-inline: .3em; }
   .abas4 .aba-ic { width: 100%; max-width: 56px; height: 44px; }
 }
-@media (min-aspect-ratio: 4/5) { .mz .aba-tit { display: none; } }
+@media (min-aspect-ratio: 1/1) { .mz .aba-tit { display: none; } }
 .mz.loja .aba-tit { grid-area: tit; justify-content: center; margin: 1px 0 0; font-size: 1.15em; }
 .mz.loja .aba-tit::before { content: ""; flex: 1; height: 8px; background: url(../arte/ui/risco-duplo.webp) center / 100% 100%; }
 /* o esmaecido embaixo avisa que há mais; a folga deixa o último inteiro no fim da rolagem */
@@ -134,7 +134,7 @@
 .mz .sl.alvo .arte::after { content: ""; position: absolute; inset: 0; border: 3px dashed var(--tinta); border-radius: 8px; }
 .mesa3 .pe { font: 600 max(var(--min), .88em)/1.25 var(--letra-texto); color: #6B3F1D; text-align: center; }
 
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .mesa3 .topo .saldo { display: none; }
   .mesa3 .c3 .gr { --col: 6; gap: 3px; padding: 4px 2px 0; }
   .mesa3 .c3 .nm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -144,7 +144,7 @@
   /* sem o nome à vista, a pincelada vai embaixo da carta */
   .mesa3 .c3 .sl.sel::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -8px; height: 7px; background: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; }
 }
-@media (min-aspect-ratio: 4/5) { .mesa3 h2 small .tm { display: none; } .mesa3 h2 small:has(> .tm) { display: none; } }
+@media (min-aspect-ratio: 1/1) { .mesa3 h2 small .tm { display: none; } .mesa3 h2 small:has(> .tm) { display: none; } }
 /* telas baixas em pé: cartas menores, para o baralho caber sem cortar */
 @media (max-height: 700px) {
   .tela.parede.opx.mz { --lc: 58px; --e: min(3.8vw, 16px); }
@@ -158,7 +158,7 @@
   .mesa3 .fopx h2 { margin-bottom: .2em; }
 }
 /* celular baixo (360×640): folheto e abas mais justos, para os produtos aparecerem */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .mz.loja .painel { border-width: 12px; border-image-width: 16px; gap: .2em .7em; padding-block: 0; }
   .mz.loja .painel .rd { display: none; }
   .loja .abas4 .aba { min-height: 48px; }

@@ -1,6 +1,6 @@
 /* A mesa da Dona Risca no celular em pé (campo-ideias/dr1, 1512 x 2688). Só o que muda do chão da rua: o fundo, o placar, o trilho,
    a regra, as tampinhas e os guardanapos dos botões. Camadas em ferramentas/recortar-risca.py. Depois dos outros do campo. */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   /* o topo é preso pela largura (a Velha não deforma); em tela baixa ele sobe (~2% em 9:16) para caber a regra.
      --aw = largura do topo: a da tela; num tablet em pé, menor e no meio, com as beiradas sumindo no pano (--g = sobra de cada lado) */
   html:has(.partida.risca) {

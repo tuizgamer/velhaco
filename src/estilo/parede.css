@@ -11,7 +11,7 @@
 .prende { position: absolute; pointer-events: none; }
 /* folha pendurada: as beiradas inteiras em 9 fatias, o miolo estica; o forro tapa o fio da emenda no zoom quebrado */
 .folha-pend { border: 24px solid transparent; border-image: url(../arte/ui/folha-parede.webp) 50 fill stretch; background: linear-gradient(#f4e2c2 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat border-box; filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .5)); }
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .tela.parede { --p: max(1vw, 1.7778dvh); --u: min(1vw, 1.7778dvh); --pin: calc(5 * var(--u)); background: #241c18 url(../arte/mesa/parede-lisa-pc.webp) center top / calc(134.97 * var(--p)) auto no-repeat; }
   .chama { --cx: calc(50% - 44.19 * var(--p)); --cy: calc(17.87 * var(--p)); --ct: calc(2.6 * var(--p)); }
   .corda { left: calc(50% - 42.04 * var(--p)); width: calc(109.52 * var(--p)); height: auto; aspect-ratio: 2944 / 137; background-image: url(../arte/ui/corda-pc.webp); }

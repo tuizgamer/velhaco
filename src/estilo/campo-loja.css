@@ -1,6 +1,6 @@
 /* Os campos à venda no Tipógrafo (campo-ideias/campos-a-venda/cv-*): lousa, pano, cordel, caju, barco e quintal. Classe .comprado na tela e o campo em data-chao.
    Só o que muda do chão da rua: fundo, placar sem a lousinha, lugar das tampinhas, linhas do tabuleiro e o objeto. Peças: ferramentas/recortar-campos.py. Depois de campo-velhas.css. */
-@media (max-aspect-ratio: 4/5), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+@media (max-aspect-ratio: 1/1), (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
   .raiz .partida.quadro.comprado .lousinha { border-image: none; filter: none; }
   /* o objeto e os 15 quadros do efeito, na mesma moldura. --lg = largura dela, --r = altura / largura */
   .raiz .partida.comprado > .obj { width: var(--lg); height: calc(var(--r) * var(--lg)); }
@@ -71,7 +71,7 @@
 }
 
 /* celular em pé */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   html:has(.partida[data-chao="lousa"]) { background-image: url(../arte/mesa/chao-lousa-cel.webp); }
   html:has(.partida[data-chao="pano"]) { background-image: url(../arte/mesa/chao-pano-cel.webp); }
   html:has(.partida[data-chao="cordel"]) { background-image: url(../arte/mesa/chao-cordel-cel.webp); }

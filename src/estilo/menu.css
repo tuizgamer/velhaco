@@ -58,7 +58,7 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
 @keyframes vento { from { transform: rotate(calc(-1 * var(--vai, .9deg))); } to { transform: rotate(var(--vai, .9deg)); } }
 
 /* janela quadrada ou baixa: sem o barbante, os folhetos em fila, e a tela rola */
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .cena { display: grid; justify-items: center; align-content: start; gap: 14px; padding: 12px; background-position: center bottom; }
   .logo { width: 240px; }
   .cena nav { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 44px 16px; max-width: 640px; }
@@ -69,7 +69,7 @@ button.pitaco:focus-visible { outline: 3px solid var(--carimbo); outline-offset:
 }
 
 /* celular em pé */
-@media (max-aspect-ratio: 4/5) {
+@media (max-aspect-ratio: 1/1) {
   .menu { --p: max(1vw, .5625dvh); --u: min(1vw, .5625dvh); --pin: 5.2dvh; overflow: hidden; }
   .cena .chama { display: block; --cx: calc(9.06 * var(--p)); --cy: 17.5%; --ct: calc(3.6 * var(--p)); }
   .cena { height: 100%; background: url(../arte/mesa/parede-celular.webp) left top / calc(100 * var(--p)) 100% no-repeat; }

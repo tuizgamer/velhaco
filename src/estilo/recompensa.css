@@ -34,7 +34,7 @@
 .recompensa .ui-tinta[aria-disabled="true"] { opacity: .45; filter: none; }
 
 /* deitado e computador: as cartas grandes à esquerda e a folha à direita */
-@media (min-aspect-ratio: 4/5) {
+@media (min-aspect-ratio: 1/1) {
   .tela.opx.recompensa { --cw: min(15vw, 36dvh); --cartas: max(84px, 22dvh); --ft: var(--cartas); }
   .recompensa .c2 { display: none; }
   .rw-l { left: 3%; right: auto; width: 50%; }
