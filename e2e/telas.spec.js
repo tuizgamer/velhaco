@@ -883,6 +883,18 @@ test('Caderno: o nome próprio e os capítulos da Velha, abertos ou com o que fa
   expect(erros).toEqual([]);
 });
 
+test('Caderno: Dona Risca também tem os dois capítulos', async ({ page }) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.bosses': SETE, 'velhaco.num': JSON.stringify({ v: 1, bosses: { risca: { a: 3, w: 3, d: ['inicial'] } } }) });
+  await page.goto('/');
+  await a(page, 'caderno').click(); // abre na página dela
+  await expect(page.locator('[data-v="risca"] h2')).toHaveText('Dona Risca');
+  await expect(page.locator('.caps')).toHaveCount(7);
+  await expect(page.locator('.caps').last()).toContainText('uma lamparina ao lado da cadeira vazia');
+  await expect(page.locator('.caps').last()).toContainText('Derrote Dona Risca com 2 baralhos diferentes (1 de 2)');
+  expect(erros).toEqual([]);
+});
+
 test('Caderno: com animação, a letra nova é carimbada só na 1ª vez', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await voltar(page, { 'velhaco.bosses': '["gelo"]' });

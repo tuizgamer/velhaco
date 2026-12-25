@@ -26,7 +26,7 @@ const TEMPO = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m /
 const retrato = id => `<span class="ret ret-${esc(id)}" aria-hidden="true"></span>`;
 // cada aba devolve partes: { tit, conta, html }. A parte começa em página nova, com o subtítulo em cima e tudo dela embaixo
 
-// a 2ª folha de cada uma das seis: os capítulos 2 e 3, ou o que falta para abrir
+// a 2ª folha de cada Velha vencida: os capítulos 2 e 3, ou o que falta para abrir
 function capitulos(id, name) {
   const { h, d } = numeros().bosses[id];
   const cap = (n, tem, max, k) => `<div><h3>${esc(t('hist.cap', { n }))}</h3><p>${esc(tem < max ? t(k, { name, n: tem, max }) : t(`hist.${id}.${n}`))}</p></div>`;
@@ -45,7 +45,7 @@ function historia(novas) { // novas: Velhas vencidas que a caderneta ainda não 
     const texto = tem(id)
       ? `<p>${esc(t('hist.' + id))}</p>${fim === 'apagar' || fim === 'giz' ? `<p>${esc(t('hist.fim.' + fim))}</p>` : ''}${id === 'risca' ? botaoTinta(t('fin.ver'), { a: 'final' }) : ''}`
       : `<p>${esc(id === 'risca' ? t('hist.risca.lock') : t('hist.lock', { name: nome }))}</p>`;
-    return `<div class="pagina${novas.includes(id) ? ' nova' : ''}" data-v="${esc(id)}"><div class="quadro">${foto}</div><h2><span>${esc(abre ? dona : nome)}</span>${abre ? `<small>${esc(nome)}</small>` : ''}</h2><div class="tx">${texto}</div></div>${abre ? capitulos(id, dona) : ''}`;
+    return `<div class="pagina${novas.includes(id) ? ' nova' : ''}" data-v="${esc(id)}"><div class="quadro">${foto}</div><h2><span>${esc(abre ? dona : nome)}</span>${abre ? `<small>${esc(nome)}</small>` : ''}</h2><div class="tx">${texto}</div></div>${tem(id) ? capitulos(id, abre ? dona : nome) : ''}`;
   }).join('');
   return { alto, partes: [{ html: fluxo }] };
 }
