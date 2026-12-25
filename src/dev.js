@@ -1,6 +1,7 @@
 // Menu DEV: só no `pnpm dev`, no build de teste e nas prévias do Cloudflare (vite.config.js). Nunca na main.
 import { TARGETS } from './content/rules.js';
 import { DECK_IDS } from './content/decks.js';
+import { ECO } from './content/economy.js';
 import { BOSSES, VELHAS } from './content/bosses.js';
 import { SPECIALS, createRun, endTurn } from './engine/index.js';
 import { grantCard, grantDeck } from './meta/colecao.js';
@@ -66,7 +67,7 @@ d.querySelectorAll('[data-sfx]').forEach(b => b.addEventListener('click', () => 
 d.querySelector('[data-dev="tudo"]').addEventListener('click', () => { // baralhos, Ladeira, Feira sem fim, especiais e mapa
   let c = DECK_IDS.reduce(grantDeck, colecao());
   for (const id of SPECIALS) c = grantCard(c, id, 3);
-  guardarColecao({ ...c, nw: Math.max(1, c.nw) });
+  guardarColecao({ ...c, nw: Math.max(1, c.nw), campos: Object.keys(ECO.FIELD_PRICE) });
   guardarBanco(500);
   gravar('velhaco.played', '1');
   gravar('velhaco.bosses', JSON.stringify([...new Set([...BOSSES.map(b => b.id), ...velhas()])])); // sem perder Dona Risca, se já ganhou

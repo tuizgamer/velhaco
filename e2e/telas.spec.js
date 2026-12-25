@@ -373,10 +373,18 @@ test('Tipógrafo: a seta troca as imagens sem mexer no folheto, e há uma aba pa
   await a(page, 'ant').click();
   expect(await versos()).toBe(antes);
   await page.getByRole('button', { name: 'Campos' }).click();
-  await expect(page.locator('.lista .sl')).toHaveCount(1);
-  await expect(nome).toHaveText('Campo da Dona Risca');
+  await expect(page.locator('.lista .sl')).toHaveCount(4);
+  await expect(nome).toHaveText('Lousa da feira');
   await expect(a(page, 'prox')).toHaveCount(0);
   await shot(page, 'armazem-campos', info);
+  // compra (T$150 de T$500), equipa e o campo aparece na partida
+  await a(page, 'campo-compra').click();
+  await a(page, 'sim').click();
+  const equipa = a(page, 'campo');
+  await expect(equipa).toHaveAttribute('aria-pressed', 'false');
+  await equipa.click();
+  await expect(equipa).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => [localStorage.getItem('velhaco.bank'), JSON.parse(localStorage.getItem('velhaco.col')).campo])).toEqual(['350', 'lousa']);
   await page.getByRole('button', { name: 'Versos' }).click();
   await expect(nome).toHaveText('Noite');
   expect(erros).toEqual([]);

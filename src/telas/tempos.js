@@ -36,6 +36,7 @@ export const TEMPOS = {
   vento: ['Parede', 'Barbante e folhetos balançam', 3400],
   caminho: ['Mapa', 'O giz risca o caminho até a próxima fase', 1400],
   objeto: ['Partida', 'Objeto da Velha (ou o milho) reage ao toque', 1000],
+  campo: ['Partida', 'Objeto do campo comprado reage ao toque', 1800],
   dica: ['Tutorial', 'Carta e casa da dica pulsam', 1000],
 };
 const mudados = {};

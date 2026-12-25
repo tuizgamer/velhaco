@@ -14,8 +14,8 @@ import { moeda, faltam, motivo, par, produto, painel } from '../pecas/loja.js';
 import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros, velhas } from '../meta/perfil.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
-import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack, equipField } from '../meta/armazem.js';
-import { ownsDeck, freeCount, inUse } from '../meta/colecao.js';
+import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack, buyField, equipField } from '../meta/armazem.js';
+import { ownsDeck, freeCount, inUse, temCampo } from '../meta/colecao.js';
 import { dizer, folhaParede, ligarParede, semNome, verDePerto } from './base.js';
 import { snd } from '../som/efeitos.js';
 import { deslizar, pontos } from './deslizar.js';
@@ -25,8 +25,9 @@ const ABAS = ['deck', 'gold', 'type', 'thrift'];
 const larga = matchMedia('(min-width: 1240px) and (min-height: 690px) and (min-aspect-ratio: 5/4)');
 const porPagina = () => (larga.matches ? 8 : 6);
 const efeito = id => rico(semNome(t('hint.' + id)));
-const campoArte = '<span class="mini-campo" aria-hidden="true"></span>';
+const campoArte = id => `<span class="mini-campo c-${esc(id)}" aria-hidden="true"></span>`;
 const nomeDe = (de, id) => t((de === 'deck' ? 'dk.name.' : de === 'card' ? 'card.' : 'arm.t.') + id);
+const nomeCampo = id => t(id === 'risca' ? 'arm.field.name' : 'arm.f.' + id);
 const seu = () => `✓ ${esc(t('arm.own'))}`;
 
 // `modo` e `lad` só chegam de quem veio da Escolha do baralho: é para lá que o voltar leva
@@ -109,14 +110,16 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
       };
     });
     if (!campos) return { itens, lista: s => paginas(itens, s) };
-    // o campo de prêmio da Dona Risca, na aba dele, com o mesmo botão dos versos
-    const tranca = !col.ach.includes('risca');
-    const campo = [{
-      k: 'campo', id: 'risca', nome: t('arm.field.name'), arte: campoArte, fora: tranca, txt: esc(t('arm.field.ds')),
-      estado: tranca ? esc(t('arm.field.lock')) : col.campo ? esc(t('arm.using')) : seu(),
-      acao: tranca ? motivo(t('arm.field.lock')) : equipar('campo', 'risca', !!col.campo),
-    }];
-    return { itens: campo, lista: s => grade(campo, s) };
+    // os campos à venda e, por último, o prêmio da Dona Risca, com os mesmos botões dos versos
+    const lista = [...Object.keys(ECO.FIELD_PRICE), 'risca'].map(id => {
+      const dono = temCampo(col, id), on = col.campo === id, n = ECO.FIELD_PRICE[id], tranca = !dono && !n;
+      return {
+        k: 'c-' + id, id, nome: nomeCampo(id), arte: campoArte(id), fora: tranca, util: !on && !tranca, txt: esc(t('arm.field.ds')),
+        estado: tranca ? esc(t('arm.field.lock')) : on ? esc(t('arm.using')) : dono ? seu() : moeda(n),
+        acao: tranca ? motivo(t('arm.field.lock')) : dono ? equipar('campo', id, on) : comprar('campo-compra', id, n),
+      };
+    });
+    return { itens: lista, lista: s => grade(lista, s) };
   }
   function brecho() {
     const col = colecao();
@@ -141,7 +144,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
     return folhaParede(t('arm.title'), ` mz loja armazem${t('arm.title').length > 8 ? ' longo' : ''}`,
       `<nav class="abas4" aria-label="${esc(t('arm.tabs'))}">${ABAS.map(a => abaBt(a, t('arm.tab.' + a), a === aba)).join('')}</nav>`
       + `<h2 class="aba-tit">${esc(t('arm.tab.' + aba))}</h2>`
-      + `<div class="lista${aba === 'type' ? (campos ? ' um' : ' versos') : ''}" data-rola>${lista(s)}</div><div class="lado">${aba === 'type' ? subAbas() : ''}${folheto}${aba === 'type' ? '' : atalho()}</div>`, saldoT(banco(), t('arm.bank', { n: banco() })));
+      + `<div class="lista${aba === 'type' ? ` versos${campos ? ' campos' : ''}` : ''}" data-rola>${lista(s)}</div><div class="lado">${aba === 'type' ? subAbas() : ''}${folheto}${aba === 'type' ? '' : atalho()}</div>`, saldoT(banco(), t('arm.bank', { n: banco() })));
   };
 
   // depois de redesenhar, o foco vai para o botão que não compra, ou volta ao que abriu a pergunta (ou ao produto, se o botão sumiu)
@@ -170,6 +173,10 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
       const r = buyBack(col, id, banco());
       if (r.why) return falhou(r.why, ECO.BACK_PRICE[id] - banco());
       guardarColecao(r.st); gasta(r.cost);
+    } else if (a === 'campo-compra') {
+      const r = buyField(col, id, banco());
+      if (r.why) return falhou(r.why, ECO.FIELD_PRICE[id] - banco());
+      guardarColecao(r.st); gasta(r.cost);
     } else {
       const r = sell(col, id);
       if (r.why) return falhou(r.why);
@@ -193,10 +200,11 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
       case 'fundir': return pede(d, t('arm.cf.fuse', { n: ECO.FUSE_N, name: nomeDe('card', d.id) }));
       case 'vender': return pede(d, t('arm.cf.sell', { n: sellPrice(d.id) }));
       case 'verso-compra': return pede(d, t('arm.cf.buy', { n: ECO.BACK_PRICE[d.id] }));
+      case 'campo-compra': return pede(d, t('arm.cf.buy', { n: ECO.FIELD_PRICE[d.id] }));
       case 'sim': { const c = cf; fechar(); return executa(c); }
       case 'nao': return fechar();
       case 'verso': guardarColecao(equipBack(colecao(), d.id)); return;
-      case 'campo': guardarColecao(equipField(colecao())); return;
+      case 'campo': guardarColecao(equipField(colecao(), d.id)); return;
     }
     return false;
   }, x => {
