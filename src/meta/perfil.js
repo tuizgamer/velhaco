@@ -28,6 +28,8 @@ export const velhas = () => { // só ids conhecidos; Dona Risca só vale com as 
   const a = json(VELHAS), l = Array.isArray(a) ? BOSSES.map(b => b.id).filter(id => a.includes(id)) : [];
   return l.length === BOSSES.length && a.includes('risca') ? [...l, 'risca'] : l;
 };
+const semConta = velhas().filter(id => !num.bosses[id].h); // vencida e sem vitória nos Números (apagados antes de existirem os capítulos): vale 1
+if (semConta.length) { num = structuredClone(num); for (const id of semConta) num.bosses[id].h = 1; }
 export const jogou = () => ler(JOGOU) === '1';
 
 // ---- partida ----

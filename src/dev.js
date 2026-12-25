@@ -10,7 +10,7 @@ import { setPending } from './meta/armazem.js';
 import { acordar, falar, SFX, snd, VOZES } from './som/efeitos.js';
 import { TEMPOS, ajustarTempo, tempo } from './telas/tempos.js';
 import { aplicarMov } from './telas/base.js';
-import { colecao, guardarColecao, guardarBanco, gravar, ler, velhas } from './meta/perfil.js';
+import { colecao, guardarColecao, guardarBanco, gravar, guardarNumeros, ler, numeros, velhas } from './meta/perfil.js';
 
 // opção → [texto, classe no <html> quando desligada (ou ligada, com o 4º valor), valor sem escolha guardada]; o carimbo nasce desligado (19/12/2026)
 // anim: o site de teste mostra as animações mesmo com o Windows ou o celular pedindo menos movimento; nos testes automáticos nasce desligada
@@ -74,8 +74,9 @@ d.querySelector('[data-dev="tudo"]').addEventListener('click', () => { // baralh
   gravar('velhaco.bosses', JSON.stringify([...new Set([...BOSSES.map(b => b.id), ...velhas()])])); // sem perder Dona Risca, se já ganhou
   location.reload();
 });
-d.querySelector('[data-dev="risca"]').addEventListener('click', () => { // as 7 Velhas, as conquistas e os versos delas
+d.querySelector('[data-dev="risca"]').addEventListener('click', () => { // as 7 Velhas, os capítulos, as conquistas e os versos delas
   gravar('velhaco.bosses', JSON.stringify(VELHAS.map(b => b.id)));
+  guardarNumeros({ ...numeros(), bosses: Object.fromEntries(VELHAS.map(b => [b.id, { a: 3, w: 3, h: 3, d: ['inicial', 'caos'] }])) });
   const c = colecao(), ach = [...new Set([...c.ach, 'velhas6', 'risca'])], own = [...new Set([...c.backs.own, 'luto', 'risco'])];
   guardarColecao(setPending({ ...c, ach, backs: { ...c.backs, own }, pend: null }, 'risca', Date.now())); // e a escolha do verso grátis
   location.reload();

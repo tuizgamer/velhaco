@@ -866,6 +866,23 @@ test('recompensa: com animação, o lacre bate ao abrir e não repete ao escolhe
   await expect(a(page, 'baralhos')).toBeVisible();
 });
 
+test('Caderno: o nome próprio e os capítulos da Velha, abertos ou com o que falta', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.num': JSON.stringify({ v: 1, bosses: { gelo: { a: 3, w: 3, d: ['inicial', 'caos'] } } }) });
+  await page.goto('/');
+  await a(page, 'caderno').click(); // abre na última vencida, a Reta
+  await expect(page.locator('[data-v="reta"] h2')).toContainText('Dona Régua');
+  await expect(page.locator('[data-v="eclipse"] h2')).toHaveText('Velha do Eclipse'); // sem vencer, nada de nome próprio nem capítulo
+  await expect(page.locator('.caps')).toHaveCount(2);
+  await expect(page.locator('.caps').nth(0)).toContainText('Ela tem uma irmã');
+  await expect(page.locator('.caps').nth(0)).toContainText('o chá esquentou');
+  await a(page, 'prox').click();
+  await expect(page.getByText('Derrote Dona Régua 3 vezes (1 de 3)')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Derrote Dona Régua com 2 baralhos diferentes (0 de 2)')).toBeInViewport({ ratio: 1 });
+  await shot(page, 'caderno-capitulos', info);
+  expect(erros).toEqual([]);
+});
+
 test('Caderno: com animação, a letra nova é carimbada só na 1ª vez', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await voltar(page, { 'velhaco.bosses': '["gelo"]' });

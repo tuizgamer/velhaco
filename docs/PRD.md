@@ -64,6 +64,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 39 | **iPad e tablets (25/12/2026, VEL-165):** em pé (tela mais alta que larga) usam o desenho do celular; deitados (900 × 600 ou mais), o do computador. Só o celular trava em pé: o tablet gira à vontade, sem perder a partida (muda a decisão 15). O tablet não é um celular esticado: letra de leitura com 18 px ou mais, folhas, cartas e Pausa crescem com a tela, e a cena pintada vai até a borda. O destaque de mouse só vale onde há mouse. No Armazém em pé, as abas trazem o desenho e o nome. As cenas têm imagens próprias para tablet, que continuam a mesma pintura até a borda (VEL-166, 10 imagens: em pé 4:5 e deitado 5:4); a cena de sempre fica por cima, no mesmo lugar. O Evento em pé segue com a barraca do celular |
 | 40 | **Versão 1.3 (25/12/2026):** é a versão oficial do jogo, com os campos à venda, as passivas e os tablets (decisões 35 e 37 a 39). "Sobre o jogo" mostra a versão do jogo, que fica no `package.json`. A das regras (`ENGINE_VERSION`, 1.19.0) é outra: serve às partidas salvas e não aparece na tela. |
 | 41 | **Fauna e Espaço à venda, e a Cadeia alimentar (25/12/2026, VEL-94 e VEL-127, versão 1.4.0, regras 1.20.0):** (a) **Preços no Baralheiro:** Fauna e Espaço T$100 cada; Monocromo e Numerólogo baixam de T$60 para T$50. Sai o "Em breve". (b) **Cadeia alimentar, a regra da Fauna:** quando uma forma pontua, o carnívoro come cada herbívoro de Valor menor encostado nele, dentro da mesma forma. Soma os Valores das presas **+30 Bolas**, um bônus só por forma. Vale em toda forma, inclusive no Contraste. Na Velha Reta, a diagonal não conta. A conta mostra "Cadeia +n", e as Regras da partida explicam. Só com o Valor da presa, a regra rendia 3,5 Bolas e ninguém notaria; o +30 é o mesmo número do Alinhamento e do Contraste. (c) O Alinhamento aparece no Compêndio desde o começo. |
+| 42 | **O nome próprio e os capítulos das Velhas (25/12/2026, VEL-159, versão 1.5.0):** na 1ª vitória, o Caderno passa a chamar a Velha pelo nome próprio, grande, com o nome do jogo embaixo (Dona Geada / Velha do Gelo). Cada uma das seis ganha uma 2ª folha com dois capítulos: o **2** abre com **3 vitórias** contra ela, e o **3** ao vencê-la com **2 baralhos diferentes** (o Inicial e o Caos bastam). Nada de história atrás de compra. O capítulo fechado diz o que falta e quanto já foi feito. As vitórias antigas contam; os baralhos contam a partir desta versão. "Apagar meus números" não fecha capítulo já aberto. Dona Risca fica sem capítulos. Os nomes próprios são iguais nos 3 idiomas, como Dona Risca e Pitaco |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -226,7 +227,7 @@ A saída é uma só: subir a rua, vencer as Velhas no jogo delas e juntar as let
 - **Poses para a arte:** parado, piscando, cabeça inclinada (dica), asas abertas (jogada grande), cabeça embaixo da asa (derrota), olhando para trás (fase de chefe), oferecendo uma tampinha (loja), indo embora com a caixa fechada (fim da loja). As asas têm penas, e não mãos.
 - **Vozes:** as 10 variações ficam, aprovadas em 19/12/2026. A frase escolhe a voz: "?" usa Pergunta; "!" uma das animadas; o resto, uma das calmas.
 - **Nome:** Pitaco, escolhido em 19/12/2026. Antes era Empate. Igual nos 3 idiomas.
-- **Folha das 8 poses recebida em 19/12/2026**, e serve. Parado e piscando são idênticos fora o olho, prontos para animar. Retoques para a arte final: falta a caixinha em "asas abertas" e em "olhando para trás"; barriga amarelada em "olhando para trás" e em "oferecendo"; "indo embora" ainda olha para a frente. Prompt do retoque na §16.9, item 8. No computador, ela fica à esquerda e olha para a direita: o código espelha as poses.
+- **Folha das 8 poses recebida em 19/12/2026**, e serve. Parado e piscando são idênticos fora o olho, prontos para animar. Retoques para a arte final: falta a caixinha em "asas abertas" e em "olhando para trás"; barriga amarelada em "olhando para trás" e em "oferecendo"; "indo embora" ainda olha para a frente. Prompt do retoque na §16.9, item 8. No computador, ela fica à esquerda e olha para a direita: o código espelha as poses. **Em 25/12/2026 (VEL-16):** só "asas abertas" ainda aparece no jogo sem a caixinha (no tutorial, onde a pose anterior tem a caixinha). As outras três não aparecem em nenhuma tela: não precisam de retoque. Prompt novo em `referencias-design/pitaco-caixinha/`.
 
 ### 4.2 As Velhas
 
@@ -243,6 +244,8 @@ Seis comadres e a dona da rua. Cada uma guarda um tipo de coisa sem fim, uma let
 | **O** | A Velha 🆕 | **Dona Risca** | Os empates | A cada fase, a regra de uma das seis (ver §9.3) | Calma. Já viu essa partida antes |
 
 A última letra é o **O** de propósito: é a Bola, a marca que falta para fechar a linha.
+
+O nome próprio só aparece no Caderno, depois da 1ª vitória (decisão 42).
 
 **Direção visual das Velhas**
 
@@ -326,6 +329,17 @@ A escolha do quadro 4 fica gravada no aparelho e acrescenta uma frase à página
 | **A**, Mão-Leve | "Ela devolveu a minha letra com um sorriso. Só na outra esquina dei falta do chapéu. Eu nem usava chapéu. Agora sinto falta." |
 | **C**, Anil | "Cada pano no varal é uma tarde que alguém esqueceu. Ela lava todo dia, para ver se a cor volta. Às vezes volta um pouco. Ela me mostrou." |
 | **O**, Risca | "Ela não ficou brava. Guardou o giz, olhou a linha fechada e disse: faz tempo que ninguém chega'qui. Acho que era só isso que ela queria." |
+
+**Capítulos 2 e 3 (decisão 42), aprovados em 24/12/2026**
+
+| Velha | Capítulo 2: 3 vitórias | Capítulo 3: 2 baralhos diferentes |
+|---|---|---|
+| Dona Geada | "Ela tem uma irmã. Brigaram por causa de um bule rachado, e cada uma esperou a outra falar primeiro. Já são trinta invernos. Ela ainda põe duas xícaras na mesa." | "Ela abriu o armário e tirou o pedido mais antigo. Leu baixinho, para a outra xícara. Não ouvi o que dizia. Mas, naquela noite, o chá esquentou." |
+| Dona Régua | "Ela fez uma mesa para a família inteira, doze lugares. Saiu torta por quase nada. Ela adiou o jantar até acertar. Continua medindo." | "A mesa ficou pronta. O que faltava num dos pés era a grossura de um fio de cabelo, e ela tinha um guardado. Chamou as duas pessoas da discussão para jantar. Agora elas discutem a sobremesa." |
+| Dona Penumbra | "Quando era menina, perguntou ao avô o que tem atrás da lua. Ele disse: amanhã eu conto. Não deu tempo. Foi por isso que ela fez a primeira luneta." | "Perguntei o que ela vê na luneta. Pela primeira vez, não veio outra pergunta. Ela disse: a mesma lua que você, só que mais perto. Depois apagou a vela e me deixou olhar." |
+| Dona Ligeira | "Uma vez ela chegou atrasada. O trem já tinha saído, e ela nunca me disse quem estava nele. Naquela noite, adiantou todos os relógios da casa." | "Ela terminou o cachecol. Levou a noite inteira e não olhou a hora nenhuma vez. Depois me deu um relógio parado e disse: esse está certo. Falta a ponte." |
+| Dona Mão-Leve | "Ela começou emprestando. Emprestou a escada, o guarda-chuva, a chave de casa. Ninguém devolveu. Um dia ela saiu para buscar o que era dela e voltou com coisa demais." | "Achei um chapéu no meu caminho, com um bilhete: acho que é seu. Serviu. No molho dela faltava uma chave. Naquela noite, acendeu a luz de uma casa que vivia fechada." |
+| Dona Anil | "Um dos panos do varal é dela. Fica na ponta, branco de tanto lavar. Ela lembra que tinha música e que alguém a tirou para dançar. Do rosto, não lembra mais." | "Passou alguém cantando uma música sem refrão. Ela largou a bacia e cantou o refrão inteiro. Depois olhou o pano dela. Tinha um azul na barra, bem clarinho. Eu vi." |
 
 ### 5.5 Voz do jogo: exemplos
 
@@ -793,7 +807,7 @@ Caderneta pautada na parede, com letra de mão e páginas que viram (decisão 31
 - **Números:** estatísticas locais. Partidas, vitórias, sequências, tempo, recordes, formas feitas, derrotas por fase, uso de cada baralho, Velha e Trapaça, economia. Botão "Apagar meus números".
 - **Conquistas:** as 20, com progresso.
 - **Compêndio:** cartas, formas, Trapaças, Velhas e baralhos, como álbum de figurinhas. O que ainda não apareceu fica como "?", com dica.
-- **História** 🆕: as 7 letras no alto e uma página por Velha.
+- **História** 🆕: as 7 letras no alto, uma página por Velha e, nas seis vencidas, a folha dos capítulos 2 e 3 (decisão 42).
 
 ---
 
