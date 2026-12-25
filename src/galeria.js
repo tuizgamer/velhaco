@@ -23,6 +23,7 @@ import './estilo/recompensa.css';
 import './estilo/corte.css';
 import './estilo/ver-baralho.css';
 import './estilo/perto.css';
+import './estilo/tablet.css';
 import { cartasDaPartida, createRun } from './engine/index.js';
 import { aplicarIdioma, getLang, t } from './i18n.js';
 import { LANGS } from './content/lang/index.js';

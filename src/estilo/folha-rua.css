@@ -31,7 +31,7 @@ dialog.folha-rua[open], .folha-rua.estatica, .folha-rua.extrato { display: flex;
 .ui-troca[aria-checked="true"] { background-image: url(../arte/ui/troca-on.webp); }
 .fr-acao, .folha-rua .bt.tela-cheia.rotulo { display: flex; align-items: center; justify-content: flex-start; gap: calc(var(--w) * .03); width: 100%; min-width: 0; min-height: var(--linha); height: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--tinta); font: 600 var(--txt)/1.2 var(--letra-texto); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .fr-acao > span, .folha-rua .bt.tela-cheia > span { min-width: 0; padding-bottom: 2px; border-bottom: 2px solid rgba(23, 19, 31, .55); border-radius: 0 0 40% 60% / 0 0 2px 2px; }
-.fr-acao:hover > span, .folha-rua .bt.tela-cheia:hover > span { border-bottom-color: var(--tinta); }
+@media (hover: hover) { .fr-acao:hover > span, .folha-rua .bt.tela-cheia:hover > span { border-bottom-color: var(--tinta); } }
 .folha-rua .bt.tela-cheia.rotulo::before { flex: none; width: var(--ico); height: var(--ico); background-image: url(../arte/ui/tinta-tela-abrir.webp); }
 .folha-rua .bt.tela-cheia.rotulo[aria-pressed="true"]::before { background-image: url(../arte/ui/tinta-tela-sair.webp); }
 /* a dica de instalar do iPhone entra na própria folha, logo abaixo de Tela cheia */

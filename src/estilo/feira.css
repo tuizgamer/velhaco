@@ -10,7 +10,7 @@
 .feira > footer { grid-area: 4 / 1; z-index: 1; }
 /* tabuleta: o botão de madeira, com letra clara e sombra para ler sobre a veia da tábua */
 .balcao .tabuleta.tabuleta { background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; border: 0; border-radius: 6px; color: #fff3dc; font-weight: 800; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 3px rgba(0, 0, 0, .8); text-decoration: none; filter: brightness(.9); }
-.balcao .tabuleta.tabuleta:not([aria-disabled="true"]):hover { background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; color: #fff3dc; filter: brightness(1.05); }
+@media (hover: hover) { .balcao .tabuleta.tabuleta:not([aria-disabled="true"]):hover { background: url(../arte/mesa/tabuleta.webp) center / 100% 100% no-repeat; color: #fff3dc; filter: brightness(1.05); } }
 .balcao .tabuleta.tabuleta[aria-disabled="true"] { opacity: 1; filter: brightness(.55) saturate(.6); }
 .balcao .tabuleta:focus-visible { outline-color: #fff; }
 

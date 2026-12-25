@@ -56,10 +56,10 @@
 /* Voltar e Pular: texto a giz. SEGUIR: a faixa da folha de papel (.ui-tinta), em giz cheio com letra escura; a tinta fica no ::before para a máscara não cortar o contorno do foco */
 .lousa-link { flex: none; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: var(--giz80); font: 600 var(--tx)/1.2 var(--letra-texto); text-decoration: underline; text-underline-offset: .3em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lousa-link.volta::before { content: "‹"; content: "‹" / ""; display: inline-block; margin-right: .35em; }
-.lousa-link:hover { color: var(--giz); }
+@media (hover: hover) { .lousa-link:hover { color: var(--giz); } }
 .lousa-seguir { position: relative; isolation: isolate; min-width: 44%; min-height: 44px; margin: 0 0 0 auto; padding: 4px 1.2em; border: 0; background: none; color: #17131f; font: 700 calc(var(--tx) * 1.2)/1.1 var(--letra-titulo); letter-spacing: .02em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lousa-seguir::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--giz); -webkit-mask: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; mask: url(../arte/ui/tinta-botao.webp) center / 100% 100% no-repeat; }
-.lousa-seguir:hover::before { background: #fff; }
+@media (hover: hover) { .lousa-seguir:hover::before { background: #fff; } }
 .lousa-seguir:active { translate: 0 1px; }
 .lousa :is(.lousa-link, .lousa-seguir):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 /* celular em pé (campo-ideias/tl-a-celular, 1512 x 2688): a cena tem --sw x --s; em tela mais alta, o meio da ardósia estica (3 faixas: os 19% de cima e os 40% de baixo não mudam) */
@@ -188,3 +188,17 @@
 .galeria .lousa-amostra { position: relative; width: 390px; height: 700px; }
 @media (max-aspect-ratio: 1/1) { .galeria .lousa-amostra .lousa { --s: 693px; --sw: 390px; } }
 @media (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .galeria .lousa-amostra { width: 960px; height: 540px; } .galeria .lousa-amostra .lousa { --s: 540px; --sw: 960px; } }
+/* tablet (dedo, em pé ou deitado): o bilhete no tamanho de leitura */
+@media (min-width: 600px) and (pointer: coarse) {
+  .bilhete .fala { font-size: 18px; }
+  .bl-link { font-size: 18px; }
+}
+@media (min-width: 600px) and (max-aspect-ratio: 1/1) { .bilhete { --ave: 120px; } .bilhete .fala { font-size: 20px; } .bl-link { font-size: 18px; } }
+/* tablet deitado baixo (960 a 1100 de largura): a lousa aperta o respiro para a letra de 18px caber */
+@media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) and (max-height: 720px) and (min-aspect-ratio: 5/4) {
+  .lousa { --th1: 30px; }
+  .lousa-conta { column-gap: 12px; }
+  .lousa.so-visual > .lousa-folha { gap: 2px; }
+  .lousa.so-visual .lousa-formas { gap: 2px 12px; --mt: 30px; }
+  .lousa.so-visual .lousa-formas .forma { gap: 6px; line-height: 1.1; }
+}

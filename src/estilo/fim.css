@@ -78,3 +78,5 @@ html:has(.fim) { background: #131b30; }
   .fim.venceu::after { background-image: url(../arte/mesa/fim-vitoria-pc.webp); }
   html:has(.fim) .dev { opacity: .45; }
 }
+/* tablet em pé: subtítulo e dica no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .fim > .folha-rua.fim-folha { --w: min(calc(.88 * var(--sw)), 720px); --letra: max(18px, min(var(--w) * .036, 1.9dvh)); } }

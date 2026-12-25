@@ -6,7 +6,7 @@
 
 /* cartão de papel: fundo, borda dupla e cor de texto (acima do `.bt` do balcão, também no hover); o tamanho vem de cada tela */
 .ev-op.ev-op.ev-op { --fundo: linear-gradient(#fffaf0, #f6ebd0); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding-right: 48px; background: var(--fundo); border: 2px solid #c9b48a; border-radius: 9px; box-shadow: inset 0 0 0 3px #fbf1d6, inset 0 0 0 4px #dccaa0, 0 1px 3px rgba(60, 40, 15, .3); color: var(--tinta); text-align: left; }
-.ev-op.ev-op.ev-op:not([aria-disabled="true"]):hover { background: var(--fundo); color: var(--tinta); filter: brightness(1.04); }
+@media (hover: hover) { .ev-op.ev-op.ev-op:not([aria-disabled="true"]):hover { background: var(--fundo); color: var(--tinta); filter: brightness(1.04); } }
 .ev-op.ev-op.ev-op[aria-checked="true"] { --fundo: linear-gradient(#fff3d4, #f8e2a8); border-color: #d99a2b; box-shadow: inset 0 0 0 3px #f9e3a6, inset 0 0 0 4px #e0b04e, 0 0 10px rgba(255, 190, 80, .65); }
 .ev-op.ev-op.ev-op[aria-disabled="true"] { --fundo: rgba(255, 250, 238, .25); border-style: dashed; border-color: #a39278; box-shadow: none; color: #7a6d5a; opacity: 1; }
 .ev-op:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }

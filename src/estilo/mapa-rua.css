@@ -174,7 +174,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   .mapa .parada:nth-child(1), .pd-nota.e { left: 4.7%; }
   .mapa .parada:nth-child(2), .mapa .mp-ro { left: 35.12%; }
   .mapa .parada[aria-pressed="true"]::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; pointer-events: none; }
-  .mapa .parada:not([aria-pressed="true"]):hover::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; opacity: .5; pointer-events: none; } /* o mouse em cima: o mesmo giz, mais fraco */
+  @media (hover: hover) { .mapa .parada:not([aria-pressed="true"]):hover::before { content: ""; position: absolute; inset: 0; border: solid transparent; border-width: calc(.0156 * var(--sw)); border-image: url(../arte/ui/mp-giz.webp) 30 / calc(.0156 * var(--sw)) stretch; opacity: .5; pointer-events: none; } } /* o mouse em cima: o mesmo giz, mais fraco */
   .mapa .parada:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
 
   /* passo da fase: as linhas no meio da pedra */
@@ -205,3 +205,7 @@ html .tela.mapa.balcao > header > h1 { font-synthesis: none; -webkit-text-stroke
   #tela > .mapa.na-parada > footer .ui-placa .ui-t1 { font-size: calc(.0215 * var(--sw)); } /* "CONFIRMAR PARADA" é mais comprido */
   #tela > .mapa > footer .ui-placa:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 }
+/* tablet em pé: a descrição da parada no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .p-t span { font-size: max(18px, calc(.033 * var(--sw))); } }
+/* tablet deitado (dedo): idem, o que a pedra aguenta */
+@media (pointer: coarse) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .p-t span { top: 56%; font-size: max(16px, .0142 * var(--sw)); line-height: 1.05; } }

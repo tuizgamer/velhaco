@@ -50,7 +50,7 @@
   .partida .casa.alvo { background: none; }
   .partida .casa.alvo:not(:focus-visible, .dica) { outline: 0; }
   .partida .casa.alvo::before { content: ""; inset: 10%; width: auto; height: auto; background: rgba(24, 18, 22, .25); border: max(2px, .25 * var(--u)) dashed var(--giz); border-radius: calc(.8 * var(--u)); }
-  .partida .casa.alvo:hover::before { background: rgba(247, 241, 227, .22); }
+  @media (hover: hover) { .partida .casa.alvo:hover::before { background: rgba(247, 241, 227, .22); } }
 
   /* dica, conta e Coringa: presos por baixo, para crescer para cima sem cobrir a mão */
   .raiz .partida > .previa { left: 50%; top: 75%; translate: -50% -100%; width: 46%; }
@@ -67,7 +67,7 @@
   .raiz .partida > .mao.leque { gap: 0; }
   .raiz .partida .mao.leque .carta { margin-right: 0; transform: none; box-shadow: none; } /* o .leque do Armazém também pega aqui */
   .raiz .partida .mao.leque .carta:first-child { margin-left: 0; }
-  .raiz .partida .mao .carta:hover { transform: translateY(calc(-.6 * var(--u))); }
+  @media (hover: hover) { .raiz .partida .mao .carta:hover { transform: translateY(calc(-.6 * var(--u))); } }
   .raiz .partida .mao .carta.sel, .raiz .partida .mao.leque .carta.sel { z-index: 3; transform: translateY(calc(-.95 * var(--u))); }
 
   /* JOGADAS n com os riscos embaixo */

@@ -229,3 +229,40 @@
 }
 /* galeria: as peças soltas */
 .mz.amostra { --lc: 76px; --min: 12px; display: grid; gap: 28px; width: 340px; padding: 10px; background: var(--miolo); color: var(--tinta); }
+
+/* tablet em pé: cartas e letras maiores. A margem do folheto cobre a inclinação dele: sem ela, base.js encolhia a letra até o piso */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .tela.parede.opx.mz { --e: clamp(22.5px, 2.6vw, 27px); --min: 18px; --lc: min(14vw, 128px); }
+  .opx .topo .saldo { font-size: clamp(18px, 2.6vw, 27px); }
+  @media (min-height: 1101px) { .tela.parede.opx.loja { --lc: min(15vw, 150px); } }
+  .mz.loja .painel { margin-bottom: 10px; }
+  .mz .painel .gde { width: max(78px, 12vw); }
+  .mz .lista.versos .gr { --lmax: min(14vw, 128px); }
+  .mz .lista.campos .gr { --fixo: 210px; }
+}
+/* tablet em pé mais baixo: folheto e abas mais justos (como no celular baixo), para as duas fileiras caberem */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) and (max-height: 1100px) {
+  .tela.parede.opx.mz { --lc: min(12vw, 100px); }
+  .mz.loja .painel { border-width: 12px; border-image-width: 16px; gap: .2em .7em; padding-block: 0; }
+  .mz.loja .painel .rd { display: none; }
+  .loja .abas4 .aba { min-height: 48px; }
+  .loja .abas4 .aba-ic { height: 38px; }
+  .mz.loja .lado { margin-top: .2em; }
+  .mz .gr { row-gap: .8em; }
+}
+/* tablet deitado (toque): a coluna do folheto é estreita, o botão de compra numa linha só */
+@media (hover: none) and (min-width: 900px) and (max-width: 1279px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mz.loja .painel .ui-tinta { padding-inline: 0; }
+}
+/* tablet deitado pequeno (toque): 3 cartas não cabiam na coluna da Mesa */
+@media (hover: none) and (min-width: 900px) and (max-width: 1239px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mesa3 .c1 .gr { --col: 2; }
+  .tela.opx.mz .fopx { width: calc(88 * var(--p)); } /* "Numerologist" encostava no vizinho */
+  .mesa3 .fopx .rola { grid-template-columns: minmax(0, 1fr) calc(29 * var(--p)) minmax(0, 1fr); } /* "ADD TO DECK" saía do botão */
+}
+/* tablet deitado (toque): as cartas do Armazém crescem para a folha vazia */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) { .tela.parede.opx.loja { --lc: calc(5 * var(--p)); } }
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (min-width: 1240px) and (min-height: 860px) {
+  .tela.parede.opx.loja { --lc: calc(6.6 * var(--p)); }
+  .loja .lista:has([data-k="p-inicial"]) { --lc: calc(8.6 * var(--p)); }
+}

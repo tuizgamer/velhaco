@@ -151,7 +151,7 @@
   /* --x é o centro e --y o topo do papel, em % da arte */
   .baralhos .monte { position: absolute; left: calc(var(--x0) + var(--x) * var(--p) + var(--dx, 0px)); top: calc(var(--y) * var(--p)); width: calc(var(--l) * var(--p)); translate: -50% 0; transition: scale .15s; }
   .baralhos .monte[aria-pressed="true"] { scale: 1.16; }
-  .baralhos .monte:hover { filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .6)) brightness(1.07); }
+  @media (hover: hover) { .baralhos .monte:hover { filter: drop-shadow(0 .4em .4em rgba(0, 0, 0, .6)) brightness(1.07); } }
   .baralhos .monte:nth-child(-n+3) { --l: 12.2; }
   .baralhos .monte:nth-child(n+4) { --l: 10.8; }
   .baralhos .monte:nth-child(3n+1) { --x: 20.4; }
@@ -186,3 +186,29 @@
 @media (min-width: 900px) and (min-height: 600px) and (max-height: 760px) and (min-aspect-ratio: 5/4) { .baralhos .pe { margin-bottom: -14px; } }
 /* galeria: o folheto solto */
 .galeria .baralhos .monte { position: relative; left: 0; top: 0; translate: none; width: 150px; margin-top: 30px; }
+
+/* tablet em pé: folhetos um pouco menores, folha mais larga (os 9 degraus numa linha) e letra de 18px para cima */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .tela.baralhos { --fw: 17dvh; }
+  .baralhos .folha-b { width: min(90vw, 920px); font-size: clamp(22px, 2.9vw, 30px); }
+  .baralhos .degraus b { width: 1.3em; height: 1.3em; line-height: 1; }
+  .baralhos .descr, .lin small, .pas :is(small, em), .baralhos .corpo :is(ul, .peq, .velha) { font-size: max(18px, .83em); }
+}
+/* tablet deitado (toque): a folha usa a altura que sobra embaixo, para as opções caberem */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .baralhos .folha-b, .baralhos.lp .folha-b { height: calc(100dvh - 15.3 * var(--p) - 8px); max-height: max(39.6 * var(--p), 620px); }
+}
+/* tablet deitado até o iPad Air: a folha alarga e os 9 degraus ficam numa linha só (o 8 caía sozinho) */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (max-width: 1239px) {
+  .baralhos .folha-b { width: calc(38 * var(--p)); left: calc(var(--x0) + 59.6 * var(--p)); }
+  .baralhos:not(.lp) .corpo { padding: 0 4px; }
+  .baralhos .degraus { flex-wrap: nowrap; }
+}
+/* iPad mini deitado: a prévia e o título encolhem para "Feira sem fim" e as passivas aparecerem sem rolar */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (max-height: 700px) {
+  .baralhos .previa-b { --cw: calc(5.2 * var(--p)); }
+  .baralhos .cima { gap: 0; }
+  .baralhos .cima h2 { font-size: calc(2.6 * var(--p)); }
+  .baralhos .pas { padding: 0; line-height: 1.08; }
+  .baralhos.lp .cima { margin-top: -22px; }
+}

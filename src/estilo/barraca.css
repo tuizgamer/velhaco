@@ -99,3 +99,9 @@
   html:has(.evento) .dev { font-size: 10px; }
   html:has(.evento) .dev summary { min-width: 44px; height: 24px; }
 }
+/* tablet em pé: opções do evento no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  #tela .evento .ev-falta { font-size: 16px; }
+  #tela .evento .ev-op > .ev-cap { font-size: max(18px, calc(24 * var(--k))); }
+  #tela .evento .ev-lista:has(> :nth-child(5)) > .ev-op.ev-op { font-size: max(18px, calc(27 * var(--k))); }
+}

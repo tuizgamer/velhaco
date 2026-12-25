@@ -131,3 +131,11 @@
   html:has(.partida) .dev { top: 23%; right: 2px; translate: 0 -50%; }
   html:has(.partida.tut) .dev { top: 11%; }
 }
+/* tablet em pé: a regra da Velha no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .raiz .partida.quadro.velha .lousinha { --rt: max(18px, 2.2vw); }
+  .raiz .partida.quadro .lousinha .tag { font-size: 15px; }
+  .raiz .partida.quadro .lousinha .barra { column-gap: 8px; }
+  /* a letra pela menor medida: só pela largura, "JOGADAS" encostava nas cartas */
+  .raiz .partida > .previa, .raiz .partida .cont { --u: min(100vw / 845, 100dvh / 1500); }
+}

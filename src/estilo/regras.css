@@ -41,3 +41,22 @@
   .regras .painel h2 { margin-bottom: .1em; }
   .regras .formas { gap: .7em; }
 }
+
+/* tablet em pé */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .tela.parede.opx.regras { --e: clamp(21px, 2.6vw, 27px); }
+  .regras .painel { font-size: max(18px, .9em); --letra: clamp(18px, 2.2vw, 23px); }
+  .regras .aba { font-size: max(18px, .9em); }
+}
+/* tablet deitado até o iPad Air: a folha alarga e as Ligações vão para a coluna da direita (a "=" ficava escondida embaixo) */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) and (max-width: 1239px) {
+  .tela.opx.regras .fopx { width: calc(88 * var(--p)); }
+  .tela.opx.regras .topo { left: calc(50% - 44 * var(--p)); width: calc(88 * var(--p)); }
+  .regras .aba { min-height: 44px; }
+  .regras .abas4 { margin-bottom: 0; padding-bottom: 8px; }
+  .regras .painel:has(.rg-l) > .col { display: contents; }
+  .regras.opx .painel:has(.rg-l) section { grid-column: 1; margin-top: 0; }
+  .regras.opx .painel section:has(.rg-l) { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+}
+/* iPad de 13" deitado: sobra folha, a letra cresce */
+@media (hover: none) and (min-width: 1240px) and (min-height: 860px) and (min-aspect-ratio: 5/4) { .tela.parede.opx.regras { --e: calc(1.65 * var(--p)); } .regras .painel { --letra: calc(1.42 * var(--p)); } }

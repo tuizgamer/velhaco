@@ -909,7 +909,7 @@ test('celular deitado: o aviso para virar cobre o jogo, e some em pé sem perder
   for (const [width, height] of [[740, 360], [568, 320]]) {
     await page.setViewportSize({ width, height });
     await expect(page.locator('#girar')).toBeVisible();
-    await expect(page.locator('#girar')).toContainText('Vire o celular para jogar em pé');
+    await expect(page.locator('#girar')).toContainText('Vire o aparelho para jogar em pé');
     await expect(page.locator('#tela')).toHaveJSProperty('inert', true);
     await shot(page, `girar-${width}`, info);
   }

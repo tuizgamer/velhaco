@@ -96,3 +96,10 @@
   .raiz .partida[data-chao="cordel"] .tamps .tamp { margin-inline: calc((17.82vw - var(--a)) / 2); }
   .raiz .partida[data-chao="cordel"] .tamps::before { --lamp: url(../arte/mesa/lampioes-cel.webp); width: 94.7vw; height: 20.77vw; margin-top: -13vw; }
 }
+/* tablet em pé: o objeto pela altura, como as covas (só por vw ele cobria a lousinha, e a lua o ?) */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .raiz .partida.quadro.comprado[data-chao="lousa"] .lousinha { left: 6%; width: 88%; } /* dentro da moldura de giz */
+  .raiz .partida.comprado:is([data-chao="caju"], [data-chao="barco"], [data-chao="quintal"]) > .obj { --lg: min(23vw, 11.5dvh); }
+  .raiz .partida.comprado:is([data-chao="lousa"], [data-chao="pano"]) > .obj { --lg: min(19vw, 11.5dvh); }
+  .raiz .partida.comprado[data-chao="cordel"] > .obj { --lg: min(23vw, 10.6dvh); }
+}

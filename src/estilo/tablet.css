@@ -1,0 +1,18 @@
+/* Tablet em pé: o desenho é o do celular. Aqui fica só o que o papel maior pede em várias telas; o ajuste de uma tela mora no arquivo dela.
+   A cena (--sw x --s) é 9:16 e a tela não: ela alarga até 10%, como no computador (barraca-pc.css), e dos lados a rua continua com pintura que já existe:
+   a pedra da partida e a feira vazia do Título. */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .tela.mapa, .tela.mascate, .lousa, .fim { --sw: min(100vw, calc(.619 * var(--s))); }
+  html:has(.mapa, .fim) { background: linear-gradient(rgba(19, 27, 48, .45) 0 0), url(../arte/mesa/rua-pc.webp) center / auto 100dvh no-repeat #131b30; }
+  html:has(.mascate), .lousa.lousa { background: linear-gradient(rgba(19, 27, 48, .3), rgba(19, 27, 48, 0) 40%), url(../arte/mesa/titulo-pc.webp) center bottom / auto 165dvh no-repeat #131b30; }
+  /* a beira da cena some na rua de trás */
+  .mp-fundo, .ms-fundo, .ms-chao, .fim::before { --beira: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask: var(--beira); mask: var(--beira); }
+  /* Pausa, Regras e Extrato: a folha cresce com a tela, no lugar de parar nos 460 px do celular */
+  .folha-rua { --w: min(82vw, 64dvh, 720px); --ico: calc(var(--w) * .07); --txt: calc(var(--w) * .037); --linha: calc(var(--w) * .105); --trilho: calc(var(--w) * .135); padding: calc(var(--w) * .1) calc(var(--w) * .075) calc(var(--w) * .06); }
+}
+
+/* iPad de 13" deitado (4:3): a cena 16:9 estica até 10% e, em cima e embaixo, a rua continua com a mesma pintura de trás */
+@media (hover: none) and (min-width: 1240px) and (min-height: 860px) and (min-aspect-ratio: 5/4) {
+  html:has(.mapa, .fim) { background: linear-gradient(rgba(19, 27, 48, .45) 0 0), url(../arte/mesa/rua-pc.webp) center / 100vw 100dvh no-repeat #131b30; }
+  html:has(.mascate), html:has(.evento), .lousa.lousa { background: linear-gradient(rgba(19, 27, 48, .3), rgba(19, 27, 48, 0) 40%), url(../arte/mesa/titulo-pc.webp) center bottom / cover no-repeat #131b30; }
+}

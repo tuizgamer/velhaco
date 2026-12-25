@@ -7,7 +7,7 @@
   "start_url": "/",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
-  "orientation": "portrait",
+  "orientation": "any",
   "theme_color": "#17131F",
   "background_color": "#17131F",
   "icons": [

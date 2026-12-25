@@ -78,7 +78,7 @@ html:has(.mascate) { background: #131b30; }
 :is(.mascate, .g-ms) :is(.ms-etq, .ms-rer, .ms-giz):focus-visible { outline: 3px solid #fff; outline-offset: 0; }
 /* o texto fica no papel à direita do furo (27% a 96% da peça) */
 :is(.mascate, .g-ms) .ms-etq { --w: calc(.54 * var(--sw)); width: var(--w); height: max(44px, var(--w) * 2 / 9); padding: 0 calc(.04 * var(--w)) 0 calc(.27 * var(--w)); background: url(../arte/ui/ms-etq.webp) center / 100% 100% no-repeat; color: #4a2410; font: 700 calc(.042 * var(--sw))/1 var(--letra-titulo); white-space: nowrap; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
-:is(.mascate, .g-ms) .ms-etq:not([aria-disabled="true"]):hover { filter: brightness(1.07) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); }
+@media (hover: hover) { :is(.mascate, .g-ms) .ms-etq:not([aria-disabled="true"]):hover { filter: brightness(1.07) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); } }
 :is(.mascate, .g-ms) .ms-etq.sem[aria-disabled="true"] { opacity: 1; color: #8C160E; cursor: default; filter: brightness(1.06) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); } /* falta T$: a etiqueta segue clara, para o vermelho se ler */
 :is(.mascate, .g-ms) .ms-etq[aria-disabled="true"]:not(.sem) { opacity: 1; filter: grayscale(.6) brightness(.78) drop-shadow(0 4px 3px rgba(0, 0, 0, .55)); cursor: default; }
 /* a arte vai no ::before: a peça é mais estreita que os 44px de toque */
@@ -86,12 +86,12 @@ html:has(.mascate) { background: #131b30; }
 :is(.mascate, .g-ms) .ms-rer::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: var(--pw); translate: -50% 0; background: url(../arte/ui/ms-rer.webp) center / 100% 100% no-repeat; }
 :is(.mascate, .g-ms) .ms-rer b { position: absolute; left: 50%; top: 81%; translate: -50% -50%; font: inherit; white-space: nowrap; }
 :is(.mascate, .g-ms) .ms-rer .longo { scale: .82 1; } /* 2 dígitos: aperta só na largura */
-:is(.mascate, .g-ms) .ms-rer:hover { filter: brightness(1.07); }
+@media (hover: hover) { :is(.mascate, .g-ms) .ms-rer:hover { filter: brightness(1.07); } }
 :is(.mascate, .g-ms) .ms-rer.fora { filter: brightness(.55) saturate(.6); }
 :is(.mascate, .g-ms) .ms-rer.sel { scale: 1.1; filter: drop-shadow(0 0 3px #ffd27a) drop-shadow(0 0 9px #ffb43c); }
 :is(.mascate, .g-ms) .ms-rer.fora.sel { filter: brightness(.8) drop-shadow(0 0 3px #ffd27a) drop-shadow(0 0 9px #ffb43c); }
 :is(.mascate, .g-ms) .ms-giz { color: var(--giz); -webkit-text-stroke: .022em; font: 600 max(16px, calc(.05 * var(--sw)))/1 var(--letra-giz); font-synthesis: none; text-align: center; text-wrap: balance; text-shadow: var(--sombra-giz); }
-:is(.mascate, .g-ms) .ms-giz:hover { color: var(--giz); }
+@media (hover: hover) { :is(.mascate, .g-ms) .ms-giz:hover { color: var(--giz); } }
 .mascate .ms-rer { position: absolute; left: calc(var(--x0) + .462 * var(--sw)); top: calc(var(--ea) + .517 * var(--s)); translate: -50% -50%; }
 .mascate footer > :is(.ms-etq, .ms-giz) { position: absolute; top: calc(var(--tb) + .9457 * var(--s)); translate: -50% -50%; }
 .mascate footer > .ms-etq { left: calc(var(--x0) + .67 * var(--sw)); rotate: 4deg; }
@@ -167,4 +167,14 @@ html:has(.mascate) { background: #131b30; }
   .mascate .tamps .tamp:nth-child(3) { --x: .791; }
   .mascate .tamps .tamp:nth-child(4) { --x: .8469; }
   .mascate .tamps .tamp:nth-child(5) { --x: .9027; }
+}
+/* tablet em pé: legendas do Mascate no tamanho de leitura */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .mascate h2 { font-size: max(18px, calc(.032 * var(--sw))); }
+  .mascate .of-p small { font-size: max(18px, calc(.028 * var(--sw))); }
+}
+/* tablet deitado: a cena some na noite em cima e embaixo, e o botão de giz respira */
+@media (hover: none) and (min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4) {
+  .mascate footer > .ms-giz { padding-inline: .5em; }
+  .ms-fundo { --fy: min(calc((100dvh - var(--s)) / 2), 4%); -webkit-mask: linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); mask: linear-gradient(transparent, #000 var(--fy), #000 calc(100% - var(--fy)), transparent); }
 }

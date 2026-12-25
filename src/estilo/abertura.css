@@ -84,3 +84,8 @@ div.ab-toque { cursor: default; }
 /* movimento reduzido: quem corta é base.css (menos com .com-mov) */
 .ab-toque .ab-q, .ab-frase { animation: ab-entra var(--t-folha) ease-out; }
 @keyframes ab-entra { from { opacity: 0; } }
+/* tablet em pé: a gravura deixa respiro para a frase */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .ab-toque .ab-q { flex-basis: min(calc(var(--w) * .84), 44dvh); }
+  .ab-frase { font-size: max(18px, min(calc(5.4 * var(--u)), 3.2dvh)); }
+}

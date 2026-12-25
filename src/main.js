@@ -41,10 +41,11 @@ import './estilo/recompensa.css';
 import './estilo/corte.css'; // depois de recompensa.css e campo-*.css
 import './estilo/ver-baralho.css';
 import './estilo/perto.css';
+import './estilo/tablet.css'; // por último
 import { fecharPartidaAntiga, ler } from './meta/perfil.js';
 import { acordar, snd } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
-import { aplicarMov, guardarInstalacao, manterAcesa, sincronizarTela } from './telas/base.js';
+import { aplicarMov, guardarInstalacao, manterAcesa, modoTela, sincronizarTela, travarEmPe } from './telas/base.js';
 import { aplicarTempos } from './telas/tempos.js';
 import { criarRota } from './telas/rota.js';
 import { montar as partida } from './telas/partida.js';
@@ -68,6 +69,7 @@ import { montar as titulo } from './telas/titulo.js';
 import { montarGirar } from './girar.js';
 
 montarGirar();
+if (modoTela() === 'app') travarEmPe(); // o manifest não trava, para o tablet instalado poder deitar
 aplicarTempos();
 aplicarMov();
 let salvo = null;

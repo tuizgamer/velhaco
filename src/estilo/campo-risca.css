@@ -55,3 +55,9 @@
   .raiz .partida.risca .baralho::before { left: 75%; top: 48.5%; }
   .raiz .partida.risca .baralho > .verso { left: calc(75% + 2 * var(--u)); top: calc(48.5% - 8 * var(--u)); }
 }
+/* tablet em pé: placar e regra seguem a pintura, que é mais estreita que a tela */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .raiz .partida.risca.velha .placa { left: calc(var(--g) + .18 * var(--aw)); width: calc(.28 * var(--aw)); }
+  .raiz .partida.risca .velha-l { left: calc(var(--g) + .49 * var(--aw)); width: calc(.5 * var(--aw)); }
+  .raiz .partida.risca .velha-l span + span { font-size: max(18px, 24 * var(--u)); }
+}

@@ -63,3 +63,5 @@
   .desafios .pontos { gap: calc(.7 * var(--p)); }
   .desafios .pontos i { width: max(10px, calc(.9 * var(--p))); height: max(10px, calc(.9 * var(--p))); }
 }
+/* tablet em pé: a gravura deixa respiro para o texto */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .ds-quadro { flex-basis: min(calc(var(--w) * .74), 38dvh); } }

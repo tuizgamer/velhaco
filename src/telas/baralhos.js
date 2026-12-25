@@ -123,5 +123,6 @@ export function montar(el, params, ir) {
     else if (e.key === 'Escape' && confirma) { confirma = false; voltaFoco = true; L.desenhar(); }
   };
   el.addEventListener('keydown', tecla);
-  return () => { el.removeEventListener('keydown', tecla); olho.disconnect(); L.soltar(); };
+  cel.addEventListener('change', L.desenhar); // girar o aparelho troca o papel das setas
+  return () => { el.removeEventListener('keydown', tecla); cel.removeEventListener('change', L.desenhar); olho.disconnect(); L.soltar(); };
 }

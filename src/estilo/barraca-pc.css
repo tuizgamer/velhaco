@@ -68,9 +68,9 @@
       url(../arte/mesa/risco-v.webp) left / var(--g) 100% no-repeat, url(../arte/mesa/risco-v.webp) right / var(--g) 100% no-repeat; }
   #tela .evento .ev-op:nth-child(2)[aria-checked="false"]::before { content: ""; position: absolute; left: calc(.0144 * var(--sw)); width: calc(.3195 * var(--sw)); top: calc(-.0187 * var(--s)); height: max(2px, .0052 * var(--s)); background: url(../arte/mesa/risco-h.webp) center / 100% 100% no-repeat; }
   /* o mouse em cima: o mesmo contorno, mais fraco (num ::after, porque a 2ª opção já usa o ::before no risco) */
-  #tela .evento .ev-op:not([aria-checked="true"], [aria-disabled="true"]):hover::after { content: ""; position: absolute; inset: 0; opacity: .55; pointer-events: none; --g: max(3px, .0075 * var(--s));
+  @media (hover: hover) { #tela .evento .ev-op:not([aria-checked="true"], [aria-disabled="true"]):hover::after { content: ""; position: absolute; inset: 0; opacity: .55; pointer-events: none; --g: max(3px, .0075 * var(--s));
     background: url(../arte/mesa/risco-h.webp) top / 100% var(--g) no-repeat, url(../arte/mesa/risco-h.webp) bottom / 100% var(--g) no-repeat,
-      url(../arte/mesa/risco-v.webp) left / var(--g) 100% no-repeat, url(../arte/mesa/risco-v.webp) right / var(--g) 100% no-repeat; }
+      url(../arte/mesa/risco-v.webp) left / var(--g) 100% no-repeat, url(../arte/mesa/risco-v.webp) right / var(--g) 100% no-repeat; } }
   #tela .evento .ev-ck { display: none; position: absolute; left: auto; right: 0; top: calc(.012 * var(--s)); width: calc(.0416 * var(--sw)); height: calc(.0867 * var(--s)); margin: 0; border: 0; border-radius: 0; background: url(../arte/ui/ev-certo.webp) center / 100% 100% no-repeat; }
   #tela .evento [aria-checked="true"] > .ev-ck { display: block; }
   #tela .evento .ev-ck::after { content: none; }
@@ -96,7 +96,7 @@
   #tela .evento > footer > .tabuleta.tabuleta.tabuleta { left: 47.51%; width: 26.36%; }
   #tela .evento > footer > .ui-placa { left: 70%; width: 25.76%; }
   #tela .evento > footer > :is(.tabuleta, .ui-placa) { scale: .8 1; text-wrap: balance; } /* o botão nasce mais largo e encolhe até a tábua */
-  #tela .evento > footer > :is(.tabuleta.tabuleta.tabuleta, .ui-placa):not([aria-disabled="true"]):hover { filter: brightness(1.1); }
+  @media (hover: hover) { #tela .evento > footer > :is(.tabuleta.tabuleta.tabuleta, .ui-placa):not([aria-disabled="true"]):hover { filter: brightness(1.1); } }
   /* a acesa tem o halo 10 px (da pintura) para fora da tábua */
   #tela .evento > footer > .ui-placa:not([aria-disabled="true"]) { background: none; }
   #tela .evento > footer > .ui-placa:not([aria-disabled="true"])::before { content: ""; position: absolute; inset: calc(-.0066 * var(--s)) calc(-.00465 * var(--sw)); background: url(../arte/ui/ev-tabua-acesa.webp) center / 100% 100% no-repeat; }
