@@ -7,6 +7,7 @@ import { carta, nomeCarta, nomeCor } from './carta.js';
 import { FORMAS, ALINHAMENTO, mini } from './formas.js';
 import { comSimbolos } from './simbolos.js';
 import { botaoTinta, etiquetaLig, linhaAcao, troca } from './ui.js';
+import { verso } from './amostra.js';
 
 // "Limpar: tira uma carta" → nome em negrito e o resto
 const nomeEfeito = s => { const [n, ...r] = s.split(': '); return r.length ? `<b>${esc(n)}:</b> ${esc(r.join(': '))}` : esc(s); };
@@ -44,6 +45,12 @@ export function quadroBaralho(cartas) {
     }).join('')
     + `</div></div>${botaoTinta(t('vb.ok'), { a: 'fechar-b' })}`;
 }
+
+// Ver de perto (perto.css): com `cartas` (todasDe), a grade do baralho `id`; sem elas, o verso `id` grande
+export const quadroPerto = ({ id, nome, cartas }) => `<h2 id="t-perto">${esc(nome)}</h2>`
+  + (cartas ? `<p class="vp-n">${esc(t('vp.n', { n: cartas.length }))}</p><div class="vp-grade d-${esc(id)}" tabindex="0" role="list" aria-labelledby="t-perto">${cartas.map(c => `<span role="listitem" aria-label="${esc(nomeCarta(c, id))}"><span aria-hidden="true">${carta(c)}</span></span>`).join('')}</div>`
+    : `<div class="vp-verso">${verso(id)}</div>`)
+  + botaoTinta(t('vb.ok'), { a: 'fechar' }, true);
 
 // Extrato da fase: folha estreita, como nota de feira (não é dialog: a partida mostra por cima do jogo escurecido).
 // o: { pulo (texto das fases puladas ou ''), pontos, meta, forma ({ nome, pts } ou null), parcelas ([[nome, valor]]), total, cta }

@@ -266,7 +266,7 @@ test('Armazém: tocar escolhe o produto, e toda compra pede confirmação (RN-11
   // baralho que ainda não dá para comprar também se vê, sem botão
   await page.locator('[data-k="p-caos"]').click();
   await expect(painel.locator('h3')).toHaveText('Caos');
-  await expect(painel.locator('button')).toHaveCount(0);
+  await expect(painel.locator('.ui-tinta')).toHaveCount(0);
   await expect(page.locator('[data-k="p-caos"]')).toBeFocused();
   await shot(page, 'armazem-escolhido', info);
   await page.locator('[data-aba="type"]').click();
@@ -307,6 +307,54 @@ test('Armazém: tocar escolhe o produto, e toda compra pede confirmação (RN-11
   await a(page, 'fundir').click();
   await a(page, 'sim').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')).cards['vidro+'])).toBe(1);
+  expect(erros).toEqual([]);
+});
+
+test('Ver de perto: a arte do folheto abre as cartas do baralho ou o verso grande, no Armazém e na Escolha', async ({ page }, info) => {
+  const erros = vigiar(page), janela = page.locator('dialog.perto'), arte = page.locator('[data-k="perto"]');
+  const cabe = () => page.evaluate(() => [...document.querySelectorAll('html, dialog.perto, .vp-grade')].every(e => e.scrollWidth <= e.clientWidth));
+  await voltar(page, RICO);
+  await page.goto('/');
+  await a(page, 'armazem').click();
+  await page.locator('[data-k="p-caos"]').click(); // trancado também se vê
+  await expect(arte).toHaveAccessibleName('Ver todas as cartas do baralho Caos');
+  await arte.click();
+  await expect(janela).toHaveAccessibleName('Caos');
+  await expect(janela.getByRole('listitem')).toHaveCount(26);
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'perto-baralho', info);
+  expect(await cabe()).toBe(true);
+  await janela.locator('.carta').first().click(); // tocar na carta não fecha
+  await expect(janela).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(janela).toHaveCount(0);
+  await expect(arte).toBeFocused();
+  await arte.click();
+  await page.mouse.click(2, 2); // o fundo
+  await expect(janela).toHaveCount(0);
+  await page.locator('[data-aba="type"]').click();
+  await a(page, 'verso-compra').click(); // com a pergunta de compra aberta, o Esc da janela fecha só a janela
+  await arte.click();
+  await page.keyboard.press('Escape');
+  await expect(janela).toHaveCount(0);
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await a(page, 'nao').click();
+  await arte.click();
+  await expect(janela.locator('.vs-noite')).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'perto-verso', info);
+  expect(await cabe()).toBe(true);
+  await janela.getByRole('button', { name: 'FECHAR' }).click();
+  await expect(janela).toHaveCount(0);
+  await a(page, 'voltar').click();
+  await a(page, 'baralhos').click();
+  await arte.click();
+  await expect(janela.locator('.vp-grade.d-inicial .carta')).toHaveCount(26);
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'perto-escolha', info);
+  expect(await cabe()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(arte).toBeFocused();
   expect(erros).toEqual([]);
 });
 

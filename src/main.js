@@ -39,6 +39,7 @@ import './estilo/opcoes.css';
 import './estilo/recompensa.css';
 import './estilo/corte.css'; // depois de recompensa.css e campo-*.css
 import './estilo/ver-baralho.css';
+import './estilo/perto.css';
 import { fecharPartidaAntiga, ler } from './meta/perfil.js';
 import { acordar, snd } from './som/efeitos.js';
 import { syncMusic } from './som/musica.js';
