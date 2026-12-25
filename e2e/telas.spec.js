@@ -120,9 +120,11 @@ test('menu: passar por um folheto soa como folha, o seguinte corta o som e recom
   await page.addInitScript(() => {
     for (const [k, v] of [['velhaco.abertura', '1'], ['velhaco.tutdone', '1'], ['velhaco.lang', 'pt'], ['velhaco.vol.mus', '0']]) localStorage.setItem(k, v);
     window.folhas = [];
-    for (const m of ['start', 'stop']) {
+    const liga = AudioNode.prototype.connect; // a folha é o chiado que passa pelo filtro mais aberto (Q 0,6); os outros efeitos usam 1,2
+    AudioNode.prototype.connect = function (n, ...x) { if (n instanceof BiquadFilterNode && Math.abs(n.Q.value - 0.6) < 0.01) this.folha = true; return liga.call(this, n, ...x); };
+    for (const m of ['start', 'stop']) { // stop: só o corte na hora, não o fim já marcado
       const f = AudioBufferSourceNode.prototype[m];
-      AudioBufferSourceNode.prototype[m] = function (...x) { if (Math.abs(this.buffer.duration - 0.3) < 0.01) window.folhas.push(m); return f.apply(this, x); };
+      AudioBufferSourceNode.prototype[m] = function (...x) { if (this.folha && x[0] - this.context.currentTime < 0.05) window.folhas.push(m); return f.apply(this, x); };
     }
   });
   await page.goto('/');
