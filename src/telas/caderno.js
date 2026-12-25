@@ -90,7 +90,7 @@ function conquistas() {
 
 function compendio(sub) {
   const visto = numeros().seen[sub], tem = id => visto.includes(id);
-  const ids = NUM.SEEN[sub].filter(id => id !== 'Alinhamento' || tem(id)), total = ids.length; // o Alinhamento só aparece depois de feito: o baralho dele não saiu
+  const ids = NUM.SEEN[sub], total = ids.length;
   const fam = { s: 'b', n: 7 };
   let seq = 0;
   // vista, trancada (com a condição) ou "#NN ???"

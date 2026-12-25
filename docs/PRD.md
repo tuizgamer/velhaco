@@ -63,6 +63,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 38 | **Mais três campos à venda (25/12/2026, VEL-163):** Cajueiro, Barco da carranca e Quintal do pião, **T$200 cada**, com as mesmas regras da decisão 35. Cajueiro: placar numa folha gigante, castanhas no lugar das tampinhas, gravetos no tabuleiro, e dois cajus que balançam e soltam folhas e uma castanha. Barco: placar na escotilha, anéis de corda, tinta de barco, e a carranca, que arregala os olhos quando a água espirra. Quintal: placar na pipa, buracos de bola de gude, riscos na terra, e o pião, que gira e risca um círculo. No Tipógrafo, a aba Campos tem páginas de 4 no celular e mostra os 7 de uma vez no computador largo; o da Dona Risca é o último. Sanfona, Calçadão e Parque à noite ficam para depois (VEL-164). |
 | 39 | **iPad e tablets (25/12/2026, VEL-165):** em pé (tela mais alta que larga) usam o desenho do celular; deitados (900 × 600 ou mais), o do computador. Só o celular trava em pé: o tablet gira à vontade, sem perder a partida (muda a decisão 15). O tablet não é um celular esticado: letra de leitura com 18 px ou mais, folhas, cartas e Pausa crescem com a tela, e a cena pintada vai até a borda. O destaque de mouse só vale onde há mouse. No Armazém em pé, as abas trazem o desenho e o nome. As cenas têm imagens próprias para tablet, que continuam a mesma pintura até a borda (VEL-166, 10 imagens: em pé 4:5 e deitado 5:4); a cena de sempre fica por cima, no mesmo lugar. O Evento em pé segue com a barraca do celular |
 | 40 | **Versão 1.3 (25/12/2026):** é a versão oficial do jogo, com os campos à venda, as passivas e os tablets (decisões 35 e 37 a 39). "Sobre o jogo" mostra a versão do jogo, que fica no `package.json`. A das regras (`ENGINE_VERSION`, 1.19.0) é outra: serve às partidas salvas e não aparece na tela. |
+| 41 | **Fauna e Espaço à venda, e a Cadeia alimentar (25/12/2026, VEL-94 e VEL-127, versão 1.4.0, regras 1.20.0):** (a) **Preços no Baralheiro:** Fauna e Espaço T$100 cada; Monocromo e Numerólogo baixam de T$60 para T$50. Sai o "Em breve". (b) **Cadeia alimentar, a regra da Fauna:** quando uma forma pontua, o carnívoro come cada herbívoro de Valor menor encostado nele, dentro da mesma forma. Soma os Valores das presas **+30 Bolas**, um bônus só por forma. Vale em toda forma, inclusive no Contraste. Na Velha Reta, a diagonal não conta. A conta mostra "Cadeia +n", e as Regras da partida explicam. Só com o Valor da presa, a regra rendia 3,5 Bolas e ninguém notaria; o +30 é o mesmo número do Alinhamento e do Contraste. (c) O Alinhamento aparece no Compêndio desde o começo. |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -707,9 +708,11 @@ O Contraste não tem Molde.
 | Baralho | 40 numeradas | 14 restantes | Regra | Como conseguir |
 |---|---|---|---|---|
 | **Inicial** | 4 Famílias | 8 de ação + 2 Coringas, 2 Limpar, 2 Pedras | – | Desde o começo |
-| **Monocromo** | Só **Preto e Branco**, 0 a 9 duas vezes em cada | Como o Inicial | Mono vale ×4; Preto + Branco vale ×1,5 | T$60 no Baralheiro |
-| **Numerólogo** | Como o Inicial | Mais 14 numeradas, nenhuma ação | A ligação = vale +15 | T$60 no Baralheiro |
+| **Monocromo** | Só **Preto e Branco**, 0 a 9 duas vezes em cada | Como o Inicial | Mono vale ×4; Preto + Branco vale ×1,5 | T$50 no Baralheiro |
+| **Numerólogo** | Como o Inicial | Mais 14 numeradas, nenhuma ação | A ligação = vale +15 | T$50 no Baralheiro |
 | **Caos** | Como o Inicial | 7 Coringas e 7 Limpar | Metas 15% maiores | Vencer 3 Velhas |
+| **Fauna** | 40 animais fixos (§20.1) | Como o Inicial | Cadeia alimentar | T$100 no Baralheiro |
+| **Espaço** | 40 astros fixos (§20.1) | Como o Inicial | Alinhamento | T$100 no Baralheiro |
 
 **Símbolos do Monocromo.** O Preto junta as linhas Vermelho e Verde da tabela acima; o Branco junta Azul e Amarelo. Cada cor fica com 5 de cada símbolo, e as duas cópias de um número têm símbolos diferentes: são 40 cartas sem repetição. As 8 de ação são 2 Pular e 2 +2 em cada cor. A medição da §14 usou esta divisão.
 
@@ -776,7 +779,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 
 | Vendedor | Faz | Números |
 |---|---|---|
-| **Baralheiro** | Vende baralhos e abre a mesa de montagem | Monocromo e Numerólogo, T$60. Trocar 1 espaço custa T$1 |
+| **Baralheiro** | Vende baralhos e abre a mesa de montagem | Monocromo e Numerólogo, T$50; Fauna e Espaço, T$100. Trocar 1 espaço custa T$1 |
 | **Ourives** | Vende e funde cartas especiais | 3 ofertas por dia, iguais para todos (dia UTC). Dourada e Vidro T$15, +25% por cópia já comprada. Até 3 compras por dia. 3 iguais e livres viram 1 versão + |
 | **Tipógrafo** | Vende versos e campos, só enfeite | **T$40:** Noite, Bandeirinhas, Cata-vento, Fuxico, Calçadão · **T$60:** Chita, Caju, Pião, Losango · **T$80:** Cordel, Tampinhas, Sanfona, Lampião · **T$100:** Carrossel, Boi-bumbá, Carranca · **T$150:** Azulejo, Pitaco · **Campos (decisões 35 e 38):** Lousa T$150, Pano, Cajueiro, Barco e Quintal T$200, Cordel T$250 |
 | **Brechó** | Compra cartas livres | Paga 20% da base: Dourada e Vidro T$3, versões + T$9 |
@@ -2847,14 +2850,14 @@ Nada aqui entra antes do lançamento.
 
 ### 20.1 Baralhos temáticos
 
-Um baralho temático troca os nomes e os desenhos dos 3 atributos e acrescenta **1 regra própria**. Preço previsto: T$120.
+Um baralho temático troca os nomes e os desenhos dos 3 atributos e acrescenta **1 regra própria**. Preço: T$100 (decisão 41).
 
 | | **Fauna** (1º da fila) | **Flora** | **Espaço** | **Profissões** |
 |---|---|---|---|---|
 | Família | Habitat: Floresta, Oceano, Deserto, Montanha | Bioma: Mata, Cerrado, Mangue, Caatinga | Estrela: anã vermelha, amarela, gigante azul, verde-aurora | Área: Saúde, Educação, Campo, Tecnologia |
 | Tipo | Dieta: herbívoro, carnívoro, onívoro, insetívoro | Raiz: pivotante, fasciculada, tuberosa, aérea | Corpo: estrela, planeta, lua, cometa | Ferramenta: mãos, livro, engrenagem, coração |
 | Valor | Tamanho: formiga a baleia | Altura: musgo a árvore gigante | Massa | Experiência: estagiário a mestre |
-| **Regra** | **Cadeia alimentar:** carnívoro come o herbívoro vizinho menor e soma o Valor dele | **Crescimento:** a carta que fica uma jogada no tabuleiro ganha +1, até 9 | **Órbita:** estrela, planeta e lua em fila formam um **Alinhamento** (detalhes abaixo) | **Força-tarefa:** forma com as 4 áreas vale ×3 |
+| **Regra** | **Cadeia alimentar:** na forma, o carnívoro come o herbívoro menor encostado nele: Valor da presa +30 Bolas (decisão 41) | **Crescimento:** a carta que fica uma jogada no tabuleiro ganha +1, até 9 | **Órbita:** estrela, planeta e lua em fila formam um **Alinhamento** (detalhes abaixo) | **Força-tarefa:** forma com as 4 áreas vale ×3 |
 | Cartas raras | Espécie ameaçada, Migratória | Flores: Ipê, Orquídea, Vitória-régia, Flor-cadáver | Quasar, Supernova, Meteoro | Professora, Médico, Engenheira, Agricultor |
 | Trapaças próprias | Bando, Ecossistema, Topo da cadeia | Estufa, Floresta alta, Jardineiro | Sistema solar, Telescópio, Ocultação | Plantão, Hora extra, Sindicato |
 
@@ -2871,14 +2874,14 @@ Já existe bastante arte de Fauna e Espaço em `Downloads\VELHACO`. Ela serve de
 
 #### Fauna brasileira: as 40 cartas (aprovadas em 19/12/2026)
 
-**Decidido em 19/12/2026:** este baralho sai depois do lançamento. **Já está no jogo, só para teste,** pelo menu DEV ou por `?baralho=fauna`: as 40 cartas fixas com uma pintura própria cada, e um símbolo por dieta no lugar do Tipo: folha (herbívoro), presas (carnívoro), frutas (onívoro) e formiga (insetívoro).
+**À venda desde 25/12/2026** (decisão 41). Para testar: `?baralho=fauna`. São as 40 cartas fixas com uma pintura própria cada, e um símbolo por dieta no lugar do Tipo: folha (herbívoro), presas (carnívoro), frutas (onívoro) e formiga (insetívoro).
 
 **Arte em alta, decidido em 22/12/2026:**
 - **Método A, aprovado pelo usuário:** bicho e lugar numa pintura só, com 4 ou 2 cartas por imagem (11 imagens no total). As camadas separadas foram testadas e reprovadas: o bicho parecia flutuar. O canto de papel e a borda ficam por cima; o canto pode cobrir um pedaço pequeno do corpo, mas nunca a cabeça.
 - **Borda fina,** igual à carta de referência do usuário (`34-moldura-forma.png`): dois fios paralelos que fazem a mesma curva nos cantos e um leque preto em cada canto. A faixa de cor tem 2,6% da largura da carta, metade da referência. O recorte a desenha, e a cor muda por Família.
 - **Na mesa,** a carta quadrada mostra uma parte da mesma pintura.
 - **Especiais:** o latão da Dourada fica na beirada da carta, com a borda fina inteira dentro dele; as cantoneiras do Vidro+ ficam nas quinas. O selo tem um papelzinho: em cima na mão, embaixo na mesa.
-- **Prontas em 22/12/2026:** as 40 cartas, recortadas por `ferramentas/recortar-fauna.py`. O baralho segue só para teste até a decisão de como o jogador o consegue.
+- **Prontas em 22/12/2026:** as 40 cartas, recortadas por `ferramentas/recortar-fauna.py`.
 
 Lista do usuário, com 36 animais, mais 4 (marcados com 🆕) para completar 0 a 9 em cada cor. Dieta: H herbívoro, C carnívoro, O onívoro, I insetívoro. São 10 de cada, e cada número tem as 4 dietas, como no baralho Inicial. Dentro de cada dieta, o número cresce mais ou menos com o porte do animal.
 
@@ -2937,7 +2940,7 @@ The only characters allowed are the digits 0 to 9 and "+2". No names, no signatu
 
 #### Espaço: regra, arte e as 40 cartas (decidido em 23/12/2026)
 
-**Só para teste,** como a Fauna: menu DEV ou `?baralho=espaco`. Sai depois do lançamento. Ticket VEL-127. **As 40 pinturas entraram em 23/12/2026,** corrigidas pelas fotos reais dos astros. As cores que fogem do real são de propósito, para a Família: Sol amarelo, auroras verdes de Júpiter e Ganimedes, disco verde da Vega e cometa K2 rosa.
+**À venda desde 25/12/2026** (decisão 41). Para testar: `?baralho=espaco`. Ticket VEL-127. **As 40 pinturas entraram em 23/12/2026,** corrigidas pelas fotos reais dos astros. As cores que fogem do real são de propósito, para a Família: Sol amarelo, auroras verdes de Júpiter e Ganimedes, disco verde da Vega e cometa K2 rosa.
 
 **Regra própria, a Órbita:**
 - **Alinhamento:** 3 cartas numeradas em fila, na ordem **estrela, planeta, lua**, com o planeta no meio, nos dois sentidos e em qualquer direção. Família e Valor não importam. Coringa e ações não entram.

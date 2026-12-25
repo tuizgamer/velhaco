@@ -1,6 +1,6 @@
 // Pontuação de uma forma: Bolas (soma/multiplica pelas ligações) × Xis (cor + forma + cascata + mods).
-import { links, cellsOf, shapeName, moldeOf, alinhadas, isNum } from './board.js';
-import { MOLDE_BONUS, ALINHA } from '../content/rules.js';
+import { links, cellsOf, shapeName, moldeOf, alinhadas, presas, isNum } from './board.js';
+import { MOLDE_BONUS, ALINHA, CADEIA } from '../content/rules.js';
 import { t } from '../i18n.js';
 
 const val = c => c.n || 0;
@@ -25,8 +25,8 @@ export function colorMult(cards, monoX = 3) {
 // As Trapaças valem na ordem da bandeja (ms), que o jogador troca no Mascate, por isso o laço sobre ms.
 // rules = { eclipse, dull, lv, broken } (rulesOf em run.js): eclipse = ligação de Tipo não multiplica; dull = cor sem Família;
 // lv = níveis dos Moldes; broken = casas de Vidro que quebraram neste turno (sem o ×2). Devolve também coins (Dourada, Canto): quem aplica é o resolve;
-// e ag = as Trapaças que de fato agiram (junta), para a tela.
-export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken, monoX, eq, orbita } = {}) {
+// ag = as Trapaças que de fato agiram (junta), e cadeia = Bolas da Cadeia alimentar, para a tela.
+export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken, monoX, eq, orbita, cadeia, noDiag } = {}) {
   const ms = mods.map(m => (typeof m === 'string' ? { id: m } : m)); // aceita ids soltos ou { id, ... }
   const has = id => ms.some(m => m.id === id);
   const ag = [], fins = [], age = (id, op, n) => junta(ag, { i: ms.findIndex(m => m.id === id), op, n });
@@ -49,6 +49,9 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
     if (lk.n) { const w = (eq ?? 10) + (has('igual') ? 5 : 0); acc += w; steps.push('+' + w); if (has('igual')) age('igual', '+', 5); }
   }
   if (sh.k === 'Alinhamento') { acc = Math.max(acc, cs.reduce((a, c) => a + val(c), 0)) + ALINHA.bolas; steps.push('+' + ALINHA.bolas); } // sem ligação, conta a soma dos Valores
+  const comidas = cadeia ? presas(board, n, cellsOf(sh), noDiag) : [];
+  const come = comidas.length && comidas.reduce((a, i) => a + val(board[i]), CADEIA.bolas); // o bônus é um só por forma
+  if (come) { acc += come; steps.push(t('step.cadeia', { n: come })); }
   const all = cs.slice(), df = sh.idx[1] - sh.idx[0];
   if (sh.top != null) all.push(board[sh.top]);
   const cells = cellsOf(sh), touch = new Set(cells), corners = [0, n - 1, n * (n - 1), n * n - 1], mid = n % 2 ? [(n * n - 1) / 2] : [n * n / 2 - n / 2 - 1, n * n / 2 - n / 2, n * n / 2 + n / 2 - 1, n * n / 2 + n / 2];
@@ -96,7 +99,7 @@ export function scoreShape(board, n, sh, lvl, mods, { eclipse, dull, lv, broken,
   if (has('repete') && lvl >= 2) { pts *= 2; steps.push(t('step.repete')); age('repete', '×', 2); }
   for (const a of fins) if (!ag.some(x => x.i === a.i)) ag.push(a);
   return {
-    pts, chips: acc, mult, steps, coins, ag,
+    pts, chips: acc, mult, steps, coins, ag, cadeia: come,
     text: t('sc.text', { k: shapeName(sh.k, L), steps: steps.join(' '), chips: acc, mult, name: t('cm.' + name), casc: lvl ? t('sc.casc', { n: lvl }) : '', pts }),
   };
 }

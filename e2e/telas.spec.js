@@ -469,6 +469,23 @@ test('Mesa de montagem: pôr e tirar cobram a taxa, o foco não se perde e volta
   expect(erros).toEqual([]);
 });
 
+test('Armazém: Fauna e Espaço à venda por T$100, e o comprado já dá para jogar', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { 'velhaco.bank': '100', 'velhaco.played': '1' });
+  await page.goto('/');
+  await a(page, 'armazem').click();
+  for (const [id, preco] of [['mono', '50'], ['num', '50'], ['espaco', '100'], ['fauna', '100']]) {
+    await page.locator(`[data-k="p-${id}"]`).click();
+    await expect(a(page, 'deck')).toHaveText(`COMPRAR · T$ ${preco}`);
+  }
+  await shot(page, 'armazem-fauna', info);
+  await a(page, 'deck').click();
+  await a(page, 'sim').click();
+  await expect(page.locator('.saldo')).toHaveText('T$0');
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('velhaco.col')).decks))).toEqual(['inicial', 'fauna']);
+  expect(erros).toEqual([]);
+});
+
 test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida', async ({ page }) => {
   await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo","reta"]' });
   await page.goto('/');
@@ -482,7 +499,7 @@ test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida',
   await page.locator('[data-id="num"]:visible').or(a(page, 'prox')).first().click(); // no celular, o Numerólogo fica 2 passos à direita
   if (await a(page, 'prox').isVisible()) await a(page, 'prox').click();
   await a(page, 'armazem').click();
-  await expect(page.locator('.pilula')).toHaveCount(1); // 2/3 só no Caos: Fauna e Espaço são "Em breve"
+  await expect(page.locator('.pilula')).toHaveCount(1); // 2/3 só no Caos: os outros se compram
   await a(page, 'mesa').click();
   await a(page, 'voltar').first().click();
   await a(page, 'voltar').click();

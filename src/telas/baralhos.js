@@ -20,7 +20,7 @@ const descr = id => t(`deck.${id}.rule`).replace(/^<b>[^<]*<\/b>:\s*/, '').repla
 export function montar(el, params, ir) {
   const desafio = bossById(params.modo) ? params.modo : null, antiga = partidaSalva(), salva = !!antiga;
   let modo = desafio || (params.modo === 'infinita' && ladOpen(colecao()) ? 'infinita' : 'normal'), lad = params.lad ?? 0, visto = colecao().sel, confirma = false, voltaFoco = false, passivas = false; // passivas = a folha mostra a lista delas; visto = baralho na folha; só vira o escolhido se for do jogador
-  const tranca = id => (ownsDeck(colecao(), id) ? '' : id === 'caos' ? t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }) : id === 'fauna' || id === 'espaco' ? t('dk.lock.' + id) : t('dk.lock.shop', { p: ECO.DECK_PRICE[id] }));
+  const tranca = id => (ownsDeck(colecao(), id) ? '' : id === 'caos' ? t('dk.lock.caos', { n: ECO.CAOS_UNLOCK_BOSSES, have: velhas().length }) : t('dk.lock.shop', { p: ECO.DECK_PRICE[id] }));
   const escolher = id => { visto = id; passivas = false; if (!tranca(id)) guardarColecao(pickDeck(colecao(), id)); };
   const passo = n => {
     const ix = DECK_IDS.indexOf(visto), total = DECK_IDS.length;

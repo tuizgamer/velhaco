@@ -20,6 +20,11 @@ export const isNum = c => !!(c && !c.a && !c.x && c.s && c.c !== undefined && c.
 export const allDiff = cs => ['c', 's', 'n'].every(a => new Set(cs.map(c => c[a])).size === cs.length);
 // Órbita (baralho Espaço): estrela (a), planeta (b) e lua (c) em fila, com o planeta no meio, de qualquer Família e Valor
 export const alinhadas = cs => cs.length === 3 && cs.every(isNum) && /^(abc|cba)$/.test(cs.map(c => c.s).join(''));
+// Cadeia alimentar (baralho Fauna): casas dos herbívoros (a) encostados num carnívoro (b) de Valor maior, entre as casas dadas. Na Velha Reta a diagonal não conta
+export const presas = (B, n, casas, noDiag) => casas.filter(i => isNum(B[i]) && B[i].s === 'a' && casas.some(j => {
+  const dy = Math.abs(((i / n) | 0) - ((j / n) | 0)), dx = Math.abs((i % n) - (j % n));
+  return isNum(B[j]) && B[j].s === 'b' && B[j].n > B[i].n && dy < 2 && dx < 2 && !(noDiag && dy && dx);
+}));
 const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 // pares vizinhos numerados "tudo diferente" e a casa vazia que continua a linha, em cada ponta: [{ pair: [p, q], cell }]
 export function contrasteGaps(B, n, noDiag) {

@@ -14,6 +14,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 | 0b | Sortear a quebra do Vidro, **uma vez por forma** | Vidro, Vidro+ |
 | 1 | **Bolas:** Valor da 1ª carta; em cada carta seguinte, `+`, depois `×`, depois `=` | Soma dupla, Dobro de ×, Zero à esquerda, Bis, Cartas marcadas; bônus de `=` do baralho; Eclipse desliga o `×` |
 | 2 | Alinhamento: no mínimo a soma dos Valores, +30 | Baralho Espaço |
+| 2b | Cadeia alimentar: Valores das presas +30, uma vez por forma (vale no Contraste) | Baralho Fauna |
 | 3 | Trapaças de posição, **na ordem da bandeja** | `×`: Prumo, Rei do meio, Gêmeos, Pé no chão. `+`: Esquadro. T$: Quatro cantos |
 | 4 | T: multiplica pela carta encostada no meio | T turbo |
 | 5 | Bônus da forma | Quadrado +20, Z +25, Linha de 4 +20 |
@@ -31,7 +32,7 @@ Pontos = **Bolas × Xis**, arredondado. O código é `scoreShape`, em `src/engin
 
 | O quê | Arquivo |
 |---|---|
-| Metas, meta da última Velha, jogadas, trocas, mão, preços, juros, raridades, chance de acabamento, Moldes, Alinhamento | `src/content/rules.js` |
+| Metas, meta da última Velha, jogadas, trocas, mão, preços, juros, raridades, chance de acabamento, Moldes, Alinhamento, Cadeia alimentar | `src/content/rules.js` |
 | Baralhos: cartas, Mono, bônus de `=`, meta | `src/content/decks.js` |
 | Trapaças: grupo e raridade; preço extra dos acabamentos | `src/content/mods.js` |
 | Ladeira e Feira sem fim | `src/content/ladeira.js` |
@@ -121,6 +122,7 @@ Conta com as 25 liberadas. Só com as 16 iniciais: Comum 25% e 22%, Incomum 11% 
 | Caos | Metas +15%, muitos Coringas e Limpar | Coringa não soma: muitas formas de poucas Bolas |
 | Fauna, Espaço | 40 cartas fixas | Cada Valor existe 1 vez por Família: forma toda do mesmo Valor tem sempre Famílias diferentes |
 | Espaço | Alinhamento | O T só toma o lugar dele se não valer menos |
+| Fauna | Cadeia alimentar: carnívoro come o herbívoro menor encostado, na mesma forma | Prumo, Rei do meio e Gêmeos vêm depois e multiplicam o bônus. **No Contraste** rende mais (Xis 4), porque lá sempre há 3 dietas diferentes. Reta: a diagonal não conta. Eclipse e Desbotada não atrapalham |
 
 **Passivas** (1.19.0; uma por partida, PRD decisão 37). Nenhuma entra na conta dos pontos. Vitórias do robô no Inicial, com loja, 600 partidas (sem passiva, 17,0%; margem de uns 4 pontos):
 
@@ -171,6 +173,7 @@ node ferramentas/medir.js passiva=troco n=600    # uma passiva; aceita boss=gelo
 - O robô joga a melhor carta do momento, sem planejar e quase sem trocar cartas. Serve para **comparar**, não para prever pessoas.
 - Com 300 partidas, a margem da vitória é de uns 5 pontos.
 - Antes do T novo → depois (500 partidas): Inicial 21,8% → 22,8%; Monocromo 38,0% → 38,4%; Numerólogo 52,2% → 52,4%; Caos 12,0% → 11,4%; Fauna 15,8% → 15,8%; Espaço 17,2% → 18,0%. **Nenhuma diferença fora da margem.**
+- Na 1.19.0, 4.000 partidas por baralho (margem de 0,7 a 1,5 ponto): Caos 6,1%; Fauna 11,9%; Espaço 12,7%; Inicial 16,7%; Monocromo 28,4%; Numerólogo 38,9%. **Com a Cadeia alimentar (1.20.0): Fauna 14,5%** (1.500 partidas), em 9% das formas, cerca de 1 vez por partida. Só com o Valor da presa, sem o +30: 11,5%.
 
 ## 8. Listas de conferência
 
@@ -178,7 +181,7 @@ node ferramentas/medir.js passiva=troco n=600    # uma passiva; aceita boss=gelo
 1. Mudar o número (§2) e ler a linha da peça na §3 ou na §4.
 2. `ENGINE_VERSION` sobe se a pontuação ou o sorteio mudam (e o teste em `velhas.test.js`). Partidas abertas acabam, com aviso e Tostões no Banco.
 3. Texto nos 3 idiomas: `mod.*`, `fin.*`, `boss.*`, `rl.*`, `cp.d.*`, `rg.f.*`, `tut.*`.
-4. Testes: `trapacas`, `casos-de-ouro`, `contraste`, `orbita`, `velhas`.
+4. Testes: `trapacas`, `casos-de-ouro`, `contraste`, `orbita`, `cadeia`, `velhas`.
 5. Medir antes e depois; atualizar este arquivo e o PRD.
 
 **Trapaça nova:** `mods.js` + efeito em `score.js` (com `age`, para a tampinha acender) ou `run.js`. Decidir se vale no Contraste e em que etapa da §1 entra.

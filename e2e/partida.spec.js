@@ -32,6 +32,22 @@ test('abre sem erro e mostra a mão cheia', async ({ page }, info) => {
   expect(erros).toEqual([]);
 });
 
+test('Fauna: a Cadeia alimentar aparece na conta e nas Regras', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page, '?semente=CADEIA123&baralho=fauna'); // onívoro 5, herbívoro 6 e carnívoro 7 na mão
+  await page.locator('[data-a="ajuda"]').click();
+  await expect(page.locator('.rg-cadeia')).toBeVisible();
+  await shot(page, 'fauna-regras', info);
+  await page.locator('[data-a="fechar-r"]').click();
+  for (const i of [6, 7, 8]) {
+    await mao(page).first().click();
+    await page.locator('.casa').nth(i).click();
+  }
+  await expect(page.locator('.conta')).toContainText('Contraste · Cadeia +36');
+  await shot(page, 'fauna-cadeia', info);
+  expect(erros).toEqual([]);
+});
+
 test('cada carta é uma jogada: gasta 1, a mão volta a 5 e não há desfazer', async ({ page }) => {
   await abrir(page);
   await expect(jogadas(page)).toHaveText('12');

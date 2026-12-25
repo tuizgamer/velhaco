@@ -13,7 +13,7 @@ import { hashSeed, int, shuffle } from './rng.js';
 import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
 import { scoreShape, junta } from './score.js';
 
-export const ENGINE_VERSION = '1.19.0';
+export const ENGINE_VERSION = '1.20.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 const passiva = (run, id) => (run.passiva === id ? PASSIVAS[id].n : 0); // tamanho do efeito, ou 0 se não é a escolhida
@@ -24,7 +24,7 @@ export const sellValue = (run, m) => (has(run, 'reembolso') ? m.paid : Math.floo
 // Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
 export const bossOf = run => run.pboss || run.boss; // Dona Risca (run.boss) tem a regra da Velha da fase (run.pboss)
 const deckRules = run => DECKS[run.deckId || 'inicial'].rules;
-export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq, orbita: deckRules(run).orbita, vale: (B, n, sh, rules) => scoreShape(B, n, sh, 0, run.mods, rules).pts });
+export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq, orbita: deckRules(run).orbita, cadeia: deckRules(run).cadeia, vale: (B, n, sh, rules) => scoreShape(B, n, sh, 0, run.mods, rules).pts });
 // meta de uma fase no baralho da partida (Caos: +15 %)
 // Ladeira: metas +x % (só quando há degrau, para lad 0 não mudar nem um número)
 const sc = (v, pct) => (pct ? (v * (100 + pct)) / 100 : v);
@@ -205,7 +205,7 @@ function resolve(run) {
       run.st.gold += cellsOf(sh).reduce((a, i) => a + (run.board[i].e === 'ouro' ? 1 : run.board[i].e === 'ouro+' ? 2 : 0), 0);
       log.push(r.text);
       pops[sh.idx[0]] = '+' + r.pts;
-      shp.push({ k: sh.k, at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts });
+      shp.push({ k: sh.k, at: sh.idx[0], steps: r.steps, chips: r.chips, mult: r.mult, pts: r.pts, cadeia: r.cadeia });
       cellsOf(sh).forEach(i => clr.add(i));
       if (sh.k === 'Contraste') sh.idx.forEach(i => ctr.add(i));
       run.best = Math.max(run.best, cellsOf(sh).length);

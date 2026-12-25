@@ -34,7 +34,7 @@ export const DECKS = {
     sample: { c: 'G', s: 'b', n: 8 }, attrs: ATTRS,
     // a = herbívoro, b = carnívoro, c = onívoro, d = insetívoro; a posição é o Valor
     comp: { cols: ['R', 'Y', 'G', 'B'], fixas: { G: 'bdacbdacbd', B: 'acbdacbdac', Y: 'dbcadbcadb', R: 'cadbcadbca' }, rep: 0, skip: 1, p2: 1, wild: 2, clear: 2, pedra: 2, extra: 0 },
-    rules: R,
+    rules: { ...R, cadeia: 1 }, // carnívoro come o herbívoro menor encostado nele, na mesma forma
   },
   espaco: { // 54 cartas fixas (PRD §20.1), com o astro no lugar do Tipo e a massa no Valor
     sample: { c: 'Y', s: 'b', n: 7 }, attrs: ATTRS,

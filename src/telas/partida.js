@@ -58,10 +58,11 @@ function ligacoes(B, n, { noDiag, dull }) {
   });
   return out;
 }
-// a conta de uma ou mais formas [{ k, chips, mult, pts }], já em HTML: na tela, os símbolos de Bola e Xis; o leitor de tela ouve por palavras
+// a conta de uma ou mais formas [{ k, chips, mult, pts, cadeia }], já em HTML: na tela, os símbolos de Bola e Xis; o leitor de tela ouve por palavras
 const conta = l => {
-  if (l.length > 1) return esc(t('pt.formas', { n: l.length, pts: l.reduce((a, x) => a + x.pts, 0) }));
-  const { chips, pts } = l[0], k = shapeName(l[0].k), mult = num(l[0].mult, { maximumFractionDigits: 2 });
+  const come = l.reduce((a, x) => a + x.cadeia, 0), cad = come ? ` · ${t('step.cadeia', { n: come })}` : '';
+  if (l.length > 1) return esc(t('pt.formas', { n: l.length, pts: l.reduce((a, x) => a + x.pts, 0) }) + cad);
+  const { chips, pts } = l[0], k = shapeName(l[0].k) + cad, mult = num(l[0].mult, { maximumFractionDigits: 2 });
   return `<span class="ct"><span class="sr">${esc(t('pt.conta', { k, chips, mult, pts }))}</span><span aria-hidden="true"><span class="ct-k">${esc(k)}</span> <span class="simbn">${bola()}${esc(chips)}</span> <span class="simbn">${xis()}${esc(mult)}</span> <span class="ct-r">= ${esc(pts)}</span></span></span>`;
 };
 const FIXAS = ['mv', 'dc', 'big']; // efeito fixo: riscadas embaixo, sempre
