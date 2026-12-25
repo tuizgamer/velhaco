@@ -238,7 +238,8 @@ Pontos conferidos:
 | Desbloqueio de Trapaça ou baralho | `src/content/desbloqueios.js`; `src/meta/colecao.js` |
 | Compra, venda e fusão no Armazém | regra `src/meta/armazem.js`; tela `src/telas/armazem.js`; preços `src/content/economy.js` |
 | Música de uma tela | `src/main.js` função `tocar`; faixas e volume em `src/som/musica.js` |
-| Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (chaves: sel, place, bad, coin, buy, win, lose, beat, contraste, page, tick, score); tela chama `snd('chave')` |
+| Efeito sonoro (clique, ponto, vitória) | `src/som/efeitos.js` tabela `SFX` (volume, variações e camadas de cada som) e `folha`; a tela chama `snd('chave')`. Em `ligar` (`src/telas/base.js`) o toque comum só soa se a ação não tocou nada. Volumes medidos: PRD §15.9; para ouvir todos: menu DEV |
+| Voz do Pitaco | `VOZES` e `falar` em `src/som/efeitos.js`; volume próprio `velhaco.vol.voz` (barra em `src/telas/opcoes.js`) |
 | Arte de carta | `ferramentas/recortar-cartas.py` (Fauna em alta: `recortar-fauna.py`; ações e símbolos do Espaço: `recortar-espaco.py [pasta das imagens]`; versos: `recortar-versos.py [pasta das imagens]`) gera `src/arte/cartas/`; estilo `src/estilo/pecas.css` e `baralhos.css` |
 | Verso de carta novo | arte em `ferramentas/recortar-versos.py`, classe `.vs-<id>` em `src/estilo/armazem.css`, preço em `ECO.BACK_PRICE` (`src/content/economy.js`), nome `arm.t.<id>` nos 3 idiomas. O verso de um baralho usa o id do baralho. Prêmio da Dona Risca (1 entre 3): `rewardChoices` em `src/meta/armazem.js` |
 | Arte de peça de interface (placa, ícones) | `ferramentas/recortar-ui.py` gera `src/arte/ui/` |

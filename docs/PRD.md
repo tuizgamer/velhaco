@@ -56,6 +56,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 31 | **Caderno, a última tela na parede (24/12/2026, VEL-153):** desenho cd-b (`cd-b-celular-novo` e `cd-b-computador-novo`): uma **caderneta** pautada, costurada em cima, pendurada no barbante, com as abas História, Números, Conquistas e Compêndio **embaixo**, perto do dedo. (a) **Vira a página em vez de rolar**, com setas, bolinhas e arraste. (b) **Letra de mão: Kalam**, só no que está escrito dentro do Caderno. (c) **O saldo sai**; as estatísticas de T$ guardados, ganhos e gastos ficam em Números. (d) **As Velhas vencidas aparecem no retrato colorido**, em foto colada com fita: é o lugar onde o jogador vê cada uma inteira. As que faltam são só um esboço a lápis. (e) **Cada parte tem um subtítulo** (Geral, Recordes, Comuns, Ações…) sozinho no alto da página, com a contagem à direita; o que é dela fica todo embaixo, e parte nova começa em página nova. No computador, as duas colunas são **duas folhas**: a pauta para no meio, e uma lista nunca se parte entre elas. (f) **As abas são do caderno:** a fechada sai de trás das folhas, e a aberta é a própria página, que desce por cima da beirada. |
 | 32 | **Animações da jogada e das vitórias (24/12/2026, VEL-48 e VEL-154):** (a) **Cada forma conta na ordem da conta:** os sinais entre as cartas são riscados um por vez, depois aparecem fichas, multiplicador e resultado, os pontos batem na casa e o placar sobe até eles. Dura 0,9 s. (b) **O giz corta toda forma** logo depois da conta (0,6 s) e com mais calma na que fecha a fase (1,1 s); só depois vem o Extrato. **Sem fundo branco nem preto atrás das cartas:** elas só baixam um pouco a luz, e quem chama a atenção é o giz e a conta. (c) **Velha vencida:** o lacre bate no cartaz dela quando a Recompensa abre, uma vez por Velha, com uma batida seca e baixa. (d) **Recompensa:** a carta levada se solta do prendedor, vira e desce para a coleção; ela é guardada antes da animação. (e) **Caderno:** a letra nova é carimbada, e a foto da Velha é colada com as fitas e o lacre, só na 1ª vez em que a caderneta mostra aquela Velha. (f) **Mascate:** a tampinha comprada voa da asa até o lugar dela e uma moeda sai do saldo; o Molde, que não ocupa lugar, só gasta a moeda. (g) Na partida, um toque pula e a animação rápida leva metade do tempo; fora dela, (c) a (f) só aparecem na velocidade normal. Com movimento reduzido ou sem animação, nada disso aparece. (h) **Sem suspense de prêmio e sem chuva de moedas** (público 13+). |
 | 33 | **A cena viva e a tela cheia (24/12/2026, VEL-154):** (a) **Pitaco no menu:** pisca sozinho a cada 6 s; tocado, pisca e abre o rabo em leque (16 quadros, 0,9 s). Com recompensa no bico, o toque abre a Recompensa, e no computador ele reage ao mouse. (b) **Pitaco na partida:** é a mesma ave do menu, pousada na pedra das jogadas, só no computador (no celular não há lugar para ela). Pisca sozinha e pula na **jogada grande**: uma forma que vale 1/4 da meta ou mais, ou a que fecha a fase. (c) **Mapa:** o giz risca o caminho do prato vencido até a próxima fase quando o mapa abre; os trechos já andados ficam riscados. (d) **Cenário:** a chama do lampião treme na parede, o barbante se mexe e os folhetos do menu balançam de leve. As folhas de leitura não se mexem. (e) **Tela cheia** também no Título, na Abertura e na lousa do tutorial, com a tampinha no alto à esquerda, como no menu. No campo do tutorial ela segue na Pausa. (f) **Som do Caderno:** virar a página ou trocar de aba soa como folha, o mesmo som dos folhetos do menu, sem a nota do botão. Nada disso anda com o movimento reduzido |
+| 34 | **Sons medidos (24/12/2026, VEL-158):** (a) **Volume pela importância,** medido som por som (§15.9): vitória e derrota no alto, depois pontos, lacre e moeda, depois a jogada, e o toque comum embaixo. (b) **Voz do Pitaco:** as 10 vozes na mesma altura (antes havia 10 dB entre elas) e com barra própria nas Opções; na Pausa, Efeitos cala as duas coisas. (c) **Som próprio** para escolher carta, descartar, giz que corta a forma, giz no mapa e partida vencida. (d) **Variações:** nunca a mesma duas vezes seguidas; o que não é melodia ainda muda um pouco de tom. (e) **Um som por toque:** se a ação tem som, o toque comum não toca junto. A cascata sobe pelas notas da música |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -1064,6 +1065,32 @@ Um toque pula a animação. Velocidades 1×, 2× e pular.
 | 8 | Cantoria | Fala com "!" |
 | 9 | Pressa | Fala com "!" |
 | 10 | Pregão | Fala comum, chamada de vendedor |
+
+- **Volume e variações** (decisão 34): altura percebida de cada som, em dB, com o volume no máximo (o maior trecho de 100 ms, com o peso do ouvido humano). Mais perto de zero = mais alto. Ao mexer num timbre, medir de novo.
+
+| Som | Onde | Antes | Agora | Variações |
+|---|---|---|---|---|
+| `vitoria` | Partida vencida (antes usava o da fase) | −23 | −22,5 | 1 |
+| `win` | Fase fechada | −23 | −24 | 3 |
+| `lose` | Derrota | −24 | −25 | 2 |
+| `score` | Forma pontua; sobe com a cascata | −26 | −26 | 3 |
+| `contraste` | As 4 cores; agora depois dos pontos | −25 | −26 | 2 |
+| `lacre` | Velha vencida, letra nova | −28 | −27 | 1 |
+| `coin`, `buy` | Tostão entra, compra | −21 e −22 | −27 e −28 | 3 e 2 |
+| `place` | Carta na pedra | −27 | −28,5 | 3 |
+| `bad` | Não pode | −28 | −29,5 | 2 |
+| Voz do Pitaco | Falas | −22 a −32 | −28 a −30; Cochicho −32 | 10 vozes |
+| `page` | Título e Abertura | −29 | −30 | 1 |
+| `descarte` | Troca de carta (antes, `page`) | −29 | −31 | 2 |
+| `beat` | Quase na meta | −24 | −31 | 1 |
+| `carta` | Escolher na mão (antes, `sel`) | −30 | −32 | 2 |
+| `giz` | O risco que corta a forma | sem som | −33 | 3 |
+| `sel` | Toque comum | −30 | −34 | 1, com tom que varia |
+| `caminho` | Giz no mapa | sem som | −36 | 1 |
+| `folha` | Virar página no Caderno; passar o mouse no menu | −50 | −40; −50 | peso sorteado |
+| Músicas (volume 5) | Partida, Mascate, Feira, Velha | −40 a −44 | −40 a −42 | |
+
+- **Alto-falante de celular** quase não toca abaixo de 300 Hz: todo som grave leva uma camada acima disso.
 
 - **Proposta** 🆕: manter o sistema e trocar o timbre. A feira pede **sanfona, viola, triângulo e palma**, em gravações curtas e repetíveis. Efeitos de coisa real: giz, madeira, papel, carimbo, moeda, sino.
 - **Três climas,** um por trecho da rua (§3.3), mais um tema para as Velhas com o mesmo desenho de notas.

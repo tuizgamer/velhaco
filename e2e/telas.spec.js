@@ -197,6 +197,7 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   const antes = await page.evaluate(() => window.notas);
   await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(antes + 3);
   await page.locator('[data-vol="sfx"]').fill('3');
+  await page.locator('[data-vol="voz"]').fill('4'); // a voz do Pitaco tem volume só dela
   await a(page, 'voltar').click(); // o mudo geral é a tampinha do menu
   await a(page, 'som').click();
   await expect(a(page, 'som')).toHaveAttribute('aria-label', 'Som: desligado');
@@ -218,9 +219,15 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   await a(page, 'mus').click(); // liga de novo, no quadro de pausa (tira o mudo)
   await expect(a(page, 'mus')).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => page.evaluate(() => window.notas)).toBeGreaterThan(calado);
+  const vols = () => page.evaluate(() => ['sfx', 'voz'].map(k => localStorage.getItem('velhaco.vol.' + k)));
+  await a(page, 'sfx').click(); // na Pausa, Efeitos leva a voz junto e devolve os dois volumes
+  expect(await vols()).toEqual(['0', '0']);
+  await a(page, 'sfx').click();
+  expect(await vols()).toEqual(['3', '4']);
   await page.reload();
   await a(page, 'opcoes').click();
   await expect(page.locator('[data-vol="sfx"]')).toHaveValue('3');
+  await expect(page.locator('[data-vol="voz"]')).toHaveValue('4');
   expect(erros).toEqual([]);
 });
 

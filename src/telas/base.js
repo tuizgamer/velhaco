@@ -2,7 +2,7 @@
 import { DECKS } from '../content/decks.js';
 import { apply } from '../engine/index.js';
 import { gravar, guardarPartida, ler } from '../meta/perfil.js';
-import { setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
+import { setVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
 import { music, setMusicVol } from '../som/musica.js';
 import { t } from '../i18n.js';
 import { tempo } from './tempos.js';
@@ -37,8 +37,9 @@ export function ligar(el, html, agir, depois) {
     const b = e.target.closest('button');
     if (!el.contains(b)) return; // o toque que trouxe até aqui ainda está subindo da tela anterior
     if (b.getAttribute('aria-disabled') === 'true') return snd('bad');
-    snd(b.dataset.som ?? 'sel'); // data-som="": a tela toca o próprio som (Caderno: folha virando)
-    if (agir(b.dataset) !== false && vivo) desenhar(); // `ir` já soltou esta tela
+    const n = sound.n, r = agir(b.dataset);
+    if (sound.n === n) snd('sel'); // a ação (ou a tela que ela abriu) já tocou o próprio som: o toque comum não soa por cima
+    if (r !== false && vivo) desenhar(); // `ir` já soltou esta tela
   };
   el.addEventListener('click', clique);
   desenhar();
@@ -180,12 +181,12 @@ export const comMov = () => leVeloz() === 1 && !semMovimento(); // enfeites fora
 export const lerDicas = () => ler('velhaco.dicas') === '1'; // Ajuda de campo: onde a carta cabe, sinais e pontos nas casas vazias; desligada até o jogador ligar na Pausa
 
 // interruptores de Música e Efeitos: desligar zera o volume e guarda o último, ligar volta a ele (padrões do jogo: 5 e 10)
-const SOM = { mus: { set: setMusicVol, get: () => music.vol, ult: 5 }, sfx: { set: setSfxVol, get: () => vol.sfx, ult: 10 } };
+const SOM = { mus: { set: setMusicVol, get: () => music.vol, ult: 5 }, sfx: { set: v => setVol('sfx', v), get: () => vol.sfx, ult: 10 }, voz: { set: v => setVol('voz', v), get: () => vol.voz, ult: 10 } };
 function trocarSom(k) {
-  const a = SOM[k];
-  if (!sound.muted && a.get() > 0) { a.ult = a.get(); return a.set(0); }
+  const a = SOM[k], junto = k === 'sfx' ? [a, SOM.voz] : [a]; // Efeitos leva a voz do Pitaco junto; o ajuste separado fica nas Opções
+  if (!sound.muted && a.get() > 0) return junto.forEach(x => { x.ult = x.get(); x.set(0); });
   if (sound.muted) toggleMute(); // ligar um tira o mudo geral
-  a.set(a.get() || a.ult);
+  junto.forEach(x => x.set(x.get() || x.ult));
 }
 
 // info(): { fase, mapa, treino } só do que muda de tela para tela

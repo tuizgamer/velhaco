@@ -5,10 +5,10 @@ import { LANGS } from '../content/lang/index.js';
 import { esc } from '../pecas/esc.js';
 import { barraSom } from '../pecas/ui.js';
 import { agirTela, aplicarMov, folhaParede, ligarParede, lerDicas, modoTela, podeAcesa, semMovimento } from './base.js';
-import { setSfxVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
+import { falar, setVol, snd, sound, toggleMute, vol } from '../som/efeitos.js';
 import { music, setMusicVol, syncMusic } from '../som/musica.js';
 
-const nivel = k => (sound.muted ? 0 : k === 'sfx' ? vol.sfx : music.vol); // no mudo geral as duas barras aparecem em 0
+const nivel = k => (sound.muted ? 0 : k === 'mus' ? music.vol : vol[k]); // no mudo geral as barras aparecem em 0
 const ligada = k => ler(k) !== '0'; // Vibração e Tela acesa nascem ligadas
 
 export function montar(el, _, ir) {
@@ -25,16 +25,17 @@ export function montar(el, _, ir) {
       + (podeAcesa() ? chave('op.acesa', ligada('velhaco.acesa'), 'acesa') : '')
       + (tela === 'api' || tela === 'ios' ? chave('tc.on', tela === 'api' && !!(document.fullscreenElement ?? document.webkitFullscreenElement), 'tela') : '');
     return folhaParede(t('m.opt'), ' opcoes3',
-      secao('s1', 'cfg.snd', barraSom('sfx', t('cfg.sfx'), nivel('sfx')) + barraSom('mus', t('cfg.mus'), nivel('mus')))
+      secao('s1', 'cfg.snd', barraSom('sfx', t('cfg.sfx'), nivel('sfx')) + barraSom('voz', t('cfg.voz'), nivel('voz')) + barraSom('mus', t('cfg.mus'), nivel('mus')))
       + secao('s2', 'op.jogo', jogo)
       + secao('s3', 'op.mais', vai('op.tut', 'tut') + vai('op.prog', 'progresso') + vai('op.sobre', 'sobre')));
   };
   const barras = () => el.querySelectorAll('[data-vol]').forEach(i => { i.value = nivel(i.dataset.vol); i.parentElement.style.setProperty('--v', i.value / 10); });
-  const regular = e => { // aplica na hora; o efeito toca para ouvir o nível
+  const regular = e => { // aplica na hora; o efeito ou a voz toca para ouvir o nível
     const i = e.target, k = i.dataset.vol, v = +i.value;
     if (!k) return;
     if (sound.muted) { if (!v) return; toggleMute(); } // mexer tira o mudo; o outro volta com o volume guardado
-    if (k === 'sfx') { setSfxVol(v); snd('sel'); } else setMusicVol(v);
+    if (k === 'mus') setMusicVol(v);
+    else { setVol(k, v); if (k === 'voz') falar(t('cfg.voz'), 0.02, 0); else snd('sel'); }
     syncMusic('feira');
     barras();
   };

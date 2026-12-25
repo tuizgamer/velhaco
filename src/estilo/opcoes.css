@@ -75,6 +75,7 @@
   .opcoes3 .rola { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(5 * var(--p)); row-gap: 1.3em; align-content: start; }
   .opcoes3 .rola .s + .s { margin-top: 0; }
   .opcoes3 .s1 { grid-area: 1 / 1; }
+  .opcoes3 .va { width: 52%; } /* "Voz do Pitaco" numa linha só */
   .opcoes3 .s2 { grid-area: 1 / 2 / 3 / 3; }
   .opcoes3 .s3 { grid-area: 2 / 1; }
   .fopx .seg button { font-size: max(18px, .9em); }
