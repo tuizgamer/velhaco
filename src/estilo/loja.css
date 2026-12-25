@@ -266,3 +266,12 @@
   .tela.parede.opx.loja { --lc: calc(6.6 * var(--p)); }
   .loja .lista:has([data-k="p-inicial"]) { --lc: calc(8.6 * var(--p)); }
 }
+/* tablet em pé: a aba tem lugar para o desenho e o nome (decisão do usuário, 25/12/2026), e o título repetido sai */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) {
+  .mz .aba-tit.aba-tit { display: none; }
+  .loja .abas4.abas4 { margin-bottom: .4em; padding-bottom: 10px; background: url(../arte/ui/risco-duplo.webp) bottom / 100% 8px no-repeat; }
+  .loja .abas4.abas4 .aba { display: flex; justify-content: center; align-items: center; gap: .4em; min-height: 56px; }
+  .loja .abas4.abas4 .aba-ic { flex: none; width: 1.7em; height: 1.6em; font-size: max(18px, .95em); }
+  .loja .abas4.abas4 .aba > span { font-size: max(18px, .95em); }
+  @media (max-width: 799px) { .loja .abas4.abas4 { margin-bottom: 0; } .loja .abas4.abas4 .aba { flex-direction: column; gap: 1px; padding: 3px 0; white-space: nowrap; } } /* tablet pequeno: o nome embaixo do desenho */
+}
