@@ -185,6 +185,9 @@ html.sem-carimbo .pop { background: var(--fundo); }
 .tamps .tamp .raios i:first-child { transform: rotate(-32deg); }
 .tamps .tamp .raios i:last-child { transform: rotate(32deg); }
 .tamps .tamp .val { position: absolute; left: 50%; top: calc(50% + var(--dt) / 2 - 2px); translate: -50% 0; min-width: 30px; padding: 0 3px; background: url(../arte/mesa/etiqueta.webp) center / 100% 100% no-repeat; color: var(--tinta); font: 800 14px/16px var(--letra-texto); font-variant-numeric: lining-nums tabular-nums; text-align: center; text-shadow: none; white-space: nowrap; pointer-events: none; }
+/* a tampinha dos Moldes, na pedra vizinha da bandeja: não ocupa vaga. --mx e --my = o lugar dela, a partir da bandeja */
+.partida .tamps button.moldes { position: absolute; left: var(--mx); top: var(--my); translate: -50% -50%; }
+.tamps .moldes .nv { position: absolute; left: calc(50% + .2 * var(--dt)); top: calc(50% + .18 * var(--dt)); min-width: 20px; padding: 0 3px; background: url(../arte/mesa/etiqueta.webp) center / 100% 100% no-repeat; color: var(--tinta); font: 800 14px/18px var(--letra-texto); font-variant-numeric: lining-nums; text-align: center; text-shadow: none; pointer-events: none; }
 
 /* galeria (só no build de teste) */
 .galeria { max-width: 960px; margin: 0 auto; padding: 12px; }

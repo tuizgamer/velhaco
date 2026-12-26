@@ -235,6 +235,7 @@ Pontos conferidos:
 | Número de equilíbrio (meta, preço, custo) | `src/content/rules.js` (partida), `economy.js` (coleção e Armazém), `ladeira.js` (degraus e Feira sem fim) |
 | Efeito de uma Velha (chefe) | dados `src/content/bosses.js`; efeito em `src/engine/run.js`, `board.js`, `score.js` |
 | Qual Trapaça agiu (tampinha maior, etiqueta, anel) | `ag` de `scoreShape` e dos quadros (`junta` em `src/engine/score.js`), `run.gains.bolso`/`agio`; estado `ag` em `src/telas/partida.js`; `src/pecas/tampinha.js`; estilo no fim de `src/estilo/pecas.css` (`.val`, `.raios`), posição em `campo-pc.css` e `campo-pe.css` |
+| Tampinha azul dos Moldes na partida (PRD, decisão 44) | `tampaMoldes` em `src/pecas/tampinha.js`; lista `balaoMoldes` em `src/pecas/quadros.js`; `comMolde` em `src/telas/partida.js`; lugar em `--mx`/`--my` (`campo-pe.css`, `campo-pc.css`, cordel em `campo-loja.css`); arte `mesa/tampa-molde`, por `ferramentas/azular-molde.py` |
 | Trapaça do Mascate (texto, preço, efeito) | dados `src/content/mods.js`; efeito em `src/engine/score.js` e `run.js`; oferta em `src/pecas/oferta.js` |
 | Evento do Caminho da Feira | dados `src/content/events.js`; efeito em `src/engine/run.js` (`EV`); tela `src/telas/evento.js` |
 | Conquistas e prêmios | `src/content/conquistas.js`; verificação `src/meta/conquistas.js`; tela `src/telas/caderno.js` |

@@ -42,7 +42,7 @@ import { oferta } from './pecas/oferta.js';
 import { moeda, faltam, motivo, par as capaPar, produto, painel } from './pecas/loja.js';
 import { faixaFase } from './pecas/faixa.js';
 import { plaquinha } from './pecas/plaquinha.js';
-import { tampinha } from './pecas/tampinha.js';
+import { tampaMoldes, tampinha } from './pecas/tampinha.js';
 import { placa, folheto, tampa, botaoQ, troca, botaoPerg, botaoTinta, etiquetaLig, barraSom, aba, abaPapel } from './pecas/ui.js';
 import { especial } from './pecas/amostra.js';
 import { opcaoEv, premio } from './pecas/opcao.js';
@@ -50,7 +50,7 @@ import { mini } from './pecas/formas.js';
 import { FORMAS, cartaForma } from './pecas/formas.js';
 import { capaBaralho, todasDe } from './pecas/amostra.js';
 import { bola, xis, comSimbolos } from './pecas/simbolos.js';
-import { balaoTampa, quadroBaralho, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao, quadroPerto } from './pecas/quadros.js';
+import { balaoMoldes, balaoTampa, quadroBaralho, quadroPausa, quadroRegras, quadroExtrato, quadroConfirma, quadroVersao, quadroPerto } from './pecas/quadros.js';
 import { saldoT } from './pecas/quadro.js';
 import { afazer, figurinha, letra, naoVista } from './pecas/caderno.js';
 
@@ -109,6 +109,8 @@ const blocos = () => [
   bloco('Tampinhas com acabamento', ['brilho', 'holo', 'prisma'].map(fin => `<div class="tamps-g">${MODS.map((m, i) => tampinha({ id: m.id, fin }, i)).join('')}</div>`).join('')),
   bloco('Tampinhas no campo', [['agiu ×', ['agiu'], '×2'], ['agiu +', ['agiu'], '+6'], ['agiu T$', ['agiu'], 'T$1'], ['vai valer', ['vai']], ['apagada', ['apagada']], ['fixa', ['fixa']]]
     .map(([l, est, val], i) => item(`<div class="tamps">${tampinha({ id: est[0] === 'fixa' ? 'mv' : MODS[i].id }, i, false, undefined, est, val)}</div>`, l)).join('')),
+  bloco('Moldes no campo (partida)', [['normal', []], ['vai valer', ['vai']], ['agiu', ['agiu']], ['apagada', ['apagada']]].map(([l, est]) => item(`<div class="tamps">${tampaMoldes({ Linha: 2, T: 0, Quadrado: 1, Z: 0 }, false, est)}</div>`, l)).join('')
+    + item(`<div class="balao-g">${balaoMoldes({ Linha: 2, T: 0, Quadrado: 1, Z: 0 })}</div>`, 'balão')),
   bloco('Bola e Xis (claros na pedra e na lousa, escuros no papel)', item(`<p class="simbn">${bola()}11 ${xis()}3</p>`, 'claros') + item(`<div class="folha-rua estatica"><p>${comSimbolos(esc(t('tut.1.2')))}</p></div>`, 'no texto, escuros')),
   bloco('Balão da Trapaça (partida)', item(`<div class="balao-g">${balaoTampa({ id: 'sym', fin: 'base' })}</div>`, 'comum') + item(`<div class="balao-g">${balaoTampa({ id: 'mono', fin: 'brilho' })}</div>`, 'raro, com acabamento')),
   bloco('Menu: peças', [['m.des', 'desafios'], ['m.arm', 'armazem'], ['m.nb', 'caderno'], ['aria.rules', 'regras']].map(([k, n]) => item(folheto(t(k), n, { a: k }), `folheto ${n}`)).join('')

@@ -54,7 +54,7 @@ html.rola { background: var(--fundo); }
 .tamp[data-t="dc"] { background-position: 20% 75%; }
 .tamp[data-t="big"] { background-position: 40% 75%; }
 .tamp[data-t="mult"] { background-position: 60% 75%; }
-.tamp[data-t="molde"] { background-position: 80% 75%; }
+.tamp[data-t="molde"] { background: url(../arte/mesa/tampa-molde.webp) center / 100% 100% no-repeat; } /* azul: não é Trapaça (ferramentas/azular-molde.py) */
 .tamp[data-t="vert"] { background-position: 100% 75%; }
 .tamp[data-t="eco"] { background-position: 0% 100%; }
 .tamp[data-t="casc"] { background-position: 20% 100%; }
