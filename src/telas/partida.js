@@ -1,5 +1,5 @@
 // A partida em blocos cinza. Nenhuma regra aqui: só chama o engine e desenha o estado.
-import { createRun, apply, findShapes, scoreShape, junta, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, cartasDaPartida, SPECIALS } from '../engine/index.js';
+import { createRun, apply, findShapes, scoreShape, junta, links, isFixed, isNum, allDiff, isFull, rulesOf, bossOf, shapeName, cellsOf, cartasDaPartida, moldeOf, SPECIALS } from '../engine/index.js';
 import { RISCA, bossById } from '../content/bosses.js';
 import { DECKS, DECK_IDS } from '../content/decks.js';
 import { modById } from '../content/mods.js';
@@ -12,8 +12,8 @@ import { casa } from '../pecas/casa.js';
 import { contador } from '../pecas/contador.js';
 import { carimbo, caixote, gralha, mexer } from '../pecas/mesa.js';
 import { plaquinha } from '../pecas/plaquinha.js';
-import { balaoTampa, quadroBaralho, quadroExtrato } from '../pecas/quadros.js';
-import { tampinha } from '../pecas/tampinha.js';
+import { balaoMoldes, balaoTampa, linhasMoldes, quadroBaralho, quadroExtrato } from '../pecas/quadros.js';
+import { tampaMoldes, tampinha } from '../pecas/tampinha.js';
 import { botaoQ, botaoTinta } from '../pecas/ui.js';
 import { giz } from '../pecas/giz.js';
 import { bola, xis } from '../pecas/simbolos.js';
@@ -263,6 +263,7 @@ export function montar(el, params, ir) {
   emPe.onchange = quadro;
 
   let contam = []; // formas do quadro que está pontuando
+  const comMolde = l => l?.some(s => run.lv[moldeOf(s.k)]); // alguma destas formas tem Molde (o Contraste nunca tem)
   const contando = () => !!anim?.f.shapes && !pausa && !reduz;
   function html() {
     const ativa = !anim && run.phase === 'play', n = run.size, rules = rulesOf(run), B = anim ? anim.f.board : run.board;
@@ -283,6 +284,7 @@ export function montar(el, params, ir) {
         for (const j of viz(i, n, rules.noDiag)) if (B[j] && !isFixed(B[j])) { const l = links(w, B[j], rules.dull); s.c ||= l.c; s.s ||= l.s; s.n ||= l.n; }
         const f2 = findShapes(B2, n, rules), dele = f2.filter(q => cellsOf(q).includes(i));
         for (const q of dele) for (const a of scoreShape(B2, n, q, 0, run.mods, rules).ag) vale.add(a.i);
+        if (comMolde(dele)) vale.add('molde');
         fant = { s: sinais(s), ctr: dele.some(q => q.k === 'Contraste'), pts: dele.length ? total(B2, n, f2, rules, run.mods) - antes : 0 };
       }
       return casa({ i, n, c: x, foco: i === foco, alvo: (dicas || treino) && alvos.has(i), fant, pronta: prontas.has(i), ctr: ctrs.has(i), dica: ativa && sel != null && licao()?.go?.[1] === i, clr: !!anim?.f.clr?.includes(i), caiu: anim?.f.caiu?.[i], pop: anim?.f.pops?.[i], ligs: lig[i] });
@@ -292,7 +294,7 @@ export function montar(el, params, ir) {
       const m = run.mods[i], a = ag.find(x => x.i === i), fixa = FIXAS.includes(m?.id);
       const est = [a ? 'agiu' : vale.has(i) ? 'vai' : ag.length && !fixa ? 'apagada' : '', fixa ? 'fixa' : ''].filter(Boolean);
       return tampinha(m, i, i === balao, i === balao, est, a ? a.op + num(a.n) : '');
-    }).join('');
+    }).join('') + tampaMoldes(run.lv, balao === 'molde', [ag.some(x => x.i === 'molde') ? 'agiu' : vale.has('molde') ? 'vai' : ag.length ? 'apagada' : ''].filter(Boolean));
 
     if (anim?.f.shapes) ultima = conta(anim.f.shapes);
     const fala = [treino ? msg : '', previa || (c?.a && !treino ? nomeCarta(c) : treino ? '' : msg)].filter(Boolean).join(' ');
@@ -337,7 +339,7 @@ export function montar(el, params, ir) {
       + `<div class="lousinha"><header class="barra">${botaoQ({ icone: 'ic-menu', aria: t('aria.menu'), cls: 'mn', a: 'pausa' })}${botaoQ({ texto: '?', aria: t('aria.rules'), cls: 'aj', a: 'ajuda' })}<span data-cabe>${esc(treino ? nomeCap() : faseTxt())}</span><b data-cabe data-n="${esc(run.coins)}">T$${esc(run.coins)}</b></header>`
       + plaquinha({ score: !anim ? run.score : contando() ? anim.de : anim.f.score, target: run.target })
       + (b ? `<div class="velha-l${run.dull ? ' cor' : ''}" aria-label="${esc(regra)}"><span aria-hidden="true">${esc(dona ? RISCA.icon : b.icon)}</span><span><b>${esc(velhaNome)}</b><i>: </i>${esc(b.rule)}</span></div>` : '') + '</div>'
-      + `<div class="tamps">${tamps}${balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
+      + `<div class="tamps">${tamps}${balao === 'molde' ? balaoMoldes(run.lv) : balao != null && run.mods[balao] ? balaoTampa(run.mods[balao]) : ''}</div>`
       + `<div class="area"><div class="tabuleiro n${n}" role="group" aria-label="${esc(t('pt.tab.aria'))}">${casas}</div></div>`
       + `<div class="previa${anim ? ' agora' : ''}">${pv}</div>`
       + gralha(fala, anim?.f.shapes ? 'asas' : treino || previa ? 'dica' : b ? 'velha' : '', treino ? peTreino : undefined, contando() && (anim.fecha || anim.f.score - anim.de >= run.target / 4))
@@ -418,6 +420,7 @@ export function montar(el, params, ir) {
     if (REC.fechou) Object.assign(REC, { k: '', pts: 0, fechou: false });
     const novas = run.score > antes ? 1 : 0;
     if (novas) REC.log.unshift({ p: run.score - antes, ks: [...new Set(res.frames.flatMap(f => (f.shapes || []).map(s => s.k)))] });
+    for (const f of res.frames) if (comMolde(f.shapes)) f.ag = [...f.ag, { i: 'molde', op: '+', n: 0 }]; // o engine só conta Trapaças
     // com animação fica o último nível; sem ela, o de todos os quadros juntos
     const niveis = res.frames.filter(f => f.ag).map(f => f.ag);
     agFim = veloz ? (niveis.at(-1) ?? []) : niveis.flat().reduce((o, a) => junta(o, { ...a }), []);
@@ -467,7 +470,7 @@ export function montar(el, params, ir) {
   }
   // balão de pergaminho logo abaixo da tampinha tocada: nome • raridade e o efeito (sem a faixa de inspeção)
   function tampa(i) {
-    const d = modById(run.mods[i].id);
+    const d = i === 'molde' ? { name: t('s.moldes'), desc: linhasMoldes(run.lv).join('. ') } : modById(run.mods[i].id);
     balao = balao === i ? null : i;
     say(balao == null ? '' : `${d.name}: ${d.desc}`);
     desenhar();
@@ -504,7 +507,7 @@ export function montar(el, params, ir) {
     else if (d.h != null) escolher(+d.h);
     else if (d.i != null) colocar(+d.i);
     else if (d.w) { wc = d.w; desenhar(); }
-    else if (d.m != null) tampa(+d.m);
+    else if (d.m != null) tampa(d.m === 'molde' ? d.m : +d.m);
     else if (d.a === 'desc') descartar();
     else if (d.a === 'baralho') verBaralho();
     else if (d.a === 'vb-aba') abaBaralho(d.aba);

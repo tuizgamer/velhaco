@@ -104,8 +104,8 @@
   .raiz .partida.quadro[data-chao="cordel"] .lousinha button { pointer-events: auto; }
   .raiz .partida.quadro[data-chao="cordel"] .lousinha .prog { width: 54%; margin-inline: auto; }
   .raiz .partida[data-chao="cordel"] :is(.rot, .baralho .chapa > span) { font-size: calc(34 * var(--u)); }
-  .raiz .partida[data-chao="cordel"] > .tamps { top: 23.4%; }
-  .raiz .partida[data-chao="cordel"] .tamps .tamp { margin-inline: calc((17.82vw - var(--a)) / 2); }
+  .raiz .partida[data-chao="cordel"] > .tamps { top: 23.4%; --mx: calc(100% - 3vw); --my: calc(50% + 8dvh); } /* os lampiões vão de lado a lado: a dos Moldes fica embaixo do último */
+  .raiz .partida[data-chao="cordel"] .tamps .tamp:not(.moldes) { margin-inline: calc((17.82vw - var(--a)) / 2); }
   .raiz .partida[data-chao="cordel"] .tamps::before { --lamp: url(../arte/mesa/lampioes-cel.webp); width: 94.7vw; height: 20.77vw; margin-top: -13vw; }
 }
 /* tablet em pé: o objeto pela altura, como as covas (só por vw ele cobria a lousinha, e a lua o ?) */

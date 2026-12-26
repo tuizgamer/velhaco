@@ -1,6 +1,7 @@
 // Quadros da partida: pausa (☰), regras (?), extrato da fase e avisos em folha de papel (folha-rua.css). Só devolvem HTML.
 import { shapeName } from '../engine/index.js';
 import { FINISHES, RARITY, modById } from '../content/mods.js';
+import { MOLDES, MOLDE_BONUS } from '../content/rules.js';
 import { PASSIVAS } from '../content/passivas.js';
 import { t } from '../i18n.js';
 import { esc } from './esc.js';
@@ -74,3 +75,7 @@ export const balaoTampa = m => {
   return `<div class="balao" id="balao-tamp" role="group" aria-label="${esc(d.name)}"><p class="bl-n"><b>${esc(d.name)}</b> <span class="bl-r">&bull; ${esc(RARITY[d.rarity].name)}</span></p>`
     + `<p class="bl-d">${comSimbolos(esc(d.desc))}</p>${fin ? `<p class="bl-d"><b>&#10022; ${esc(fin.name)}:</b> ${comSimbolos(esc(fin.desc))}</p>` : ''}</div>`;
 };
+
+// o mesmo balão para a tampinha azul: uma linha por Molde que já tem nível. lv = run.lv
+export const linhasMoldes = lv => MOLDES.filter(k => lv[k]).map(k => t('molde.linha', { shape: t('molde.' + k), lv: lv[k], chips: MOLDE_BONUS[k][0] * lv[k], xis: MOLDE_BONUS[k][1] * lv[k] }));
+export const balaoMoldes = lv => `<div class="balao lista" id="balao-tamp" role="group" aria-label="${esc(t('s.moldes'))}"><p class="bl-n"><b>${esc(t('s.moldes'))}</b></p>${linhasMoldes(lv).map(l => `<p class="bl-d">${comSimbolos(esc(l))}</p>`).join('')}</div>`;

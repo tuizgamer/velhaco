@@ -674,6 +674,28 @@ for (const lang of Object.keys(LANGS))
     expect(r).toEqual([]);
   });
 
+test('o Molde comprado vira a tampinha azul, e tocar nela diz qual é', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await abrir(page);
+  await expect(page.locator('.tamps .moldes')).toHaveCount(0); // sem Molde, nada
+  await pontuar(page);
+  await page.locator('[data-a="prox"]').click();
+  await page.locator('.oferta.molde').click();
+  await page.locator('.ms-acao').click();
+  while (await page.locator('.seguir').count()) await page.locator('.seguir').click();
+  const molde = page.locator('.tamps .moldes');
+  await expect(molde.locator('.nv')).toHaveText('1');
+  await molde.click();
+  await expect(page.locator('.balao .bl-d')).toHaveCount(1);
+  await expect(page.locator('.balao .bl-d')).toContainText('Nv 1');
+  await expect(page.locator('.balao')).toBeInViewport({ ratio: 1 });
+  await shot(page, 'partida-moldes', info);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.balao')).toHaveCount(0);
+  await expect(molde).toBeFocused();
+  expect(erros).toEqual([]);
+});
+
 test('a tampinha que agiu ganha a etiqueta, sem cobrir casa nenhuma', async ({ page }, info) => {
   // partida salva em que o Mascate só oferece o Estilingue (mult), que age em toda forma
   await page.addInitScript(p => {

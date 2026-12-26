@@ -124,6 +124,7 @@
 .balao::before, .balao::after { content: ""; position: absolute; border: solid transparent; border-top-width: 0; }
 .balao::before { top: -22px; left: calc(var(--bs, 30px) - 14px - 11px); border-width: 0 11px 11px; border-bottom-color: #4a3220; }
 .balao::after { top: -19px; left: calc(var(--bs, 30px) - 14px - 8px); border-width: 0 8px 8px; border-bottom-color: #f1e2bd; }
+.balao.lista { width: max-content; max-width: calc(100vw - 16px); } /* os Moldes: uma linha para cada */
 .balao p { margin: 0; }
 .bl-n { font-size: 16px; line-height: 1.2; }
 .bl-n b { font-weight: 800; }
