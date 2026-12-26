@@ -37,7 +37,7 @@ describe('cartasDaPartida', () => {
 });
 
 describe('todasDe (Ver de perto)', () => {
-  it.each([['inicial', 26], ['mono', 14], ['num', 16], ['caos', 26], ['fauna', 51], ['espaco', 51]])('%s: %i desenhos, sem repetir', (id, n) => {
+  it.each([['inicial', 26], ['mono', 14], ['num', 16], ['caos', 26], ['fauna', 51], ['espaco', 51], ['fe', 51]])('%s: %i desenhos, sem repetir', (id, n) => {
     const l = todasDe(id);
     expect(l.length).toBe(n);
     expect(new Set(l.map(c => `${c.c} ${c.s} ${c.n} ${c.a}`)).size).toBe(n);

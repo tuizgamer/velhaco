@@ -2,7 +2,7 @@
 // Só lê o perfil; nada aqui muda regra.
 import { shapeName, SPECIALS } from '../engine/index.js';
 import { ACH, TIERS } from '../content/conquistas.js';
-import { VELHAS, bossById } from '../content/bosses.js';
+import { CAPITULOS, VELHAS, bossById } from '../content/bosses.js';
 import { FINISHES, MODS } from '../content/mods.js';
 import { DECKS } from '../content/decks.js';
 import * as NUM from '../meta/numeros.js';
@@ -26,19 +26,26 @@ const TEMPO = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m /
 const retrato = id => `<span class="ret ret-${esc(id)}" aria-hidden="true"></span>`;
 // cada aba devolve partes: { tit, conta, html }. A parte começa em página nova, com o subtítulo em cima e tudo dela embaixo
 
+// a 2ª folha de cada Velha vencida: os capítulos 2 e 3, ou o que falta para abrir
+function capitulos(id, name) {
+  const { h, d } = numeros().bosses[id];
+  const cap = (n, tem, max, k) => `<div><h3>${esc(t('hist.cap', { n }))}</h3><p>${esc(tem < max ? t(k, { name, n: tem, max }) : t(`hist.${id}.${n}`))}</p></div>`;
+  return `<div class="pagina caps"><h2><span>${esc(name)}</span></h2>${cap(2, h, CAPITULOS.vitorias, 'hist.cap.v')}${cap(3, d.length, CAPITULOS.baralhos, 'hist.cap.b')}</div>`;
+}
+
 function historia(novas) { // novas: Velhas vencidas que a caderneta ainda não mostrou
   const ganhas = velhas();
   const tem = id => ganhas.includes(id);
   const alto = `<p class="cad-letras" aria-label="VELHACO">${LETRAS.map(([l, id]) => letra(l, tem(id), t('hist.miss'), novas.includes(id))).join('')}</p>`;
   const fluxo = LETRAS.map(([, id]) => {
-    const nome = bossById(id).name, fim = id === 'risca' && ler('velhaco.final'); // a escolha do final: 'apagar' ou 'giz'
+    const { name: nome, dona } = bossById(id), abre = tem(id) && id !== 'risca', fim = id === 'risca' && ler('velhaco.final'); // a escolha do final: 'apagar' ou 'giz'
     const foto = tem(id)
       ? `<span class="foto">${retrato(id)}<i class="fita"></i><i class="fita"></i><span class="ds-selo selo-${esc(id)}" role="img" aria-label="${esc(t('boss.done'))}"></span></span>`
       : `<span class="foto falta" aria-hidden="true">${id === 'risca' ? '<b>?</b>' : `<i class="gv-${esc(id)}"></i>`}</span>`;
     const texto = tem(id)
       ? `<p>${esc(t('hist.' + id))}</p>${fim === 'apagar' || fim === 'giz' ? `<p>${esc(t('hist.fim.' + fim))}</p>` : ''}${id === 'risca' ? botaoTinta(t('fin.ver'), { a: 'final' }) : ''}`
       : `<p>${esc(id === 'risca' ? t('hist.risca.lock') : t('hist.lock', { name: nome }))}</p>`;
-    return `<div class="pagina${novas.includes(id) ? ' nova' : ''}" data-v="${esc(id)}"><div class="quadro">${foto}</div><h2><span>${esc(nome)}</span></h2><div class="tx">${texto}</div></div>`;
+    return `<div class="pagina${novas.includes(id) ? ' nova' : ''}" data-v="${esc(id)}"><div class="quadro">${foto}</div><h2><span>${esc(abre ? dona : nome)}</span>${abre ? `<small>${esc(nome)}</small>` : ''}</h2><div class="tx">${texto}</div></div>${tem(id) ? capitulos(id, abre ? dona : nome) : ''}`;
   }).join('');
   return { alto, partes: [{ html: fluxo }] };
 }
@@ -183,7 +190,7 @@ export function montar(el, params, ir) {
       pg = 0; alvo = d.aba === 'hist' ? ultima() : null;
     } else if (d.a === 'apagar') { conf = true; alvo = '[data-a="sim"]'; }
     else {
-      if (d.a === 'sim') { guardarNumeros(NUM.fresh()); dizer(t('nb.erased')); }
+      if (d.a === 'sim') { guardarNumeros(NUM.apagar(numeros())); dizer(t('nb.erased')); }
       conf = false; alvo = '[data-a="apagar"]';
     }
   }, () => {

@@ -14,7 +14,7 @@
 .baralhos .prende { position: absolute; left: 50%; top: 0; }
 .capa { position: absolute; inset: 0; background: center / 100% 100% no-repeat; }
 .cp-inicial { background-image: url(../arte/ui/capa-inicial.webp); } .cp-mono { background-image: url(../arte/ui/capa-mono.webp); } .cp-num { background-image: url(../arte/ui/capa-num.webp); }
-.cp-caos { background-image: url(../arte/ui/capa-caos.webp); } .cp-fauna { background-image: url(../arte/ui/capa-fauna.webp); } .cp-espaco { background-image: url(../arte/ui/capa-espaco.webp); }
+.cp-caos { background-image: url(../arte/ui/capa-caos.webp); } .cp-fauna { background-image: url(../arte/ui/capa-fauna.webp); } .cp-espaco { background-image: url(../arte/ui/capa-espaco.webp); } .cp-fe { background-image: url(../arte/ui/capa-fe.webp); }
 .capa .nome { position: absolute; z-index: 1; left: 0; right: 0; top: 10%; font: 700 14.5cqw/1.2 var(--letra-titulo); text-align: center; text-transform: uppercase; white-space: nowrap; }
 .capa .nome.longo { top: 11.5%; font-size: 10.6cqw; }
 .cp-espaco .nome { color: #F0E0BE; }

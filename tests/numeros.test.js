@@ -95,7 +95,7 @@ describe('record', () => {
     const s0 = NUM.fresh(), before = JSON.stringify(s0);
     const s = NUM.record(s0, run({ boss: 'gelo' }), 'win', {});
     expect(JSON.stringify(s0)).toBe(before);
-    expect(s.bosses.gelo).toEqual({ a: 1, w: 1 });
+    expect(s.bosses.gelo).toEqual({ a: 1, w: 1, h: 1, d: ['inicial'] });
     expect(s.g).toMatchObject({ won: 0, streak: 0 });
     expect(s.decks.inicial.p).toBe(0);
     expect(NUM.start(s0, run({ boss: 'gelo' }))).toBe(s0);
@@ -103,6 +103,15 @@ describe('record', () => {
     expect(NUM.record(s0, run({ dev: true }), 'win', {})).toBe(s0);
     expect(NUM.record(s0, run(), 'qualquer', {})).toBe(s0);
     expect(NUM.start(s0, run()).g.started).toBe(1);
+  });
+  it('capítulos das Velhas: contam vitória e baralho, vêm do progresso antigo e não somem ao apagar', () => {
+    let s = NUM.clamp({ v: 1, bosses: { gelo: { a: 4, w: 3 }, reta: { a: 1, w: 1, h: 'x', d: ['caos', '__proto__', 'caos'] } } });
+    expect(s.bosses.gelo).toEqual({ a: 4, w: 3, h: 3, d: [] });
+    expect(s.bosses.reta).toEqual({ a: 1, w: 1, h: 1, d: ['caos'] });
+    for (const deckId of ['inicial', 'inicial', 'caos']) s = NUM.record(s, run({ boss: 'gelo', deckId }), 'win', {});
+    s = NUM.record(s, run({ boss: 'gelo', deckId: 'fauna' }), 'loss', {});
+    s = NUM.clamp(JSON.parse(JSON.stringify(NUM.apagar(s))));
+    expect(s.bosses.gelo).toEqual({ a: 0, w: 0, h: 6, d: ['inicial', 'caos'] });
   });
   it('duração tem teto e data inválida é ignorada (só dia UTC)', () => {
     const s = NUM.record(NUM.fresh(), run(), 'loss', { ms: 1e15, day: '2026-12-06T10:11:12Z' });

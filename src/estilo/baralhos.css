@@ -196,6 +196,87 @@
 /* sem moldura, o Coringa na mesa mostra a Família escolhida no recorte do canto, na cor viva */
 .d-espaco .casa .a-wild:is(.fR, .fY, .fB, .fG)::after { content: ""; position: absolute; z-index: 5; top: 0; left: 0; width: 38cqw; height: 56cqw; border-radius: 5.5cqw 0 0; background: var(--cor); mask: url(../arte/cartas/espaco-canto.svg) 0 0 / 100% 100% no-repeat; }
 
+/* ---- Fé (recortar-fe.py): vitral a tinta e, por cima, a borda creme de uma peça só, com o número e o símbolo dentro dela.
+   Três bordas: n (número e símbolo), p (só o número: Comprar) e a (sem nenhum). -q é a da carta quadrada da mesa, onde --corte escolhe a parte da pintura. ---- */
+.d-fe .carta::before { inset: 0; border: 0; clip-path: none; background: var(--peca) center / 100% 100% no-repeat; }
+.d-fe .carta { --peca: url(../arte/cartas/fe-borda-a.webp); }
+.d-fe .carta.num { --peca: url(../arte/cartas/fe-borda-n.webp); }
+.d-fe .carta.a-p2 { --peca: url(../arte/cartas/fe-borda-p.webp); --v: 10; }
+.d-fe .casa .carta { --peca: url(../arte/cartas/fe-borda-a-q.webp); }
+.d-fe .casa .carta.num { --peca: url(../arte/cartas/fe-borda-n-q.webp); }
+.d-fe .casa .carta.a-p2 { --peca: url(../arte/cartas/fe-borda-p-q.webp); }
+.d-fe .carta .miolo { border: 0; border-radius: 4.5cqw; overflow: hidden; background: #F3E6CB; }
+.d-fe .carta .miolo::before, .d-fe .carta .miolo::after { inset: 0; }
+.d-fe .carta .desenho { inset: 3cqw; width: auto; height: auto; background-position: center var(--corte, 50%); background-size: cover; }
+.d-fe .carta .canto { inset: 0; display: block; }
+.d-fe .carta .canto b { position: absolute; left: 4.1cqw; top: 5.2cqw; width: 29cqw; height: 31cqw; background: url(../arte/cartas/fe-numeros.webp) calc(var(--v) * 10%) calc(var(--f) * 100% / 3) / 1100% 400%; color: transparent; } /* o número é desenho: uma coluna por Valor, uma fileira por Família */
+.d-fe .num .canto i { position: absolute; right: 7cqw; bottom: 6.5cqw; width: 18cqw; border-radius: 0; clip-path: none; mask: var(--simbolo) center / contain no-repeat; }
+.d-fe .carta .selo-esp { top: 3cqw; right: 3cqw; padding: .5cqw 1.5cqw; border-radius: 3cqw; background: #F3E6CB; font-size: max(10px, 11cqw); }
+.d-fe .num.vidro .miolo::before { opacity: .6; }
+.d-fe .carta.fR { --f: 0; } .d-fe .carta.fY { --f: 1; } .d-fe .carta.fG { --f: 2; } .d-fe .carta.fB { --f: 3; }
+.d-fe .v0 { --v: 0; } .d-fe .v1 { --v: 1; } .d-fe .v2 { --v: 2; } .d-fe .v3 { --v: 3; } .d-fe .v4 { --v: 4; } .d-fe .v5 { --v: 5; } .d-fe .v6 { --v: 6; } .d-fe .v7 { --v: 7; } .d-fe .v8 { --v: 8; } .d-fe .v9 { --v: 9; }
+.d-fe .sa { --simbolo: url(../arte/cartas/santo-a.webp); }
+.d-fe .sb { --simbolo: url(../arte/cartas/santo-b.webp); }
+.d-fe .sc { --simbolo: url(../arte/cartas/santo-c.webp); }
+.d-fe .sd { --simbolo: url(../arte/cartas/santo-d.webp); }
+/* a vela que já pontuou: o símbolo perde a chama e a pintura escurece */
+.d-fe .sb.apagada { --simbolo: url(../arte/cartas/santo-b2.webp); }
+.d-fe .apagada .desenho { filter: brightness(.5) saturate(.55); }
+/* o Coringa na mesa mostra a Família escolhida, com a cor e a hachura, dentro da borda */
+.d-fe .casa .a-wild:is(.fR, .fY, .fB, .fG) { --peca: url(../arte/cartas/fe-borda-p-q.webp); }
+.d-fe .casa .a-wild:is(.fR, .fY, .fB, .fG)::after { content: ""; position: absolute; z-index: 5; left: 7cqw; top: 8cqw; width: 23cqw; height: 23cqw; border: 1.2cqw solid var(--tinta); border-radius: 50%; background: var(--hach), var(--cor); }
+.d-fe .fR.v0 .desenho { --corte: 89%; background-image: url(../arte/cartas/fe-R0.webp); }
+.d-fe .fR.v1 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-R1.webp); }
+.d-fe .fR.v2 .desenho { --corte: 39%; background-image: url(../arte/cartas/fe-R2.webp); }
+.d-fe .fR.v3 .desenho { --corte: 64%; background-image: url(../arte/cartas/fe-R3.webp); }
+.d-fe .fR.v4 .desenho { --corte: 39%; background-image: url(../arte/cartas/fe-R4.webp); }
+.d-fe .fR.v5 .desenho { --corte: 22%; background-image: url(../arte/cartas/fe-R5.webp); }
+.d-fe .fR.v6 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-R6.webp); }
+.d-fe .fR.v7 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-R7.webp); }
+.d-fe .fR.v8 .desenho { --corte: 85%; background-image: url(../arte/cartas/fe-R8.webp); }
+.d-fe .fR.v9 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-R9.webp); }
+.d-fe .fY.v0 .desenho { --corte: 100%; background-image: url(../arte/cartas/fe-Y0.webp); }
+.d-fe .fY.v1 .desenho { --corte: 32%; background-image: url(../arte/cartas/fe-Y1.webp); }
+.d-fe .fY.v2 .desenho { --corte: 93%; background-image: url(../arte/cartas/fe-Y2.webp); }
+.d-fe .fY.v3 .desenho { --corte: 15%; background-image: url(../arte/cartas/fe-Y3.webp); }
+.d-fe .fY.v4 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-Y4.webp); }
+.d-fe .fY.v5 .desenho { --corte: 50%; background-image: url(../arte/cartas/fe-Y5.webp); }
+.d-fe .fY.v6 .desenho { --corte: 85%; background-image: url(../arte/cartas/fe-Y6.webp); }
+.d-fe .fY.v7 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-Y7.webp); }
+.d-fe .fY.v8 .desenho { --corte: 87%; background-image: url(../arte/cartas/fe-Y8.webp); }
+.d-fe .fY.v9 .desenho { --corte: 50%; background-image: url(../arte/cartas/fe-Y9.webp); }
+.d-fe .fB.v0 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-B0.webp); }
+.d-fe .fB.v1 .desenho { --corte: 68%; background-image: url(../arte/cartas/fe-B1.webp); }
+.d-fe .fB.v2 .desenho { --corte: 85%; background-image: url(../arte/cartas/fe-B2.webp); }
+.d-fe .fB.v3 .desenho { --corte: 93%; background-image: url(../arte/cartas/fe-B3.webp); }
+.d-fe .fB.v4 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-B4.webp); }
+.d-fe .fB.v5 .desenho { --corte: 50%; background-image: url(../arte/cartas/fe-B5.webp); }
+.d-fe .fB.v6 .desenho { --corte: 50%; background-image: url(../arte/cartas/fe-B6.webp); }
+.d-fe .fB.v7 .desenho { --corte: 68%; background-image: url(../arte/cartas/fe-B7.webp); }
+.d-fe .fB.v8 .desenho { --corte: 3%; background-image: url(../arte/cartas/fe-B8.webp); }
+.d-fe .fB.v9 .desenho { --corte: 31%; background-image: url(../arte/cartas/fe-B9.webp); }
+.d-fe .fG.v0 .desenho { --corte: 100%; background-image: url(../arte/cartas/fe-G0.webp); }
+.d-fe .fG.v1 .desenho { --corte: 50%; background-image: url(../arte/cartas/fe-G1.webp); }
+.d-fe .fG.v2 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-G2.webp); }
+.d-fe .fG.v3 .desenho { --corte: 57%; background-image: url(../arte/cartas/fe-G3.webp); }
+.d-fe .fG.v4 .desenho { --corte: 100%; background-image: url(../arte/cartas/fe-G4.webp); }
+.d-fe .fG.v5 .desenho { --corte: 68%; background-image: url(../arte/cartas/fe-G5.webp); }
+.d-fe .fG.v6 .desenho { --corte: 0%; background-image: url(../arte/cartas/fe-G6.webp); }
+.d-fe .fG.v7 .desenho { --corte: 85%; background-image: url(../arte/cartas/fe-G7.webp); }
+.d-fe .fG.v8 .desenho { --corte: 57%; background-image: url(../arte/cartas/fe-G8.webp); }
+.d-fe .fG.v9 .desenho { --corte: 32%; background-image: url(../arte/cartas/fe-G9.webp); }
+.d-fe .a-skip.fR .desenho { background-image: url(../arte/cartas/fe-pular-R.webp); }
+.d-fe .a-skip.fY .desenho { background-image: url(../arte/cartas/fe-pular-Y.webp); }
+.d-fe .a-skip.fB .desenho { background-image: url(../arte/cartas/fe-pular-B.webp); }
+.d-fe .a-skip.fG .desenho { background-image: url(../arte/cartas/fe-pular-G.webp); }
+.d-fe .a-p2.fR .desenho { background-image: url(../arte/cartas/fe-mais-R.webp); }
+.d-fe .a-p2.fY .desenho { background-image: url(../arte/cartas/fe-mais-Y.webp); }
+.d-fe .a-p2.fB .desenho { background-image: url(../arte/cartas/fe-mais-B.webp); }
+.d-fe .a-p2.fG .desenho { background-image: url(../arte/cartas/fe-mais-G.webp); }
+.d-fe .a-wild .desenho { --corte: 45%; background-image: url(../arte/cartas/fe-coringa.webp); }
+.d-fe .a-clear .desenho { --corte: 45%; background-image: url(../arte/cartas/fe-limpar.webp); }
+.d-fe .a-pedra .desenho { --corte: 75%; background-image: url(../arte/cartas/fe-pedra.webp); }
+
 /* ---- Numerólogo: moldura de régua e papel quadriculado; o desenho fica solto por cima, no lugar de sempre ---- */
 .d-num .fR { --moldura: url(../arte/cartas/moldura-num-R.webp) 112 / 23.8cqw round; }
 .d-num .fY { --moldura: url(../arte/cartas/moldura-num-Y.webp) 112 / 23.8cqw round; }

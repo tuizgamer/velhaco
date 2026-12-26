@@ -24,7 +24,7 @@ export const fresh = () => ({
   lossAt: Array(TARGETS.length).fill(0), // derrotas por fase (1 a 8)
   decks: Object.fromEntries(DECK_IDS.map(id => [id, { p: 0, w: 0, lad: 0 }])), // lad = degrau mais alto vencido (Ladeira, E4 2/3)
   inf: zero(DECK_IDS), // fase mais longe na Feira sem fim, por baralho (E4 2/3)
-  bosses: Object.fromEntries(SEEN.boss.map(id => [id, { a: 0, w: 0 }])),
+  bosses: Object.fromEntries(SEEN.boss.map(id => [id, { a: 0, w: 0, h: 0, d: [] }])), // h e d: vitórias e baralhos que abrem os capítulos do Caderno; não somem ao apagar os números
   mods: Object.fromEntries(SEEN.mod.map(id => [id, { b: 0, w: 0 }])),
   moldes: 0, trades: 0, rr: 0, stops: 0, evs: 0,
   coins: { run: 0, armIn: 0, armOut: 0 }, // T$ guardados no Banco ao fim das partidas; ganhos e gastos no Armazém
@@ -48,7 +48,10 @@ export function clamp(raw) {
     o.decks[id] = { p: nat(own(d, 'p')), w: nat(own(d, 'w')), lad: nat(own(d, 'lad'), MAX_LAD) };
     o.inf[id] = nat(own(raw.inf, id), MAX_INF);
   }
-  for (const id of SEEN.boss) { const b = own(raw.bosses, id); o.bosses[id] = { a: nat(own(b, 'a')), w: nat(own(b, 'w')) }; }
+  for (const id of SEEN.boss) {
+    const b = own(raw.bosses, id), w = nat(own(b, 'w')), d = own(b, 'd');
+    o.bosses[id] = { a: nat(own(b, 'a')), w, h: Math.max(w, nat(own(b, 'h'))), d: DECK_IDS.filter(x => Array.isArray(d) && d.includes(x)) }; // progresso de antes dos capítulos: h vem de w
+  }
   for (const id of SEEN.mod) { const m = own(raw.mods, id); o.mods[id] = { b: nat(own(m, 'b')), w: nat(own(m, 'w')) }; }
   for (const k of Object.keys(o.coins)) o.coins[k] = nat(own(raw.coins, k));
   for (const kind of Object.keys(SEEN)) {
@@ -64,6 +67,9 @@ export const save = st => localStorage.setItem(NUM_KEY, JSON.stringify(st));
 export const clear = () => localStorage.removeItem(NUM_KEY);
 
 const edit = (st, f) => { const o = structuredClone(st); f(o); return o; };
+
+// "Apagar meus números": zera tudo, menos o que já abriu a história das Velhas
+export const apagar = st => edit(fresh(), o => { for (const id of SEEN.boss) Object.assign(o.bosses[id], { h: st.bosses[id].h, d: st.bosses[id].d }); });
 
 // partida começada (normal ou Desafio: a de Desafio só conta nos Números da Velha, ao terminar)
 export const start = (st, run) => (run && (run.boss || run.tutorial || run.dev || run.endless) ? st : edit(st, o => { o.g.started++; }));
@@ -98,7 +104,7 @@ export function record(st, run, outcome, { ms = 0, day = '' } = {}) {
     }
     if (!normal) {
       const b = Object.hasOwn(o.bosses, run.boss) && o.bosses[run.boss];
-      if (b) { b.a = nat(b.a + 1); if (win) b.w = nat(b.w + 1); }
+      if (b) { b.a = nat(b.a + 1); if (win) { b.w = nat(b.w + 1); b.h = nat(b.h + 1); if (DECK_IDS.includes(run.deckId) && !b.d.includes(run.deckId)) b.d.push(run.deckId); } }
       return;
     }
     o.rec.score = Math.max(o.rec.score, nat(run.score));

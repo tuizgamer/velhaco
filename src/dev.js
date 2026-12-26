@@ -5,12 +5,12 @@ import { ECO } from './content/economy.js';
 import { PASSIVAS } from './content/passivas.js';
 import { BOSSES, VELHAS } from './content/bosses.js';
 import { SPECIALS, createRun, endTurn } from './engine/index.js';
-import { grantCard, grantDeck } from './meta/colecao.js';
+import { grantCard, grantDeck, levarPresente } from './meta/colecao.js';
 import { setPending } from './meta/armazem.js';
 import { acordar, falar, SFX, snd, VOZES } from './som/efeitos.js';
 import { TEMPOS, ajustarTempo, tempo } from './telas/tempos.js';
 import { aplicarMov } from './telas/base.js';
-import { colecao, guardarColecao, guardarBanco, gravar, ler, velhas } from './meta/perfil.js';
+import { colecao, guardarColecao, guardarBanco, gravar, guardarNumeros, ler, numeros, velhas } from './meta/perfil.js';
 
 // opção → [texto, classe no <html> quando desligada (ou ligada, com o 4º valor), valor sem escolha guardada]; o carimbo nasce desligado (19/12/2026)
 // anim: o site de teste mostra as animações mesmo com o Windows ou o celular pedindo menos movimento; nos testes automáticos nasce desligada
@@ -66,16 +66,17 @@ d.querySelector('[data-dev="copiar"]').addEventListener('click', async e => { //
 d.querySelectorAll('[data-voz]').forEach(b => b.addEventListener('click', () => { acordar(); falar('Olá, freguês, o que vai ser hoje?', 0.05, +b.dataset.voz); })); // para ouvir e escolher
 d.querySelectorAll('[data-sfx]').forEach(b => b.addEventListener('click', () => { acordar(); snd(b.dataset.sfx, b.dataset.sfx === 'folha' ? 1 : 0); }));
 d.querySelector('[data-dev="tudo"]').addEventListener('click', () => { // baralhos, Ladeira, Feira sem fim, especiais, passivas e mapa
-  let c = DECK_IDS.reduce(grantDeck, colecao());
+  let c = DECK_IDS.reduce(grantDeck, levarPresente(colecao()));
   for (const id of SPECIALS) c = grantCard(c, id, 3);
-  guardarColecao({ ...c, nw: Math.max(1, c.nw), campos: Object.keys(ECO.FIELD_PRICE), ach: [...new Set([...c.ach, ...Object.values(PASSIVAS).map(p => p.ach)])] });
+  guardarColecao({ ...c, nw: Math.max(1, c.nw), campos: [...Object.keys(ECO.FIELD_PRICE), 'fe'], ach: [...new Set([...c.ach, ...Object.values(PASSIVAS).map(p => p.ach)])] });
   guardarBanco(500);
   gravar('velhaco.played', '1');
   gravar('velhaco.bosses', JSON.stringify([...new Set([...BOSSES.map(b => b.id), ...velhas()])])); // sem perder Dona Risca, se já ganhou
   location.reload();
 });
-d.querySelector('[data-dev="risca"]').addEventListener('click', () => { // as 7 Velhas, as conquistas e os versos delas
+d.querySelector('[data-dev="risca"]').addEventListener('click', () => { // as 7 Velhas, os capítulos, as conquistas e os versos delas
   gravar('velhaco.bosses', JSON.stringify(VELHAS.map(b => b.id)));
+  guardarNumeros({ ...numeros(), bosses: Object.fromEntries(VELHAS.map(b => [b.id, { a: 3, w: 3, h: 3, d: ['inicial', 'caos'] }])) });
   const c = colecao(), ach = [...new Set([...c.ach, 'velhas6', 'risca'])], own = [...new Set([...c.backs.own, 'luto', 'risco'])];
   guardarColecao(setPending({ ...c, ach, backs: { ...c.backs, own }, pend: null }, 'risca', Date.now())); // e a escolha do verso grátis
   location.reload();

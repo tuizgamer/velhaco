@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 
 const EM_PE = [[600, 880], [810, 1006], [1024, 1292]], DEITADO = [[1024, 698], [1194, 760]];
 const SETE = ['gelo', 'reta', 'eclipse', 'pressa', 'ladra', 'desbotada', 'risca'];
-const COL = { v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, sel: 'inicial', lad: { inicial: 8 } };
-const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], armazem: ['armazem'], mesa: ['armazem', 'mesa'], caderno: ['caderno'], ajuda: ['ajuda'], opcoes: ['opcoes'], progresso: ['opcoes', 'progresso'], sobre: ['opcoes', 'sobre'], recompensa: ['recompensa'] };
+const COL = { v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { fe: { slots: [] } }, sel: 'inicial', lad: { inicial: 8 } };
+const ROTAS = { menu: [], baralhos: ['baralhos'], desafios: ['desafios'], armazem: ['armazem'], mesa: ['armazem', 'mesa'], caderno: ['caderno'], ajuda: ['ajuda'], opcoes: ['opcoes'], progresso: ['opcoes', 'progresso'], sobre: ['opcoes', 'sobre'], recompensa: ['recompensa'], presente: ['recompensa'] };
 const a = (page, v) => page.locator(`[data-a="${v}"]`);
 
 test.use({ viewport: { width: 810, height: 1006 } });
@@ -25,6 +25,7 @@ const medir = async (page, nome) => {
 
 for (const [nome, passos] of Object.entries(ROTAS))
   test(`tablet: ${nome} cabe em pé e deitado`, async ({ page }) => {
+    if (nome === 'presente') await page.addInitScript(() => localStorage.setItem('velhaco.col', '{"v":1,"nw":1}'));
     for (const [width, height] of [...EM_PE, ...DEITADO]) {
       await page.setViewportSize({ width, height });
       await page.goto('/');

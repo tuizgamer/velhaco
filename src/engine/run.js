@@ -10,10 +10,11 @@ import { ladFx, clampLad, baseTarget, isEndlessVelha } from '../content/ladeira.
 import { PASSIVAS } from '../content/passivas.js';
 import { STOPS, EVENTS, EV as EVN, DIFICIL } from '../content/events.js';
 import { hashSeed, int, shuffle } from './rng.js';
-import { findShapes, descer, growBoard, cellsOf, isFull, isFixed } from './board.js';
+import { findShapes, descer, growBoard, cellsOf, isFull, isFixed, velaAcesa } from './board.js';
 import { scoreShape, junta } from './score.js';
+import { volta } from './baralho.js';
 
-export const ENGINE_VERSION = '1.20.0';
+export const ENGINE_VERSION = '1.21.0';
 
 const has = (run, id) => run.mods.some(m => m.id === id);
 const passiva = (run, id) => (run.passiva === id ? PASSIVAS[id].n : 0); // tamanho do efeito, ou 0 se não é a escolhida
@@ -24,7 +25,7 @@ export const sellValue = (run, m) => (has(run, 'reembolso') ? m.paid : Math.floo
 // Velha em efeito: a do desafio (run.boss) ou a da fase atual do mapa (run.pboss)
 export const bossOf = run => run.pboss || run.boss; // Dona Risca (run.boss) tem a regra da Velha da fase (run.pboss)
 const deckRules = run => DECKS[run.deckId || 'inicial'].rules;
-export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq, orbita: deckRules(run).orbita, cadeia: deckRules(run).cadeia, vale: (B, n, sh, rules) => scoreShape(B, n, sh, 0, run.mods, rules).pts });
+export const rulesOf = run => ({ noDiag: bossOf(run) === 'reta', eclipse: bossOf(run) === 'eclipse', dull: bossOf(run) === 'desbotada' ? run.dull : undefined, lv: run.lv, monoX: deckRules(run).monoX, eq: deckRules(run).eq, orbita: deckRules(run).orbita, cadeia: deckRules(run).cadeia, vela: deckRules(run).vela, vale: (B, n, sh, rules) => scoreShape(B, n, sh, 0, run.mods, rules).pts });
 // meta de uma fase no baralho da partida (Caos: +15 %)
 // Ladeira: metas +x % (só quando há degrau, para lad 0 não mudar nem um número)
 const sc = (v, pct) => (pct ? (v * (100 + pct)) / 100 : v);
@@ -74,10 +75,9 @@ function draw(run) {
   }
   return run.deck.pop();
 }
-// a carta saiu de jogo (pontuou, Limpar ou descarte): volta quando o monte acabar. Gelo não é carta; Coringa e Pedra voltam como eram
+// a carta saiu de jogo (pontuou, Limpar ou descarte): volta como era quando o monte acabar. Gelo não é carta
 function usar(run, c) {
-  if (isFixed(c) && !c.a) return;
-  run.usadas.push(c.a === 'wild' ? { c: 'W', a: 'wild' } : c.a === 'pedra' ? { a: 'pedra' } : c);
+  if (!isFixed(c) || c.a) run.usadas.push(volta(c));
 }
 function fill(run) {
   while (run.hand.length < R.HAND_SIZE) run.hand.push(draw(run));
@@ -212,9 +212,13 @@ function resolve(run) {
     }
     const cofre = lvl > 0 ? run.mods.findIndex(m => (m.id ?? m) === 'cofre') : -1;
     if (cofre >= 0) junta(ag, { i: cofre, op: 'T$', n: 1 });
-    frames.push({ board: run.board.slice(), clr: [...clr], ctr: [...ctr], pops, shapes: shp, ag, lvl, score: run.score });
-    clr.forEach(i => { usar(run, run.board[i]); run.board[i] = null; });
-    const caiu = descer(run.board, run.size, [...clr]);
+    const sai = [...clr].filter(i => !velaAcesa(run.board[i], rules));
+    frames.push({ board: run.board.slice(), clr: sai, ctr: [...ctr], pops, shapes: shp, ag, lvl, score: run.score });
+    clr.forEach(i => {
+      if (sai.includes(i)) { usar(run, run.board[i]); run.board[i] = null; }
+      else run.board[i] = { ...run.board[i], u: 1 }; // a vela fica na casa, apagada: na próxima vez que pontuar, sai (por isso a cascata sempre acaba)
+    });
+    const caiu = descer(run.board, run.size, sai);
     frames.push({ board: run.board.slice(), caiu, score: run.score });
   }
   return { frames, log };
@@ -324,8 +328,9 @@ const EV = {
 function treasure(run) {
   if (int(run, 2)) return [molde(run, 1)];
   const e = ['ouro', 'vidro'][int(run, 2)];
-  const { cols } = DECKS[run.deckId].comp; // só Famílias que o baralho tem
-  run.deck.splice(int(run, run.deck.length + 1), 0, { c: cols[int(run, cols.length)], s: R.SYMBOLS[int(run, 4)], n: int(run, 10), e });
+  const { cols, fixas } = DECKS[run.deckId].comp; // só Famílias que o baralho tem
+  const lugar = int(run, run.deck.length + 1), c = cols[int(run, cols.length)], s = R.SYMBOLS[int(run, 4)], n = int(run, 10);
+  run.deck.splice(lugar, 0, { c, s: fixas ? fixas[c][n] : s, n, e }); // nas cartas fixas, o Tipo é o do desenho
   return [{ k: 'card', e }];
 }
 

@@ -5,7 +5,7 @@ import { apply, createRun } from '../src/engine/index.js';
 const chave = c => (c.a === 'wild' ? 'wild' : c.a === 'pedra' ? 'pedra' : [c.c, c.s, c.n, c.a, c.e].join());
 const todas = r => [...r.deck, ...r.usadas, ...r.hand, ...r.board.filter(c => c && !(c.x && !c.a))].map(chave).sort();
 
-it.each(['inicial', 'caos', 'fauna'])('%s: o baralho é o mesmo depois de dar várias voltas', deck => {
+it.each(['inicial', 'caos', 'fauna', 'fe'])('%s: o baralho é o mesmo depois de dar várias voltas', deck => {
   const r = createRun('MONTE', { deck, boss: 'gelo', specials: ['ouro', 'vidro', 'pedra'] });
   r.deck.push({ c: 'R', s: 'circ', n: 7, e: 'ouro+' }); // ganha no Tesouro
   const antes = todas(r);

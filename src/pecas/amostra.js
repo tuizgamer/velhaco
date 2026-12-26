@@ -25,4 +25,6 @@ export const leque = id => `<span class="leque d-${id}" aria-hidden="true">${car
 export const capaBaralho = (id, fora = false) => { const nome = t('dk.name.' + id); return `<span class="capa cp-${esc(id)}" aria-hidden="true"><span class="nome${nome.length >= 9 ? ' longo' : ''}" data-cabe>${esc(nome)}</span>${fora ? '<i class="cad"></i>' : ''}</span><i class="prende" aria-hidden="true"></i>`; };
 // id de um verso do Tipógrafo ou de um baralho: cada baralho tem o seu
 export const verso = id => `<span class="verso vs-${id}" aria-hidden="true"></span>`;
+// uma carta do baralho, com a arte dele (a da ficha: DECKS[id].sample)
+export const amostra = id => `<span class="uma d-${esc(id)}" aria-hidden="true">${carta(DECKS[id].sample)}</span>`;
 export const especial = id => `<span class="uma" aria-hidden="true">${carta(id === 'pedra' ? { a: 'pedra' } : { c: 'R', s: 'a', n: 7, e: id })}</span>`;

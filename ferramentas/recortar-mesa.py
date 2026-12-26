@@ -57,8 +57,15 @@ for folha, tol, nomes, lado in (
         Image.fromarray(ler(folha)).close()
         raise SystemExit(f'{folha}: esperava {len(nomes)} peças')
     for im, nome in zip(achadas, nomes):
-        if nome not in ('placa', 'placa-acesa', 'gralha-loja', 'gralha-triste', 'bandeira-creme', 'bandeira-indigo', 'bandeira-creme-cai', 'bandeira-indigo-cai'):  # fora de uso; a folha ainda traz todas
+        if nome not in ('placa', 'placa-acesa', 'gralha-asas', 'gralha-loja', 'gralha-triste', 'bandeira-creme', 'bandeira-indigo', 'bandeira-creme-cai', 'bandeira-indigo-cai'):  # fora de uso; a folha ainda traz todas
             salvar(im, nome, lado)
+
+# asas abertas, com a caixinha das outras poses (VEL-16)
+asas = pecas('pitaco-caixinha/pitaco-asas-novo.jpeg', 14)[0]
+alto = round(asas.width * 499 / 620)  # a proporção da pose antiga: sem a folga em cima, a pata pisa na barra de progresso do tutorial
+folga = Image.new('RGBA', (asas.width, alto))
+folga.paste(asas, (0, alto - asas.height))
+salvar(folga, 'gralha-asas', 620)
 
 # madeira: as duas pinturas do fundo, com a luz já pintada
 for nome, larg, alt in (('madeira-pc', 2560, 1440), ('madeira-celular', 1080, 1920)):

@@ -11,7 +11,7 @@ const vigiar = page => {
 };
 // aparelho de quem já viu a abertura e o treino, com as trocas de tela sem espera; `mais` acrescenta chaves
 const voltar = (page, mais = {}) => page.addInitScript(g => { const anima = Element.prototype.animate; Element.prototype.animate = function (q, o) { return anima.call(this, q, { ...o, delay: 0, duration: 1 }); }; sessionStorage.setItem('velhaco.titulo', '1'); for (const [k, v] of Object.entries(g)) if (localStorage.getItem(k) === null) localStorage.setItem(k, v); }, { 'velhaco.abertura': '1', 'velhaco.tutdone': '1', 'velhaco.lang': 'pt', ...mais });
-const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] }, espaco: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
+const RICO = { 'velhaco.bank': '500', 'velhaco.played': '1', 'velhaco.bosses': '["gelo","reta"]', 'velhaco.col': JSON.stringify({ v: 1, cards: { ouro: 5, vidro: 4, pedra: 2 }, decks: { inicial: { slots: ['ouro'] }, mono: { slots: [] }, fauna: { slots: [] }, espaco: { slots: [] }, fe: { slots: [] } }, sel: 'inicial', bought: {}, day: { d: '', n: 0 }, backs: { own: [], eq: '' }, pend: { boss: 'gelo', seed: 'X' }, pq: [], nw: 1, lad: {}, ach: ['contraste'], unl: [] }) };
 const a = (page, v) => page.locator(`[data-a="${v}"]`);
 
 test('primeira vez: abertura, treino inteiro com a gralha e a 1ª partida', async ({ page }, info) => {
@@ -233,7 +233,7 @@ test('som: o primeiro toque já toca, desligar cala tudo e o volume fica salvo',
   expect(erros).toEqual([]);
 });
 
-for (const deck of ['mono', 'fauna', 'espaco', 'num', 'caos'])
+for (const deck of ['mono', 'fauna', 'espaco', 'num', 'caos', 'fe'])
   test(`a partida veste o baralho ${deck}`, async ({ page }, info) => {
     const erros = vigiar(page);
     await page.goto(`/?semente=TESTE1&baralho=${deck}`);
@@ -404,13 +404,13 @@ test('Tipógrafo: a seta troca as imagens sem mexer no folheto, e há uma aba pa
   await a(page, 'ant').click();
   expect(await versos()).toBe(antes);
   await page.getByRole('button', { name: 'Campos' }).click();
-  await expect(page.locator('.lista .sl')).toHaveCount(info.project.name === 'phone' ? 4 : 7); // no computador largo cabem todos, sem setas
+  await expect(page.locator('.lista .sl')).toHaveCount(info.project.name === 'phone' ? 4 : 8); // no computador largo cabem todos, sem setas
   await expect(nome).toHaveText('Lousa da feira');
   expect(await folheto()).toEqual(caixa); // o folheto não muda de tamanho com o texto
   await shot(page, 'armazem-campos', info);
   if (info.project.name === 'phone') {
-    await a(page, 'prox').click(); // os outros três, com as setas no mesmo lugar
-    await expect(page.locator('.lista .sl')).toHaveCount(3);
+    await a(page, 'prox').click(); // os outros quatro, com as setas no mesmo lugar
+    await expect(page.locator('.lista .sl')).toHaveCount(4);
     await expect(page.locator('.lista .sl').first()).toContainText('Barco da carranca');
     expect(await page.locator('.pg').boundingBox()).toEqual(pe);
     await shot(page, 'armazem-campos-2', info);
@@ -486,7 +486,7 @@ test('Armazém: Fauna e Espaço à venda por T$100, e o comprado já dá para jo
   expect(erros).toEqual([]);
 });
 
-test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida', async ({ page }) => {
+test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida', async ({ page }, info) => {
   await voltar(page, { ...RICO, 'velhaco.bosses': '["gelo","reta"]' });
   await page.goto('/');
   await a(page, 'desafios').click();
@@ -497,7 +497,7 @@ test('Desafio: montar o baralho ou ir ao Armazém não perde a Velha escolhida',
   await a(page, 'voltar').first().click();
   await expect(folha).toContainText('Velha do Eclipse');
   await page.locator('[data-id="num"]:visible').or(a(page, 'prox')).first().click(); // no celular, o Numerólogo fica 2 passos à direita
-  if (await a(page, 'prox').isVisible()) await a(page, 'prox').click();
+  if (info.project.name === 'phone') await a(page, 'prox').click();
   await a(page, 'armazem').click();
   await expect(page.locator('.pilula')).toHaveCount(1); // 2/3 só no Caos: os outros se compram
   await a(page, 'mesa').click();
@@ -866,6 +866,35 @@ test('recompensa: com animação, o lacre bate ao abrir e não repete ao escolhe
   await expect(a(page, 'baralhos')).toBeVisible();
 });
 
+test('Caderno: o nome próprio e os capítulos da Velha, abertos ou com o que falta', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.num': JSON.stringify({ v: 1, bosses: { gelo: { a: 3, w: 3, d: ['inicial', 'caos'] } } }) });
+  await page.goto('/');
+  await a(page, 'caderno').click(); // abre na última vencida, a Reta
+  await expect(page.locator('[data-v="reta"] h2')).toContainText('Dona Régua');
+  await expect(page.locator('[data-v="eclipse"] h2')).toHaveText('Velha do Eclipse'); // sem vencer, nada de nome próprio nem capítulo
+  await expect(page.locator('.caps')).toHaveCount(2);
+  await expect(page.locator('.caps').nth(0)).toContainText('Ela tem uma irmã');
+  await expect(page.locator('.caps').nth(0)).toContainText('o chá esquentou');
+  await a(page, 'prox').click();
+  await expect(page.getByText('Derrote Dona Régua 3 vezes (1 de 3)')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText('Derrote Dona Régua com 2 baralhos diferentes (0 de 2)')).toBeInViewport({ ratio: 1 });
+  await shot(page, 'caderno-capitulos', info);
+  expect(erros).toEqual([]);
+});
+
+test('Caderno: Dona Risca também tem os dois capítulos', async ({ page }) => {
+  const erros = vigiar(page);
+  await voltar(page, { ...RICO, 'velhaco.bosses': SETE, 'velhaco.num': JSON.stringify({ v: 1, bosses: { risca: { a: 3, w: 3, d: ['inicial'] } } }) });
+  await page.goto('/');
+  await a(page, 'caderno').click(); // abre na página dela
+  await expect(page.locator('[data-v="risca"] h2')).toHaveText('Dona Risca');
+  await expect(page.locator('.caps')).toHaveCount(7);
+  await expect(page.locator('.caps').last()).toContainText('uma lamparina ao lado da cadeira vazia');
+  await expect(page.locator('.caps').last()).toContainText('Derrote Dona Risca com 2 baralhos diferentes (1 de 2)');
+  expect(erros).toEqual([]);
+});
+
 test('Caderno: com animação, a letra nova é carimbada só na 1ª vez', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await voltar(page, { 'velhaco.bosses': '["gelo"]' });
@@ -881,6 +910,25 @@ test('Caderno: com animação, a letra nova é carimbada só na 1ª vez', async 
   await a(page, 'caderno').click({ force: true });
   await expect(page.locator('.car.on')).toHaveCount(1);
   await expect(page.locator('.nova')).toHaveCount(0);
+});
+
+test('presente da 1ª vitória: o Pitaco traz o baralho Fé, o verso e o campo, e a recompensa da Velha vem depois', async ({ page }, info) => {
+  const erros = vigiar(page);
+  await voltar(page, { 'velhaco.played': '1', 'velhaco.bosses': '["gelo"]', 'velhaco.col': JSON.stringify({ v: 1, nw: 1, pend: { boss: 'gelo', seed: 'X' } }) });
+  await page.goto('/');
+  await a(page, 'recompensa').click();
+  await expect(page.locator('.presente .rw-c')).toHaveCount(3);
+  await page.locator('.rw-c').first().click();
+  await page.waitForLoadState('networkidle');
+  await shot(page, 'presente', info);
+  await a(page, 'levar').click();
+  await expect(page.locator('.recompensa:not(.presente)')).toBeVisible();
+  const col = await page.evaluate(() => JSON.parse(localStorage.getItem('velhaco.col')));
+  expect([Object.keys(col.decks), col.backs.own, col.campos]).toEqual([['inicial', 'fe'], ['fe'], ['fe']]);
+  await page.reload();
+  await a(page, 'recompensa').click();
+  await expect(page.locator('.recompensa:not(.presente)')).toBeVisible(); // o presente vem uma vez só
+  expect(erros).toEqual([]);
 });
 
 test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da partida', async ({ page }, info) => {
@@ -908,7 +956,7 @@ test('recompensa de Dona Risca: escolhe 1 de 3 versos, que aparece no monte da p
 
 test('cada baralho mostra o próprio verso no monte da partida', async ({ page }, info) => {
   await voltar(page, RICO);
-  for (const b of ['inicial', 'mono', 'num', 'caos', 'fauna', 'espaco']) {
+  for (const b of ['inicial', 'mono', 'num', 'caos', 'fauna', 'espaco', 'fe']) {
     await page.goto(`/?semente=ABC&baralho=${b}`);
     await expect(page.locator(`.baralho .vs-${b}`)).toBeVisible();
     if (b === 'mono') { await page.waitForLoadState('networkidle'); await shot(page, 'monte-verso', info); }

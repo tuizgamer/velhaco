@@ -1,6 +1,6 @@
 {
   "name": "velhaco",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "private": true,
   "packageManager": "pnpm@12.26.0",
   "type": "module",

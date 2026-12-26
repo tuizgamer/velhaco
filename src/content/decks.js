@@ -42,5 +42,11 @@ export const DECKS = {
     comp: { cols: ['R', 'Y', 'G', 'B'], fixas: { G: 'bdbaddcabc', B: 'cccdbabdaa', Y: 'aadbccdbdb', R: 'dbacabaccd' }, rep: 0, skip: 1, p2: 1, wild: 2, clear: 2, pedra: 2, extra: 0 },
     rules: { ...R, orbita: 1 }, // estrela, planeta e lua em fila formam o Alinhamento
   },
+  fe: { // 54 cartas fixas (PRD §20.1), presente da 1ª vitória: cada Valor tem um santo, uma luz, uma igreja e uma festa
+    sample: { c: 'B', s: 'b', n: 6 }, attrs: ATTRS,
+    // a = santo, b = luz, c = igreja, d = festa; a posição é o Valor
+    comp: { cols: ['R', 'Y', 'G', 'B'], fixas: { G: 'bdacbdacbd', B: 'acbdacbdac', Y: 'dbcadbcadb', R: 'cadbcadbca' }, rep: 0, skip: 1, p2: 1, wild: 2, clear: 2, pedra: 2, extra: 0 },
+    rules: { ...R, tgt: 1.15, vela: 1 }, // a carta de luz fica no tabuleiro na 1ª vez que pontua
+  },
 };
 export const DECK_IDS = Object.keys(DECKS);

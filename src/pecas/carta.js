@@ -4,7 +4,7 @@ import { esc } from './esc.js';
 
 const ESP = { ouro: '✦', 'ouro+': '✦✦', vidro: '◇', 'vidro+': '◇◇' };
 
-// baralho em uso: muda a arte (classe d-<id> no <html>) o nome das Famílias no Monocromo e o dos Tipos na Fauna e no Espaço
+// baralho em uso: muda a arte (classe d-<id> no <html>) o nome das Famílias no Monocromo e o dos Tipos na Fauna, no Espaço e no Fé
 let roupa = 'inicial';
 export function vestir(id) {
   document.documentElement.classList.remove('d-' + roupa);
@@ -12,17 +12,17 @@ export function vestir(id) {
   document.documentElement.classList.add('d-' + roupa);
 }
 export const nomeCor = (c, deck = roupa) => t((deck === 'mono' ? 'color.mono.' : 'color.') + c);
-const nomeTipo = (s, deck) => t((deck === 'fauna' || deck === 'espaco' ? `sym.${deck}.` : 'sym.') + s);
+const nomeTipo = (s, deck) => t((['fauna', 'espaco', 'fe'].includes(deck) ? `sym.${deck}.` : 'sym.') + s);
 
 export const nomeCarta = (c, deck = roupa) => { // deck: de que baralho é, quando não é o vestido
   if (c.x) return t(c.a === 'pedra' ? 'card.pedra' : 'card.ice');
   const base = c.a ? t('act.' + c.a) + (c.c && c.c !== 'W' ? ', ' + nomeCor(c.c, deck) : '') : `${nomeCor(c.c, deck)}, ${nomeTipo(c.s, deck)}, ${c.n}`;
-  return c.e ? `${base}, ${t('card.' + c.e)}` : base;
+  return [base, c.e && t('card.' + c.e), c.u && t('card.vela')].filter(Boolean).join(', ');
 };
 
 export function carta(c, { h, sel, sem, dica } = {}) {
   // desenho e moldura vêm do CSS, por classe: Família (fR), Tipo (sa) e ação (a-skip)
-  const cls = ['carta', 'f' + (c.c && c.c !== 'W' ? c.c : 'W'), c.a ? 'acao a-' + c.a : `num s${c.s} v${c.n}`, c.e ? 'esp ' + c.e.replace('+', ' mais') : ''];
+  const cls = ['carta', 'f' + (c.c && c.c !== 'W' ? c.c : 'W'), c.a ? 'acao a-' + c.a : `num s${c.s} v${c.n}`, c.e ? 'esp ' + c.e.replace('+', ' mais') : '', c.u ? 'apagada' : ''].filter(Boolean);
   const miolo = '<span class="desenho"></span>' + (c.a
     ? (c.a === 'p2' ? '<span class="canto"><b>+2</b></span>' : '')
     : `<span class="canto"><b>${esc(c.n)}</b><i></i></span>`);
