@@ -22,7 +22,7 @@
 .uma .carta { width: 100%; box-shadow: 0 2px 5px rgba(23, 19, 31, .45); }
 .verso { aspect-ratio: 3 / 4; background: var(--vs) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgba(23, 19, 31, .45)); }
 .vs-inicial { --vs: url(../arte/cartas/verso-classico.webp); } .vs-mono { --vs: url(../arte/cartas/verso-mono.webp); } .vs-num { --vs: url(../arte/cartas/verso-num.webp); }
-.vs-caos { --vs: url(../arte/cartas/verso-caos.webp); } .vs-fauna { --vs: url(../arte/cartas/verso-fauna.webp); } .vs-espaco { --vs: url(../arte/cartas/verso-espaco.webp); }
+.vs-caos { --vs: url(../arte/cartas/verso-caos.webp); } .vs-fauna { --vs: url(../arte/cartas/verso-fauna.webp); } .vs-espaco { --vs: url(../arte/cartas/verso-espaco.webp); } .vs-fe { --vs: url(../arte/cartas/verso-fe.webp); }
 .vs-noite { --vs: url(../arte/cartas/verso-noite.webp); } .vs-cordel { --vs: url(../arte/cartas/verso-cordel.webp); } .vs-azulejo { --vs: url(../arte/cartas/verso-azulejo.webp); }
 .vs-roda { --vs: url(../arte/cartas/verso-roda.webp); } .vs-cume { --vs: url(../arte/cartas/verso-cume.webp); } .vs-luto { --vs: url(../arte/cartas/verso-luto.webp); }
 .vs-risco { --vs: url(../arte/cartas/verso-risco.webp); } .vs-losango { --vs: url(../arte/cartas/verso-losango.webp); } .vs-pitaco { --vs: url(../arte/cartas/verso-pitaco.webp); }

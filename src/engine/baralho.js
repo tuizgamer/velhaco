@@ -3,8 +3,12 @@ import { DECKS } from '../content/decks.js';
 import { isFixed } from './board.js';
 
 const ACOES = ['skip', 'p2', 'wild', 'clear', 'pedra'];
-// o Coringa no campo guarda a cor escolhida e a Pedra vira bloco: voltam como eram (como em run.js usar)
-const volta = c => (c.a === 'wild' ? { c: 'W', a: 'wild' } : c.a === 'pedra' ? { a: 'pedra' } : c);
+// a carta como é fora do campo: lá o Coringa guarda a cor escolhida, a Pedra vira bloco e a vela que já pontuou fica apagada (u)
+export function volta(c) {
+  if (c.a) return c.a === 'wild' ? { c: 'W', a: 'wild' } : c.a === 'pedra' ? { a: 'pedra' } : c;
+  const { u, ...carta } = c;
+  return carta;
+}
 
 export function cartasDaPartida(run) {
   const { cols } = DECKS[run.deckId].comp;

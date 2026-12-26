@@ -120,8 +120,9 @@ Conta com as 25 liberadas. Só com as 16 iniciais: Comum 25% e 22%, Incomum 11% 
 | Monocromo | Mono vale ×4 | Contraste, Trio, Arco-íris e Complementar são impossíveis. Clã fica ótimo; Arlequim, fraco |
 | Numerólogo | `=` vale +15, sem cartas de ação | Sem Limpar: tabuleiro cheio e sem trocas é derrota |
 | Caos | Metas +15%, muitos Coringas e Limpar | Coringa não soma: muitas formas de poucas Bolas |
-| Fauna, Espaço | 40 cartas fixas | Cada Valor existe 1 vez por Família: forma toda do mesmo Valor tem sempre Famílias diferentes |
+| Fauna, Espaço, Fé | 40 cartas fixas | Cada Valor existe 1 vez por Família: forma toda do mesmo Valor tem sempre Famílias diferentes |
 | Espaço | Alinhamento | O T só toma o lugar dele se não valer menos |
+| Fé | Vela acesa (`vela`, em `resolve`, de `run.js`): a carta de luz fica na casa na 1ª vez que pontua, com a marca `u`, e sai na 2ª. Metas +15% | Não entra na conta. Dá mais cascata: Efeito dominó, Cofrinho e Reprise ajudam mais. Ocupa casa: o tabuleiro enche antes. Limpar tira a vela apagada, que volta acesa ao monte |
 | Fauna | Cadeia alimentar: carnívoro come o herbívoro menor encostado, na mesma forma | Prumo, Rei do meio e Gêmeos vêm depois e multiplicam o bônus. **No Contraste** rende mais (Xis 4), porque lá sempre há 3 dietas diferentes. Reta: a diagonal não conta. Eclipse e Desbotada não atrapalham |
 
 **Passivas** (1.19.0; uma por partida, PRD decisão 37). Nenhuma entra na conta dos pontos. Vitórias do robô no Inicial, com loja, 600 partidas (sem passiva, 17,0%; margem de uns 4 pontos):
@@ -174,6 +175,7 @@ node ferramentas/medir.js passiva=troco n=600    # uma passiva; aceita boss=gelo
 - Com 300 partidas, a margem da vitória é de uns 5 pontos.
 - Antes do T novo → depois (500 partidas): Inicial 21,8% → 22,8%; Monocromo 38,0% → 38,4%; Numerólogo 52,2% → 52,4%; Caos 12,0% → 11,4%; Fauna 15,8% → 15,8%; Espaço 17,2% → 18,0%. **Nenhuma diferença fora da margem.**
 - Na 1.19.0, 4.000 partidas por baralho (margem de 0,7 a 1,5 ponto): Caos 6,1%; Fauna 11,9%; Espaço 12,7%; Inicial 16,7%; Monocromo 28,4%; Numerólogo 38,9%. **Com a Cadeia alimentar (1.20.0): Fauna 14,5%** (1.500 partidas), em 9% das formas, cerca de 1 vez por partida. Só com o Valor da presa, sem o +30: 11,5%.
+- **Com a Vela acesa (1.21.0): Fé 17,3%** (400 partidas); no mesmo dia, Inicial 16,0% e Fauna 14,0% (250). Margem de uns 4 pontos.
 
 ## 8. Listas de conferência
 

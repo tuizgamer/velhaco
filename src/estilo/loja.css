@@ -97,6 +97,7 @@
 .mini-campo.c-caju { background-image: url(../arte/mesa/campo-mini-caju.webp); }
 .mini-campo.c-barco { background-image: url(../arte/mesa/campo-mini-barco.webp); }
 .mini-campo.c-quintal { background-image: url(../arte/mesa/campo-mini-quintal.webp); }
+.mini-campo.c-fe { background-image: url(../arte/mesa/campo-mini-fe.webp); }
 .mz .descr { margin: 0 0 .8em; font: 500 max(var(--min), .9em)/1.3 var(--letra-texto); }
 .mz h3.sec { display: flex; align-items: center; flex-wrap: wrap; column-gap: .5em; margin: 1.15em 0 .7em; font: 700 1.05em/1.1 var(--letra-titulo); }
 .mz h3.sec:first-of-type { margin-top: .1em; }
@@ -113,8 +114,7 @@
 .loja .lista.versos { display: flex; flex-direction: column; container-type: size; overflow: hidden; padding-bottom: 0; mask-image: none; }
 .mz .lista.versos .sl .nm { padding-inline: .25em; }
 .mz .lista.versos .gr { column-gap: .25em; --lc: min(var(--lmax, 96px), (100cqh - var(--fixo, 166px)) * .375); row-gap: .5em; touch-action: pan-y; translate: var(--dx, 0px) 0; }
-.mz .lista.campos .gr { --col: 2; --fixo: max(166px, 12.1em); } /* 4 por página; no computador largo, os 7 */
-.mz .lista.campos .gr > :last-child:nth-child(odd) { grid-column: span 2; } /* Dona Risca, no fim: o aviso do trancado cabe na linha */
+.mz .lista.campos .gr { --col: 2; --fixo: max(166px, 13.4em); } /* 4 por página, com o aviso dos trancados em 2 linhas; no computador largo, os 8 */
 .loja .pg { margin-top: auto; display: flex; justify-content: center; align-items: center; gap: 1.2em; }
 /* a seta de tinta aponta para a esquerda (a creme de escolha.css, para a direita) */
 .loja .pg .seta { background-image: url(../arte/ui/seta-tinta.webp); }

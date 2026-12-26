@@ -5,6 +5,7 @@ import { ECO } from '../src/content/economy.js';
 import * as R from '../src/content/rules.js';
 import { t } from '../src/i18n.js';
 import * as COL from '../src/meta/colecao.js';
+import { canBuyDeck } from '../src/meta/armazem.js';
 
 const C = (c, s, n, e) => (e ? { c, s, n, e } : { c, s, n });
 const E = null;
@@ -15,7 +16,7 @@ const mk = (deck, specials = []) => createRun('COL' + deck, { deck, specials });
 
 describe('composição dos baralhos', () => {
   it('todos têm o mesmo tamanho (62 comuns) e o Inicial é o de hoje', () => {
-    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(id === 'fauna' || id === 'espaco' ? 54 : 62);
+    for (const id of DECK_IDS) expect(all(mk(id)).length, id).toBe(['fauna', 'espaco', 'fe'].includes(id) ? 54 : 62);
     expect(all(createRun('X')).length).toBe(63); // sem opts: presente inicial (5 especiais: 4 numeradas + Pedra)
     expect(createRun('X').deckId).toBe('inicial');
   });
@@ -205,7 +206,27 @@ describe('coleção (meta)', () => {
   it('SPECIALS e preços da economia são coerentes', () => {
     expect(SPECIALS).toEqual(['ouro', 'vidro', 'pedra', 'ouro+', 'vidro+']);
     expect(ECO.SLOTS).toBe(6);
-    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos', 'fauna', 'espaco']);
+    expect(Object.keys(DECKS)).toEqual(['inicial', 'mono', 'num', 'caos', 'fauna', 'espaco', 'fe']);
+  });
+});
+
+describe('presente da 1ª vitória (baralho Fé)', () => {
+  it('espera quem já venceu uma partida ou uma Velha, e só uma vez', () => {
+    expect(COL.presente(COL.fresh(), 0)).toBe(false);
+    expect(COL.presente(COL.fresh(), 1)).toBe(true);
+    const s = COL.levarPresente({ ...COL.fresh(), nw: 1 });
+    expect(COL.presente({ ...COL.fresh(), nw: 1 }, 0)).toBe(true);
+    expect(COL.presente(s, 1)).toBe(false);
+    expect(COL.levarPresente(s)).toEqual(s);
+  });
+  it('dá o baralho, o verso e o campo, e tudo continua lá depois de gravar', () => {
+    const s = COL.clamp(JSON.parse(JSON.stringify(COL.levarPresente(COL.fresh()))));
+    expect([s.decks.fe, s.backs.own, s.campos]).toEqual([{ slots: [] }, ['fe'], ['fe']]);
+  });
+  it('não está à venda, e o verso e o campo não valem sem o baralho', () => {
+    expect(canBuyDeck(COL.fresh(), 'fe', 9999, 7)).toBe('nosale');
+    const s = COL.clamp({ ...COL.fresh(), backs: { own: ['fe'], eq: 'fe' }, campos: ['fe'], campo: 'fe' });
+    expect([s.backs, s.campos, s.campo]).toEqual([{ own: [], eq: '' }, [], '']);
   });
 });
 

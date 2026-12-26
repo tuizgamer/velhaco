@@ -11,7 +11,7 @@ import { aba as abaBt, botaoTinta } from '../pecas/ui.js';
 import { verso, especial, todasDe } from '../pecas/amostra.js';
 import { quadroPerto } from '../pecas/quadros.js';
 import { moeda, faltam, motivo, par, produto, painel } from '../pecas/loja.js';
-import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros, velhas } from '../meta/perfil.js';
+import { banco, guardarBanco, colecao, guardarColecao, numeros, guardarNumeros, travaFe, velhas } from '../meta/perfil.js';
 import * as NUM from '../meta/numeros.js';
 import * as CON from '../meta/conquistas.js';
 import { canBuyDeck, buyDeck, stock, utcDay, price, boughtToday, canBuyCard, buyCard, canFuse, fuse, sellPrice, sell, buyBack, equipBack, buyField, equipField } from '../meta/armazem.js';
@@ -68,7 +68,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
       const p = { k: 'p-' + id, id, nome: nomeDe('deck', id), arte: par(id), fora, perto: { id, aria: t('vp.baralho', { name: nomeDe('deck', id) }) }, util: !dono && !fora, txt: rico(semNome(t(`deck.${id}.rule`))) };
       if (dono) { const e = col.sel === id ? esc(t('arm.using')) : seu(); return { ...p, estado: e, acao: `<p class="motivo">${e}</p>` }; }
       if (!fora) return { ...p, estado: moeda(n), acao: comprar('deck', id, n) };
-      const have = velhas().length, trava = t('dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have }).replace(/\s*\(\d+\/\d+\)\s*$/, '');
+      const have = velhas().length, trava = t(id === 'fe' ? travaFe() : 'dk.lock.' + id, { n: ECO.CAOS_UNLOCK_BOSSES, have }).replace(/\s*\(\d+\/\d+\)\s*$/, '');
       const conta = id === 'caos' ? ` <span class="pilula">${have}/${ECO.CAOS_UNLOCK_BOSSES}</span>` : '';
       return { ...p, estado: esc(trava) + conta, acao: motivo(trava) };
     });
@@ -100,7 +100,7 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
   }
   function tipografo() {
     const col = colecao(), own = col.backs.own, eq = col.backs.eq;
-    const itens = [...Object.keys(ECO.BACK_PRICE), ...own.filter(b => Object.hasOwn(EXCL, b))].map(id => {
+    const itens = [...Object.keys(ECO.BACK_PRICE), ...own.filter(b => !Object.hasOwn(ECO.BACK_PRICE, b))].map(id => {
       const dono = own.includes(id), n = ECO.BACK_PRICE[id];
       return {
         k: 'b-' + id, id, nome: nomeDe('back', id), arte: verso(id), perto: { id, aria: t('vp.verso', { name: nomeDe('back', id) }) }, util: eq !== id,
@@ -110,13 +110,13 @@ export function montar(el, { aba = 'deck', modo, lad } = {}, ir) {
       };
     });
     if (!campos) return { itens, lista: s => paginas(itens, s) };
-    // os campos à venda e, por último, o prêmio da Dona Risca, com os mesmos botões dos versos
-    const lista = [...Object.keys(ECO.FIELD_PRICE), 'risca'].map(id => {
-      const dono = temCampo(col, id), on = col.campo === id, n = ECO.FIELD_PRICE[id], tranca = !dono && !n;
+    // os campos à venda e, por último, o presente do Pitaco e o prêmio da Dona Risca, com os mesmos botões dos versos
+    const lista = [...Object.keys(ECO.FIELD_PRICE), 'fe', 'risca'].map(id => {
+      const dono = temCampo(col, id), on = col.campo === id, n = ECO.FIELD_PRICE[id], tranca = !dono && !n, falta = t(id === 'fe' ? travaFe() : 'arm.field.lock');
       return {
         k: 'c-' + id, id, nome: nomeCampo(id), arte: campoArte(id), fora: tranca, util: !on && !tranca, txt: esc(t('arm.field.ds')),
-        estado: tranca ? esc(t('arm.field.lock')) : on ? esc(t('arm.using')) : dono ? seu() : moeda(n),
-        acao: tranca ? motivo(t('arm.field.lock')) : dono ? equipar('campo', id, on) : comprar('campo-compra', id, n),
+        estado: tranca ? esc(falta) : on ? esc(t('arm.using')) : dono ? seu() : moeda(n),
+        acao: tranca ? motivo(falta) : dono ? equipar('campo', id, on) : comprar('campo-compra', id, n),
       };
     });
     return { itens: lista, lista: s => paginas(lista, s) };

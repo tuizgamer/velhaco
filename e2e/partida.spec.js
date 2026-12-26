@@ -518,9 +518,9 @@ test('o campo da Dona Risca equipado vale nas fases sem Velha', async ({ page })
   }
 });
 
-for (const campo of ['lousa', 'pano', 'cordel', 'caju', 'barco', 'quintal']) test(`campo comprado (${campo}): fundo, objeto que reage e nada sobre o tabuleiro; contra a Velha vale o chão dela`, async ({ page }, info) => {
+for (const campo of ['lousa', 'pano', 'cordel', 'caju', 'barco', 'quintal', 'fe']) test(`campo comprado (${campo}): fundo, objeto que reage e nada sobre o tabuleiro; contra a Velha vale o chão dela`, async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.addInitScript(c => localStorage.setItem('velhaco.col', JSON.stringify({ v: 1, campos: [c], campo: c })), campo);
+  await page.addInitScript(c => localStorage.setItem('velhaco.col', JSON.stringify({ v: 1, decks: { fe: { slots: [] } }, campos: [c], campo: c })), campo);
   for (const [w, h, sufixo] of [[1366, 650, 'pc'], [390, 844, 'cel'], [360, 640, 'cel']]) {
     await page.setViewportSize({ width: w, height: h });
     await abrir(page);

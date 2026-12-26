@@ -31,6 +31,8 @@ export const velhas = () => { // só ids conhecidos; Dona Risca só vale com as 
 const semConta = velhas().filter(id => !num.bosses[id].h); // vencida e sem vitória nos Números (apagados antes de existirem os capítulos): vale 1
 if (semConta.length) { num = structuredClone(num); for (const id of semConta) num.bosses[id].h = 1; }
 export const jogou = () => ler(JOGOU) === '1';
+export const temPresente = () => COL.presente(col, velhas().length); // o Pitaco espera no menu com o baralho Fé
+export const travaFe = () => (temPresente() ? 'dk.lock.fe2' : 'dk.lock.fe'); // por que o Fé ainda não é do jogador
 
 // ---- partida ----
 const ALFA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

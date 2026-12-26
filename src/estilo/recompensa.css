@@ -7,7 +7,7 @@
 .rw-l { position: absolute; left: 0; right: 0; top: var(--cartas); height: calc(var(--cw) * 1.4); }
 .rw-c { position: absolute; left: var(--x); top: 0; width: var(--cw); padding: 0; border: 0; background: none; translate: -50% 0; transform-origin: 50% 0; filter: drop-shadow(0 .3em .35em rgba(0, 0, 0, .55)); transition: scale .15s; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .rw-c:nth-child(1) { --x: 27%; rotate: -2deg; } .rw-c:nth-child(2) { --x: 54.5%; rotate: .8deg; } .rw-c:nth-child(3) { --x: 82%; rotate: 2deg; }
-.rw-c :is(.uma, .uma .carta, .verso) { display: block; width: 100%; max-width: none; }
+.rw-c :is(.uma, .uma .carta, .verso, .mini-campo) { display: block; width: 100%; max-width: none; }
 .rw-c .prende { left: 50%; top: 0; }
 @media (hover: hover) { .rw-c:hover { filter: drop-shadow(0 .3em .35em rgba(0, 0, 0, .55)) brightness(1.07); } }
 .rw-c[aria-checked="true"] { z-index: 1; scale: 1.14; }

@@ -1,5 +1,5 @@
 // Menu inicial: folhetos de cordel presos a um barbante (menu.css, ui.css). Entrar no jogo aproxima a câmera da gravura da feira.
-import { colecao, banco, partidaSalva } from '../meta/perfil.js';
+import { colecao, banco, partidaSalva, temPresente } from '../meta/perfil.js';
 import { TARGETS } from '../content/rules.js';
 import { t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
@@ -22,8 +22,8 @@ function aproximar(el) {
 export function montar(el, _, ir) {
   const salva = partidaSalva();
   const html = () => {
-    // com recompensa à espera, o Pitaco traz no bico uma carta virada com o lacre da Velha vencida
-    const pend = colecao().pend, ave = pend ? `<button class="pitaco" type="button" data-a="recompensa" data-k="recompensa" aria-label="${esc(t('rw.pend'))}">${pitaco(`<span class="pr-c" aria-hidden="true">${verso('inicial')}<i class="ds-selo selo-${esc(pend.boss)}"></i></span>`)}</button>` : `<span class="pitaco" aria-hidden="true">${pitaco()}</span>`;
+    // com recompensa à espera, o Pitaco traz no bico uma carta virada com o lacre da Velha vencida; o presente da 1ª vitória vem antes, sem lacre
+    const dom = temPresente(), pend = colecao().pend, ave = dom || pend ? `<button class="pitaco" type="button" data-a="recompensa" data-k="recompensa" aria-label="${esc(t(dom ? 'pr.aria' : 'rw.pend'))}">${pitaco(`<span class="pr-c" aria-hidden="true">${dom ? verso('fe') : `${verso('inicial')}<i class="ds-selo selo-${esc(pend.boss)}"></i>`}</span>`)}</button>` : `<span class="pitaco" aria-hidden="true">${pitaco()}</span>`;
     return `<section class="menu"><div class="cena"><i class="chama" aria-hidden="true"></i><h1 class="logo">VELHACO</h1>`
       + `<nav aria-label="${esc(t('aria.menu'))}"><div class="feira-f"><i class="prende"></i><i class="prende"></i>${salva ? `<p class="fase">${esc(t(salva.endless ? 'in.phase.inf' : 'in.phase', { n: salva.blind + 1, max: TARGETS.length }))}</p>` : ''}<i class="gravura"></i>`
       + (salva ? botaoTinta(t('m.cont'), { a: 'cont' }) + botaoTinta(t('m.new'), { a: 'baralhos' }, true) : botaoTinta(t('m.play'), { a: 'baralhos' }))

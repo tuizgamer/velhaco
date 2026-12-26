@@ -65,7 +65,7 @@ Este arquivo basta para recomeçar o projeto do zero: traz a história, as regra
 | 40 | **Versão 1.3 (25/12/2026):** é a versão oficial do jogo, com os campos à venda, as passivas e os tablets (decisões 35 e 37 a 39). "Sobre o jogo" mostra a versão do jogo, que fica no `package.json`. A das regras (`ENGINE_VERSION`, 1.19.0) é outra: serve às partidas salvas e não aparece na tela. |
 | 41 | **Fauna e Espaço à venda, e a Cadeia alimentar (25/12/2026, VEL-94 e VEL-127, versão 1.4.0, regras 1.20.0):** (a) **Preços no Baralheiro:** Fauna e Espaço T$100 cada; Monocromo e Numerólogo baixam de T$60 para T$50. Sai o "Em breve". (b) **Cadeia alimentar, a regra da Fauna:** quando uma forma pontua, o carnívoro come cada herbívoro de Valor menor encostado nele, dentro da mesma forma. Soma os Valores das presas **+30 Bolas**, um bônus só por forma. Vale em toda forma, inclusive no Contraste. Na Velha Reta, a diagonal não conta. A conta mostra "Cadeia +n", e as Regras da partida explicam. Só com o Valor da presa, a regra rendia 3,5 Bolas e ninguém notaria; o +30 é o mesmo número do Alinhamento e do Contraste. (c) O Alinhamento aparece no Compêndio desde o começo. |
 | 42 | **O nome próprio e os capítulos das Velhas (25/12/2026, VEL-159, versão 1.5.0):** na 1ª vitória, o Caderno passa a chamar a Velha pelo nome próprio, grande, com o nome do jogo embaixo (Dona Geada / Velha do Gelo). Cada uma das seis, e também Dona Risca, ganha uma 2ª folha com dois capítulos: o **2** abre com **3 vitórias** contra ela, e o **3** ao vencê-la com **2 baralhos diferentes** (o Inicial e o Caos bastam). Nada de história atrás de compra. O capítulo fechado diz o que falta e quanto já foi feito. As vitórias antigas contam; os baralhos contam a partir desta versão. "Apagar meus números" não fecha capítulo já aberto. Os capítulos de Dona Risca foram aprovados no mesmo dia: não falam do giz, para valer nos dois finais. Os nomes próprios são iguais nos 3 idiomas, como Dona Risca e Pitaco |
-| 43 | **Baralho Fé, o presente da 1ª vitória (25/12/2026, VEL-167; ainda sem código):** (a) **Não se compra.** Na primeira vitória, o Pitaco entrega no menu o baralho, o verso e o campo, juntos. Quem já venceu também recebe. (b) **Arte:** vitral desenhado a tinta, 40 cartas fixas (10 santos, 10 luzes, 10 igrejas e 10 festas). O número dos santos segue o calendário: nenhum vale mais que outro. Jesus adulto, hóstia e cruz não são carta. (c) **Vela acesa:** a carta de luz não sai do tabuleiro na 1ª vez que pontua. Fica na casa e pode entrar em outra forma; na 2ª vez, sai. O símbolo passa de vela inteira a toco. (d) **Metas +15%,** como o Caos: no protótipo, o robô com loja vence 25,0% sem isso e 19,3% com isso (Inicial 16,3%). |
+| 43 | **Baralho Fé, o presente da 1ª vitória (25/12/2026, VEL-167, versão 1.6.0, regras 1.21.0):** (a) **Não se compra.** Na primeira vitória, o Pitaco entrega no menu o baralho, o verso e o campo, juntos. Quem já venceu também recebe. (b) **Arte:** vitral desenhado a tinta, 40 cartas fixas (10 santos, 10 luzes, 10 igrejas e 10 festas). O número dos santos segue o calendário: nenhum vale mais que outro. Jesus adulto, hóstia e cruz não são carta. (c) **Vela acesa:** a carta de luz não sai do tabuleiro na 1ª vez que pontua. Fica na casa e pode entrar em outra forma; na 2ª vez, sai. A carta escurece e o símbolo perde a chama. (d) **Metas +15%,** como o Caos: no protótipo, o robô com loja vencia 25,0% sem isso. No jogo, vence 17,3% (Inicial 16,0%; 400 partidas). (e) **Carta (26/12/2026):** borda creme, fina e de uma peça só, com um leque para o número e outro para o símbolo; **sem a segunda linha fina por dentro,** que competia com os dois. A cor da Família vem do vitral e do número de cordel. Símbolos: santo, vela, igreja e violão. |
 
 **Antes de codificar, as artes são aprovadas por imagem.** Nada de montar arte por código sem pedido.
 
@@ -729,6 +729,7 @@ O Contraste não tem Molde.
 | **Caos** | Como o Inicial | 7 Coringas e 7 Limpar | Metas 15% maiores | Vencer 3 Velhas |
 | **Fauna** | 40 animais fixos (§20.1) | Como o Inicial | Cadeia alimentar | T$100 no Baralheiro |
 | **Espaço** | 40 astros fixos (§20.1) | Como o Inicial | Alinhamento | T$100 no Baralheiro |
+| **Fé** | 40 vitrais fixos (§20.1) | Como o Inicial | Vela acesa, metas 15% maiores | Presente do Pitaco na 1ª vitória |
 
 **Símbolos do Monocromo.** O Preto junta as linhas Vermelho e Verde da tabela acima; o Branco junta Azul e Amarelo. Cada cor fica com 5 de cada símbolo, e as duas cópias de um número têm símbolos diferentes: são 40 cartas sem repetição. As 8 de ação são 2 Pular e 2 +2 em cada cor. A medição da §14 usou esta divisão.
 
@@ -797,7 +798,7 @@ Cada uma é dada uma vez só, em partida terminada. "Fundir uma carta" sai na ho
 |---|---|---|
 | **Baralheiro** | Vende baralhos e abre a mesa de montagem | Monocromo e Numerólogo, T$50; Fauna e Espaço, T$100. Trocar 1 espaço custa T$1 |
 | **Ourives** | Vende e funde cartas especiais | 3 ofertas por dia, iguais para todos (dia UTC). Dourada e Vidro T$15, +25% por cópia já comprada. Até 3 compras por dia. 3 iguais e livres viram 1 versão + |
-| **Tipógrafo** | Vende versos e campos, só enfeite | **T$40:** Noite, Bandeirinhas, Cata-vento, Fuxico, Calçadão · **T$60:** Chita, Caju, Pião, Losango · **T$80:** Cordel, Tampinhas, Sanfona, Lampião · **T$100:** Carrossel, Boi-bumbá, Carranca · **T$150:** Azulejo, Pitaco · **Campos (decisões 35 e 38):** Lousa T$150, Pano, Cajueiro, Barco e Quintal T$200, Cordel T$250 |
+| **Tipógrafo** | Vende versos e campos, só enfeite | **T$40:** Noite, Bandeirinhas, Cata-vento, Fuxico, Calçadão · **T$60:** Chita, Caju, Pião, Losango · **T$80:** Cordel, Tampinhas, Sanfona, Lampião · **T$100:** Carrossel, Boi-bumbá, Carranca · **T$150:** Azulejo, Pitaco · **Campos (decisões 35 e 38):** Lousa T$150, Pano, Cajueiro, Barco e Quintal T$200, Cordel T$250 · **Não se compram (decisão 43):** verso Cálice e campo Igreja, do presente da 1ª vitória |
 | **Brechó** | Compra cartas livres | Paga 20% da base: Dourada e Vidro T$3, versões + T$9 |
 
 **Passivas (decisão 37):** não se compram. Abrem com conquistas e são escolhidas na Escolha do baralho, uma por partida.
@@ -2992,6 +2993,25 @@ The only characters allowed are the digits 0 to 9 and "+2". No names, no signatu
 | **7** | Fobos (lua) | Saturno (planeta) | Halley (cometa) | Vega (estrela) |
 | **8** | Lua de Sangue (lua) | Hale-Bopp (cometa) | Bellatrix (estrela) | Júpiter (planeta) |
 | **9** | C/2017 K2 (cometa) | J1407b (planeta) | Rigel (estrela) | Ganimedes (lua) |
+
+#### Fé: as 40 cartas (decidido em 25/12/2026)
+
+**Presente da 1ª vitória** (decisão 43). Para testar: `?baralho=fe`; no menu DEV, "Vencer Dona Risca" num site limpo faz o Pitaco trazer o presente. Ticket VEL-167.
+
+**Regra própria, a Vela acesa:** na 1ª vez que pontua, a carta de luz se apaga e fica na casa; pode cair e entrar em outra forma. Na 2ª vez, sai. No monte de usadas ela volta acesa. A regra não muda a conta dos pontos.
+
+| Nº | Vermelho | Amarelo | Azul | Verde |
+|---|---|---|---|---|
+| **0** | Oratório (igreja) | Presépio (festa) | São Gonçalo (santo) | Vela votiva (luz) |
+| **1** | São Sebastião (santo) | Vela de batismo (luz) | Capelinha da praia (igreja) | Domingo de Ramos (festa) |
+| **2** | Festa do Divino (festa) | Capela do sertão (igreja) | Vela no barquinho (luz) | São José (santo) |
+| **3** | Lamparina do Santíssimo (luz) | São Jorge (santo) | Procissão dos navegantes (festa) | Capela na serra (igreja) |
+| **4** | Torre do sino (igreja) | Folia de Reis (festa) | Santo Antônio (santo) | Vela na gruta (luz) |
+| **5** | São João Batista (santo) | Castiçal de três velas (luz) | Igreja do Rosário dos Pretos (igreja) | Romaria (festa) |
+| **6** | Congada (festa) | Igreja de ouro (igreja) | Lanterna de procissão (luz) | São Cristóvão (santo) |
+| **7** | Círio Pascal (luz) | São Francisco de Assis (santo) | Círio de Nazaré (festa) | Igreja barroca de Minas (igreja) |
+| **8** | Ruínas de São Miguel das Missões (igreja) | Festa junina (festa) | Nossa Senhora Aparecida (santo) | Velário (luz) |
+| **9** | Santa Bárbara (santo) | Altar de velas (luz) | Catedral (igreja) | Corpus Christi (festa) |
 
 ### 20.2 Mais Velhas
 

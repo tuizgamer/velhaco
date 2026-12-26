@@ -2,17 +2,48 @@
 import { t } from '../i18n.js';
 import { esc, rico } from '../pecas/esc.js';
 import { botaoTinta } from '../pecas/ui.js';
-import { especial, verso } from '../pecas/amostra.js';
+import { amostra, especial, verso } from '../pecas/amostra.js';
 import { premio } from '../pecas/opcao.js';
 import { bossById } from '../content/bosses.js';
-import { colecao, guardarColecao } from '../meta/perfil.js';
+import { colecao, guardarColecao, temPresente } from '../meta/perfil.js';
+import { levarPresente } from '../meta/colecao.js';
 import { rewardChoices, claim } from '../meta/armazem.js';
 import { comMov, dizer, ligarParede, semNome } from './base.js';
 import { tempo } from './tempos.js';
 import { snd } from '../som/efeitos.js';
 
+// O presente da 1ª vitória, trazido pelo Pitaco: baralho, verso e campo Fé, os três de uma vez. Tocar só mostra; o botão leva tudo
+function montarPresente(el, ir) {
+  const PECAS = {
+    deck: [amostra('fe'), 'deck.fe.name', () => rico(semNome(t('deck.fe.rule')))],
+    verso: [verso('fe'), 'arm.t.fe', () => esc(t('pr.verso'))],
+    campo: ['<span class="mini-campo c-fe" aria-hidden="true"></span>', 'arm.f.fe', () => esc(t('pr.campo'))],
+  };
+  let sel = null, indo = 0;
+  const html = () => `<section class="tela parede opx recompensa presente"><div class="topo"><h1 data-cabe>${esc(t('pr.t'))}</h1></div><i class="chama" aria-hidden="true"></i><i class="corda"></i><i class="corda c2"></i>`
+    + `<div class="rw-l" role="radiogroup" aria-label="${esc(t('pr.t'))}">${Object.entries(PECAS).map(([id, [arte, nome]]) => premio({ id, arte, nome: t(nome), sel: sel === id })).join('')}</div>`
+    + `<div class="fopx folha-pend"><i class="prende"></i><i class="prende"></i><div class="rola" data-rola><p>${esc(t('pr.msg'))}</p>`
+    + `<i class="risco" aria-hidden="true"></i><div class="rw-tx" aria-live="polite">${sel ? `<h2>${esc(t(PECAS[sel][1]))}</h2><p>${PECAS[sel][2]()}</p>` : `<p>${esc(t('pr.toque'))}</p>`}</div><i class="risco" aria-hidden="true"></i>`
+    + `${botaoTinta(t('pr.levar'), { a: 'levar' })}</div></div></section>`;
+  const sair = () => ir(colecao().pend ? 'recompensa' : 'menu');
+  const { soltar } = ligarParede(el, html, d => {
+    if (indo) { sair(); return false; }
+    if (d.a === 'sel') { sel = d.id; return; }
+    if (d.a !== 'levar') return false;
+    snd('buy');
+    guardarColecao(levarPresente(colecao()));
+    dizer(t('pr.got'));
+    if (!comMov()) { sair(); return false; }
+    for (const c of el.querySelectorAll('.rw-c')) c.classList.add('leva');
+    indo = setTimeout(sair, tempo('solta'));
+    return false;
+  });
+  return () => { clearTimeout(indo); soltar(); };
+}
+
 // volta: 'final' quando vem da vitória sobre Dona Risca; senão, menu
 export function montar(el, { volta } = {}, ir) {
+  if (temPresente() && !volta) return montarPresente(el, ir); // com a cena final à espera, o presente fica para o menu
   if (!colecao().pend) { queueMicrotask(() => ir('menu')); return; }
   let sel = null; // carta marcada, ainda sem levar
   let entra = comMov(); // o lacre bate uma vez por Velha; escolher a carta redesenha sem repetir

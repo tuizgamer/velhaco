@@ -25,6 +25,8 @@ export const presas = (B, n, casas, noDiag) => casas.filter(i => isNum(B[i]) && 
   const dy = Math.abs(((i / n) | 0) - ((j / n) | 0)), dx = Math.abs((i % n) - (j % n));
   return isNum(B[j]) && B[j].s === 'b' && B[j].n > B[i].n && dy < 2 && dx < 2 && !(noDiag && dy && dx);
 }));
+// Vela acesa (baralho Fé): a carta de luz (b) que ainda não pontuou
+export const velaAcesa = (c, rules) => !!rules.vela && isNum(c) && c.s === 'b' && !c.u;
 const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 // pares vizinhos numerados "tudo diferente" e a casa vazia que continua a linha, em cada ponta: [{ pair: [p, q], cell }]
 export function contrasteGaps(B, n, noDiag) {

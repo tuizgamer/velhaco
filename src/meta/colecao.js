@@ -41,10 +41,10 @@ export function clamp(raw) {
   o.ach = ids(raw.ach, id => ACH.some(a => a.id === id));
   o.unl = ids(raw.unl, id => Object.hasOwn(MOD_LOCKS, id));
   // verso à venda, ou exclusivo só se a conquista dele está ganha (estado adulterado não dá verso de graça)
-  const own = ids(raw.backs?.own, b => Object.hasOwn(ECO.BACK_PRICE, b) || (Object.hasOwn(EXCL, b) && o.ach.includes(EXCL[b])));
+  const own = ids(raw.backs?.own, b => Object.hasOwn(ECO.BACK_PRICE, b) || (Object.hasOwn(EXCL, b) && o.ach.includes(EXCL[b])) || (b === 'fe' && !!o.decks.fe));
   o.backs = { own, eq: own.includes(raw.backs?.eq) ? raw.backs.eq : '' };
-  // campo da partida: os comprados, ou o prêmio, só com a conquista
-  o.campos = ids(raw.campos, c => Object.hasOwn(ECO.FIELD_PRICE, c));
+  // campo da partida: os comprados, o do presente ou o prêmio, só com a conquista
+  o.campos = ids(raw.campos, c => Object.hasOwn(ECO.FIELD_PRICE, c) || (c === 'fe' && !!o.decks.fe));
   o.campo = temCampo(o, raw.campo) ? raw.campo : '';
   o.passiva = temPassiva(o, raw.passiva) ? raw.passiva : '';
   const pd = raw.pend; // recompensa pendente da 1ª vitória sobre uma Velha (não dá para rerrolar recarregando)
@@ -112,4 +112,7 @@ export const pickDeck = (st, id) => (ownsDeck(st, id) ? edit(st, o => { o.sel = 
 // ---- Armazém (próximo passo): ganhar e gastar ----
 export const grantCard = (st, id, n = 1) => (SPECIALS.includes(id) ? edit(st, o => { o.cards[id] = (o.cards[id] | 0) + n; }) : st);
 export const grantDeck = (st, id) => (DECKS[id] && !ownsDeck(st, id) ? edit(st, o => { o.decks[id] = { slots: [] }; }) : st);
+// presente da 1ª vitória (PRD, decisão 43): baralho Fé, verso e campo juntos, sem preço. Vale também para quem já tinha vencido
+export const presente = (st, bosses) => !ownsDeck(st, 'fe') && (st.nw > 0 || bosses > 0);
+export const levarPresente = st => (ownsDeck(st, 'fe') ? st : edit(grantDeck(st, 'fe'), o => { o.backs.own.push('fe'); o.campos.push('fe'); }));
 export const spend = (bal, n) => (n >= 0 && bal >= n ? bal - n : null); // novo saldo, ou null se não dá

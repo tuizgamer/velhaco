@@ -4,7 +4,7 @@ import { EXCL } from '../content/conquistas.js';
 import { PASSIVAS } from '../content/passivas.js';
 import { modById } from '../content/mods.js';
 import { coinsOf, achById } from '../meta/conquistas.js';
-import { colecao, comecar, encerrar, optsDe } from '../meta/perfil.js';
+import { colecao, comecar, encerrar, optsDe, temPresente } from '../meta/perfil.js';
 import { num, t } from '../i18n.js';
 import { esc } from '../pecas/esc.js';
 import { botaoTinta } from '../pecas/ui.js';
@@ -18,7 +18,7 @@ export function montar(el, { run }, ir) {
     ...(p.guardou ? [[t('fm.guardou'), p.guardou]] : []),
     ...p.ach.map(id => { const v = achById(id).verso, name = t(`ach.${id}.n`); return [v && EXCL[v] ? t('end.ach.v', { name, v: t('arm.t.' + v) }) : name, coinsOf(id)]; }),
   ];
-  const liberado = [...(p.ach.includes('risca') ? [t('end.field')] : []), ...Object.keys(PASSIVAS).filter(id => p.ach.includes(PASSIVAS[id].ach)).map(id => t('pas.nova', { name: t(`pas.${id}.n`) })), ...p.unl.map(id => t('end.unl', { name: modById(id).name })), ...(p.caos ? [t('rw.caos')] : [])];
+  const liberado = [...(p.ach.includes('risca') ? [t('end.field')] : []), ...Object.keys(PASSIVAS).filter(id => p.ach.includes(PASSIVAS[id].ach)).map(id => t('pas.nova', { name: t(`pas.${id}.n`) })), ...p.unl.map(id => t('end.unl', { name: modById(id).name })), ...(p.caos ? [t('rw.caos')] : []), ...(venceu && !run.dev && temPresente() ? [t('pr.fim')] : [])];
   const pontos = venceu ? num(run.score) : `${num(run.score)} / ${num(run.target)}`;
   const sub = venceu ? t('end.won', { n }) : `${t('s.ph', { n })} · ${t('end.miss', { n: d.miss })}`;
   const titulo = t(venceu ? 'end.vic' : 'end.lost'), deNovo = t(venceu && run.boss === 'risca' ? 'fin.ver' : venceu ? 'end.new' : 'end.retry');
